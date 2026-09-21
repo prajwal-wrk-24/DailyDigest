@@ -1,0 +1,16 @@
+# Application behaviour. Non-secret, version-controlled.
+# Credentials are NEVER stored here - see .env.example.
+
+environment: development
+
+logging:
+  level: INFO
+  # text = readable locally, json = parseable in automated runs
+  format: text
+
+# Runtime artefact locations. These directories are gitignored and are created
+# by the milestone that first writes to them.
+paths:
+  state_dir: state
+  runs_dir: runs
+  digests_dir: digests

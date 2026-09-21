@@ -1,0 +1,23 @@
+# Per-stage provider and model assignment (build brief section 4.1).
+#
+# Model identifiers below are PLACEHOLDERS. They are validated as non-empty
+# strings only; nothing in the codebase constructs a provider client from them
+# yet. Milestone 3 pins real identifiers against current provider
+# documentation, at which point these values must be reviewed.
+
+stages:
+  candidate_extraction:
+    provider: openai
+    model: placeholder-extraction-model
+
+  verification:
+    provider: anthropic
+    model: placeholder-verification-model
+
+  daily_writer:
+    provider: anthropic
+    model: placeholder-daily-writer-model
+
+  weekly_writer:
+    provider: anthropic
+    model: placeholder-weekly-writer-model
