@@ -1,0 +1,83 @@
+# Business event taxonomy.
+#
+# These describe the underlying business event, not the article format and not
+# its materiality. FLEET_ORDER is an event type; whether a particular order
+# matters to DP World GCC is a separate decision made during verification.
+# Lifecycle is likewise not encoded here - NEW and UPDATE are verification
+# decisions, not event types.
+#
+# Scope: Milestone 1 seeds Shipping & Maritime only, because Milestones 2-4 are
+# restricted to that domain. Ports, economic zones, logistics, regulation and
+# the rest gain their types when their domain enters Milestone 5.
+#
+# IDs are stable and machine-readable; stored history refers to them. Labels
+# are display text and may be changed freely.
+#
+# OTHER_SHIPPING_EVENT is a controlled fallback, and repeated use of it is a
+# warning signal: if the same kind of development keeps landing there, the
+# taxonomy needs a new explicit type.
+
+event_types:
+  - id: SERVICE_LAUNCH
+    label: Service Launch
+    domain: OCEAN_CARRIERS
+
+  - id: SERVICE_SUSPENSION
+    label: Service Suspension
+    domain: OCEAN_CARRIERS
+
+  - id: PORT_CALL_CHANGE
+    label: Port Call Change
+    domain: OCEAN_CARRIERS
+
+  - id: SERVICE_ROTATION_CHANGE
+    label: Service Rotation Change
+    domain: OCEAN_CARRIERS
+
+  - id: ALLIANCE_CHANGE
+    label: Alliance Change
+    domain: OCEAN_CARRIERS
+
+  - id: VESSEL_SHARING_AGREEMENT
+    label: Vessel Sharing Agreement
+    domain: OCEAN_CARRIERS
+
+  - id: SURCHARGE_CHANGE
+    label: Surcharge Change
+    domain: OCEAN_CARRIERS
+
+  - id: INSURANCE_CHANGE
+    label: Insurance Change
+    domain: FREIGHT_SHIPPING_MARKETS
+
+  - id: FLEET_ORDER
+    label: Fleet Order
+    domain: OCEAN_CARRIERS
+
+  - id: FLEET_DELIVERY
+    label: Fleet Delivery
+    domain: OCEAN_CARRIERS
+
+  - id: CAPACITY_DEPLOYMENT
+    label: Capacity Deployment
+    domain: OCEAN_CARRIERS
+
+  - id: BLANK_SAILING
+    label: Blank Sailing
+    domain: OCEAN_CARRIERS
+
+  - id: ROUTE_DISRUPTION
+    label: Route Disruption
+    domain: FREIGHT_SHIPPING_MARKETS
+
+  - id: PORT_CONGESTION
+    label: Port Congestion
+    domain: FREIGHT_SHIPPING_MARKETS
+
+  - id: OPERATING_RESTRICTION
+    label: Operating Restriction
+    domain: OCEAN_CARRIERS
+
+  - id: OTHER_SHIPPING_EVENT
+    label: Other Shipping Event
+    domain: OCEAN_CARRIERS

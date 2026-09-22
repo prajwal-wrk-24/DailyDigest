@@ -1,0 +1,162 @@
+"""Closed vocabularies that application logic branches on.
+
+These are Python enums rather than configuration because code depends on their
+members: a new lifecycle state or business line changes behaviour, not just
+data. The taxonomy that *is* expected to churn - business event types - lives in
+``config/event_types.yaml`` instead.
+
+All are :class:`~enum.StrEnum` so that persisted JSONL stays readable.
+"""
+
+from enum import StrEnum
+
+
+class VerificationDecision(StrEnum):
+    """Disposition of a single piece of incoming evidence (brief section 6).
+
+    Describes what the verifier concluded about a candidate, *not* the state of
+    any stored development - see :class:`StoryStatus` for that.
+    """
+
+    NEW = "NEW"
+    """No corresponding underlying event exists in the Story Ledger."""
+
+    UPDATE = "UPDATE"
+    """A known event has experienced a material new milestone or change."""
+
+    DUPLICATE = "DUPLICATE"
+    """New coverage exists but the underlying event has not materially changed."""
+
+    STALE = "STALE"
+    """Newly published, but describes an older event with no new development."""
+
+    MONITOR = "MONITOR"
+    """Potentially relevant but not yet developed or verified enough to publish."""
+
+    REJECT = "REJECT"
+    """Irrelevant, insufficiently supported, or below materiality."""
+
+
+class StoryStatus(StrEnum):
+    """Lifecycle state of a canonical persisted development.
+
+    Deliberately a different vocabulary from :class:`VerificationDecision`. A
+    story is never "rejected" or "duplicate" - those describe evidence. Status
+    is set explicitly by application logic and is never inferred from a
+    candidate decision alone.
+    """
+
+    ACTIVE = "ACTIVE"
+    """Tracked and publication-eligible."""
+
+    MONITORING = "MONITORING"
+    """Tracked but not yet developed or verified enough to publish."""
+
+    CLOSED = "CLOSED"
+    """Concluded or no longer developing. May reopen on new evidence."""
+
+
+class IntelligenceDomain(StrEnum):
+    """The ten high-level monitoring domains (brief section 5)."""
+
+    GOVERNMENT_REGULATION = "GOVERNMENT_REGULATION"
+    PORTS_TERMINALS = "PORTS_TERMINALS"
+    ECONOMIC_ZONES_INDUSTRIAL_CITIES = "ECONOMIC_ZONES_INDUSTRIAL_CITIES"
+    LOGISTICS = "LOGISTICS"
+    MARINE_SERVICES = "MARINE_SERVICES"
+    OCEAN_CARRIERS = "OCEAN_CARRIERS"
+    TRADE_CORRIDORS = "TRADE_CORRIDORS"
+    MACROECONOMICS_TRADE = "MACROECONOMICS_TRADE"
+    FREIGHT_SHIPPING_MARKETS = "FREIGHT_SHIPPING_MARKETS"
+    GEOPOLITICS_SECURITY = "GEOPOLITICS_SECURITY"
+
+
+class BusinessLine(StrEnum):
+    """DP World business relevance (brief section 5)."""
+
+    PORTS = "PORTS"
+    PARKS_AND_ZONES = "PARKS_AND_ZONES"
+    LOGISTICS = "LOGISTICS"
+    MARINE_SERVICES = "MARINE_SERVICES"
+    CROSS_BUSINESS = "CROSS_BUSINESS"
+
+
+class CollectionMethod(StrEnum):
+    """How a candidate was retrieved (brief section 4.2)."""
+
+    DIRECT_SOURCE = "DIRECT_SOURCE"
+    """Known government source, newsroom, carrier advisory, RSS feed."""
+
+    SEARCH = "SEARCH"
+    """External search API, for broader coverage."""
+
+    DEEP_RESEARCH = "DEEP_RESEARCH"
+    """Selective deeper research for conflicting or poorly sourced events."""
+
+
+class SourceTier(StrEnum):
+    """How authoritative a source is, ordered most to least."""
+
+    TIER_1 = "TIER_1"
+    """Primary: government, regulator, or the company the story is about."""
+
+    TIER_2 = "TIER_2"
+    """Established media and specialist trade press."""
+
+    TIER_3 = "TIER_3"
+    """Aggregators and secondary reporting."""
+
+
+class SourceType(StrEnum):
+    """What kind of publisher a source is."""
+
+    GOVERNMENT = "GOVERNMENT"
+    COMPANY_NEWSROOM = "COMPANY_NEWSROOM"
+    CARRIER_ADVISORY = "CARRIER_ADVISORY"
+    NEWS_MEDIA = "NEWS_MEDIA"
+    TRADE_PRESS = "TRADE_PRESS"
+    INDUSTRY_BODY = "INDUSTRY_BODY"
+    MARKET_DATA = "MARKET_DATA"
+    OTHER = "OTHER"
+
+
+class SourceCheckStatus(StrEnum):
+    """Outcome of checking one source during a run (brief section 8).
+
+    A failed check must never silently count as successful coverage, which is
+    why failure has its own explicit values rather than being absence of a
+    record.
+    """
+
+    CHECKED = "CHECKED"
+    NO_NEW_CONTENT = "NO_NEW_CONTENT"
+    SOURCE_FAILED = "SOURCE_FAILED"
+    SOURCE_UNAVAILABLE = "SOURCE_UNAVAILABLE"
+
+
+class RunStatus(StrEnum):
+    """Lifecycle of a single research run."""
+
+    RUNNING = "RUNNING"
+    COMPLETED = "COMPLETED"
+    FAILED = "FAILED"
+
+
+class DigestType(StrEnum):
+    """Which intelligence product a digest is."""
+
+    DAILY = "DAILY"
+    WEEKLY = "WEEKLY"
+
+
+class RelevanceLevel(StrEnum):
+    """How directly a development bears on DP World GCC."""
+
+    DIRECT = "DIRECT"
+    """Affects DP World GCC operations, customers or competitive position."""
+
+    INDIRECT = "INDIRECT"
+    """Affects the markets or corridors DP World GCC operates in."""
+
+    CONTEXTUAL = "CONTEXTUAL"
+    """Useful background with no identified operational consequence."""

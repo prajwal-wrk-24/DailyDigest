@@ -8,8 +8,9 @@ logging:
   # text = readable locally, json = parseable in automated runs
   format: text
 
-# Runtime artefact locations. These directories are gitignored and are created
-# by the milestone that first writes to them.
+# Core paths. state_dir holds canonical, version-controlled state - the Story
+# Ledger (ADR-0005). runs_dir and digests_dir hold runtime artefacts and are
+# gitignored. Directories are created by the code that first writes to them.
 paths:
   state_dir: state
   runs_dir: runs

@@ -25,9 +25,14 @@ coverage.xml
 htmlcov/
 
 # Runtime artefacts (see config/app.yaml paths)
-state/
 runs/
 digests/
+
+# state/ holds canonical application state. The Story Ledger is the system's
+# memory and is version-controlled (ADR-0005); everything else under state/ is
+# transient and stays ignored.
+state/*
+!state/story_ledger.jsonl
 
 # Editors / OS
 .idea/

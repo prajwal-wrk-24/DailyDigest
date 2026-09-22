@@ -11,12 +11,13 @@ Decision history: `docs/decisions/`.
 
 ## Current state
 
-**Milestone 0 (Repository Bootstrap) is complete. Milestone 1 (Data Contracts and Story
-Ledger) is next and is not started.**
+**Milestone 1 (Data Contracts and Story Ledger) is complete. Milestone 2 (Search and
+Collection) is next and is not started.**
 
-What exists: packaging, configuration foundation, logging foundation, test suite, CI.
-What does not exist, by design: search, model providers, prompts, the Story Ledger,
-domain models, digest generation. The project makes **no external API calls**.
+What exists: packaging, configuration, logging, the `daily_digest.models` data
+contracts, and the JSONL Story Ledger. What does not exist, by design: search, model
+providers, prompts, extraction, verification logic, digest generation. The project makes
+**no external API calls**.
 
 ## Working rules
 
@@ -78,6 +79,24 @@ text. Validate model output before persisting it or passing it on (brief section
 
 **Provider neutrality.** Do not hard-code providers in application logic. Stage-to-model
 assignment lives in `config/models.yaml` (brief section 4.1).
+
+**Two state vocabularies, never interchangeable.** `VerificationDecision`
+(NEW/UPDATE/DUPLICATE/STALE/MONITOR/REJECT) describes incoming evidence. `StoryStatus`
+(ACTIVE/MONITORING/CLOSED) describes a persisted development. Story status is set
+explicitly; never infer it from a candidate decision. See `docs/architecture.md` section
+6.2.
+
+**Canonical ids are minted by application code**, never supplied by a model. Use the
+`new_*_id()` helpers in `daily_digest.models.identifiers`.
+
+**Event types are configuration, not an enum.** Models validate the shape; membership is
+checked against `config/event_types.yaml` at the boundary holding the registry.
+
+**The Story Ledger.** `state/story_ledger.jsonl` is canonical version-controlled state
+(ADR-0005). Never hand-edit it, and never add a public API that writes the file
+directly - all mutation goes through `StoryLedger` operations, which preserve history
+and write atomically. **Tests must use `tmp_path`**; a session fixture fails the run if
+the canonical ledger is modified. Nothing secret may ever be written into a story.
 
 **For Anthropic API behaviour, consult current documentation** rather than remembered
 syntax. The model identifiers in `config/models.yaml` are placeholders until Milestone 3.
