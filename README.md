@@ -16,12 +16,13 @@ Architecture and the phased plan are in [`docs/architecture.md`](docs/architectu
 
 | | |
 |---|---|
-| **Current milestone** | **1 - Data Contracts and Story Ledger (complete)** |
-| **Next milestone** | 2 - Search and Collection |
+| **Current milestone** | **2 - Search and Collection (complete)** |
+| **Next milestone** | 3 - Candidate Extraction |
 
-The typed data contracts and the Story Ledger exist. There is **no** search,
-model-provider or digest functionality yet, and the project makes **no external API
-calls**.
+The data contracts, the Story Ledger, and Shipping & Maritime retrieval exist. There is
+**no** model-provider, extraction, verification or digest functionality yet. The test
+suite makes **no external API calls**; collection reaches the network only when run
+deliberately.
 
 ## Quickstart
 
@@ -99,16 +100,44 @@ ledger.search(
 
 Tests must never write to the canonical ledger; use `tmp_path`.
 
+## Collection
+
+Retrieval of Shipping & Maritime source material, with no model involved. Nineteen
+deterministic queries built from `carriers.yaml`, `corridors.yaml` and `sources.yaml`,
+covering carriers, service and port-call changes, alliances, surcharges, insurance and
+war risk, fleet and capacity, Jebel Ali / Gulf, trade corridors, and a `site:` sweep of
+every mandatory source.
+
+**Collection output is transient.** Search results are never written to the Story
+Ledger, and no `StoryEvent` is created - the ledger holds only developments later judged
+worth tracking (see
+[ADR-0008](docs/decisions/0008-collection-output-is-transient.md)). Each run writes
+normalised results, queries, coverage and telemetry to the gitignored `runs/<run_id>/`.
+
+To run a small live collection:
+
+```bash
+export BRAVE_SEARCH_API_KEY=...          # never stored in the repository
+python -m daily_digest.collection.poc    # three queries, to limit API spend
+```
+
+The automated suite makes **no external API calls**: an autouse fixture blocks real HTTP
+transports, and the single live test is marked `integration` and deselected by default.
+Run it deliberately with `BRAVE_SEARCH_API_KEY=... pytest -m integration`.
+
 ## Layout
 
 ```text
-config/                 app.yaml, models.yaml, event_types.yaml
+config/                 app, models, event_types, sources, carriers, corridors
 state/                  story_ledger.jsonl - canonical, version-controlled
+runs/                   Transient run artefacts (gitignored)
 docs/                   Build brief, architecture, decision records
 src/daily_digest/       Application package
   config/               Typed YAML schemas, loader, environment settings
   models/               Pydantic data contracts, enums, identifiers
   ledger/               Story Ledger persistence and queries
+  providers/            Search provider interface and Brave adapter
+  collection/           Query construction, collection runs, run artefacts
   logging_setup.py      Logging foundation (text and JSON formats)
 tests/                  Test suite
 .github/workflows/      CI (lint, format, types, tests)

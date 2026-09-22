@@ -10,7 +10,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from daily_digest.models.common import EventTypeId
-from daily_digest.models.enums import IntelligenceDomain
+from daily_digest.models.enums import IntelligenceDomain, SourceTier, SourceType
 
 LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
 LogFormat = Literal["text", "json"]
@@ -52,12 +52,28 @@ class PathsConfig(_StrictModel):
     digests_dir: Path = Path("digests")
 
 
+class CollectionConfig(_StrictModel):
+    """Caps on retrieval volume and effort.
+
+    Brief section 15 requires configuration to set maximums for search
+    requests and retries. These are those maximums: every query costs money,
+    so the ceiling is configuration rather than a constant in code.
+    """
+
+    max_queries_per_run: int = Field(default=25, ge=1, le=200)
+    max_results_per_query: int = Field(default=10, ge=1, le=50)
+    freshness_days: int | None = Field(default=7, ge=1, le=365)
+    request_timeout_seconds: float = Field(default=15.0, gt=0.0, le=120.0)
+    max_retry_attempts: int = Field(default=3, ge=1, le=10)
+
+
 class AppConfig(_StrictModel):
     """Root schema for ``config/app.yaml``."""
 
     environment: Environment
     logging: LoggingConfig = Field(default_factory=LoggingConfig)
     paths: PathsConfig = Field(default_factory=PathsConfig)
+    collection: CollectionConfig = Field(default_factory=CollectionConfig)
 
 
 class StageModelConfig(_StrictModel):
@@ -137,3 +153,95 @@ class EventTypesConfig(_StrictModel):
     def get(self, event_type: str) -> EventTypeDefinition | None:
         """The definition for ``event_type``, or ``None`` if unconfigured."""
         return next((d for d in self.event_types if d.id == event_type), None)
+
+
+class MandatorySource(_StrictModel):
+    """A source that must be checked on every run (brief section 8)."""
+
+    name: str = Field(min_length=1)
+    domain: str = Field(min_length=1, pattern=r"^[a-z0-9.-]+\.[a-z]{2,}$")
+    tier: SourceTier
+    source_type: SourceType
+
+
+class SourcesConfig(_StrictModel):
+    """Root schema for ``config/sources.yaml``."""
+
+    mandatory: tuple[MandatorySource, ...]
+
+    @field_validator("mandatory")
+    @classmethod
+    def _non_empty_and_unique(
+        cls, value: tuple[MandatorySource, ...]
+    ) -> tuple[MandatorySource, ...]:
+        if not value:
+            raise ValueError("at least one mandatory source must be configured")
+        seen: set[str] = set()
+        duplicates: set[str] = set()
+        for source in value:
+            if source.domain in seen:
+                duplicates.add(source.domain)
+            seen.add(source.domain)
+        if duplicates:
+            raise ValueError(f"duplicate mandatory source domains: {', '.join(sorted(duplicates))}")
+        return value
+
+    def domains(self) -> tuple[str, ...]:
+        """Every configured mandatory domain, in file order."""
+        return tuple(source.domain for source in self.mandatory)
+
+
+class Carrier(_StrictModel):
+    """An ocean carrier monitored for GCC-relevant activity."""
+
+    name: str = Field(min_length=1)
+    aliases: tuple[str, ...] = ()
+
+
+class CarriersConfig(_StrictModel):
+    """Root schema for ``config/carriers.yaml``."""
+
+    carriers: tuple[Carrier, ...]
+
+    @field_validator("carriers")
+    @classmethod
+    def _non_empty_and_unique(cls, value: tuple[Carrier, ...]) -> tuple[Carrier, ...]:
+        if not value:
+            raise ValueError("at least one carrier must be configured")
+        seen: set[str] = set()
+        duplicates: set[str] = set()
+        for carrier in value:
+            if carrier.name in seen:
+                duplicates.add(carrier.name)
+            seen.add(carrier.name)
+        if duplicates:
+            raise ValueError(f"duplicate carrier names: {', '.join(sorted(duplicates))}")
+        return value
+
+
+class Corridor(_StrictModel):
+    """A trade corridor and the vocabulary used to search for it."""
+
+    name: str = Field(min_length=1)
+    terms: tuple[str, ...] = Field(min_length=1)
+
+
+class CorridorsConfig(_StrictModel):
+    """Root schema for ``config/corridors.yaml``."""
+
+    corridors: tuple[Corridor, ...]
+
+    @field_validator("corridors")
+    @classmethod
+    def _non_empty_and_unique(cls, value: tuple[Corridor, ...]) -> tuple[Corridor, ...]:
+        if not value:
+            raise ValueError("at least one corridor must be configured")
+        seen: set[str] = set()
+        duplicates: set[str] = set()
+        for corridor in value:
+            if corridor.name in seen:
+                duplicates.add(corridor.name)
+            seen.add(corridor.name)
+        if duplicates:
+            raise ValueError(f"duplicate corridor names: {', '.join(sorted(duplicates))}")
+        return value

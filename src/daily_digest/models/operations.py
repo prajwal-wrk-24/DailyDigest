@@ -39,7 +39,13 @@ class SourceCoverage(DomainModel):
     status: SourceCheckStatus
     checked_at: UtcDatetime
     items_found: int = Field(default=0, ge=0)
-    error: str | None = None
+
+    failure_reason: str | None = None
+    """Diagnostic detail for a non-successful check.
+
+    Carries the specifics - "Brave API returned 429 after 2 retries" - so the
+    status vocabulary stays small instead of growing a member per failure mode.
+    """
 
 
 class MarketObservation(DomainModel):
@@ -79,7 +85,14 @@ class ProviderUsage(DomainModel):
 
     run_id: ResearchRunId
     provider: str = Field(min_length=1)
-    model: str = Field(min_length=1)
+
+    model: str | None = None
+    """The model used, where one applies.
+
+    ``None`` for a search provider, which has no model. Recording a
+    placeholder here would pollute later cost reporting.
+    """
+
     stage: str = Field(min_length=1)
     input_tokens: int = Field(default=0, ge=0)
     output_tokens: int = Field(default=0, ge=0)

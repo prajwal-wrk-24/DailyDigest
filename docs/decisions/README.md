@@ -22,3 +22,5 @@ design lives in [`../architecture.md`](../architecture.md).
 | [0004](0004-defer-structure-to-first-use.md) | Defer structure to first use | Accepted |
 | [0005](0005-canonical-story-ledger-persistence.md) | Canonical Story Ledger persistence | Accepted |
 | [0006](0006-identifier-strategy.md) | Sortable canonical identifiers | Accepted |
+| [0007](0007-http-client-and-provider-abstraction.md) | HTTP client and the search provider abstraction | Accepted |
+| [0008](0008-collection-output-is-transient.md) | Collection output is transient | Accepted |

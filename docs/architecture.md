@@ -4,7 +4,7 @@ Companion to the specification in [`BUILD_BRIEF.md`](BUILD_BRIEF.md). This docum
 records what exists today, what the end state looks like, and the conventions that get
 us from one to the other.
 
-**Current milestone: 1 - Data Contracts and Story Ledger (complete). Next: Milestone 2.**
+**Current milestone: 2 - Search and Collection (complete). Next: Milestone 3.**
 
 ---
 
@@ -54,9 +54,12 @@ Source/Search -> Candidate Event -> Verification -> Story Ledger -> Digest
 
 ```text
 config/
-├── app.yaml                    Application behaviour
+├── app.yaml                    Application behaviour, incl. collection caps
+├── carriers.yaml               Ocean carriers monitored for GCC relevance
+├── corridors.yaml              Trade corridors and their search vocabulary
 ├── event_types.yaml            Business event taxonomy (shipping only, for now)
-└── models.yaml                 Per-stage provider/model assignment (placeholders)
+├── models.yaml                 Per-stage provider/model assignment (placeholders)
+└── sources.yaml                Mandatory sources checked every run
 
 state/
 └── story_ledger.jsonl          Canonical, version-controlled memory (ADR-0005)
@@ -78,16 +81,27 @@ src/daily_digest/
 │   ├── story.py                StoryEvent, StoryMilestone, DigestAppearance
 │   └── operations.py           ResearchRun, SourceCoverage, MarketObservation,
 │                               DigestRecord, ProviderUsage
-└── ledger/
-    ├── errors.py               LedgerError and subclasses
-    └── store.py                StoryLedger - JSONL persistence and queries
+├── ledger/
+│   ├── errors.py               LedgerError and subclasses
+│   └── store.py                StoryLedger - JSONL persistence and queries
+├── providers/
+│   ├── base.py                 SearchProvider interface, request/response
+│   ├── brave.py                Brave Search adapter
+│   └── errors.py               Provider errors; the hierarchy is the retry policy
+└── collection/
+    ├── queries.py              Deterministic query construction
+    ├── runner.py               ShippingCollector - execute, normalise, record
+    ├── artifacts.py            Transient run output under runs/
+    └── poc.py                  Manual proof-of-concept command
 
+runs/                           Transient run artefacts (gitignored)
 tests/                          Test suite for the above
 .github/workflows/ci.yml        Lint, format, types, tests
 ```
 
-No collection, extraction, verification, reporting, provider, market-data or
-orchestration code exists yet. Nothing makes an external API call.
+No extraction, verification, reporting, market-data or orchestration code exists yet,
+and no model provider. Collection reaches the network only when run deliberately; the
+test suite never does.
 
 ---
 
@@ -109,8 +123,8 @@ From brief section 10. Each package arrives with its first real implementation.
 |---|---|---|
 | `models/` | Pydantic domain contracts (`CandidateEvent`, `VerifiedEvent`, `StoryEvent`, …) | **Milestone 1 - exists** |
 | `ledger/` | Story/Event Ledger persistence and queries (JSONL) | **Milestone 1 - exists** |
-| `collection/` | Direct source monitoring, search adapters, coverage logging | Milestone 2 |
-| `providers/` | Search and model provider interfaces and adapters | Milestone 2-3 |
+| `collection/` | Direct source monitoring, search adapters, coverage logging | **Milestone 2 - exists** |
+| `providers/` | Search and model provider interfaces and adapters | **Milestone 2 - search; models at M3** |
 | `extraction/` | Candidate event extraction from retrieved sources | Milestone 3 |
 | `verification/` | Verification, deduplication, lifecycle decisions | Milestone 4 |
 | `reporting/` | Daily and weekly digest generation | Milestone 6-7 |
@@ -129,9 +143,9 @@ From brief section 9. `app.yaml` and `models.yaml` exist today.
 | `app.yaml` | Environment, logging, core paths | **Milestone 0** |
 | `models.yaml` | Per-stage provider and model assignment | **Milestone 0** |
 | `event_types.yaml` | Business event taxonomy | **Milestone 1** |
-| `sources.yaml` | Mandatory and monitored sources, tiers | Milestone 2 |
-| `carriers.yaml` | Ocean carriers relevant to GCC trade | Milestone 2 |
-| `corridors.yaml` | Trade corridors | Milestone 2-3 |
+| `sources.yaml` | Mandatory sources checked every run | **Milestone 2** |
+| `carriers.yaml` | Ocean carriers relevant to GCC trade | **Milestone 2** |
+| `corridors.yaml` | Trade corridors | **Milestone 2** |
 | `geographies.yaml` | Countries, markets, priority weighting | Milestone 3-5 |
 | `materiality.yaml` | Thresholds for publication-worthiness | Milestone 4 |
 | `competitors.yaml` | Regional competitors by business line | Milestone 5 |
@@ -207,6 +221,32 @@ without redesigning them.
 Each stage preserves the one before it, so brief section 4.5's audit trail
 (`Source → Candidate → Verification → Ledger → Digest`) is reconstructible from stored
 data alone.
+
+### 6.1a What the Story Ledger is not
+
+**The ledger is not a store of everything retrieved, or even of everything relevant.**
+It holds only developments explicitly determined to be worth tracking over time. That
+restraint is what keeps it useful: a ledger that absorbed every search result would stop
+being memory and become a scrape, and "what are we currently tracking?" would no longer
+have an answer.
+
+Consequences that hold from Milestone 2 onward:
+
+- **Search results are transient collection data.** They are never written to the
+  ledger, and collection creates no `StoryEvent`.
+- `daily_digest.collection` does not import `daily_digest.ledger`. A test walks the
+  package's import graph and fails if that changes, so the boundary is enforced rather
+  than remembered.
+- **Whether a candidate is persisted is verification's decision**, made later with the
+  ledger in view - not something collection or extraction can cause by accident.
+- **"Reportable" and "worth tracking" are different questions.** A development can
+  merit a line in today's digest without deserving a tracked story, and a slow-moving
+  development can be worth tracking for months while rarely being reportable.
+  Verification will need to answer both, separately.
+- No tracking score or persistence framework exists yet, deliberately. That machinery
+  should be designed against real verification requirements rather than guessed at.
+
+See ADR-0008.
 
 ### 6.2 Two state vocabularies, deliberately separate
 
@@ -306,7 +346,92 @@ Persistence, determinism and atomic writes: see ADR-0005.
 
 ---
 
-## 7. Quality gates
+## 7. Collection
+
+Retrieval, with no model involved. Proving this works on its own is what Milestone 2 is
+for: when a development is missed later, the first question is whether it was ever
+retrieved, and that has to be answerable without reasoning about an LLM.
+
+### 7.1 Provider abstraction
+
+`SearchProvider` (`providers/base.py`) is an ABC with one method, `search()`, taking a
+`SearchRequest` (query text, result count, freshness) and returning a `SearchResponse`
+of normalised `SearchResult` records. Credentials, timeout and retry budget are
+constructor arguments, because they do not vary per query.
+
+Provider-specific failures are translated into one hierarchy, and **the hierarchy is the
+retry policy**: `ProviderRateLimitError` and `ProviderTransientError` are retryable,
+`ProviderAuthError`, `ProviderResponseError` and `ProviderNotConfiguredError` are not.
+Callers never branch on an HTTP status. Retries are bounded by
+`collection.max_retry_attempts`, use exponential backoff with jitter, and honour
+`Retry-After`. See ADR-0007.
+
+`BraveSearchProvider` is the only implementation. Its key comes from
+`BRAVE_SEARCH_API_KEY` via `Settings` and is required at construction - never read from
+YAML.
+
+### 7.2 Query construction
+
+Deterministic and inspectable: a pure function from configuration to an ordered tuple of
+`SearchQuery`, with no model and no network. The same configuration always produces the
+same queries in the same order, so two runs differ only in what the web returned. Every
+query issued is written to the run directory, so "what did we actually ask?" is always
+answerable.
+
+The shipped configuration produces **19 queries**:
+
+| Kind | Count | Source |
+|---|---|---|
+| `CARRIER` | 5 | one per carrier in `carriers.yaml`, Gulf-scoped |
+| `THEMATIC` | 7 | service/port-call change, alliances, surcharges, insurance and war risk, fleet/capacity, and two Jebel Ali / Gulf |
+| `CORRIDOR` | 3 | one per corridor in `corridors.yaml` |
+| `MANDATORY_SOURCE` | 4 | `site:<domain>` sweep per source in `sources.yaml` |
+
+Carriers are deliberately **not** crossed with themes. That product would be 35 queries
+for this configuration and would grow multiplicatively with every addition.
+`collection.max_queries_per_run` caps the total regardless.
+
+### 7.3 Mandatory source coverage
+
+Brief section 8 requires that a failed check never silently count as successful
+coverage. That only holds if a missing row is impossible, so **every configured
+mandatory source gets a `SourceCoverage` row on every run** - including sources no
+query covered, which are reported as failed with a reason rather than omitted.
+
+| Status | When |
+|---|---|
+| `CHECKED` | Search succeeded, at least one result |
+| `NO_NEW_CONTENT` | Search succeeded, zero results. A valid answer, not a failure |
+| `SOURCE_FAILED` | *Our* check failed: timeout, 5xx, rate limit exhausted, auth error, unparseable response |
+| `SOURCE_UNAVAILABLE` | The *source itself* is gone or unreachable. Rare while collection goes through a search provider, which cannot establish it; ambiguity resolves to `SOURCE_FAILED` |
+
+`failure_reason` carries the specifics, keeping the vocabulary at four values.
+
+### 7.4 Run artefacts and telemetry
+
+Each run writes `runs/<run_id>/` (gitignored): `run.json`, `queries.json`,
+`results.jsonl`, `coverage.json`, `errors.json`. Complete provider responses are **not**
+written unless `--debug-raw` is passed or a response failed to parse (ADR-0008).
+
+Telemetry is a `ProviderUsage` record per run - provider, query count, retry count and
+elapsed time, with `model` left `None` because a search provider has no model. Result
+count is derived from the results themselves.
+
+### 7.5 Running it
+
+The automated suite never calls a live API: an autouse fixture blocks real HTTP
+transports, and the one live test is marked `integration` and deselected by default.
+To run collection for real:
+
+```bash
+export BRAVE_SEARCH_API_KEY=...
+python -m daily_digest.collection.poc     # three queries, deliberately tiny
+BRAVE_SEARCH_API_KEY=... pytest -m integration
+```
+
+---
+
+## 8. Quality gates
 
 `ruff check` (lint), `ruff format --check` (formatting), `mypy` in strict mode (static
 types), and `pytest` with coverage. CI runs exactly these four on pull requests and on

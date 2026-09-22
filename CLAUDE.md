@@ -11,13 +11,15 @@ Decision history: `docs/decisions/`.
 
 ## Current state
 
-**Milestone 1 (Data Contracts and Story Ledger) is complete. Milestone 2 (Search and
-Collection) is next and is not started.**
+**Milestone 2 (Search and Collection) is complete. Milestone 3 (Candidate Extraction)
+is next and is not started.**
 
 What exists: packaging, configuration, logging, the `daily_digest.models` data
-contracts, and the JSONL Story Ledger. What does not exist, by design: search, model
-providers, prompts, extraction, verification logic, digest generation. The project makes
-**no external API calls**.
+contracts, the JSONL Story Ledger, the search provider abstraction with a Brave adapter,
+and Shipping & Maritime collection. What does not exist, by design: model providers,
+prompts, extraction, verification logic, digest generation.
+
+**The test suite makes no external API calls** and must stay that way.
 
 ## Working rules
 
@@ -91,6 +93,17 @@ explicitly; never infer it from a candidate decision. See `docs/architecture.md`
 
 **Event types are configuration, not an enum.** Models validate the shape; membership is
 checked against `config/event_types.yaml` at the boundary holding the registry.
+
+**Collection output is transient, and never reaches the ledger.** Search results are
+not stored; the ledger holds only developments verification judged worth tracking.
+`daily_digest.collection` must not import `daily_digest.ledger` - a test enforces this
+against the import graph. "Reportable" and "worth tracking" are separate questions, both
+for verification to answer. See `docs/architecture.md` section 6.1a and ADR-0008.
+
+**Never call a live API from a test.** Provider tests use `httpx.MockTransport`; an
+autouse fixture blocks real transports, and the one live test is marked `integration`
+and deselected by default. Credentials are read from the environment at the point of
+use, never from YAML.
 
 **The Story Ledger.** `state/story_ledger.jsonl` is canonical version-controlled state
 (ADR-0005). Never hand-edit it, and never add a public API that writes the file

@@ -1,0 +1,23 @@
+# Ocean carriers monitored for GCC-relevant activity.
+#
+# A representative set, not the world fleet: the majors whose Gulf services
+# materially affect Jebel Ali volumes. One query per carrier per run, so this
+# list is also the carrier query budget. Expand on evidence that a missing
+# carrier caused a missed development.
+#
+# Aliases exist for entity matching in later milestones; Milestone 2 uses the
+# name only.
+
+carriers:
+  - name: Maersk
+    aliases: [A.P. Moller-Maersk, Maersk Line]
+
+  - name: MSC
+    aliases: [Mediterranean Shipping Company]
+
+  - name: CMA CGM
+
+  - name: Hapag-Lloyd
+
+  - name: Ocean Network Express
+    aliases: [ONE]

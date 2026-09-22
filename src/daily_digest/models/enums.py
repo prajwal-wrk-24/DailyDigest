@@ -126,12 +126,36 @@ class SourceCheckStatus(StrEnum):
     A failed check must never silently count as successful coverage, which is
     why failure has its own explicit values rather than being absence of a
     record.
+
+    The two failure values divide on *whose* failure it was: we could not
+    complete the check, versus the source itself is not there.
     """
 
     CHECKED = "CHECKED"
+    """The check succeeded and returned at least one item."""
+
     NO_NEW_CONTENT = "NO_NEW_CONTENT"
+    """The check succeeded and matched nothing.
+
+    Zero results is a valid answer, not a failure.
+    """
+
     SOURCE_FAILED = "SOURCE_FAILED"
+    """*We* could not complete the check.
+
+    Timeout, HTTP 5xx, rate limit exhausted, authentication or provider error,
+    unparseable response. Also the honest answer whenever the distinction from
+    ``SOURCE_UNAVAILABLE`` is uncertain.
+    """
+
     SOURCE_UNAVAILABLE = "SOURCE_UNAVAILABLE"
+    """The *source itself* could not be reached or no longer exists.
+
+    DNS failure, retired domain, discontinued publication. Rare while
+    collection goes through a search provider rather than fetching sources
+    directly - searching *about* a source cannot establish that the source is
+    down. Becomes meaningful when direct source monitoring arrives.
+    """
 
 
 class RunStatus(StrEnum):
@@ -160,3 +184,19 @@ class RelevanceLevel(StrEnum):
 
     CONTEXTUAL = "CONTEXTUAL"
     """Useful background with no identified operational consequence."""
+
+
+class QueryKind(StrEnum):
+    """What a constructed search query is looking for."""
+
+    CARRIER = "CARRIER"
+    """Activity by one configured ocean carrier."""
+
+    THEMATIC = "THEMATIC"
+    """A shipping theme: surcharges, alliances, war risk, capacity."""
+
+    CORRIDOR = "CORRIDOR"
+    """Developments on one configured trade corridor."""
+
+    MANDATORY_SOURCE = "MANDATORY_SOURCE"
+    """A site-scoped sweep of a source that must be checked every run."""

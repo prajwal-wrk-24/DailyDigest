@@ -6,11 +6,21 @@ import yaml
 from pydantic import BaseModel, ValidationError
 
 from daily_digest.config.errors import ConfigError
-from daily_digest.config.schema import AppConfig, EventTypesConfig, ModelsConfig
+from daily_digest.config.schema import (
+    AppConfig,
+    CarriersConfig,
+    CorridorsConfig,
+    EventTypesConfig,
+    ModelsConfig,
+    SourcesConfig,
+)
 
 APP_CONFIG_FILENAME = "app.yaml"
 MODELS_CONFIG_FILENAME = "models.yaml"
 EVENT_TYPES_CONFIG_FILENAME = "event_types.yaml"
+SOURCES_CONFIG_FILENAME = "sources.yaml"
+CARRIERS_CONFIG_FILENAME = "carriers.yaml"
+CORRIDORS_CONFIG_FILENAME = "corridors.yaml"
 
 
 def load_yaml(path: Path) -> dict[str, object]:
@@ -69,3 +79,21 @@ def load_event_types_config(config_dir: Path | str) -> EventTypesConfig:
     """Load and validate ``<config_dir>/event_types.yaml``."""
     path = Path(config_dir) / EVENT_TYPES_CONFIG_FILENAME
     return _validate(EventTypesConfig, load_yaml(path), path)
+
+
+def load_sources_config(config_dir: Path | str) -> SourcesConfig:
+    """Load and validate ``<config_dir>/sources.yaml``."""
+    path = Path(config_dir) / SOURCES_CONFIG_FILENAME
+    return _validate(SourcesConfig, load_yaml(path), path)
+
+
+def load_carriers_config(config_dir: Path | str) -> CarriersConfig:
+    """Load and validate ``<config_dir>/carriers.yaml``."""
+    path = Path(config_dir) / CARRIERS_CONFIG_FILENAME
+    return _validate(CarriersConfig, load_yaml(path), path)
+
+
+def load_corridors_config(config_dir: Path | str) -> CorridorsConfig:
+    """Load and validate ``<config_dir>/corridors.yaml``."""
+    path = Path(config_dir) / CORRIDORS_CONFIG_FILENAME
+    return _validate(CorridorsConfig, load_yaml(path), path)

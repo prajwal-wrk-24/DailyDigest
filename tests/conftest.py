@@ -3,6 +3,7 @@
 from collections.abc import Iterator
 from pathlib import Path
 
+import httpx
 import pytest
 
 from daily_digest.ledger import STORY_LEDGER_FILENAME, StoryLedger
@@ -62,3 +63,28 @@ def clean_env(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     for name in _SETTINGS_ENV_VARS:
         monkeypatch.delenv(name, raising=False)
     yield
+
+
+@pytest.fixture(autouse=True)
+def _no_real_network(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Make a live HTTP call impossible in the normal test suite.
+
+    Provider tests drive ``httpx.MockTransport``, which never reaches this
+    code path. Anything that does reach it is a test accidentally calling a
+    real API - which would be slow, flaky, and would spend real quota. Failing
+    loudly here is how "CI makes no external API calls" stays true as the
+    suite grows, rather than being a promise nobody checks.
+
+    Tests marked ``integration`` opt out; they are deselected by default and
+    never run in CI.
+    """
+    if request.node.get_closest_marker("integration"):
+        return
+
+    def _blocked(*args: object, **kwargs: object) -> None:
+        raise RuntimeError(
+            "a test attempted a real network request; use httpx.MockTransport instead"
+        )
+
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", _blocked)
+    monkeypatch.setattr(httpx.AsyncHTTPTransport, "handle_async_request", _blocked)

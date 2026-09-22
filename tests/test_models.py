@@ -283,10 +283,11 @@ class TestOperationalModels:
             source_name="WAM",
             status=SourceCheckStatus.SOURCE_FAILED,
             checked_at=FIXED_NOW,
-            error="connection timed out",
+            failure_reason="connection timed out",
         )
 
         assert coverage.status is SourceCheckStatus.SOURCE_FAILED
+        assert coverage.failure_reason == "connection timed out"
         assert coverage.items_found == 0
 
     def test_negative_items_found_rejected(self) -> None:
@@ -323,6 +324,18 @@ class TestOperationalModels:
         )
 
         assert record.digest_type is DigestType.WEEKLY
+
+    def test_provider_usage_model_is_optional_for_search_providers(self) -> None:
+        # A search provider has no model; a placeholder would pollute cost
+        # reporting.
+        usage = ProviderUsage(
+            run_id=new_research_run_id(),
+            provider="brave",
+            stage="collection",
+            search_requests=3,
+        )
+
+        assert usage.model is None
 
     def test_provider_usage_carries_every_field_the_brief_requires(self) -> None:
         usage = ProviderUsage(

@@ -15,3 +15,12 @@ paths:
   state_dir: state
   runs_dir: runs
   digests_dir: digests
+
+# Collection limits. Brief section 15 requires configuration to cap search
+# volume; these are those caps. Keep them small - every query costs money.
+collection:
+  max_queries_per_run: 25
+  max_results_per_query: 10
+  freshness_days: 7
+  request_timeout_seconds: 15.0
+  max_retry_attempts: 3
