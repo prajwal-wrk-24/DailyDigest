@@ -65,8 +65,16 @@ class CandidateEvent(DomainModel):
     headline: str = Field(min_length=1)
     summary: str = Field(min_length=1)
 
-    publication_date: date
-    """When the coverage was published."""
+    publication_date: date | None = None
+    """When the coverage was published.
+
+    Absent where the source it came from does not expose one - Brave's own
+    dates are "frequently absent" (see ``Source.publication_date``). Requiring
+    this would force extraction to either invent a date or silently drop
+    every result the search provider didn't timestamp, purely to satisfy the
+    schema. Neither is acceptable (brief section 6; this milestone's own rule
+    against inventing facts).
+    """
 
     possible_event_date: date | None = None
     """When the underlying development is believed to have occurred.

@@ -48,6 +48,14 @@ class TestShippedTaxonomy:
 
         assert not ids & {"NEW", "UPDATE", "ANNOUNCEMENT", "NEWS"}
 
+    def test_has_exactly_one_fallback(self, config_dir: Path) -> None:
+        config = load_event_types_config(config_dir)
+
+        fallback = config.fallback()
+        assert fallback is not None
+        assert fallback.id == "OTHER_SHIPPING_EVENT"
+        assert sum(1 for d in config.event_types if d.is_fallback) == 1
+
 
 class TestRegistry:
     def test_is_known(self) -> None:
@@ -66,6 +74,36 @@ class TestRegistry:
 
     def test_ids(self) -> None:
         assert EventTypesConfig.model_validate(_VALID).ids() == frozenset({"SERVICE_LAUNCH"})
+
+    def test_is_fallback_defaults_to_false(self) -> None:
+        config = EventTypesConfig.model_validate(_VALID)
+        definition = config.get("SERVICE_LAUNCH")
+
+        assert definition is not None
+        assert definition.is_fallback is False
+        assert config.fallback() is None
+
+    def test_fallback_returns_the_marked_definition(self) -> None:
+        config = EventTypesConfig.model_validate(
+            {
+                "event_types": [
+                    {"id": "SERVICE_LAUNCH", "label": "Service Launch", "domain": "OCEAN_CARRIERS"},
+                    {
+                        "id": "OTHER_SHIPPING_EVENT",
+                        "label": "Other",
+                        "domain": "OCEAN_CARRIERS",
+                        "is_fallback": True,
+                    },
+                ]
+            }
+        )
+
+        fallback = config.fallback()
+        assert fallback is not None
+        assert fallback.id == "OTHER_SHIPPING_EVENT"
+
+    def test_fallback_is_none_when_taxonomy_has_none(self) -> None:
+        assert EventTypesConfig.model_validate(_VALID).fallback() is None
 
 
 class TestValidation:

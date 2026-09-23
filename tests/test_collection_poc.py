@@ -144,9 +144,11 @@ class TestMain:
 
         out = capsys.readouterr().out
         # Only one of four mandatory sources is queried by the tiny PoC set;
-        # the other three must still appear, explicitly unchecked.
+        # the other three must still appear, explicitly excluded from this
+        # deliberately scoped run rather than reported as failed.
         assert out.count("NO_NEW_CONTENT") == 1
-        assert out.count("SOURCE_FAILED") == 3
+        assert out.count("NOT_ATTEMPTED") == 3
+        assert out.count("SOURCE_FAILED") == 0
 
     def test_failing_queries_exit_non_zero(
         self, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path

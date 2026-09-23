@@ -23,4 +23,7 @@ design lives in [`../architecture.md`](../architecture.md).
 | [0005](0005-canonical-story-ledger-persistence.md) | Canonical Story Ledger persistence | Accepted |
 | [0006](0006-identifier-strategy.md) | Sortable canonical identifiers | Accepted |
 | [0007](0007-http-client-and-provider-abstraction.md) | HTTP client and the search provider abstraction | Accepted |
-| [0008](0008-collection-output-is-transient.md) | Collection output is transient | Accepted |
+| [0008](0008-collection-output-is-transient.md) | Collection output is transient | Accepted (extended by ADR-0009) |
+| [0009](0009-not-attempted-coverage-status.md) | `NOT_ATTEMPTED` for deliberately scoped runs | Accepted |
+| [0010](0010-openai-provider-hand-rolled-httpx.md) | OpenAI model provider over hand-rolled `httpx` | Accepted |
+| [0011](0011-extraction-boundary-and-schema-corrections.md) | Extraction boundary and two contract corrections | Accepted |

@@ -14,10 +14,17 @@ from daily_digest.providers.errors import (
     ProviderResponseError,
     ProviderTransientError,
 )
+from daily_digest.providers.model import ModelProvider, ModelRequest, ModelResponse
+from daily_digest.providers.openai import OPENAI_RESPONSES_ENDPOINT, OpenAIProvider
 
 __all__ = [
     "BRAVE_ENDPOINT",
+    "OPENAI_RESPONSES_ENDPOINT",
     "BraveSearchProvider",
+    "ModelProvider",
+    "ModelRequest",
+    "ModelResponse",
+    "OpenAIProvider",
     "ProviderAuthError",
     "ProviderError",
     "ProviderNotConfiguredError",

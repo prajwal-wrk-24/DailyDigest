@@ -295,7 +295,48 @@ class TestCoverageDefensiveBranch:
             plan=plan,
             outcomes={},
             checked_at=datetime.now(UTC),
+            scoped=False,
         )
 
         assert all(r.status is SourceCheckStatus.SOURCE_FAILED for r in rows)
         assert all("never executed" in (r.failure_reason or "") for r in rows)
+
+    def test_a_planned_but_unexecuted_query_is_failed_even_when_scoped(self) -> None:
+        # A query genuinely in scope that never produced an outcome is an
+        # internal gap, never a deliberate exclusion - `scoped` must not mask it.
+        plan = build_shipping_queries(carriers=CARRIERS, corridors=CORRIDORS, sources=SOURCES)
+
+        rows = ShippingCollector._coverage(
+            run_id=new_research_run_id(),
+            sources=SOURCES,
+            plan=plan,
+            outcomes={},
+            checked_at=datetime.now(UTC),
+            scoped=True,
+        )
+
+        assert all(r.status is SourceCheckStatus.SOURCE_FAILED for r in rows)
+
+
+class TestNotAttemptedForScopedRuns:
+    def test_source_outside_a_scoped_plan_is_not_attempted(self) -> None:
+        plan = build_shipping_queries(
+            carriers=CARRIERS, corridors=CORRIDORS, sources=SOURCES, max_queries=1
+        )
+
+        result = run(json_response(brave_payload(brave_result())), queries=plan, scoped=True)
+
+        assert len(result.coverage) == len(SOURCES.mandatory)
+        assert all(c.status is SourceCheckStatus.NOT_ATTEMPTED for c in result.coverage)
+        assert all("scoped" in (c.failure_reason or "") for c in result.coverage)
+
+    def test_unscoped_full_run_never_reports_not_attempted(self) -> None:
+        # Budget trimming on a full run must stay visible as a failure, never
+        # be mistaken for a deliberate exclusion.
+        plan = build_shipping_queries(
+            carriers=CARRIERS, corridors=CORRIDORS, sources=SOURCES, max_queries=1
+        )
+
+        result = run(json_response(brave_payload(brave_result())), queries=plan)
+
+        assert not any(c.status is SourceCheckStatus.NOT_ATTEMPTED for c in result.coverage)

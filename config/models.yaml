@@ -1,14 +1,20 @@
 # Per-stage provider and model assignment (build brief section 4.1).
 #
-# Model identifiers below are PLACEHOLDERS. They are validated as non-empty
-# strings only; nothing in the codebase constructs a provider client from them
-# yet. Milestone 3 pins real identifiers against current provider
-# documentation, at which point these values must be reviewed.
+# candidate_extraction is pinned to a real model, used by
+# daily_digest.providers.openai.OpenAIProvider. The rest remain PLACEHOLDERS,
+# validated as non-empty strings only - nothing constructs a client from an
+# unpinned value.
+#
+# Pricing fields are absent for candidate_extraction: this model's per-token
+# rates are not published anywhere this project can verify, so estimated cost
+# reports zero rather than a guessed number. Fill in
+# input_price_per_million_tokens / output_price_per_million_tokens once real
+# pricing exists - no code change needed.
 
 stages:
   candidate_extraction:
     provider: openai
-    model: placeholder-extraction-model
+    model: gpt-6-luna
 
   verification:
     provider: anthropic

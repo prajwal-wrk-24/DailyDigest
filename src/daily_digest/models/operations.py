@@ -96,7 +96,20 @@ class ProviderUsage(DomainModel):
     stage: str = Field(min_length=1)
     input_tokens: int = Field(default=0, ge=0)
     output_tokens: int = Field(default=0, ge=0)
+
+    cached_tokens: int = Field(default=0, ge=0)
+    """Input tokens served from the provider's cache, where it reports them."""
+
     search_requests: int = Field(default=0, ge=0)
+
+    model_calls: int = Field(default=0, ge=0)
+    """How many model completions were requested.
+
+    Kept separate from ``search_requests`` rather than overloading it: that
+    field is named for, and populated by, the collection stage. A stage that
+    calls a model counts calls here instead.
+    """
+
     retry_count: int = Field(default=0, ge=0)
     estimated_cost_usd: float = Field(default=0.0, ge=0.0)
     duration_seconds: float = Field(default=0.0, ge=0.0)

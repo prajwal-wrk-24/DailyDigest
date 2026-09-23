@@ -81,3 +81,4 @@ event_types:
   - id: OTHER_SHIPPING_EVENT
     label: Other Shipping Event
     domain: OCEAN_CARRIERS
+    is_fallback: true

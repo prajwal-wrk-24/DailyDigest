@@ -58,12 +58,15 @@ class TestEnumVocabularies:
     def test_five_business_lines(self) -> None:
         assert len(BusinessLine) == 5
 
-    def test_source_check_statuses_match_the_brief_verbatim(self) -> None:
+    def test_source_check_statuses_match_the_brief_plus_the_scoped_run_addition(self) -> None:
+        # The four from brief section 8, plus NOT_ATTEMPTED for deliberately
+        # scoped runs (ADR-0009).
         assert {m.value for m in SourceCheckStatus} == {
             "CHECKED",
             "NO_NEW_CONTENT",
             "SOURCE_FAILED",
             "SOURCE_UNAVAILABLE",
+            "NOT_ATTEMPTED",
         }
 
     def test_invalid_enum_member_rejected(self) -> None:
@@ -139,9 +142,11 @@ class TestCandidateEvent:
     def test_event_date_may_be_unknown(self) -> None:
         assert make_candidate(possible_event_date=None).possible_event_date is None
 
-    def test_publication_date_is_required(self) -> None:
-        with pytest.raises(ValidationError, match="publication_date"):
-            make_candidate(publication_date=None)
+    def test_publication_date_may_be_unknown(self) -> None:
+        # A search provider frequently does not expose one; extraction must
+        # not be forced to invent a date or drop the result to satisfy the
+        # schema.
+        assert make_candidate(publication_date=None).publication_date is None
 
     def test_at_least_one_source_required(self) -> None:
         with pytest.raises(ValidationError, match="sources"):
@@ -362,6 +367,39 @@ class TestOperationalModels:
                 model="m",
                 stage="verification",
                 estimated_cost_usd=-1.0,
+            )
+
+    def test_cached_tokens_and_model_calls_default_to_zero(self) -> None:
+        usage = ProviderUsage(run_id=new_research_run_id(), provider="openai", stage="x")
+
+        assert usage.cached_tokens == 0
+        assert usage.model_calls == 0
+
+    def test_cached_tokens_and_model_calls_are_independent_of_search_requests(self) -> None:
+        # search_requests is collection's counter; a model-calling stage uses
+        # model_calls instead, so the two must not be conflated.
+        usage = ProviderUsage(
+            run_id=new_research_run_id(),
+            provider="openai",
+            stage="candidate_extraction",
+            model_calls=5,
+            cached_tokens=120,
+        )
+
+        assert usage.model_calls == 5
+        assert usage.cached_tokens == 120
+        assert usage.search_requests == 0
+
+    def test_negative_cached_tokens_rejected(self) -> None:
+        with pytest.raises(ValidationError):
+            ProviderUsage(
+                run_id=new_research_run_id(), provider="openai", stage="x", cached_tokens=-1
+            )
+
+    def test_negative_model_calls_rejected(self) -> None:
+        with pytest.raises(ValidationError):
+            ProviderUsage(
+                run_id=new_research_run_id(), provider="openai", stage="x", model_calls=-1
             )
 
 

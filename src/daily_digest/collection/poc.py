@@ -132,7 +132,7 @@ def main(argv: list[str] | None = None) -> int:
         # reported as errors and coverage, so a partial run still produces
         # output rather than a traceback.
         result = ShippingCollector(provider, collection=collection).collect(
-            carriers=carriers, corridors=corridors, sources=sources, queries=queries
+            carriers=carriers, corridors=corridors, sources=sources, queries=queries, scoped=True
         )
 
     _report(result)

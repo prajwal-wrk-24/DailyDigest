@@ -16,13 +16,13 @@ Architecture and the phased plan are in [`docs/architecture.md`](docs/architectu
 
 | | |
 |---|---|
-| **Current milestone** | **2 - Search and Collection (complete)** |
-| **Next milestone** | 3 - Candidate Extraction |
+| **Current milestone** | **3 - Shipping & Maritime Candidate Extraction (complete)** |
+| **Next milestone** | 4 - Verification and Deduplication |
 
-The data contracts, the Story Ledger, and Shipping & Maritime retrieval exist. There is
-**no** model-provider, extraction, verification or digest functionality yet. The test
-suite makes **no external API calls**; collection reaches the network only when run
-deliberately.
+The data contracts, the Story Ledger, Shipping & Maritime retrieval, and candidate
+extraction (OpenAI Responses API) all exist. There is **no** verification, deduplication
+or digest functionality yet. The test suite makes **no external API calls**; collection
+and extraction reach the network only when run deliberately.
 
 ## Quickstart
 
@@ -125,19 +125,48 @@ The automated suite makes **no external API calls**: an autouse fixture blocks r
 transports, and the single live test is marked `integration` and deselected by default.
 Run it deliberately with `BRAVE_SEARCH_API_KEY=... pytest -m integration`.
 
+## Candidate extraction
+
+Converts a `SearchResult` into a validated `CandidateEvent` using a configured model
+(`config/models.yaml`'s `candidate_extraction` stage - currently `gpt-6-luna` via
+OpenAI's Responses API, called directly over `httpx` rather than the official SDK; see
+[ADR-0010](docs/decisions/0010-openai-provider-hand-rolled-httpx.md)). Answers exactly
+one question - is this a concrete, relevant Shipping & Maritime development, and what is
+it - never NEW/UPDATE, duplicate status, materiality or Story Ledger fit (see
+[ADR-0011](docs/decisions/0011-extraction-boundary-and-schema-corrections.md)).
+Extraction never imports the ledger, enforced the same way collection's isolation is.
+
+To run extraction for real:
+
+```bash
+export OPENAI_API_KEY=...                          # never stored in the repository
+python -m daily_digest.extraction.evaluate         # score against the labelled fixture
+export BRAVE_SEARCH_API_KEY=...
+python -m daily_digest.extraction.smoke            # a few real Brave results through real extraction
+```
+
+`evals/cases/shipping_extraction_v1.jsonl` is a 26-case labelled fixture covering carrier
+service changes, alliances, surcharges, insurance/war-risk, fleet and capacity,
+congestion/disruption, and deliberately negative cases (routine PR, general commentary,
+old events, irrelevant content, an ambiguous snippet). `evals/results/` (gitignored) holds
+scored run output.
+
 ## Layout
 
 ```text
 config/                 app, models, event_types, sources, carriers, corridors
 state/                  story_ledger.jsonl - canonical, version-controlled
+prompts/                Version-controlled model prompts
+evals/                  cases/ (labelled fixtures) and results/ (gitignored)
 runs/                   Transient run artefacts (gitignored)
 docs/                   Build brief, architecture, decision records
 src/daily_digest/       Application package
   config/               Typed YAML schemas, loader, environment settings
   models/               Pydantic data contracts, enums, identifiers
   ledger/               Story Ledger persistence and queries
-  providers/            Search provider interface and Brave adapter
+  providers/            Search (Brave) and model (OpenAI) provider adapters
   collection/           Query construction, collection runs, run artefacts
+  extraction/           Candidate extraction, evaluation, run artefacts
   logging_setup.py      Logging foundation (text and JSON formats)
 tests/                  Test suite
 .github/workflows/      CI (lint, format, types, tests)

@@ -40,14 +40,16 @@ class PathsConfig(_StrictModel):
     """Filesystem locations for run state and generated output.
 
     ``state_dir`` holds canonical, version-controlled application state - the
-    Story Ledger (see ADR-0005). ``runs_dir`` and ``digests_dir`` hold runtime
-    artefacts and are gitignored.
+    Story Ledger (see ADR-0005). ``prompts_dir`` holds version-controlled
+    prompt templates. ``runs_dir`` and ``digests_dir`` hold runtime artefacts
+    and are gitignored.
 
     None of these are created at import time; the milestone that first writes
     to one is responsible for creating it.
     """
 
     state_dir: Path = Path("state")
+    prompts_dir: Path = Path("prompts")
     runs_dir: Path = Path("runs")
     digests_dir: Path = Path("digests")
 
@@ -79,13 +81,22 @@ class AppConfig(_StrictModel):
 class StageModelConfig(_StrictModel):
     """Provider and model assigned to a single workflow stage.
 
-    Model identifiers are placeholders until Milestone 3 pins them against
-    current provider documentation. Nothing in this milestone constructs a
-    client from these values.
+    Model identifiers not yet pinned against current provider documentation
+    remain placeholders. Nothing constructs a client from an unpinned value.
     """
 
     provider: Provider
     model: str = Field(min_length=1)
+
+    input_price_per_million_tokens: float | None = Field(default=None, ge=0.0)
+    output_price_per_million_tokens: float | None = Field(default=None, ge=0.0)
+    """Pricing for :func:`daily_digest.extraction.cost.estimate_cost_usd`.
+
+    Both absent by default. Cost estimation is a configuration-driven,
+    isolated helper (brief section 15: no scattered token prices) - it is not
+    this project's job to guess a provider's published rates, so a stage
+    reports zero estimated cost until its rates are entered here.
+    """
 
 
 class ModelsConfig(_StrictModel):
@@ -112,6 +123,15 @@ class EventTypeDefinition(_StrictModel):
     id: EventTypeId
     label: str = Field(min_length=1)
     domain: IntelligenceDomain
+
+    is_fallback: bool = False
+    """Whether this is the taxonomy's controlled catch-all.
+
+    Extraction substitutes this event type when a real development does not
+    fit any configured type (instruction: "use the configured fallback type
+    if one exists"). A registry property rather than a hardcoded id in Python,
+    so renaming or reorganising the taxonomy never breaks the fallback path.
+    """
 
 
 class EventTypesConfig(_StrictModel):
@@ -153,6 +173,15 @@ class EventTypesConfig(_StrictModel):
     def get(self, event_type: str) -> EventTypeDefinition | None:
         """The definition for ``event_type``, or ``None`` if unconfigured."""
         return next((d for d in self.event_types if d.id == event_type), None)
+
+    def fallback(self) -> EventTypeDefinition | None:
+        """The configured fallback type, or ``None`` if the taxonomy has none.
+
+        At most one is expected; if more than one is marked, the first in
+        file order is used rather than raising, since the taxonomy is
+        reviewed configuration, not a place to fail a whole run over.
+        """
+        return next((d for d in self.event_types if d.is_fallback), None)
 
 
 class MandatorySource(_StrictModel):

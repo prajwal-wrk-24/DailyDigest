@@ -57,12 +57,19 @@ class ShippingCollector:
         corridors: CorridorsConfig,
         sources: SourcesConfig,
         queries: tuple[SearchQuery, ...] | None = None,
+        scoped: bool = False,
     ) -> CollectionResult:
         """Run collection and return everything it produced.
 
         Args:
             queries: override the constructed set. Used by the proof-of-concept
                 command to run a deliberately tiny subset.
+            scoped: whether this run was deliberately restricted to less than
+                full mandatory-source coverage - true for the PoC's three-query
+                demonstration. A mandatory source outside a scoped run's plan
+                is reported ``NOT_ATTEMPTED``; outside an unscoped (full) run's
+                plan it is ``SOURCE_FAILED``, because a full run silently
+                missing mandatory coverage is exactly what section 8 forbids.
         """
         run_id = new_research_run_id()
         started_at = datetime.now(UTC)
@@ -117,6 +124,7 @@ class ShippingCollector:
                 plan=plan,
                 outcomes=outcomes,
                 checked_at=completed_at,
+                scoped=scoped,
             ),
             errors=tuple(errors),
             usage=ProviderUsage(
@@ -137,13 +145,19 @@ class ShippingCollector:
         plan: tuple[SearchQuery, ...],
         outcomes: dict[str, tuple[int, str | None]],
         checked_at: datetime,
+        scoped: bool,
     ) -> tuple[SourceCoverage, ...]:
         """One row per mandatory source, always.
 
         Brief section 8's rule - a failed check must never silently count as
         successful coverage - only holds if a row cannot be missing. So every
         configured source gets a row whatever happened, including sources no
-        query covered, which are reported as failed rather than omitted.
+        query covered.
+
+        A source with no query in the plan is ``NOT_ATTEMPTED`` only when
+        ``scoped`` says this run was deliberately restricted; otherwise it is
+        ``SOURCE_FAILED``. Budget trimming on a full run must never be
+        reported as a deliberate exclusion.
         """
         by_subject = {
             query.subject: query
@@ -155,14 +169,22 @@ class ShippingCollector:
         for source in sources.mandatory:
             query = by_subject.get(source.domain)
             if query is None:
+                exclusion_status, exclusion_reason = (
+                    (SourceCheckStatus.NOT_ATTEMPTED, "excluded from this deliberately scoped run")
+                    if scoped
+                    else (
+                        SourceCheckStatus.SOURCE_FAILED,
+                        "no query was issued for this mandatory source",
+                    )
+                )
                 rows.append(
                     SourceCoverage(
                         run_id=run_id,
                         source_name=source.name,
                         source_url=f"https://{source.domain}",
-                        status=SourceCheckStatus.SOURCE_FAILED,
+                        status=exclusion_status,
                         checked_at=checked_at,
-                        failure_reason="no query was issued for this mandatory source",
+                        failure_reason=exclusion_reason,
                     )
                 )
                 continue

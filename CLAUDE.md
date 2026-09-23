@@ -11,13 +11,14 @@ Decision history: `docs/decisions/`.
 
 ## Current state
 
-**Milestone 2 (Search and Collection) is complete. Milestone 3 (Candidate Extraction)
-is next and is not started.**
+**Milestone 3 (Shipping & Maritime Candidate Extraction) is complete. Milestone 4
+(Verification and Deduplication) is next and is not started.**
 
 What exists: packaging, configuration, logging, the `daily_digest.models` data
-contracts, the JSONL Story Ledger, the search provider abstraction with a Brave adapter,
-and Shipping & Maritime collection. What does not exist, by design: model providers,
-prompts, extraction, verification logic, digest generation.
+contracts, the JSONL Story Ledger, Shipping & Maritime collection (Brave), and candidate
+extraction (OpenAI Responses API). What does not exist, by design: verification,
+historical deduplication, materiality decisions, digest generation, an Anthropic
+provider.
 
 **The test suite makes no external API calls** and must stay that way.
 
@@ -94,16 +95,23 @@ explicitly; never infer it from a candidate decision. See `docs/architecture.md`
 **Event types are configuration, not an enum.** Models validate the shape; membership is
 checked against `config/event_types.yaml` at the boundary holding the registry.
 
-**Collection output is transient, and never reaches the ledger.** Search results are
-not stored; the ledger holds only developments verification judged worth tracking.
-`daily_digest.collection` must not import `daily_digest.ledger` - a test enforces this
-against the import graph. "Reportable" and "worth tracking" are separate questions, both
-for verification to answer. See `docs/architecture.md` section 6.1a and ADR-0008.
+**Collection and extraction output is transient, and never reaches the ledger.** Search
+results and extraction decisions are not stored; the ledger holds only developments
+verification judged worth tracking. Neither `daily_digest.collection` nor
+`daily_digest.extraction` may import `daily_digest.ledger` - a test enforces this against
+each package's import graph. "Reportable" and "worth tracking" are separate questions,
+both for verification to answer. See `docs/architecture.md` section 6.1a and ADR-0008.
+
+**Extraction decides relevance and content only.** Never NEW/UPDATE, duplicate status,
+materiality or Story Ledger fit - those are verification's questions (ADR-0011). The
+model is asked for `ExtractionOutcome`, a narrower schema than `CandidateEvent`; never
+widen what the model is asked for to include application-owned fields (`candidate_id`,
+`intelligence_domain`, `sources`, `collection_method`).
 
 **Never call a live API from a test.** Provider tests use `httpx.MockTransport`; an
-autouse fixture blocks real transports, and the one live test is marked `integration`
-and deselected by default. Credentials are read from the environment at the point of
-use, never from YAML.
+autouse fixture blocks real transports, and live tests are marked `integration` and
+deselected by default. Credentials are read from the environment at the point of use,
+never from YAML.
 
 **The Story Ledger.** `state/story_ledger.jsonl` is canonical version-controlled state
 (ADR-0005). Never hand-edit it, and never add a public API that writes the file
@@ -111,8 +119,11 @@ directly - all mutation goes through `StoryLedger` operations, which preserve hi
 and write atomically. **Tests must use `tmp_path`**; a session fixture fails the run if
 the canonical ledger is modified. Nothing secret may ever be written into a story.
 
-**For Anthropic API behaviour, consult current documentation** rather than remembered
-syntax. The model identifiers in `config/models.yaml` are placeholders until Milestone 3.
+**For provider API behaviour, consult current documentation** rather than remembered
+syntax - verified against primary source (SDK type definitions), not summarised docs,
+for anything load-bearing (see ADR-0010). `candidate_extraction` is pinned to a real
+model (`gpt-6-luna`); `verification`, `daily_writer` and `weekly_writer` in
+`config/models.yaml` remain placeholders until their milestones.
 
 ## Logging
 

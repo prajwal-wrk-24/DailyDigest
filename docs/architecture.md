@@ -4,7 +4,7 @@ Companion to the specification in [`BUILD_BRIEF.md`](BUILD_BRIEF.md). This docum
 records what exists today, what the end state looks like, and the conventions that get
 us from one to the other.
 
-**Current milestone: 2 - Search and Collection (complete). Next: Milestone 3.**
+**Current milestone: 3 - Shipping & Maritime Candidate Extraction (complete). Next: Milestone 4.**
 
 ---
 
@@ -58,11 +58,18 @@ config/
 ├── carriers.yaml               Ocean carriers monitored for GCC relevance
 ├── corridors.yaml              Trade corridors and their search vocabulary
 ├── event_types.yaml            Business event taxonomy (shipping only, for now)
-├── models.yaml                 Per-stage provider/model assignment (placeholders)
+├── models.yaml                 Per-stage provider/model assignment (candidate_extraction pinned)
 └── sources.yaml                Mandatory sources checked every run
 
 state/
 └── story_ledger.jsonl          Canonical, version-controlled memory (ADR-0005)
+
+prompts/
+└── shipping_extraction.md      Version-controlled Shipping & Maritime extraction prompt
+
+evals/
+├── cases/                      Labelled evaluation fixtures (version-controlled)
+└── results/                    Evaluation run output (gitignored)
 
 src/daily_digest/
 ├── __init__.py                 Package version
@@ -79,29 +86,42 @@ src/daily_digest/
 │   ├── common.py               Base model, UtcDatetime, DPWorldRelevance
 │   ├── events.py               Source, CandidateEvent, VerifiedEvent
 │   ├── story.py                StoryEvent, StoryMilestone, DigestAppearance
-│   └── operations.py           ResearchRun, SourceCoverage, MarketObservation,
-│                               DigestRecord, ProviderUsage
+│   ├── operations.py           ResearchRun, SourceCoverage, MarketObservation,
+│   │                           DigestRecord, ProviderUsage
+│   ├── search.py                SearchQuery, SearchResult, CollectionResult
+│   └── extraction.py           ExtractionDecision, ExtractionError, ExtractionRunResult
 ├── ledger/
-│   ├── errors.py               LedgerError and subclasses
-│   └── store.py                StoryLedger - JSONL persistence and queries
+│   ├── errors.py                LedgerError and subclasses
+│   └── store.py                 StoryLedger - JSONL persistence and queries
 ├── providers/
-│   ├── base.py                 SearchProvider interface, request/response
-│   ├── brave.py                Brave Search adapter
-│   └── errors.py               Provider errors; the hierarchy is the retry policy
-└── collection/
-    ├── queries.py              Deterministic query construction
-    ├── runner.py               ShippingCollector - execute, normalise, record
-    ├── artifacts.py            Transient run output under runs/
-    └── poc.py                  Manual proof-of-concept command
+│   ├── base.py                  SearchProvider interface, request/response
+│   ├── brave.py                  Brave Search adapter
+│   ├── model.py                  ModelProvider interface, request/response
+│   ├── openai.py                 OpenAI Responses API adapter
+│   └── errors.py                 Provider errors; the hierarchy is the retry policy
+├── collection/
+│   ├── queries.py                Deterministic query construction
+│   ├── runner.py                 ShippingCollector - execute, normalise, record
+│   ├── artifacts.py               Transient run output under runs/
+│   └── poc.py                    Manual proof-of-concept command
+└── extraction/
+    ├── schema.py                  ExtractionOutcome - what the model may decide
+    ├── context.py                 What is sent to the model, and nothing more
+    ├── cost.py                    Isolated, configuration-driven cost estimate
+    ├── extractor.py               ShippingExtractor - decide, assemble, validate
+    ├── artifacts.py                Transient run output, extends collection's
+    ├── evaluation.py               Fixture loading and gate scoring (unit-tested)
+    ├── evaluate.py                 Manual evaluation harness command
+    └── smoke.py                    Manual collection-then-extraction smoke test
 
 runs/                           Transient run artefacts (gitignored)
 tests/                          Test suite for the above
 .github/workflows/ci.yml        Lint, format, types, tests
 ```
 
-No extraction, verification, reporting, market-data or orchestration code exists yet,
-and no model provider. Collection reaches the network only when run deliberately; the
-test suite never does.
+No verification, reporting, market-data or orchestration code exists yet, and no
+Anthropic provider. Collection and extraction reach the network only when run
+deliberately; the test suite never does.
 
 ---
 
@@ -124,8 +144,8 @@ From brief section 10. Each package arrives with its first real implementation.
 | `models/` | Pydantic domain contracts (`CandidateEvent`, `VerifiedEvent`, `StoryEvent`, …) | **Milestone 1 - exists** |
 | `ledger/` | Story/Event Ledger persistence and queries (JSONL) | **Milestone 1 - exists** |
 | `collection/` | Direct source monitoring, search adapters, coverage logging | **Milestone 2 - exists** |
-| `providers/` | Search and model provider interfaces and adapters | **Milestone 2 - search; models at M3** |
-| `extraction/` | Candidate event extraction from retrieved sources | Milestone 3 |
+| `providers/` | Search and model provider interfaces and adapters | **Milestone 2 - search; Milestone 3 - models (OpenAI)** |
+| `extraction/` | Candidate event extraction from retrieved sources | **Milestone 3 - exists** |
 | `verification/` | Verification, deduplication, lifecycle decisions | Milestone 4 |
 | `reporting/` | Daily and weekly digest generation | Milestone 6-7 |
 | `market_data/` | Structured numeric indicator observations | Milestone 8 |
@@ -213,7 +233,7 @@ without redesigning them.
 | Model | Produced by | Holds |
 |---|---|---|
 | `Source` | Collection (M2) | One retrieved document. `publication_date` (may be absent) and `retrieved_at` are separate. |
-| `CandidateEvent` | Extraction (M3) | A proposed development. Unverified: `possible_event_date` is a guess and `event_type` may be outside the taxonomy. Requires at least one `Source`. |
+| `CandidateEvent` | Extraction (**M3 - exists**) | A proposed development. Unverified: `possible_event_date` is a guess, never invented when the evidence doesn't establish one. `publication_date` is also optional, inherited from `Source`'s own optionality (ADR-0011). `event_type` is guaranteed to be in the configured taxonomy - the extractor substitutes the registry's fallback otherwise. Requires at least one `Source`. |
 | `VerifiedEvent` | Verification (M4) | A decision about one candidate. **Composes** the candidate verbatim rather than subclassing it, so what was proposed stays distinguishable from what was concluded. |
 | `StoryEvent` | Ledger (M1) | The canonical tracked development, with its milestone, source and digest history embedded. |
 | `DigestRecord` | Reporting (M6/M7) | A generated digest and the stories it carried. `DigestAppearance` is the back-reference stored on the story. |
@@ -230,15 +250,17 @@ restraint is what keeps it useful: a ledger that absorbed every search result wo
 being memory and become a scrape, and "what are we currently tracking?" would no longer
 have an answer.
 
-Consequences that hold from Milestone 2 onward:
+Consequences that hold from Milestone 2 onward, extraction included:
 
-- **Search results are transient collection data.** They are never written to the
-  ledger, and collection creates no `StoryEvent`.
-- `daily_digest.collection` does not import `daily_digest.ledger`. A test walks the
-  package's import graph and fails if that changes, so the boundary is enforced rather
-  than remembered.
-- **Whether a candidate is persisted is verification's decision**, made later with the
-  ledger in view - not something collection or extraction can cause by accident.
+- **Search results are transient collection data, and so are extraction's decisions.**
+  Neither is ever written to the ledger, and neither package creates or mutates a
+  `StoryEvent`.
+- Neither `daily_digest.collection` nor `daily_digest.extraction` imports
+  `daily_digest.ledger`. A test walks each package's import graph and fails if that
+  changes, so the boundary is enforced rather than remembered.
+- **Extraction answers only "is this a candidate, and what is it"** - never NEW/UPDATE,
+  never duplicate status, never materiality. Whether a candidate is persisted is
+  verification's decision, made later with the ledger in view (ADR-0011).
 - **"Reportable" and "worth tracking" are different questions.** A development can
   merit a line in today's digest without deserving a tracked story, and a slow-moving
   development can be worth tracking for months while rarely being reportable.
@@ -246,7 +268,7 @@ Consequences that hold from Milestone 2 onward:
 - No tracking score or persistence framework exists yet, deliberately. That machinery
   should be designed against real verification requirements rather than guessed at.
 
-See ADR-0008.
+See ADR-0008 and ADR-0011.
 
 ### 6.2 Two state vocabularies, deliberately separate
 
@@ -396,16 +418,19 @@ for this configuration and would grow multiplicatively with every addition.
 Brief section 8 requires that a failed check never silently count as successful
 coverage. That only holds if a missing row is impossible, so **every configured
 mandatory source gets a `SourceCoverage` row on every run** - including sources no
-query covered, which are reported as failed with a reason rather than omitted.
+query covered, which are reported as failed (or, on a deliberately scoped run, not
+attempted - see below) with a reason rather than omitted.
 
 | Status | When |
 |---|---|
 | `CHECKED` | Search succeeded, at least one result |
 | `NO_NEW_CONTENT` | Search succeeded, zero results. A valid answer, not a failure |
-| `SOURCE_FAILED` | *Our* check failed: timeout, 5xx, rate limit exhausted, auth error, unparseable response |
+| `SOURCE_FAILED` | *Our* check failed: timeout, 5xx, rate limit exhausted, auth error, unparseable response. Also a full run's uncovered mandatory source - budget trimming is never `NOT_ATTEMPTED` |
 | `SOURCE_UNAVAILABLE` | The *source itself* is gone or unreachable. Rare while collection goes through a search provider, which cannot establish it; ambiguity resolves to `SOURCE_FAILED` |
+| `NOT_ATTEMPTED` | Deliberately not run because *this run* was scoped smaller than full coverage (`collect(..., scoped=True)`) - the collection PoC's three-query demonstration, for instance. See ADR-0009 |
 
-`failure_reason` carries the specifics, keeping the vocabulary at four values.
+`failure_reason` carries the specifics, keeping the vocabulary compact. `scoped`
+defaults to `False`; only `collection/poc.py` sets it.
 
 ### 7.4 Run artefacts and telemetry
 
@@ -431,7 +456,109 @@ BRAVE_SEARCH_API_KEY=... pytest -m integration
 
 ---
 
-## 8. Quality gates
+## 8. Candidate extraction
+
+Converts a `SearchResult` into a validated `CandidateEvent`, using a configured model.
+Answers exactly one question per result - is this a concrete, relevant Shipping &
+Maritime development, and what is it - never NEW/UPDATE, duplicate status, materiality
+or Story Ledger fit (ADR-0011). Extraction never imports `daily_digest.ledger`, enforced
+the same way collection's isolation is (§6.1a).
+
+### 8.1 Model provider abstraction
+
+`ModelProvider` (`providers/model.py`) mirrors `SearchProvider` exactly: one method,
+`generate()`, taking a `ModelRequest` (instructions, input) and a `response_model` type,
+returning a `ModelResponse[T]` with the validated `parsed: T`, token usage and retry
+count. `parsed` is always present on success - a valid "no candidate" decision is an
+ordinary instance of `T`, never an exception. Reuses the *same*
+`daily_digest.providers.errors` hierarchy as search: a model-provider failure means
+exactly the same thing (auth, rate limit, transient, malformed response) as a
+search-provider one.
+
+`OpenAIProvider` is the only implementation, calling the Responses API directly over
+`httpx` rather than through the official SDK (ADR-0010). Its key comes from
+`OPENAI_API_KEY` via `Settings`, required at construction, never read from YAML. Its
+model id comes from `config/models.yaml`'s `candidate_extraction` stage, never
+hard-coded.
+
+`generate()` accepts an optional `json_schema` override, used when the allowed values
+depend on configuration rather than the static Python type - extraction's event-type
+taxonomy, specifically.
+
+### 8.2 The two-schema boundary
+
+`ExtractionOutcome` (`extraction/schema.py`) is what the model is allowed to decide -
+deliberately not `CandidateEvent`. Absent by design: `candidate_id` (application-minted),
+`intelligence_domain` (derived from the resolved event type's configured domain),
+`publication_date` (already known from the `SearchResult`, sent as context only),
+`sources` and `collection_method` (assembled deterministically, always `SEARCH` this
+milestone).
+
+Every field is typed `X | None` with no default rather than optional-with-a-default -
+this is what makes the generated JSON schema already satisfy OpenAI Structured Outputs'
+strict mode (`additionalProperties: false`, every key required) with no post-processing,
+confirmed directly against this Pydantic version. The one exception,
+`schema_for_event_types`, patches only `event_type`'s allowed values to the currently
+configured taxonomy immediately before a request is sent.
+
+`ShippingExtractor.extract_one()`: builds `instructions` from the version-controlled
+`prompts/shipping_extraction.md` and `input` from the result's fields plus a small
+context block (configured event types, corridor names, a short static GCC/Jebel Ali/Red
+Sea geography list - never the full configuration universe, never the ledger) →
+calls the model → if `is_candidate` is false, returns a no-candidate decision, not an
+error → otherwise resolves `event_type` against the registry (substituting the
+taxonomy's configured fallback and recording `used_fallback_event_type` if the model's
+choice is not configured) → parses `possible_event_date` defensively, mirroring Brave's
+own date parsing (unparseable is unknown, never an error, never guessed) → assembles a
+`CandidateEvent` with a freshly minted `candidate_id` → **validates the assembly through
+ordinary Pydantic construction**. A `ValidationError` here is caught per-result and
+reported as a schema failure; the batch continues, mirroring `ShippingCollector`'s
+resilience policy for a failing query.
+
+`EventTypeDefinition.is_fallback` marks the taxonomy's configured catch-all
+(`OTHER_SHIPPING_EVENT`); `EventTypesConfig.fallback()` returns it. A registry property,
+not a hardcoded id, so renaming or reorganising the taxonomy at Milestone 5 cannot break
+the substitution path.
+
+### 8.3 Telemetry, cost, and run artefacts
+
+`ProviderUsage` gained `cached_tokens` and `model_calls` (ADR-0011) - the latter kept
+separate from collection's `search_requests` rather than overloading it. Cost estimation
+is one pure function, `estimate_cost_usd`, driven by two optional per-stage price fields
+on `StageModelConfig`; unset rates report `0.0` rather than a guessed number.
+
+Extends the same `runs/<run_id>/` bundle collection writes: `candidates.jsonl` (one line
+per `ExtractionDecision`, including no-candidate decisions - the trace
+`SearchResult → decision → CandidateEvent | none`), `extraction_usage.json`,
+`extraction_errors.jsonl`. No chain-of-thought, no raw provider payload by default, no
+API keys - the same rule as collection (ADR-0008), extended here.
+
+### 8.4 Evaluation
+
+`evals/cases/shipping_extraction_v1.jsonl` - 26 hand-labelled cases spanning every
+category the build brief's Milestone 3 section names. `extraction/evaluation.py` is pure
+scoring logic (unit-tested directly, no live call needed); `python -m
+daily_digest.extraction.evaluate` is the live harness, reporting raw counts and
+percentages against four gates - schema reliability, relevant-event recall (≥90%),
+candidate precision (≥80%), event-type accuracy (≥85%) - and an invented-dates check that
+should always read zero. Results are written to `evals/results/` (gitignored -
+reproducible by rerunning, not a repository archive).
+
+### 8.5 Running it
+
+Same guarantee as collection: the automated suite never calls a live API. To run
+extraction for real:
+
+```bash
+export OPENAI_API_KEY=...
+python -m daily_digest.extraction.evaluate          # score against the labelled fixture
+export BRAVE_SEARCH_API_KEY=...
+python -m daily_digest.extraction.smoke             # a few real Brave results through real extraction
+```
+
+---
+
+## 9. Quality gates
 
 `ruff check` (lint), `ruff format --check` (formatting), `mypy` in strict mode (static
 types), and `pytest` with coverage. CI runs exactly these four on pull requests and on

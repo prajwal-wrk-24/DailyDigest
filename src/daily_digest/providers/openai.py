@@ -1,0 +1,318 @@
+"""OpenAI model provider.
+
+The first :class:`~daily_digest.providers.model.ModelProvider`. Calls the
+Responses API directly over ``httpx`` rather than through the official
+``openai`` package - see ADR-0010 for why. Structurally this is deliberately
+the same shape as :class:`~daily_digest.providers.brave.BraveSearchProvider`:
+key required at construction from the environment only, injectable client and
+sleep function, bounded exponential backoff, and the same status-code-to-error
+mapping. Consistency with the proven Brave shape was chosen over inventing a
+different one.
+"""
+
+import json
+import random
+import time
+from collections.abc import Callable
+from typing import Any, Final
+
+import httpx
+from pydantic import BaseModel, SecretStr, ValidationError
+
+from daily_digest.logging_setup import get_logger
+from daily_digest.providers.errors import (
+    ProviderAuthError,
+    ProviderNotConfiguredError,
+    ProviderRateLimitError,
+    ProviderResponseError,
+    ProviderTransientError,
+)
+from daily_digest.providers.model import ModelProvider, ModelRequest, ModelResponse
+
+logger = get_logger(__name__)
+
+OPENAI_RESPONSES_ENDPOINT: Final = "https://api.openai.com/v1/responses"
+PROVIDER_NAME: Final = "openai"
+
+_AUTH_STATUSES: Final = frozenset({401, 403})
+_RATE_LIMIT_STATUS: Final = 429
+_MAX_BACKOFF_SECONDS: Final = 30.0
+
+
+class OpenAIProvider(ModelProvider):
+    """Structured completions through the OpenAI Responses API."""
+
+    name = PROVIDER_NAME
+
+    def __init__(
+        self,
+        api_key: SecretStr | None,
+        *,
+        model: str,
+        client: httpx.Client | None = None,
+        timeout_seconds: float = 30.0,
+        max_attempts: int = 3,
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
+        """Build a provider.
+
+        Args:
+            api_key: from ``OPENAI_API_KEY`` via ``Settings``. Required.
+            model: the model id for this stage, read by the caller from
+                ``config/models.yaml`` - never hard-coded here (brief section
+                4.1).
+            client: an ``httpx.Client``; tests supply one with a
+                ``MockTransport`` so no test ever reaches the network.
+            max_attempts: total attempts per call, retries included.
+            sleep: injected so tests exercise backoff without waiting.
+
+        Raises:
+            ProviderNotConfiguredError: no API key.
+        """
+        if api_key is None or not api_key.get_secret_value():
+            raise ProviderNotConfiguredError(
+                "OPENAI_API_KEY is not set; the OpenAI provider cannot run"
+            )
+        if not model:
+            raise ValueError("model must not be empty")
+        if max_attempts < 1:
+            raise ValueError("max_attempts must be at least 1")
+
+        self._api_key = api_key
+        self._model = model
+        self._max_attempts = max_attempts
+        self._sleep = sleep
+        self._owns_client = client is None
+        self._client = client or httpx.Client(timeout=timeout_seconds)
+
+    def close(self) -> None:
+        """Close the HTTP client, if this provider created it."""
+        if self._owns_client:
+            self._client.close()
+
+    def __enter__(self) -> "OpenAIProvider":
+        return self
+
+    def __exit__(self, *exc_info: object) -> None:
+        self.close()
+
+    # ------------------------------------------------------------------
+
+    def generate[T: BaseModel](
+        self,
+        request: ModelRequest,
+        *,
+        response_model: type[T],
+        call_id: str,
+        json_schema: dict[str, Any] | None = None,
+    ) -> ModelResponse[T]:
+        """Ask the model for a ``response_model``, retrying only genuinely
+        retryable failures."""
+        started = time.monotonic()
+        retries = 0
+        last_error: ProviderRateLimitError | ProviderTransientError | None = None
+
+        for attempt in range(1, self._max_attempts + 1):
+            try:
+                payload, raw = self._request(request, response_model, json_schema)
+            except (ProviderRateLimitError, ProviderTransientError) as exc:
+                last_error = exc
+                if attempt == self._max_attempts:
+                    break
+                retries += 1
+                delay = self._backoff(attempt, getattr(exc, "retry_after", None))
+                logger.warning(
+                    "model call failed, retrying",
+                    extra={
+                        "call_id": call_id,
+                        "attempt": attempt,
+                        "delay_seconds": round(delay, 2),
+                        "error": str(exc),
+                    },
+                )
+                self._sleep(delay)
+                continue
+
+            parsed = self._parse(payload, response_model=response_model, raw=raw)
+
+            usage_raw = payload.get("usage")
+            usage: dict[str, Any] = usage_raw if isinstance(usage_raw, dict) else {}
+            details_raw = usage.get("input_tokens_details")
+            input_details: dict[str, Any] = details_raw if isinstance(details_raw, dict) else {}
+
+            return ModelResponse[T](
+                provider=self.name,
+                model=self._model,
+                parsed=parsed,
+                input_tokens=_as_int(usage.get("input_tokens")),
+                output_tokens=_as_int(usage.get("output_tokens")),
+                cached_tokens=_as_int(input_details.get("cached_tokens")),
+                elapsed_seconds=time.monotonic() - started,
+                retry_count=retries,
+            )
+
+        assert last_error is not None
+        raise type(last_error)(
+            f"{last_error} (after {self._max_attempts} attempts)"
+        ) from last_error
+
+    # ------------------------------------------------------------------
+
+    def _request(
+        self,
+        request: ModelRequest,
+        response_model: type[BaseModel],
+        json_schema: dict[str, Any] | None,
+    ) -> tuple[dict[str, Any], str]:
+        """Perform one HTTP call and classify the outcome."""
+        schema = json_schema if json_schema is not None else response_model.model_json_schema()
+        body = {
+            "model": self._model,
+            "instructions": request.instructions,
+            "input": request.input,
+            "text": {
+                "format": {
+                    "type": "json_schema",
+                    "name": response_model.__name__,
+                    "schema": schema,
+                    "strict": True,
+                }
+            },
+        }
+
+        try:
+            response = self._client.post(
+                OPENAI_RESPONSES_ENDPOINT,
+                json=body,
+                headers={
+                    "Accept": "application/json",
+                    "Content-Type": "application/json",
+                    "Authorization": f"Bearer {self._api_key.get_secret_value()}",
+                },
+            )
+        except httpx.TimeoutException as exc:
+            raise ProviderTransientError(f"OpenAI request timed out: {exc}") from exc
+        except httpx.HTTPError as exc:
+            raise ProviderTransientError(f"OpenAI request failed: {exc}") from exc
+
+        self._raise_for_status(response)
+
+        raw = response.text
+        try:
+            payload = json.loads(raw)
+        except json.JSONDecodeError as exc:
+            raise ProviderResponseError(
+                f"OpenAI returned a body that is not JSON: {exc}", raw_payload=raw
+            ) from exc
+        if not isinstance(payload, dict):
+            raise ProviderResponseError(
+                f"OpenAI returned {type(payload).__name__} where an object was expected",
+                raw_payload=raw,
+            )
+        return payload, raw
+
+    @staticmethod
+    def _raise_for_status(response: httpx.Response) -> None:
+        """Translate an HTTP status into the provider error hierarchy."""
+        status = response.status_code
+        if status in _AUTH_STATUSES:
+            raise ProviderAuthError(f"OpenAI rejected the API key (HTTP {status})")
+        if status == _RATE_LIMIT_STATUS:
+            header = response.headers.get("Retry-After")
+            retry_after: float | None = None
+            if header is not None:
+                try:
+                    retry_after = float(header)
+                except ValueError:
+                    retry_after = None
+            raise ProviderRateLimitError(
+                "OpenAI rate limit reached (HTTP 429)", retry_after=retry_after
+            )
+        if status >= 500:
+            raise ProviderTransientError(f"OpenAI server error (HTTP {status})")
+        if status >= 400:
+            raise ProviderResponseError(f"OpenAI returned HTTP {status}", raw_payload=response.text)
+
+    def _backoff(self, attempt: int, retry_after: float | None) -> float:
+        """Seconds to wait before the next attempt. Same policy as Brave's:
+        honour the provider's own ``Retry-After``, otherwise exponential with
+        jitter so concurrent runs do not resynchronise."""
+        if retry_after is not None and retry_after >= 0:
+            return min(retry_after, _MAX_BACKOFF_SECONDS)
+        base = min(2.0 ** (attempt - 1), _MAX_BACKOFF_SECONDS)
+        return base + random.uniform(0, base / 2)
+
+    def _parse[T: BaseModel](
+        self, payload: dict[str, Any], *, response_model: type[T], raw: str
+    ) -> T:
+        """Extract and validate the structured output from a Responses payload.
+
+        Handles the documented shapes: a completed response with an
+        ``output_text`` content item carrying the JSON text, a ``refusal``
+        content item (the model declined - not malformed, but not usable
+        either), and an incomplete or errored response.
+        """
+        status = payload.get("status")
+        if status == "failed":
+            error = payload.get("error")
+            message = error.get("message") if isinstance(error, dict) else "unknown error"
+            raise ProviderResponseError(f"OpenAI response failed: {message}", raw_payload=raw)
+        if status == "incomplete":
+            details = payload.get("incomplete_details")
+            reason = details.get("reason") if isinstance(details, dict) else "unknown reason"
+            raise ProviderResponseError(
+                f"OpenAI response was incomplete: {reason}", raw_payload=raw
+            )
+
+        output = payload.get("output")
+        if not isinstance(output, list):
+            raise ProviderResponseError(
+                f"OpenAI 'output' was {type(output).__name__}, expected a list", raw_payload=raw
+            )
+
+        text = self._extract_output_text(output, raw=raw)
+        try:
+            parsed_json = json.loads(text)
+        except json.JSONDecodeError as exc:
+            raise ProviderResponseError(
+                f"OpenAI structured output was not valid JSON: {exc}", raw_payload=raw
+            ) from exc
+
+        try:
+            return response_model.model_validate(parsed_json)
+        except ValidationError as exc:
+            raise ProviderResponseError(
+                f"OpenAI structured output did not match the schema: {exc}", raw_payload=raw
+            ) from exc
+
+    @staticmethod
+    def _extract_output_text(output: list[Any], *, raw: str) -> str:
+        """Find the message's text content, or raise on a refusal or an
+        unrecognised shape."""
+        for item in output:
+            if not isinstance(item, dict) or item.get("type") != "message":
+                continue
+            content = item.get("content")
+            if not isinstance(content, list):
+                continue
+            for piece in content:
+                if not isinstance(piece, dict):
+                    continue
+                text = piece.get("text")
+                if piece.get("type") == "output_text" and isinstance(text, str):
+                    return text
+                if piece.get("type") == "refusal":
+                    refusal = piece.get("refusal", "no reason given")
+                    raise ProviderResponseError(
+                        f"OpenAI refused the request: {refusal}", raw_payload=raw
+                    )
+        raise ProviderResponseError(
+            "OpenAI response contained no usable output text", raw_payload=raw
+        )
+
+
+def _as_int(value: object) -> int:
+    """Coerce a usage-field value to a non-negative int, tolerating absence."""
+    if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
+        return value
+    return 0

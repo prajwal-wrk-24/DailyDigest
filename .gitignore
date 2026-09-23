@@ -28,6 +28,10 @@ htmlcov/
 runs/
 digests/
 
+# Evaluation results are reproducible by rerunning against the committed
+# fixtures in evals/cases/ - not a repository archive, same reasoning as runs/.
+evals/results/
+
 # state/ holds canonical application state. The Story Ledger is the system's
 # memory and is version-controlled (ADR-0005); everything else under state/ is
 # transient and stays ignored.

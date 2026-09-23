@@ -157,6 +157,17 @@ class SourceCheckStatus(StrEnum):
     down. Becomes meaningful when direct source monitoring arrives.
     """
 
+    NOT_ATTEMPTED = "NOT_ATTEMPTED"
+    """The check was deliberately not run because *this run* was scoped.
+
+    For an intentionally small run - the collection PoC, for instance - a
+    mandatory source outside that run's chosen subset was never meant to be
+    checked, which is different from failing to check it. This must never be
+    used to paper over query-budget trimming on a full run: there, an
+    uncovered mandatory source stays ``SOURCE_FAILED``, because silently
+    incomplete coverage is exactly what section 8 forbids. See ADR-0009.
+    """
+
 
 class RunStatus(StrEnum):
     """Lifecycle of a single research run."""

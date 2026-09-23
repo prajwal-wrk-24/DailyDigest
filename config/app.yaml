@@ -9,10 +9,12 @@ logging:
   format: text
 
 # Core paths. state_dir holds canonical, version-controlled state - the Story
-# Ledger (ADR-0005). runs_dir and digests_dir hold runtime artefacts and are
-# gitignored. Directories are created by the code that first writes to them.
+# Ledger (ADR-0005). prompts_dir holds version-controlled prompt templates.
+# runs_dir and digests_dir hold runtime artefacts and are gitignored.
+# Directories are created by the code that first writes to them.
 paths:
   state_dir: state
+  prompts_dir: prompts
   runs_dir: runs
   digests_dir: digests
 

@@ -14,6 +14,7 @@ class TestAppConfig:
 
         assert config.logging == LoggingConfig(level="INFO", format="text")
         assert config.paths.runs_dir == Path("runs")
+        assert config.paths.prompts_dir == Path("prompts")
 
     def test_environment_is_required(self) -> None:
         with pytest.raises(ValidationError, match="environment"):
@@ -74,3 +75,32 @@ class TestModelsConfig:
             ModelsConfig.model_validate(
                 {"stages": {"verification": {"provider": "anthropic", "model": ""}}}
             )
+
+    def test_pricing_fields_default_to_none(self) -> None:
+        stage = StageModelConfig(provider="openai", model="m")
+
+        assert stage.input_price_per_million_tokens is None
+        assert stage.output_price_per_million_tokens is None
+
+    def test_pricing_fields_accept_configured_rates(self) -> None:
+        stage = StageModelConfig(
+            provider="openai",
+            model="m",
+            input_price_per_million_tokens=1.5,
+            output_price_per_million_tokens=6.0,
+        )
+
+        assert stage.input_price_per_million_tokens == 1.5
+        assert stage.output_price_per_million_tokens == 6.0
+
+    def test_negative_pricing_rejected(self) -> None:
+        with pytest.raises(ValidationError):
+            StageModelConfig(provider="openai", model="m", input_price_per_million_tokens=-1.0)
+
+    def test_real_candidate_extraction_model_is_pinned(self, config_dir: Path) -> None:
+        from daily_digest.config import load_models_config
+
+        stage = load_models_config(config_dir).stages["candidate_extraction"]
+
+        assert stage.provider == "openai"
+        assert stage.model == "gpt-6-luna"
