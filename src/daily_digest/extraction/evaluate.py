@@ -17,6 +17,7 @@ requirement, without building anything to compare against yet).
 import argparse
 import json
 import sys
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -37,18 +38,52 @@ from daily_digest.extraction.extractor import (
     ShippingExtractor,
 )
 from daily_digest.logging_setup import configure_logging
-from daily_digest.providers.errors import ProviderError, ProviderNotConfiguredError
+from daily_digest.models.operations import ProviderUsage
+from daily_digest.providers.errors import (
+    ProviderError,
+    ProviderNotConfiguredError,
+    ProviderResponseError,
+)
 from daily_digest.providers.openai import OpenAIProvider
 
 DEFAULT_FIXTURE = Path("evals/cases/shipping_extraction_v1.jsonl")
 
 
-def _run_case(extractor: ShippingExtractor, case: LabelledCase) -> CaseOutcome:
+def _run_case(
+    extractor: ShippingExtractor, case: LabelledCase
+) -> tuple[CaseOutcome, ProviderUsage | None]:
+    """Run one case, returning its outcome and the call's usage (``None`` on
+    a provider/schema failure - there is nothing to bill for a call that
+    never produced a response)."""
     try:
-        decision, _usage = extractor.extract_one(case.search_result)
-    except (ProviderError, ExtractionAssemblyError, ValidationError) as exc:
-        return CaseOutcome(case=case, decision=None, error=f"{type(exc).__name__}: {exc}")
-    return CaseOutcome(case=case, decision=decision)
+        decision, usage = extractor.extract_one(case.search_result)
+    except ProviderResponseError as exc:
+        # The provider executed the request and replied, but the content
+        # itself did not validate (malformed/refused/incomplete output, or
+        # it didn't match the structured-output schema) - a schema failure,
+        # not a connectivity one.
+        outcome = CaseOutcome(
+            case=case, decision=None, failure_stage="schema", error=f"{type(exc).__name__}: {exc}"
+        )
+        return outcome, None
+    except ProviderError as exc:
+        # Auth, rate-limit exhaustion, or a transient/network failure - the
+        # request never returned a usable response at all.
+        outcome = CaseOutcome(
+            case=case,
+            decision=None,
+            failure_stage="provider",
+            error=f"{type(exc).__name__}: {exc}",
+        )
+        return outcome, None
+    except (ExtractionAssemblyError, ValidationError) as exc:
+        # The provider's response was schema-valid, but the application
+        # could not turn it into a valid CandidateEvent.
+        outcome = CaseOutcome(
+            case=case, decision=None, failure_stage="schema", error=f"{type(exc).__name__}: {exc}"
+        )
+        return outcome, None
+    return CaseOutcome(case=case, decision=decision), usage
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -93,53 +128,116 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Loaded {len(cases)} labelled cases from {args.fixture}")
 
     outcomes = []
+    call_usages: list[ProviderUsage] = []
+    run_started = time.monotonic()
     with provider:
         for case in cases:
-            outcome = _run_case(extractor, case)
+            outcome, usage = _run_case(extractor, case)
             outcomes.append(outcome)
+            if usage is not None:
+                call_usages.append(usage)
             status = (
-                "ERROR"
+                f"ERROR({outcome.failure_stage})"
                 if outcome.decision is None
                 else ("CANDIDATE" if outcome.decision.is_candidate else "no-candidate")
             )
             print(f"  {case.case_id:45} expected={case.expected_is_candidate!s:5} -> {status}")
+    run_elapsed = time.monotonic() - run_started
 
     report = score(tuple(outcomes))
 
+    total_input_tokens = sum(u.input_tokens for u in call_usages)
+    total_output_tokens = sum(u.output_tokens for u in call_usages)
+    total_cached_tokens = sum(u.cached_tokens for u in call_usages)
+    total_retries = sum(u.retry_count for u in call_usages)
+    total_cost = sum(u.estimated_cost_usd for u in call_usages)
+    average_latency = (
+        sum(u.duration_seconds for u in call_usages) / len(call_usages) if call_usages else 0.0
+    )
+
+    def fmt_rate(rate: float | None) -> str:
+        return "NOT_MEASURABLE" if rate is None else f"{rate:.0%}"
+
+    def gate_status(rate: float | None, *, gate: float) -> str:
+        if rate is None:
+            return "NOT_MEASURABLE"
+        return "PASS" if rate >= gate else "FAIL"
+
+    def gate_ok(rate: float | None, *, gate: float) -> bool:
+        return rate is not None and rate >= gate
+
+    print("\n=== EXECUTION SUMMARY ===")
+    print(
+        f"1. Provider execution : {report.successful_responses}/{report.total_cases} calls "
+        f"returned a usable response ({report.provider_failures} provider/connectivity failures)"
+    )
+    print(
+        f"2. Schema validity    : {fmt_rate(report.schema_reliability)} "
+        f"({report.schema_valid_responses}/{report.successful_responses} successful responses "
+        f"validated; {report.schema_failures} schema/validation failures)"
+    )
+    print(
+        f"3. Quality gates       : recall={gate_status(report.recall, gate=0.90)} "
+        f"precision={gate_status(report.precision, gate=0.80)} "
+        f"event_type={gate_status(report.event_type_accuracy, gate=0.85)}"
+    )
+
     print("\n=== EVALUATION RESULTS (raw counts and percentages) ===")
-    print(f"Total cases                : {report.total_cases}")
-    print(f"Schema/call failures        : {report.schema_failures}")
+    print(f"Total cases                  : {report.total_cases}")
+    print(f"Provider execution failures  : {report.provider_failures}")
+    print(f"Schema/validation failures   : {report.schema_failures}")
     print(
-        f"Schema reliability          : {report.schema_reliability:.0%} "
-        f"({report.emitted_candidates - report.invalid_accepted_candidates}/"
-        f"{report.emitted_candidates} accepted candidates were valid)"
+        f"Schema reliability           : {fmt_rate(report.schema_reliability)} "
+        f"({report.schema_valid_responses}/{report.successful_responses} successful responses "
+        f"were valid)"
     )
     print(
-        f"Relevant-event recall       : {report.recall:.0%} "
+        f"Relevant-event recall        : {fmt_rate(report.recall)} "
         f"({report.recalled_relevant}/{report.expected_relevant})  "
-        f"[gate >= 90%: {'PASS' if report.recall >= 0.90 else 'FAIL'}]"
+        f"[gate >= 90%: {gate_status(report.recall, gate=0.90)}]"
     )
     print(
-        f"Candidate precision         : {report.precision:.0%} "
+        f"Candidate precision          : {fmt_rate(report.precision)} "
         f"({report.correct_candidates}/{report.emitted_candidates})  "
-        f"[gate >= 80%: {'PASS' if report.precision >= 0.80 else 'FAIL'}]"
+        f"[gate >= 80%: {gate_status(report.precision, gate=0.80)}]"
     )
     print(
-        f"Event-type accuracy         : {report.event_type_accuracy:.0%} "
+        f"Event-type accuracy          : {fmt_rate(report.event_type_accuracy)} "
         f"({report.event_type_correct}/{report.event_type_checkable})  "
-        f"[gate >= 85%: {'PASS' if report.event_type_accuracy >= 0.85 else 'FAIL'}]"
+        f"[gate >= 85%: {gate_status(report.event_type_accuracy, gate=0.85)}]"
     )
-    print(f"Invented dates (should be 0): {report.invented_dates}")
+    print(f"Invented dates (should be 0) : {report.invented_dates}")
+
+    print("\n=== USAGE ===")
+    print(f"Total input tokens   : {total_input_tokens}")
+    print(f"Total output tokens  : {total_output_tokens}")
+    print(f"Total cached tokens  : {total_cached_tokens}")
+    print(f"Total retries        : {total_retries}")
+    print(f"Total estimated cost : ${total_cost:.4f}")
+    print(f"Average latency/call : {average_latency:.2f}s")
+    print(f"Total elapsed time   : {run_elapsed:.2f}s")
 
     results_dir = args.results_dir
     results_dir.mkdir(parents=True, exist_ok=True)
     timestamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     results_path = results_dir / f"shipping_extraction_v1_{model}_{timestamp}.json"
-    results_path.write_text(json.dumps(report.as_dict(), indent=2, sort_keys=True) + "\n")
+    payload = report.as_dict()
+    payload["usage"] = {
+        "total_input_tokens": total_input_tokens,
+        "total_output_tokens": total_output_tokens,
+        "total_cached_tokens": total_cached_tokens,
+        "total_retries": total_retries,
+        "total_estimated_cost_usd": total_cost,
+        "average_latency_seconds": average_latency,
+        "total_elapsed_seconds": run_elapsed,
+    }
+    results_path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
     print(f"\nResults written to {results_path}")
 
     gates_passed = (
-        report.recall >= 0.90 and report.precision >= 0.80 and report.event_type_accuracy >= 0.85
+        gate_ok(report.recall, gate=0.90)
+        and gate_ok(report.precision, gate=0.80)
+        and gate_ok(report.event_type_accuracy, gate=0.85)
     )
     return 0 if gates_passed else 1
 

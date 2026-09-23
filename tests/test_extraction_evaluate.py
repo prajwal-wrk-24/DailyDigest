@@ -162,7 +162,7 @@ class TestEvaluate:
         assert exit_code == 1
         assert "FAIL" in capsys.readouterr().out
 
-    def test_model_call_failure_is_counted_as_a_schema_failure_not_a_crash(
+    def test_auth_failure_is_counted_as_a_provider_failure_not_a_crash(
         self, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
     ) -> None:
         monkeypatch.setenv("OPENAI_API_KEY", "x")
@@ -171,8 +171,133 @@ class TestEvaluate:
 
         exit_code = evaluate.main(["--fixture", str(fixture), "--results-dir", str(tmp_path)])
 
+        out = capsys.readouterr().out
         assert exit_code == 1
-        assert "Schema/call failures        : 1" in capsys.readouterr().out
+        assert "Provider execution failures  : 1" in out
+        assert "Schema/validation failures   : 0" in out
+        # Zero successful responses to evaluate: every quality gate must be
+        # reported as NOT_MEASURABLE, never as a passing or failing rate.
+        assert "NOT_MEASURABLE" in out
+        results = list(tmp_path.glob("shipping_extraction_v1_*.json"))
+        payload = json.loads(results[0].read_text())
+        assert payload["relevant_event_recall"]["status"] == "NOT_MEASURABLE"
+        assert payload["relevant_event_recall"]["passed"] is False
+        assert payload["schema_reliability"]["status"] == "NOT_MEASURABLE"
+
+    def test_malformed_response_is_counted_as_a_schema_failure(
+        self, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+    ) -> None:
+        monkeypatch.setenv("OPENAI_API_KEY", "x")
+        self._patch_provider(monkeypatch, httpx.Response(200, text="not json"))
+        fixture = _write_fixture(tmp_path, _case_row("c1", is_candidate=True))
+
+        exit_code = evaluate.main(["--fixture", str(fixture), "--results-dir", str(tmp_path)])
+
+        out = capsys.readouterr().out
+        assert exit_code == 1
+        assert "Provider execution failures  : 0" in out
+        assert "Schema/validation failures   : 1" in out
+
+    def test_blank_candidate_fields_are_counted_as_a_schema_failure(
+        self, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+    ) -> None:
+        # is_candidate=True with no headline: ExtractionOutcome itself is
+        # schema-valid, but assembling a CandidateEvent from it fails
+        # (headline requires at least one character) - a ValidationError,
+        # not a provider failure.
+        monkeypatch.setenv("OPENAI_API_KEY", "x")
+        self._patch_provider(
+            monkeypatch,
+            json_response(
+                openai_response(
+                    output=[
+                        openai_output_text(
+                            {
+                                "is_candidate": True,
+                                "headline": None,
+                                "summary": None,
+                                "possible_event_date": None,
+                                "entities": [],
+                                "countries": [],
+                                "business_lines": [],
+                                "event_type": "SERVICE_LAUNCH",
+                                "corridors": [],
+                                "reason_for_candidate": None,
+                            }
+                        )
+                    ]
+                )
+            ),
+        )
+        fixture = _write_fixture(tmp_path, _case_row("c1", is_candidate=True))
+
+        exit_code = evaluate.main(["--fixture", str(fixture), "--results-dir", str(tmp_path)])
+
+        out = capsys.readouterr().out
+        assert exit_code == 1
+        assert "Provider execution failures  : 0" in out
+        assert "Schema/validation failures   : 1" in out
+
+    def test_usage_is_aggregated_and_written_to_results(
+        self, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+    ) -> None:
+        monkeypatch.setenv("OPENAI_API_KEY", "x")
+        self._patch_provider(
+            monkeypatch,
+            json_response(
+                openai_response(
+                    output=[
+                        openai_output_text(
+                            {
+                                "is_candidate": True,
+                                "headline": "h",
+                                "summary": "s",
+                                "possible_event_date": None,
+                                "entities": [],
+                                "countries": [],
+                                "business_lines": [],
+                                "event_type": "SERVICE_LAUNCH",
+                                "corridors": [],
+                                "reason_for_candidate": "r",
+                            }
+                        )
+                    ],
+                    usage={
+                        "input_tokens": 100,
+                        "output_tokens": 20,
+                        "input_tokens_details": {"cached_tokens": 5},
+                    },
+                )
+            ),
+        )
+        fixture = _write_fixture(
+            tmp_path, _case_row("c1", is_candidate=True, event_type="SERVICE_LAUNCH")
+        )
+
+        evaluate.main(["--fixture", str(fixture), "--results-dir", str(tmp_path)])
+
+        out = capsys.readouterr().out
+        assert "Total input tokens   : 100" in out
+        assert "Total output tokens  : 20" in out
+        assert "Total cached tokens  : 5" in out
+        results = list(tmp_path.glob("shipping_extraction_v1_*.json"))
+        payload = json.loads(results[0].read_text())
+        assert payload["usage"]["total_input_tokens"] == 100
+        assert payload["usage"]["total_output_tokens"] == 20
+        assert payload["usage"]["total_cached_tokens"] == 5
+
+    def test_a_failed_call_contributes_no_usage(
+        self, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+    ) -> None:
+        monkeypatch.setenv("OPENAI_API_KEY", "x")
+        self._patch_provider(monkeypatch, httpx.Response(401, text="{}"))
+        fixture = _write_fixture(tmp_path, _case_row("c1", is_candidate=True))
+
+        evaluate.main(["--fixture", str(fixture), "--results-dir", str(tmp_path)])
+
+        out = capsys.readouterr().out
+        assert "Total input tokens   : 0" in out
+        assert "Average latency/call : 0.00s" in out
 
     def test_model_override_is_used_instead_of_configured_model(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path

@@ -10,10 +10,17 @@ import json
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from daily_digest.models.extraction import ExtractionDecision
 from daily_digest.models.search import SearchResult
+
+FailureStage = Literal["provider", "schema"]
+"""Where a failed case broke down. ``"provider"``: the request never
+returned a usable response (auth, rate limit, network/transient failure) -
+purely an execution/connectivity signal, never a model-quality one.
+``"schema"``: the provider *did* respond, but the content failed structured-
+output or application (``CandidateEvent``) validation."""
 
 
 @dataclass(frozen=True)
@@ -61,18 +68,42 @@ class CaseOutcome:
 
     case: LabelledCase
     decision: ExtractionDecision | None
-    """``None`` when the call itself failed (a provider or schema error)."""
+    """``None`` when the call itself failed - see ``failure_stage`` for why."""
 
     error: str | None = None
+    failure_stage: FailureStage | None = None
+    """Required (non-``None``) exactly when ``decision`` is ``None``."""
+
+    def __post_init__(self) -> None:
+        if self.decision is None and self.failure_stage is None:
+            raise ValueError("failure_stage is required when decision is None")
+        if self.decision is not None and self.failure_stage is not None:
+            raise ValueError("failure_stage must be None when a decision was produced")
+
+
+def _rate_status(rate: float | None, *, gate: float) -> str:
+    if rate is None:
+        return "NOT_MEASURABLE"
+    return "PASS" if rate >= gate else "FAIL"
 
 
 @dataclass(frozen=True)
 class EvaluationReport:
-    """Raw counts and derived percentages for the four Milestone 3 gates."""
+    """Raw counts and derived percentages for the four Milestone 3 gates.
+
+    Every rate is ``float | None`` - ``None`` means ``NOT_MEASURABLE``: the
+    denominator was zero, most commonly because the provider could not be
+    reached at all. A ``NOT_MEASURABLE`` gate is never reported as passing;
+    it is a distinct third state, not a silent 100%.
+    """
 
     total_cases: int
+    provider_failures: int
+    """Connectivity/auth/rate-limit exhaustion - the request never returned
+    a usable response. Not a model-quality signal."""
     schema_failures: int
-    invalid_accepted_candidates: int
+    """The provider responded, but the content failed structured-output or
+    ``CandidateEvent`` validation."""
 
     expected_relevant: int
     recalled_relevant: int
@@ -86,74 +117,94 @@ class EvaluationReport:
     invented_dates: int
 
     @property
-    def schema_reliability(self) -> float:
-        accepted = self.emitted_candidates
-        if accepted == 0:
-            return 1.0
-        return (accepted - self.invalid_accepted_candidates) / accepted
+    def successful_responses(self) -> int:
+        """Cases where the provider executed the request and returned
+        something to evaluate, whether or not it was schema-valid."""
+        return self.total_cases - self.provider_failures
 
     @property
-    def recall(self) -> float:
+    def schema_valid_responses(self) -> int:
+        """The population the quality gates are computed over: provider
+        executed *and* the response validated end to end."""
+        return self.successful_responses - self.schema_failures
+
+    @property
+    def schema_reliability(self) -> float | None:
+        if self.successful_responses == 0:
+            return None
+        return self.schema_valid_responses / self.successful_responses
+
+    @property
+    def recall(self) -> float | None:
         if self.expected_relevant == 0:
-            return 1.0
+            return None
         return self.recalled_relevant / self.expected_relevant
 
     @property
-    def precision(self) -> float:
+    def precision(self) -> float | None:
         if self.emitted_candidates == 0:
-            return 1.0
+            return None
         return self.correct_candidates / self.emitted_candidates
 
     @property
-    def event_type_accuracy(self) -> float:
+    def event_type_accuracy(self) -> float | None:
         if self.event_type_checkable == 0:
-            return 1.0
+            return None
         return self.event_type_correct / self.event_type_checkable
 
     def as_dict(self) -> dict[str, Any]:
         return {
             "total_cases": self.total_cases,
+            "provider_failures": self.provider_failures,
             "schema_failures": self.schema_failures,
+            "successful_responses": self.successful_responses,
+            "schema_valid_responses": self.schema_valid_responses,
             "schema_reliability": {
-                "accepted_candidates": self.emitted_candidates,
-                "invalid_among_accepted": self.invalid_accepted_candidates,
+                "successful_responses": self.successful_responses,
+                "schema_valid_responses": self.schema_valid_responses,
                 "rate": self.schema_reliability,
+                "status": _rate_status(self.schema_reliability, gate=1.0),
             },
             "relevant_event_recall": {
                 "expected_relevant": self.expected_relevant,
                 "recalled": self.recalled_relevant,
                 "rate": self.recall,
                 "gate": 0.90,
-                "passed": self.recall >= 0.90,
+                "status": _rate_status(self.recall, gate=0.90),
+                "passed": self.recall is not None and self.recall >= 0.90,
             },
             "candidate_precision": {
                 "emitted_candidates": self.emitted_candidates,
                 "correct": self.correct_candidates,
                 "rate": self.precision,
                 "gate": 0.80,
-                "passed": self.precision >= 0.80,
+                "status": _rate_status(self.precision, gate=0.80),
+                "passed": self.precision is not None and self.precision >= 0.80,
             },
             "event_type_accuracy": {
                 "checkable": self.event_type_checkable,
                 "correct": self.event_type_correct,
                 "rate": self.event_type_accuracy,
                 "gate": 0.85,
-                "passed": self.event_type_accuracy >= 0.85,
+                "status": _rate_status(self.event_type_accuracy, gate=0.85),
+                "passed": self.event_type_accuracy is not None and self.event_type_accuracy >= 0.85,
             },
             "invented_dates": self.invented_dates,
         }
 
 
 def score(outcomes: tuple[CaseOutcome, ...]) -> EvaluationReport:
-    """Compute raw counts for every gate from a batch of case outcomes."""
-    schema_failures = 0
-    # Structurally always zero: a decision only carries a candidate once
-    # CandidateEvent validation has already succeeded (see
-    # ShippingExtractor._assemble_candidate). A validation failure produces no
-    # decision at all - it is counted in schema_failures instead. Kept as an
-    # explicit field rather than a bare constant so the report states the
-    # guarantee plainly, instead of a percentage nobody can see how it holds.
-    invalid_accepted = 0
+    """Compute raw counts for every gate from a batch of case outcomes.
+
+    Quality-gate counters (``expected_relevant``, ``emitted_candidates``,
+    ``event_type_checkable``, ...) are accumulated only over cases with an
+    actual decision. A provider or schema failure means we genuinely do not
+    know what the model would have judged for that case, so it is counted in
+    ``provider_failures``/``schema_failures`` instead of silently becoming a
+    false negative - that is what keeps "the provider could not be reached"
+    from masquerading as "the model judged badly".
+    """
+    provider_failures = schema_failures = 0
     expected_relevant = recalled_relevant = 0
     emitted_candidates = correct_candidates = 0
     event_type_checkable = event_type_correct = 0
@@ -161,15 +212,16 @@ def score(outcomes: tuple[CaseOutcome, ...]) -> EvaluationReport:
 
     for outcome in outcomes:
         case = outcome.case
-        if case.expected_is_candidate:
-            expected_relevant += 1
 
         if outcome.decision is None:
-            # The call itself failed - a schema/provider failure, not a
-            # relevance judgement. Counted separately, never as a false
-            # negative dressed up as one.
-            schema_failures += 1
+            if outcome.failure_stage == "provider":
+                provider_failures += 1
+            else:
+                schema_failures += 1
             continue
+
+        if case.expected_is_candidate:
+            expected_relevant += 1
 
         decision = outcome.decision
         if decision.is_candidate:
@@ -191,8 +243,8 @@ def score(outcomes: tuple[CaseOutcome, ...]) -> EvaluationReport:
 
     return EvaluationReport(
         total_cases=len(outcomes),
+        provider_failures=provider_failures,
         schema_failures=schema_failures,
-        invalid_accepted_candidates=invalid_accepted,
         expected_relevant=expected_relevant,
         recalled_relevant=recalled_relevant,
         emitted_candidates=emitted_candidates,

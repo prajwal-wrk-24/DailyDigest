@@ -4,6 +4,8 @@ import json
 from datetime import date
 from pathlib import Path
 
+import pytest
+
 from daily_digest.extraction.evaluation import CaseOutcome, LabelledCase, load_cases, score
 from daily_digest.models.extraction import ExtractionDecision
 from tests.factories import make_candidate
@@ -94,21 +96,40 @@ class TestScoreRecall:
 
         assert report.recall == 0.0
 
-    def test_a_failed_call_on_a_relevant_case_is_not_recalled(self) -> None:
+    def test_a_provider_failure_on_a_relevant_case_is_not_a_recall_miss(self) -> None:
+        # We genuinely do not know what the model would have judged - the
+        # case is excluded from the denominator entirely, not scored as a
+        # miss. It shows up in provider_failures instead.
         case = make_case(expected_is_candidate=True)
 
-        report = score((CaseOutcome(case=case, decision=None, error="boom"),))
+        report = score(
+            (CaseOutcome(case=case, decision=None, failure_stage="provider", error="boom"),)
+        )
 
-        assert report.recall == 0.0
+        assert report.expected_relevant == 0
+        assert report.recall is None
+        assert report.provider_failures == 1
+        assert report.schema_failures == 0
+
+    def test_a_schema_failure_on_a_relevant_case_is_not_a_recall_miss(self) -> None:
+        case = make_case(expected_is_candidate=True)
+
+        report = score(
+            (CaseOutcome(case=case, decision=None, failure_stage="schema", error="boom"),)
+        )
+
+        assert report.expected_relevant == 0
+        assert report.recall is None
         assert report.schema_failures == 1
+        assert report.provider_failures == 0
 
-    def test_recall_with_no_relevant_cases_is_reported_as_perfect(self) -> None:
+    def test_recall_with_no_relevant_cases_is_not_measurable(self) -> None:
         case = make_case(expected_is_candidate=False)
         decision = ExtractionDecision(query_id="q", is_candidate=False)
 
         report = score((CaseOutcome(case=case, decision=decision),))
 
-        assert report.recall == 1.0
+        assert report.recall is None
         assert report.expected_relevant == 0
 
 
@@ -132,13 +153,13 @@ class TestScorePrecision:
         assert report.precision == 0.0
         assert report.emitted_candidates == 1
 
-    def test_precision_with_no_emitted_candidates_is_reported_as_perfect(self) -> None:
+    def test_precision_with_no_emitted_candidates_is_not_measurable(self) -> None:
         case = make_case(expected_is_candidate=True)
         decision = ExtractionDecision(query_id="q", is_candidate=False)
 
         report = score((CaseOutcome(case=case, decision=decision),))
 
-        assert report.precision == 1.0
+        assert report.precision is None
         assert report.emitted_candidates == 0
 
 
@@ -172,7 +193,7 @@ class TestScoreEventTypeAccuracy:
         report = score((CaseOutcome(case=case, decision=decision),))
 
         assert report.event_type_checkable == 0
-        assert report.event_type_accuracy == 1.0
+        assert report.event_type_accuracy is None
 
 
 class TestInventedDates:
@@ -212,17 +233,62 @@ class TestInventedDates:
 
 
 class TestSchemaReliability:
-    def test_is_perfect_by_construction(self) -> None:
-        # A decision only ever carries a candidate once CandidateEvent
-        # validation has already succeeded - invalid_accepted_candidates is
-        # structurally always zero.
+    def test_a_successful_decision_is_a_valid_response(self) -> None:
         case = make_case()
         decision = ExtractionDecision(query_id="q", is_candidate=True, candidate=make_candidate())
 
         report = score((CaseOutcome(case=case, decision=decision),))
 
         assert report.schema_reliability == 1.0
-        assert report.invalid_accepted_candidates == 0
+        assert report.successful_responses == 1
+        assert report.schema_valid_responses == 1
+
+    def test_a_schema_failure_lowers_reliability_but_not_precision(self) -> None:
+        good_case = make_case(case_id="ok")
+        good_decision = ExtractionDecision(
+            query_id="q", is_candidate=True, candidate=make_candidate()
+        )
+        bad_case = make_case(case_id="bad")
+
+        report = score(
+            (
+                CaseOutcome(case=good_case, decision=good_decision),
+                CaseOutcome(case=bad_case, decision=None, failure_stage="schema", error="boom"),
+            )
+        )
+
+        assert report.successful_responses == 2
+        assert report.schema_valid_responses == 1
+        assert report.schema_reliability == 0.5
+
+    def test_a_provider_failure_does_not_count_against_schema_reliability(self) -> None:
+        good_case = make_case(case_id="ok")
+        good_decision = ExtractionDecision(
+            query_id="q", is_candidate=True, candidate=make_candidate()
+        )
+        failed_case = make_case(case_id="failed")
+
+        report = score(
+            (
+                CaseOutcome(case=good_case, decision=good_decision),
+                CaseOutcome(
+                    case=failed_case, decision=None, failure_stage="provider", error="boom"
+                ),
+            )
+        )
+
+        assert report.successful_responses == 1
+        assert report.schema_reliability == 1.0
+
+    def test_zero_successful_responses_is_not_measurable(self) -> None:
+        case = make_case()
+
+        report = score(
+            (CaseOutcome(case=case, decision=None, failure_stage="provider", error="boom"),)
+        )
+
+        assert report.successful_responses == 0
+        assert report.schema_reliability is None
 
     def test_reported_as_dict_carries_all_gates(self) -> None:
         case = make_case()
@@ -235,3 +301,36 @@ class TestSchemaReliability:
         assert "candidate_precision" in as_dict
         assert "event_type_accuracy" in as_dict
         assert as_dict["relevant_event_recall"]["gate"] == 0.90
+
+    def test_not_measurable_gates_report_null_rate_and_never_pass(self) -> None:
+        case = make_case()
+
+        report = score(
+            (CaseOutcome(case=case, decision=None, failure_stage="provider", error="boom"),)
+        )
+        as_dict = report.as_dict()
+
+        assert as_dict["schema_reliability"]["rate"] is None
+        assert as_dict["schema_reliability"]["status"] == "NOT_MEASURABLE"
+        assert as_dict["relevant_event_recall"]["rate"] is None
+        assert as_dict["relevant_event_recall"]["status"] == "NOT_MEASURABLE"
+        assert as_dict["relevant_event_recall"]["passed"] is False
+        assert as_dict["candidate_precision"]["status"] == "NOT_MEASURABLE"
+        assert as_dict["candidate_precision"]["passed"] is False
+        assert as_dict["event_type_accuracy"]["status"] == "NOT_MEASURABLE"
+        assert as_dict["event_type_accuracy"]["passed"] is False
+
+
+class TestCaseOutcomeInvariant:
+    def test_decision_none_requires_a_failure_stage(self) -> None:
+        case = make_case()
+
+        with pytest.raises(ValueError, match="failure_stage is required"):
+            CaseOutcome(case=case, decision=None)
+
+    def test_a_decision_forbids_a_failure_stage(self) -> None:
+        case = make_case()
+        decision = ExtractionDecision(query_id="q", is_candidate=False)
+
+        with pytest.raises(ValueError, match="failure_stage must be None"):
+            CaseOutcome(case=case, decision=decision, failure_stage="provider")
