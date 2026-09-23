@@ -27,3 +27,5 @@ design lives in [`../architecture.md`](../architecture.md).
 | [0009](0009-not-attempted-coverage-status.md) | `NOT_ATTEMPTED` for deliberately scoped runs | Accepted |
 | [0010](0010-openai-provider-hand-rolled-httpx.md) | OpenAI model provider over hand-rolled `httpx` | Accepted |
 | [0011](0011-extraction-boundary-and-schema-corrections.md) | Extraction boundary and two contract corrections | Accepted |
+| [0012](0012-optional-occurrence-dates.md) | An occurrence date may be unknown | Accepted |
+| [0013](0013-verification-separated-from-mutation.md) | Verification separated from ledger mutation; V1 is OpenAI-only | Accepted |

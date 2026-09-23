@@ -16,13 +16,13 @@ Architecture and the phased plan are in [`docs/architecture.md`](docs/architectu
 
 | | |
 |---|---|
-| **Current milestone** | **3 - Shipping & Maritime Candidate Extraction (complete)** |
-| **Next milestone** | 4 - Verification and Deduplication |
+| **Current milestone** | **4 - Verification, Deduplication and Tracking Decisions (complete)** |
+| **Next milestone** | 5 - Add Remaining Domains |
 
-The data contracts, the Story Ledger, Shipping & Maritime retrieval, and candidate
-extraction (OpenAI Responses API) all exist. There is **no** verification, deduplication
-or digest functionality yet. The test suite makes **no external API calls**; collection
-and extraction reach the network only when run deliberately.
+The data contracts, the Story Ledger, Shipping & Maritime retrieval, candidate extraction
+and verification all exist. There is **no** digest functionality yet, and no scheduled
+production run. The test suite makes **no external API calls**; collection, extraction and
+verification reach the network only when run deliberately.
 
 ## Quickstart
 
@@ -164,10 +164,45 @@ mentions, geography precision). Run it independently
 counts, not against the percentage gates, and is kept separate from the 26-case baseline
 so both stay comparable over time.
 
+## Verification
+
+Decides what a candidate *means* relative to what is already tracked: the underlying
+event, its best-supported date, whether it matches an existing story, its
+`VerificationDecision`, whether it is **report-eligible**, and whether it is **worth
+tracking**. Those last two are separate judgements - a one-off operating event can be
+worth reporting and not worth tracking, and a credible unconfirmed proposal the reverse.
+
+Python owns everything except the judgement. It shortlists at most five plausible prior
+stories from the ledger on structured overlap alone (no embeddings, no model), runs one to
+three targeted Brave queries for corroboration, and assembles the evidence packet that is
+the verifier's entire world. `gpt-6-sol` at high reasoning effort judges it; the same
+`OpenAIProvider` serves both model stages, differing only in configured model and effort.
+
+**The verifier never writes the ledger.** A `LedgerMutationPlan` (`NONE` / `CREATE` /
+`UPDATE`) is derived deterministically from the validated verdict, so a model cannot cause
+a write it did not earn, and a plan can be inspected and tested with no ledger present at
+all (see [ADR-0013](docs/decisions/0013-verification-separated-from-mutation.md)).
+`should_track` - not the decision alone - gates creation: the ledger holds developments
+worth following over time, not every candidate and not every article.
+
+A verdict that contradicts itself (a DUPLICATE that is somehow report-eligible, an UPDATE
+with nothing changed) gets one bounded repair attempt and is then recorded as a failure.
+It is never quietly rewritten into something valid.
+
+```bash
+export OPENAI_API_KEY=...
+python -m daily_digest.verification.evaluate       # 26 frozen cases, no search runs
+export BRAVE_SEARCH_API_KEY=...
+python -m daily_digest.verification.smoke          # Brave -> Luna -> shortlist -> Brave -> Sol
+```
+
+Neither touches canonical state: `evaluate` plans and never applies, and `smoke` applies
+only to a scratch ledger named with `--apply-to`, refusing the canonical state directory.
+
 ## Layout
 
 ```text
-config/                 app, models, event_types, sources, carriers, corridors
+config/                 app, models, event_types, sources, carriers, corridors, materiality
 state/                  story_ledger.jsonl - canonical, version-controlled
 prompts/                Version-controlled model prompts
 evals/                  cases/ (labelled fixtures) and results/ (gitignored)
@@ -180,6 +215,7 @@ src/daily_digest/       Application package
   providers/            Search (Brave) and model (OpenAI) provider adapters
   collection/           Query construction, collection runs, run artefacts
   extraction/           Candidate extraction, evaluation, run artefacts
+  verification/         Shortlisting, evidence, verdicts, ledger mutation plans
   logging_setup.py      Logging foundation (text and JSON formats)
 tests/                  Test suite
 .github/workflows/      CI (lint, format, types, tests)

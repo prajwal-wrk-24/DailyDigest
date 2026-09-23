@@ -11,15 +11,14 @@ Decision history: `docs/decisions/`.
 
 ## Current state
 
-**Milestone 3 (Shipping & Maritime Candidate Extraction) is complete, calibrated in
-Milestone 3.1 against a live evaluation baseline. Milestone 4 (Verification and
-Deduplication) is next and is not started.**
+**Milestone 4 (Verification, Deduplication and Tracking Decisions) is complete.
+Milestone 5 (Add Remaining Domains) is next and is not started.**
 
 What exists: packaging, configuration, logging, the `daily_digest.models` data
-contracts, the JSONL Story Ledger, Shipping & Maritime collection (Brave), and candidate
-extraction (OpenAI Responses API). What does not exist, by design: verification,
-historical deduplication, materiality decisions, digest generation, an Anthropic
-provider.
+contracts, the JSONL Story Ledger, Shipping & Maritime collection (Brave), candidate
+extraction (`gpt-6-luna`) and verification (`gpt-6-sol`). What does not exist, by design:
+digest generation, scheduled production runs, other intelligence domains, an Anthropic
+provider - V1 serves both model stages from OpenAI (ADR-0013).
 
 **The test suite makes no external API calls** and must stay that way.
 
@@ -125,9 +124,28 @@ the canonical ledger is modified. Nothing secret may ever be written into a stor
 
 **For provider API behaviour, consult current documentation** rather than remembered
 syntax - verified against primary source (SDK type definitions), not summarised docs,
-for anything load-bearing (see ADR-0010). `candidate_extraction` is pinned to a real
-model (`gpt-6-luna`); `verification`, `daily_writer` and `weekly_writer` in
-`config/models.yaml` remain placeholders until their milestones.
+for anything load-bearing (see ADR-0010). `candidate_extraction` (`gpt-6-luna`) and
+`verification` (`gpt-6-sol`, high reasoning effort) are pinned to real models; only
+`daily_writer` and `weekly_writer` in `config/models.yaml` remain placeholders. One
+`OpenAIProvider` serves both stages - do not add a second provider implementation, model
+router or escalation path without evaluation evidence asking for it.
+
+**A model never writes the Story Ledger.** Verification produces a judgement; a
+`LedgerMutationPlan` is derived from it deterministically in Python, and only
+`verification/mutations.py` may apply one. An import-graph test confines ledger access to
+that module and the smoke entry point. `should_track`, not the decision alone, gates
+creation - the ledger holds developments worth following over time, not every candidate.
+
+**Contradictory model output fails; it is never coerced.** Structured Outputs settles
+shape, `verification/validation.py` settles coherence. A contradiction gets one bounded
+repair attempt and is then recorded as a failure with the rules it broke. Silently fixing
+it would make a confused verifier score as accurate (ADR-0013).
+
+**An occurrence date may be unknown** (ADR-0012). `StoryEvent.event_date` and
+`StoryMilestone.occurred_on` mean only when the real-world event happened, and are never
+defaulted from a publication date, a retrieval date, `first_seen` or today. A known date
+is never overwritten - `StoryLedger.update_state` fills an unknown one and ignores the
+rest.
 
 ## Logging
 

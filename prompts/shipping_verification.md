@@ -35,8 +35,10 @@ none is, say so.
   development. A later publication date, another publisher, or a rewritten
   headline is not a material change.
 - **STALE** — recent coverage of an older event that establishes no current
-  development. This applies whether or not the old event appears in the supplied
-  stories.
+  development, where that event is **not** one of the supplied stories. If the
+  old development *is* among them and nothing new has happened, that is
+  DUPLICATE, which records the link; STALE is the answer when there is no
+  tracked story to link it to.
 - **MONITOR** — potentially strategically relevant and credible, but not yet
   mature or well-enough supported to report. Use this for genuine proposals and
   unconfirmed developments worth following, not as a soft landing for weak
@@ -58,6 +60,13 @@ questions and frequently differ:
 A one-off operating development can be worth reporting and not worth tracking. A
 credible proposal awaiting confirmation can be worth tracking before it is worth
 reporting. Use the supplied materiality guidance to judge both.
+
+`should_track` asks whether **this candidate** should open or extend a tracked
+record — not whether the underlying subject is interesting. So it is false for
+DUPLICATE, STALE and REJECT: a duplicate adds nothing to a story already
+tracked, stale coverage opens nothing, and a rejected candidate is not tracked
+at all. It is a live question only for NEW and MONITOR, which can open a record,
+and for UPDATE, which extends one.
 
 ## Rules
 
