@@ -41,7 +41,26 @@ definition not yet ready to publish; REJECT because it failed outright.
 _REQUIRES_MATCH: frozenset[VerificationDecision] = frozenset(
     {VerificationDecision.UPDATE, VerificationDecision.DUPLICATE}
 )
-"""Decisions that are *about* an existing story and are meaningless without one."""
+"""Decisions that are *about* an existing story and are meaningless without one.
+
+STALE is deliberately absent: it may name the tracked story an old event
+belongs to, but is equally valid with no match at all.
+"""
+
+_NEVER_TRACKED: frozenset[VerificationDecision] = frozenset(
+    {
+        VerificationDecision.DUPLICATE,
+        VerificationDecision.STALE,
+        VerificationDecision.REJECT,
+    }
+)
+"""Decisions that can never open or extend a tracked record.
+
+``should_track`` asks whether *this candidate* should, not whether its subject
+is interesting: a duplicate adds nothing to a story already tracked, stale
+coverage opens nothing, and a rejected candidate is not tracked at all. The
+verifier prompt states the same rule; this is where it is enforced.
+"""
 
 
 def semantic_conflicts(
@@ -79,8 +98,8 @@ def semantic_conflicts(
         )
     if decision in _NOT_REPORTABLE and outcome.report_eligible:
         conflicts.append(f"{decision} cannot be report_eligible, but report_eligible was true.")
-    if decision is VerificationDecision.REJECT and outcome.should_track:
-        conflicts.append("REJECT cannot be tracked, so should_track must be false.")
+    if decision in _NEVER_TRACKED and outcome.should_track:
+        conflicts.append(f"{decision} cannot be tracked, so should_track must be false.")
     if not 0.0 <= outcome.confidence <= 1.0:
         conflicts.append(f"confidence must be between 0.0 and 1.0, but was {outcome.confidence}.")
 

@@ -104,6 +104,21 @@ class TestPlanning:
 
         assert plan.action is MutationAction.NONE
 
+    def test_stale_naming_a_tracked_story_still_changes_nothing(self) -> None:
+        # The link is recorded on the verdict for the audit trail; the story
+        # itself gains no milestone, because nothing new happened.
+        plan = plan_for(
+            make_verified(
+                decision=VerificationDecision.STALE,
+                canonical_event_id="evt_0195a0bc-1234-7abc-8def-0123456789ab",
+                report_eligible=False,
+                should_track=False,
+            )
+        )
+
+        assert plan.action is MutationAction.NONE
+        assert plan.target_event_id is None
+
 
 class TestApplyCreate:
     def test_creates_exactly_one_story_with_its_first_milestone(

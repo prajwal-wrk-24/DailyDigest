@@ -1,7 +1,7 @@
 """Run the frozen Shipping & Maritime verification evaluation.
 
 Live: calls the real configured verification model against every case in
-``evals/cases/shipping_verification_v1.jsonl``. Not part of the automated
+``evals/cases/shipping_verification_v2.jsonl``. Not part of the automated
 test suite - the scoring logic in ``verification/evaluation.py`` is unit-
 tested directly; this command is the thing a person runs deliberately.
 
@@ -54,7 +54,7 @@ from daily_digest.verification.verifier import (
     ShippingVerifier,
 )
 
-DEFAULT_FIXTURE = Path("evals/cases/shipping_verification_v1.jsonl")
+DEFAULT_FIXTURE = Path("evals/cases/shipping_verification_v2.jsonl")
 
 GATES = (
     ("Verification decision", "decision_accuracy", 0.90),
@@ -211,6 +211,7 @@ def main(argv: list[str] | None = None) -> int:
             f"{label.split()[0].lower()}={_status(getattr(report, attr), gate=gate)}"
             for label, attr, gate in GATES
         )
+        + f" invented={report.invented_dates_status}"
     )
 
     print("\n=== EVALUATION RESULTS (raw counts and percentages) ===")
@@ -238,6 +239,12 @@ def main(argv: list[str] | None = None) -> int:
             f"{label + ' accuracy':29}: {_fmt(rate)} ({correct}/{total})  "
             f"[gate >= {gate:.0%}: {_status(rate, gate=gate)}]"
         )
+    print(
+        f"Invented dates               : {report.invented_dates} "
+        f"(of {report.no_date_total} cases with no supported date; "
+        f"{report.no_date_returned_null} returned null)  "
+        f"[gate = 0: {report.invented_dates_status}]"
+    )
     print(f"False-positive matches       : {report.false_positive_matches}  (most harmful)")
     print(f"Missed matches               : {report.missed_matches}")
     print(f"  of which shortlist misses  : {report.shortlist_misses}")
@@ -283,6 +290,10 @@ def main(argv: list[str] | None = None) -> int:
                 problems.append(
                     f"date {verdict.confirmed_event_date} != {case.expected_event_date}"
                 )
+            if case.expects_no_date and verdict.confirmed_event_date is not None:
+                problems.append(
+                    f"invented date {verdict.confirmed_event_date} (evidence supports none)"
+                )
             if verdict.report_eligible != case.expected_report_eligible:
                 problems.append(f"report_eligible {verdict.report_eligible}")
             if verdict.should_track != case.expected_should_track:
@@ -298,7 +309,7 @@ def main(argv: list[str] | None = None) -> int:
     results_dir = args.results_dir
     results_dir.mkdir(parents=True, exist_ok=True)
     timestamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-    results_path = results_dir / f"shipping_verification_v1_{model}_{timestamp}.json"
+    results_path = results_dir / f"{args.fixture.stem}_{model}_{timestamp}.json"
     payload = report.as_dict()
     payload["usage"] = {
         "model_calls": total_calls,
@@ -313,8 +324,12 @@ def main(argv: list[str] | None = None) -> int:
     results_path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
     print(f"Results written to {results_path}")
 
-    gates_passed = all(
-        (rate := getattr(report, attr)) is not None and rate >= gate for _, attr, gate in GATES
+    gates_passed = (
+        report.schema_reliability == 1.0
+        and report.invented_dates_status == "PASS"
+        and all(
+            (rate := getattr(report, attr)) is not None and rate >= gate for _, attr, gate in GATES
+        )
     )
     return 0 if gates_passed else 1
 
@@ -332,6 +347,8 @@ def _matched(outcome: CaseOutcome) -> bool:
         case.expected_event_date is not None
         and verdict.confirmed_event_date != case.expected_event_date
     ):
+        return False
+    if case.expects_no_date and verdict.confirmed_event_date is not None:
         return False
     return (
         verdict.report_eligible == case.expected_report_eligible

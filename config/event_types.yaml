@@ -14,8 +14,8 @@
 # are display text and may be changed freely. ``description`` is a short,
 # general semantic definition supplied to extraction alongside the id and
 # label (see daily_digest.extraction.context) - it is the source of truth for
-# distinguishing adjacent event types, so it is not duplicated in the prompt
-# (ADR-0012). Keep it a sentence or two; it is a definition, not a policy.
+# distinguishing adjacent event types, so it is not duplicated in the prompt.
+# Keep it a sentence or two; it is a definition, not a policy.
 #
 # OTHER_SHIPPING_EVENT is a controlled fallback, and repeated use of it is a
 # warning signal: if the same kind of development keeps landing there, the

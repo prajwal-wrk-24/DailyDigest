@@ -46,6 +46,27 @@ class TestCoherentAnswers:
 
         assert semantic_conflicts(result, shortlist_ids=("evt_1",)) == ()
 
+    def test_stale_without_a_match_has_no_conflicts(self) -> None:
+        result = outcome(
+            decision=VerificationDecision.STALE.value,
+            matched_story_id=None,
+            report_eligible=False,
+            should_track=False,
+        )
+
+        assert semantic_conflicts(result, shortlist_ids=("evt_1",)) == ()
+
+    def test_stale_may_name_the_tracked_story_it_belongs_to(self) -> None:
+        # Optional, not required: an old event may or may not already be tracked.
+        result = outcome(
+            decision=VerificationDecision.STALE.value,
+            matched_story_id="evt_1",
+            report_eligible=False,
+            should_track=False,
+        )
+
+        assert semantic_conflicts(result, shortlist_ids=("evt_1",)) == ()
+
     def test_monitor_may_be_tracked_but_not_reported(self) -> None:
         result = outcome(
             decision=VerificationDecision.MONITOR.value,
@@ -134,16 +155,42 @@ class TestContradictions:
 
         assert any("cannot be report_eligible" in c for c in conflicts)
 
-    def test_reject_can_never_be_tracked(self) -> None:
+    @pytest.mark.parametrize(
+        "decision",
+        [
+            VerificationDecision.DUPLICATE,
+            VerificationDecision.STALE,
+            VerificationDecision.REJECT,
+        ],
+    )
+    def test_these_decisions_can_never_be_tracked(self, decision: VerificationDecision) -> None:
         result = outcome(
-            decision=VerificationDecision.REJECT.value,
+            decision=decision.value,
+            matched_story_id="evt_1" if decision is VerificationDecision.DUPLICATE else None,
             report_eligible=False,
             should_track=True,
         )
 
-        conflicts = semantic_conflicts(result, shortlist_ids=())
+        conflicts = semantic_conflicts(result, shortlist_ids=("evt_1",))
 
-        assert any("should_track must be false" in c for c in conflicts)
+        assert conflicts == (f"{decision} cannot be tracked, so should_track must be false.",)
+
+    @pytest.mark.parametrize(
+        "decision",
+        [VerificationDecision.NEW, VerificationDecision.MONITOR, VerificationDecision.UPDATE],
+    )
+    def test_decisions_that_can_open_or_extend_a_record_may_be_tracked(
+        self, decision: VerificationDecision
+    ) -> None:
+        result = outcome(
+            decision=decision.value,
+            matched_story_id="evt_1" if decision is VerificationDecision.UPDATE else None,
+            material_change=decision is VerificationDecision.UPDATE,
+            report_eligible=False,
+            should_track=True,
+        )
+
+        assert semantic_conflicts(result, shortlist_ids=("evt_1",)) == ()
 
     def test_confidence_outside_the_range_is_rejected(self) -> None:
         conflicts = semantic_conflicts(outcome(confidence=1.5), shortlist_ids=())

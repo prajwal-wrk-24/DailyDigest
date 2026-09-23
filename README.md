@@ -16,8 +16,9 @@ Architecture and the phased plan are in [`docs/architecture.md`](docs/architectu
 
 | | |
 |---|---|
-| **Current milestone** | **4 - Verification, Deduplication and Tracking Decisions (complete)** |
-| **Next milestone** | 5 - Add Remaining Domains |
+| **Current milestone** | **4 - Verification, Deduplication and Tracking Decisions (complete, incl. 4.1 closeout)** |
+| **Next milestone** | 5 - Add Remaining Domains, one at a time, starting with Government & Regulation |
+| **Quality baseline** | [`docs/evaluations/milestone_4_baseline.md`](docs/evaluations/milestone_4_baseline.md) |
 
 The data contracts, the Story Ledger, Shipping & Maritime retrieval, candidate extraction
 and verification all exist. There is **no** digest functionality yet, and no scheduled
@@ -191,7 +192,7 @@ It is never quietly rewritten into something valid.
 
 ```bash
 export OPENAI_API_KEY=...
-python -m daily_digest.verification.evaluate       # 26 frozen cases, no search runs
+python -m daily_digest.verification.evaluate       # 28 frozen cases, no search runs
 export BRAVE_SEARCH_API_KEY=...
 python -m daily_digest.verification.smoke          # Brave -> Luna -> shortlist -> Brave -> Sol
 ```

@@ -4,7 +4,9 @@ Companion to the specification in [`BUILD_BRIEF.md`](BUILD_BRIEF.md). This docum
 records what exists today, what the end state looks like, and the conventions that get
 us from one to the other.
 
-**Current milestone: 4 - Verification, Deduplication and Tracking Decisions (complete). Next: Milestone 5.**
+**Current milestone: 4 - Verification, Deduplication and Tracking Decisions (complete, including
+the 4.1 closeout; baseline in [`evaluations/milestone_4_baseline.md`](evaluations/milestone_4_baseline.md)).
+Next: Milestone 5, one domain at a time, starting with Government & Regulation.**
 
 ---
 
@@ -677,13 +679,37 @@ Structured Outputs settles shape; `semantic_conflicts` settles coherence. A cont
 verdict gets one bounded repair attempt with the broken rules stated, then becomes a
 recorded failure - never coerced into looking valid (ADR-0013).
 
+The rules, which match the verifier prompt one for one:
+
+| Decision | `report_eligible` | `should_track` | Matched story id | Ledger effect |
+|---|---|---|---|---|
+| `NEW` | either | either | must be null | CREATE (ACTIVE) only if tracked |
+| `UPDATE` | either | either | required; `material_change` true | UPDATE |
+| `MONITOR` | false | either | - | CREATE (MONITORING) only if tracked |
+| `DUPLICATE` | false | false | required | none |
+| `STALE` | false | false | optional - names the old story if it is tracked | none |
+| `REJECT` | false | false | - | none |
+
+A second publisher confirming a tracked story is `DUPLICATE` and adds nothing to the
+ledger: corroborating sources stay in the run's audit artefacts, and the ledger records
+material development history rather than every publisher (ADR-0013's `ADD_SOURCES` note
+stands).
+
 ### 9.6 Evaluation
 
-`evals/cases/shipping_verification_v1.jsonl` - 26 frozen cases spanning all six decisions
+`evals/cases/shipping_verification_v2.jsonl` - 28 frozen cases spanning all six decisions
 plus the awkward ones: same carrier with an unrelated event, one event across publishers,
 republished announcements, genuine later milestones, immaterial follow-ups, date
-corrections, conflicting sources, weak single-source evidence, and both
-reportable-not-trackable and trackable-not-yet-reportable.
+corrections, conflicting sources, weak single-source evidence, three distinct STALE
+patterns, and both reportable-not-trackable and trackable-not-yet-reportable. v2 is v1
+after the Milestone 4.1 corrections; every change and its reason, and the accepted
+scores, are recorded in [`evaluations/milestone_4_baseline.md`](evaluations/milestone_4_baseline.md).
+
+**Dates are scored in both directions.** A labelled `event_date` is scored for accuracy.
+A null one is a claim that the evidence establishes no date, and any date returned there
+is an *invented date*, gated at zero - the same check extraction has. A case whose date
+was simply never labelled carries `event_date_scored: false` and is scored neither way,
+so a correct date is never counted as an invention.
 
 The **evidence** is frozen, so a score moves only when the model, prompt or taxonomy does.
 The **shortlist is not** - it is recomputed by the real selection logic, which makes "the

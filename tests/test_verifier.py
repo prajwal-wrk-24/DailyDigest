@@ -245,6 +245,43 @@ class TestRepairAttempt:
 
         assert any("cannot be report_eligible" in c for c in caught.value.conflicts)
 
+    def test_a_tracked_duplicate_is_repaired_not_coerced(self, repo_root: Path) -> None:
+        story = make_story()
+        provider, requests = mock_sol_provider(
+            sol_reply(
+                decision="DUPLICATE",
+                matched_story_id=story.event_id,
+                report_eligible=False,
+                should_track=True,
+            ),
+            sol_reply(
+                decision="DUPLICATE",
+                matched_story_id=story.event_id,
+                report_eligible=False,
+                should_track=False,
+            ),
+        )
+        verifier = make_verifier(provider, prompts_dir=repo_root / "prompts")
+
+        event, usage = verifier.verify_one(make_packet(shortlist=(story,)))
+
+        assert "DUPLICATE cannot be tracked" in requests[1].content.decode()
+        assert event.should_track is False
+        assert usage.model_calls == 2
+
+    def test_a_still_tracked_stale_fails_explicitly(self, repo_root: Path) -> None:
+        verifier = verifier_for(
+            sol_reply(decision="STALE", report_eligible=False, should_track=True),
+            repo_root=repo_root,
+        )
+
+        with pytest.raises(SemanticValidationError) as caught:
+            verifier.verify_one(make_packet())
+
+        assert caught.value.conflicts == (
+            "STALE cannot be tracked, so should_track must be false.",
+        )
+
     def test_a_coherent_answer_is_not_retried(self, repo_root: Path) -> None:
         provider, requests = mock_sol_provider(sol_reply())
         verifier = make_verifier(provider, prompts_dir=repo_root / "prompts")

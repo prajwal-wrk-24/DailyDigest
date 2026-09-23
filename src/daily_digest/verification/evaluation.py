@@ -14,6 +14,14 @@ Two conventions carried over from Milestone 3.1, both learned the hard way:
 The evidence in the fixture is frozen: no search runs during evaluation, so a
 score change means the model or the prompt changed, not the web.
 
+**A null expected date is a claim, not a gap.** Where a case's evidence does
+not establish when the development happened, ``event_date`` is null and any
+date the verifier returns is fabricated precision - an *invented date*, gated
+at zero exactly as extraction's is. A publication date, retrieval date,
+``first_seen`` or today is never an acceptable substitute. The one exception
+is a case explicitly marked ``event_date_scored: false``, whose date was
+simply never labelled; it is scored neither way.
+
 The shortlist is *not* frozen - it is recomputed from the fixture's prior
 stories by the real selection logic. That makes "the shortlist never offered
 the right story" a measurable failure of this pipeline rather than something
@@ -57,10 +65,25 @@ class VerificationCase:
     expected_decision: VerificationDecision
     expected_matched_story_id: str | None
     expected_event_date: date | None
-    """Only set where the evidence explicitly establishes one."""
+    """Only set where the evidence explicitly establishes one. Null means the
+    evidence establishes no date - unless ``event_date_scored`` is false."""
 
     expected_report_eligible: bool
     expected_should_track: bool
+
+    event_date_scored: bool = True
+    """False only for a case whose date was deliberately left unlabelled.
+    Such a case is excluded from both date accuracy and invented-date
+    scoring, so a correct date is never counted as an invention."""
+
+    def __post_init__(self) -> None:
+        if self.expected_event_date is not None and not self.event_date_scored:
+            raise ValueError(f"{self.case_id}: a labelled event date is always scored")
+
+    @property
+    def expects_no_date(self) -> bool:
+        """Whether returning any date here would be an invented date."""
+        return self.event_date_scored and self.expected_event_date is None
 
     def packet(self, *, limit: int = 5) -> EvidencePacket:
         """The evidence packet as the real pipeline would assemble it."""
@@ -98,6 +121,7 @@ def load_verification_cases(path: Path | str) -> tuple[VerificationCase, ...]:
                 ),
                 expected_report_eligible=expected["report_eligible"],
                 expected_should_track=expected["should_track"],
+                event_date_scored=expected.get("event_date_scored", True),
             )
         )
     return tuple(cases)
@@ -163,6 +187,13 @@ class VerificationReport:
     event_date_correct: int
     event_date_total: int
 
+    no_date_total: int
+    """Scored verdicts on cases whose evidence establishes no event date."""
+    no_date_returned_null: int
+    invented_dates: int
+    """Verdicts that returned a date where the evidence supports none.
+    Gated at zero: fabricated precision corrupts a story's history."""
+
     report_eligible_correct: int
     tracking_correct: int
 
@@ -192,6 +223,13 @@ class VerificationReport:
         return _rate(self.event_date_correct, self.event_date_total)
 
     @property
+    def invented_dates_status(self) -> str:
+        """``PASS`` only at zero, and never on a zero denominator."""
+        if self.no_date_total == 0:
+            return "NOT_MEASURABLE"
+        return "PASS" if self.invented_dates == 0 else "FAIL"
+
+    @property
     def report_eligibility_accuracy(self) -> float | None:
         return _rate(self.report_eligible_correct, self.decision_total)
 
@@ -219,6 +257,15 @@ class VerificationReport:
                 "successful_responses": self.successful_responses,
                 "rate": self.schema_reliability,
                 "status": _rate_status(self.schema_reliability, gate=1.0),
+            },
+            "invented_dates": {
+                "expected_null": self.no_date_total,
+                "returned_null": self.no_date_returned_null,
+                "returned_date": self.invented_dates,
+                "count": self.invented_dates,
+                "gate": 0,
+                "status": self.invented_dates_status,
+                "passed": self.invented_dates_status == "PASS",
             },
             "false_positive_matches": self.false_positive_matches,
             "missed_matches": self.missed_matches,
@@ -257,6 +304,7 @@ def score(outcomes: tuple[CaseOutcome, ...]) -> VerificationReport:
     match_correct = match_total = 0
     false_positive_matches = missed_matches = shortlist_misses = 0
     event_date_correct = event_date_total = 0
+    no_date_total = no_date_returned_null = invented_dates = 0
     report_eligible_correct = tracking_correct = 0
 
     for outcome in outcomes:
@@ -293,6 +341,12 @@ def score(outcomes: tuple[CaseOutcome, ...]) -> VerificationReport:
             event_date_total += 1
             if verdict.confirmed_event_date == case.expected_event_date:
                 event_date_correct += 1
+        elif case.expects_no_date:
+            no_date_total += 1
+            if verdict.confirmed_event_date is None:
+                no_date_returned_null += 1
+            else:
+                invented_dates += 1
 
         if verdict.report_eligible == case.expected_report_eligible:
             report_eligible_correct += 1
@@ -313,6 +367,9 @@ def score(outcomes: tuple[CaseOutcome, ...]) -> VerificationReport:
         shortlist_misses=shortlist_misses,
         event_date_correct=event_date_correct,
         event_date_total=event_date_total,
+        no_date_total=no_date_total,
+        no_date_returned_null=no_date_returned_null,
+        invented_dates=invented_dates,
         report_eligible_correct=report_eligible_correct,
         tracking_correct=tracking_correct,
     )

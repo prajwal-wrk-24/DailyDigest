@@ -11,8 +11,12 @@ Decision history: `docs/decisions/`.
 
 ## Current state
 
-**Milestone 4 (Verification, Deduplication and Tracking Decisions) is complete.
-Milestone 5 (Add Remaining Domains) is next and is not started.**
+**Milestone 4 (Verification, Deduplication and Tracking Decisions) is complete, including
+the 4.1 closeout. Milestone 5 (Add Remaining Domains) is next and is not started.** It
+adds one domain at a time, starting with Government & Regulation only, reusing the
+existing pipeline. The accepted verification baseline is
+`docs/evaluations/milestone_4_baseline.md` - compare any verifier, prompt or materiality
+change against it.
 
 What exists: packaging, configuration, logging, the `daily_digest.models` data
 contracts, the JSONL Story Ledger, Shipping & Maritime collection (Brave), candidate

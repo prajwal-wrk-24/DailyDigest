@@ -5,6 +5,7 @@ as a wrong answer, and a zero denominator is ``NOT_MEASURABLE`` rather than a
 silent pass.
 """
 
+import json
 from datetime import date
 from pathlib import Path
 
@@ -19,7 +20,7 @@ from daily_digest.verification.evaluation import (
 )
 from tests.factories import make_candidate, make_story, make_verified
 
-FIXTURE = "evals/cases/shipping_verification_v1.jsonl"
+FIXTURE = "evals/cases/shipping_verification_v2.jsonl"
 
 
 def make_case(**overrides: object) -> VerificationCase:
@@ -40,12 +41,28 @@ def make_case(**overrides: object) -> VerificationCase:
 
 class TestTheShippedFixture:
     def test_it_loads(self) -> None:
-        assert len(load_verification_cases(FIXTURE)) == 26
+        assert len(load_verification_cases(FIXTURE)) == 28
 
     def test_every_decision_is_represented(self) -> None:
         decisions = {case.expected_decision for case in load_verification_cases(FIXTURE)}
 
         assert decisions == set(VerificationDecision)
+
+    def test_stale_is_tested_by_more_than_one_pattern(self) -> None:
+        stale = [
+            case
+            for case in load_verification_cases(FIXTURE)
+            if case.expected_decision is VerificationDecision.STALE
+        ]
+
+        assert len({case.category for case in stale}) >= 2
+
+    def test_it_asserts_absent_dates_as_well_as_present_ones(self) -> None:
+        # Without both, either date accuracy or invented dates is unmeasurable.
+        cases = load_verification_cases(FIXTURE)
+
+        assert any(case.expected_event_date is not None for case in cases)
+        assert any(case.expects_no_date for case in cases)
 
     def test_it_covers_matched_and_unmatched_cases(self) -> None:
         cases = load_verification_cases(FIXTURE)
@@ -79,7 +96,7 @@ class TestTheShippedFixture:
         padded = tmp_path / "fixture.jsonl"
         padded.write_text(f"\n{source}\n\n", encoding="utf-8")
 
-        assert len(load_verification_cases(padded)) == 26
+        assert len(load_verification_cases(padded)) == 28
 
 
 class TestOutcomeInvariant:
@@ -156,14 +173,107 @@ class TestScoring:
         assert report.missed_matches == 1
         assert report.shortlist_misses == 1
 
-    def test_dates_are_only_scored_where_the_fixture_labels_one(self) -> None:
+    def test_date_accuracy_is_scored_only_where_a_date_is_labelled(self) -> None:
         case = make_case(expected_event_date=None)
-        verdict = make_verified(confirmed_event_date=date(2026, 5, 5))
+        verdict = make_verified(confirmed_event_date=None)
 
         report = score((CaseOutcome(case=case, verified=verdict),))
 
         assert report.event_date_total == 0
         assert report.event_date_accuracy is None
+
+
+class TestInventedDates:
+    def test_a_date_where_the_evidence_supports_none_is_invented(self) -> None:
+        # Fabricated precision: whatever the date's origin - publication,
+        # retrieval, today - the evidence does not establish it.
+        case = make_case(expected_event_date=None)
+        verdict = make_verified(confirmed_event_date=date(2026, 3, 18))
+
+        report = score((CaseOutcome(case=case, verified=verdict),))
+
+        assert report.no_date_total == 1
+        assert report.no_date_returned_null == 0
+        assert report.invented_dates == 1
+        assert report.invented_dates_status == "FAIL"
+
+    def test_returning_null_where_no_date_is_supported_passes(self) -> None:
+        case = make_case(expected_event_date=None)
+        verdict = make_verified(confirmed_event_date=None)
+
+        report = score((CaseOutcome(case=case, verified=verdict),))
+
+        assert report.no_date_total == 1
+        assert report.no_date_returned_null == 1
+        assert report.invented_dates == 0
+        assert report.invented_dates_status == "PASS"
+
+    def test_a_wrong_date_on_a_labelled_case_is_inaccurate_not_invented(self) -> None:
+        # Different failures: one date was supported and missed, the other
+        # was never supported at all.
+        case = make_case(expected_event_date=date(2026, 3, 15))
+        verdict = make_verified(confirmed_event_date=date(2026, 3, 18))
+
+        report = score((CaseOutcome(case=case, verified=verdict),))
+
+        assert report.event_date_accuracy == 0.0
+        assert report.no_date_total == 0
+        assert report.invented_dates == 0
+
+    def test_an_unlabelled_case_is_scored_neither_way(self) -> None:
+        # A correct date on a case nobody labelled must not read as invented.
+        case = make_case(expected_event_date=None, event_date_scored=False)
+        verdict = make_verified(confirmed_event_date=date(2026, 3, 15))
+
+        report = score((CaseOutcome(case=case, verified=verdict),))
+
+        assert report.event_date_total == 0
+        assert report.no_date_total == 0
+        assert report.invented_dates == 0
+
+    def test_a_labelled_date_cannot_be_marked_unscored(self) -> None:
+        with pytest.raises(ValueError, match="always scored"):
+            make_case(expected_event_date=date(2026, 3, 15), event_date_scored=False)
+
+    def test_a_failed_case_is_not_counted(self) -> None:
+        failed = CaseOutcome(case=make_case(), verified=None, failure_stage="semantic")
+
+        report = score((failed,))
+
+        assert report.no_date_total == 0
+        assert report.invented_dates_status == "NOT_MEASURABLE"
+
+    def test_the_report_carries_every_count(self) -> None:
+        cases = (
+            CaseOutcome(case=make_case(), verified=make_verified(confirmed_event_date=None)),
+            CaseOutcome(
+                case=make_case(), verified=make_verified(confirmed_event_date=date(2026, 3, 1))
+            ),
+        )
+
+        invented = score(cases).as_dict()["invented_dates"]
+
+        assert invented == {
+            "expected_null": 2,
+            "returned_null": 1,
+            "returned_date": 1,
+            "count": 1,
+            "gate": 0,
+            "status": "FAIL",
+            "passed": False,
+        }
+
+    def test_the_loader_reads_the_unscored_marker(self, tmp_path: Path) -> None:
+        rows = [json.loads(line) for line in Path(FIXTURE).read_text().splitlines() if line]
+        row = next(r for r in rows if r["expected"]["event_date"] is None)
+        row["expected"]["event_date_scored"] = False
+        path = tmp_path / "one.jsonl"
+        path.write_text(json.dumps(row) + "\n", encoding="utf-8")
+
+        (case,) = load_verification_cases(path)
+
+        assert case.event_date_scored is False
+        assert case.expects_no_date is False
 
 
 class TestFailuresAreNotWrongAnswers:
@@ -240,6 +350,8 @@ class TestNotMeasurable:
             assert as_dict[gate]["status"] == "NOT_MEASURABLE"
             assert as_dict[gate]["passed"] is False
             assert as_dict[gate]["rate"] is None
+        assert as_dict["invented_dates"]["status"] == "NOT_MEASURABLE"
+        assert as_dict["invented_dates"]["passed"] is False
 
     def test_the_report_carries_raw_counts_alongside_rates(self) -> None:
         case = make_case(expected_event_date=date(2026, 2, 24))
