@@ -135,6 +135,11 @@ one question - is this a concrete, relevant Shipping & Maritime development, and
 it - never NEW/UPDATE, duplicate status, materiality or Story Ledger fit (see
 [ADR-0011](docs/decisions/0011-extraction-boundary-and-schema-corrections.md)).
 Extraction never imports the ledger, enforced the same way collection's isolation is.
+Each configured event type in `config/event_types.yaml` may carry a short `description`
+distinguishing it from adjacent types (e.g. a carrier's own `SERVICE_SUSPENSION` versus a
+corridor-wide `ROUTE_DISRUPTION`); the taxonomy is the only place these live -
+`extraction/context.py` reads them at call time rather than duplicating them in the
+prompt.
 
 To run extraction for real:
 
@@ -150,6 +155,14 @@ service changes, alliances, surcharges, insurance/war-risk, fleet and capacity,
 congestion/disruption, and deliberately negative cases (routine PR, general commentary,
 old events, irrelevant content, an ambiguous snippet). `evals/results/` (gitignored) holds
 scored run output.
+
+`evals/cases/shipping_extraction_regression_v1.jsonl` is a separate 5-case fixture added
+in Milestone 3.1, targeting the specific boundary cases a live baseline run surfaced
+(carrier-specific vs. corridor-wide disruption, alliance vs. rotation change, retrospective
+mentions, geography precision). Run it independently
+(`--fixture evals/cases/shipping_extraction_regression_v1.jsonl`); it is reported as raw
+counts, not against the percentage gates, and is kept separate from the 26-case baseline
+so both stay comparable over time.
 
 ## Layout
 

@@ -56,6 +56,42 @@ class TestShippedTaxonomy:
         assert fallback.id == "OTHER_SHIPPING_EVENT"
         assert sum(1 for d in config.event_types if d.is_fallback) == 1
 
+    def test_every_shipped_type_has_a_description(self, config_dir: Path) -> None:
+        # Milestone 3.1: descriptions are what let extraction distinguish
+        # adjacent event types - every shipped type should carry one, not
+        # just the four the calibration named explicitly.
+        config = load_event_types_config(config_dir)
+
+        assert all(d.description for d in config.event_types)
+
+    def test_overlapping_types_are_distinguished_by_description(self, config_dir: Path) -> None:
+        config = load_event_types_config(config_dir)
+
+        suspension = config.get("SERVICE_SUSPENSION")
+        rotation = config.get("SERVICE_ROTATION_CHANGE")
+        disruption = config.get("ROUTE_DISRUPTION")
+        alliance = config.get("ALLIANCE_CHANGE")
+        assert suspension is not None
+        assert rotation is not None
+        assert disruption is not None
+        assert alliance is not None
+
+        # A carrier's own suspension decision is distinguished from a
+        # corridor-wide disruption it might be responding to.
+        assert suspension.description is not None
+        assert "carrier" in suspension.description.lower()
+        assert disruption.description is not None
+        assert (
+            "corridor" in disruption.description.lower()
+            or "route" in disruption.description.lower()
+        )
+
+        # An alliance's own network redesign is distinguished from a single
+        # carrier's own rotation tweak, even when expressed via loops.
+        assert alliance.description is not None
+        assert "loop" in alliance.description.lower() or "rotation" in alliance.description.lower()
+        assert rotation.description is not None
+
 
 class TestRegistry:
     def test_is_known(self) -> None:
@@ -74,6 +110,31 @@ class TestRegistry:
 
     def test_ids(self) -> None:
         assert EventTypesConfig.model_validate(_VALID).ids() == frozenset({"SERVICE_LAUNCH"})
+
+    def test_description_defaults_to_none(self) -> None:
+        config = EventTypesConfig.model_validate(_VALID)
+        definition = config.get("SERVICE_LAUNCH")
+
+        assert definition is not None
+        assert definition.description is None
+
+    def test_description_loads_when_present(self) -> None:
+        config = EventTypesConfig.model_validate(
+            {
+                "event_types": [
+                    {
+                        "id": "SERVICE_LAUNCH",
+                        "label": "Service Launch",
+                        "domain": "OCEAN_CARRIERS",
+                        "description": "A carrier introduces a new service.",
+                    }
+                ]
+            }
+        )
+        definition = config.get("SERVICE_LAUNCH")
+
+        assert definition is not None
+        assert definition.description == "A carrier introduces a new service."
 
     def test_is_fallback_defaults_to_false(self) -> None:
         config = EventTypesConfig.model_validate(_VALID)

@@ -124,6 +124,14 @@ class EventTypeDefinition(_StrictModel):
     label: str = Field(min_length=1)
     domain: IntelligenceDomain
 
+    description: str | None = None
+    """A short, general semantic definition - what distinguishes this event
+    type from adjacent ones (brief section 4.3's structured-handoff spirit
+    applied to configuration: the taxonomy is the source of truth for event
+    semantics, so extraction reads this rather than a copy embedded in the
+    prompt). Optional so existing minimal entries stay valid; absent for a
+    type simply means the label alone is expected to be unambiguous."""
+
     is_fallback: bool = False
     """Whether this is the taxonomy's controlled catch-all.
 

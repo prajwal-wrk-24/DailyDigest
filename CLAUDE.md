@@ -11,8 +11,9 @@ Decision history: `docs/decisions/`.
 
 ## Current state
 
-**Milestone 3 (Shipping & Maritime Candidate Extraction) is complete. Milestone 4
-(Verification and Deduplication) is next and is not started.**
+**Milestone 3 (Shipping & Maritime Candidate Extraction) is complete, calibrated in
+Milestone 3.1 against a live evaluation baseline. Milestone 4 (Verification and
+Deduplication) is next and is not started.**
 
 What exists: packaging, configuration, logging, the `daily_digest.models` data
 contracts, the JSONL Story Ledger, Shipping & Maritime collection (Brave), and candidate
@@ -93,7 +94,10 @@ explicitly; never infer it from a candidate decision. See `docs/architecture.md`
 `new_*_id()` helpers in `daily_digest.models.identifiers`.
 
 **Event types are configuration, not an enum.** Models validate the shape; membership is
-checked against `config/event_types.yaml` at the boundary holding the registry.
+checked against `config/event_types.yaml` at the boundary holding the registry. Each
+type's `description` (semantics distinguishing it from adjacent types) lives there too,
+and only there - `extraction/context.py` reads it at call time rather than duplicating
+taxonomy-specific text in the prompt.
 
 **Collection and extraction output is transient, and never reaches the ledger.** Search
 results and extraction decisions are not stored; the ledger holds only developments

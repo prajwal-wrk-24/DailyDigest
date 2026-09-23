@@ -75,3 +75,15 @@ Do not attempt any of these. Decide only relevance and content.
 9. **Return no candidate when the result does not establish a sufficiently
    concrete, relevant event.** This is the expected, ordinary outcome for
    most results - not a failure.
+10. **A recently published article is not necessarily evidence of a new
+    candidate event.** If the article is a retrospective, roundup,
+    anniversary, historical summary, or background piece that only refers to
+    a previously occurring event without reporting a new underlying
+    development, return no candidate. This is event extraction, not
+    historical deduplication - do not attempt to judge whether a genuinely
+    current event is new or an update to something already tracked; that is
+    a later stage's job, distinct from this rule.
+11. **Populate countries only with those directly involved in the underlying
+    event the source supports.** Do not include every country or market
+    mentioned as general service coverage, context, or background - only
+    where the specific development you are describing actually occurs.

@@ -39,6 +39,7 @@ def build_input(
     """Compose one call's user content: context, then the material to decide on."""
     event_type_lines = "\n".join(
         f"- {definition.id}: {definition.label}"
+        + (f" - {definition.description}" if definition.description else "")
         + (" (fallback - use only if nothing else fits)" if definition.is_fallback else "")
         for definition in event_types.event_types
     )

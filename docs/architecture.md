@@ -503,8 +503,9 @@ configured taxonomy immediately before a request is sent.
 
 `ShippingExtractor.extract_one()`: builds `instructions` from the version-controlled
 `prompts/shipping_extraction.md` and `input` from the result's fields plus a small
-context block (configured event types, corridor names, a short static GCC/Jebel Ali/Red
-Sea geography list - never the full configuration universe, never the ledger) →
+context block (configured event type ids, labels **and descriptions**, corridor names, a
+short static GCC/Jebel Ali/Red Sea geography list - never the full configuration
+universe, never the ledger) →
 calls the model → if `is_candidate` is false, returns a no-candidate decision, not an
 error → otherwise resolves `event_type` against the registry (substituting the
 taxonomy's configured fallback and recording `used_fallback_event_type` if the model's
@@ -519,6 +520,19 @@ resilience policy for a failing query.
 (`OTHER_SHIPPING_EVENT`); `EventTypesConfig.fallback()` returns it. A registry property,
 not a hardcoded id, so renaming or reorganising the taxonomy at Milestone 5 cannot break
 the substitution path.
+
+**`EventTypeDefinition.description` (Milestone 3.1)** is a short, optional semantic
+definition - what distinguishes one event type from an adjacent one (for instance,
+`SERVICE_SUSPENSION`'s own operating decision versus `ROUTE_DISRUPTION`'s shared,
+corridor-wide event, or `ALLIANCE_CHANGE`'s network redesign versus a single carrier's
+own `SERVICE_ROTATION_CHANGE`). `config/event_types.yaml` remains the sole source of
+truth for it: `extraction/context.py` reads `definition.description` straight from the
+loaded `EventTypesConfig` when building each call's context, so nothing is duplicated in
+the prompt or in application code - the same "configuration, not a parallel enum"
+principle `is_fallback` already established, extended to event-type semantics rather than
+just membership. This was a calibration of the existing taxonomy - a live evaluation run
+found the plain labels ambiguous for closely related types - rather than a new
+architectural decision, so no new ADR was filed for it.
 
 ### 8.3 Telemetry, cost, and run artefacts
 
@@ -538,11 +552,24 @@ API keys - the same rule as collection (ADR-0008), extended here.
 `evals/cases/shipping_extraction_v1.jsonl` - 26 hand-labelled cases spanning every
 category the build brief's Milestone 3 section names. `extraction/evaluation.py` is pure
 scoring logic (unit-tested directly, no live call needed); `python -m
-daily_digest.extraction.evaluate` is the live harness, reporting raw counts and
-percentages against four gates - schema reliability, relevant-event recall (≥90%),
-candidate precision (≥80%), event-type accuracy (≥85%) - and an invented-dates check that
-should always read zero. Results are written to `evals/results/` (gitignored -
+daily_digest.extraction.evaluate --fixture <path>` is the live harness, reporting raw
+counts and percentages against four gates - schema reliability, relevant-event recall
+(≥90%), candidate precision (≥80%), event-type accuracy (≥85%) - and an invented-dates
+check that should always read zero. A gate with a zero denominator (for instance every
+call failing at the provider) reports `NOT_MEASURABLE` rather than a silent 100%, and
+never counts as passing. Results are written to `evals/results/` (gitignored -
 reproducible by rerunning, not a repository archive).
+
+**`evals/cases/shipping_extraction_regression_v1.jsonl`** (Milestone 3.1) is a separate,
+small (5-case) fixture targeting exactly the failure modes a live baseline run surfaced:
+a carrier's own suspension/reroute versus a corridor-wide disruption, an alliance's own
+network redesign versus a single carrier's rotation change, a retrospective/roundup
+mention of an old event, and geography precision (only the directly-involved countries,
+not every market a carrier's wider network happens to serve). Run separately from the
+26-case baseline (`--fixture evals/cases/shipping_extraction_regression_v1.jsonl`) and
+reported as raw counts, not against the four percentage gates - five cases is too small
+for a numeric threshold to mean anything, and the two fixtures must stay independently
+comparable over time rather than merged into one score.
 
 ### 8.5 Running it
 
