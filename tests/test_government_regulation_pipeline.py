@@ -357,3 +357,99 @@ class TestEvidenceQueries:
         )
 
         assert not any(query.startswith("site:") for query in queries)
+
+
+# --- frozen fixtures ---------------------------------------------------------
+
+EXTRACTION_FIXTURE = "evals/cases/government_regulation_extraction_v1.jsonl"
+VERIFICATION_FIXTURE = "evals/cases/government_regulation_verification_v1.jsonl"
+
+
+class TestExtractionFixture:
+    @pytest.fixture
+    def cases(self, repo_root: Path) -> tuple[Any, ...]:
+        from daily_digest.extraction.evaluation import load_cases
+
+        return load_cases(repo_root / EXTRACTION_FIXTURE)
+
+    def test_fifteen_to_twenty_cases(self, cases: tuple[Any, ...]) -> None:
+        assert 15 <= len(cases) <= 20
+
+    def test_every_expected_type_is_a_government_regulation_type(
+        self, cases: tuple[Any, ...]
+    ) -> None:
+        expected = {c.expected_event_type for c in cases if c.expected_is_candidate}
+
+        assert expected <= GR_TYPES
+        assert len(expected) >= 6
+
+    def test_candidates_and_non_candidates_are_both_present(self, cases: tuple[Any, ...]) -> None:
+        assert any(c.expected_is_candidate for c in cases)
+        assert sum(not c.expected_is_candidate for c in cases) >= 5
+
+    def test_it_asserts_absent_dates_on_candidates(self, cases: tuple[Any, ...]) -> None:
+        # Invented dates are only measurable where a candidate has no date.
+        assert any(c.expected_is_candidate and c.expected_event_date is None for c in cases)
+
+    def test_it_covers_the_milestone_categories(self, cases: tuple[Any, ...]) -> None:
+        categories = {c.category for c in cases}
+
+        for required in (
+            "enacted_rule",
+            "draft_rule",
+            "rule_amendment",
+            "effective_date",
+            "customs_change",
+            "sanctions_change",
+            "trade_agreement",
+            "industrial_incentive",
+            "free_zone_policy",
+            "republished_explainer",
+            "speech_no_action",
+            "generic_political_news",
+            "ambiguous_thin_snippet",
+            "implementation_delay",
+        ):
+            assert required in categories, required
+
+
+class TestVerificationFixture:
+    @pytest.fixture
+    def cases(self, repo_root: Path) -> tuple[Any, ...]:
+        from daily_digest.verification.evaluation import load_verification_cases
+
+        return load_verification_cases(repo_root / VERIFICATION_FIXTURE)
+
+    def test_twelve_to_fifteen_cases(self, cases: tuple[Any, ...]) -> None:
+        assert 12 <= len(cases) <= 15
+
+    def test_every_decision_is_represented(self, cases: tuple[Any, ...]) -> None:
+        from daily_digest.models.enums import VerificationDecision
+
+        assert {c.expected_decision for c in cases} == set(VerificationDecision)
+
+    def test_every_candidate_is_government_regulation(self, cases: tuple[Any, ...]) -> None:
+        assert all(
+            c.candidate.intelligence_domain is IntelligenceDomain.GOVERNMENT_REGULATION
+            and c.candidate.event_type in GR_TYPES
+            for c in cases
+        )
+
+    def test_every_expected_match_is_reachable_through_the_shortlist(
+        self, cases: tuple[Any, ...]
+    ) -> None:
+        for case in cases:
+            expected = case.expected_matched_story_id
+            assert expected is None or expected in case.packet().shortlist_ids, case.case_id
+
+    def test_both_asymmetric_reporting_and_tracking_combinations(
+        self, cases: tuple[Any, ...]
+    ) -> None:
+        pairs = {(c.expected_report_eligible, c.expected_should_track) for c in cases}
+
+        assert (True, False) in pairs
+        assert (False, True) in pairs
+
+    def test_it_asserts_absent_dates_as_well_as_present_ones(self, cases: tuple[Any, ...]) -> None:
+        assert any(c.expects_no_date for c in cases)
+        assert any(c.expected_event_date is not None for c in cases)
