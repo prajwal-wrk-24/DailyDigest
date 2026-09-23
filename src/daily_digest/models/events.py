@@ -104,9 +104,15 @@ class VerifiedEvent(DomainModel):
     Composes the candidate rather than subclassing it, so what the extractor
     proposed stays distinguishable from what the verifier concluded.
 
-    A ``VerifiedEvent`` does not itself imply a ledger write. Only NEW and
-    UPDATE normally touch a story; DUPLICATE, STALE, MONITOR and REJECT may
-    have quite different persistence behaviour, which Milestone 4 decides.
+    A ``VerifiedEvent`` does not itself imply a ledger write: persistence is
+    decided separately and deterministically by
+    :mod:`daily_digest.verification.mutations`, never by the model.
+
+    Only the *structural* invariant below is enforced here. The policy rules
+    relating a decision to ``report_eligible``/``should_track`` live in
+    :func:`daily_digest.verification.validation.semantic_conflicts`, so that a
+    contradictory judgement is a scoreable, repairable outcome rather than an
+    object that cannot be constructed - see ADR-0013.
     """
 
     candidate: CandidateEvent
@@ -123,7 +129,24 @@ class VerifiedEvent(DomainModel):
     """What was known about the underlying development before this evidence."""
 
     new_state: str | None = None
-    """What is known after it."""
+    """What is known after it - and, for an UPDATE, the material change itself."""
+
+    report_eligible: bool = False
+    """Whether this is current and material enough to be eligible for today's
+    report. Eligibility only; final selection is a later milestone's job."""
+
+    should_track: bool = False
+    """Whether maintaining persistent canonical history is likely to pay off,
+    because the development has ongoing relevance or plausible future
+    milestones. Deliberately independent of ``report_eligible``: a one-off
+    operating event can be worth reporting and not worth tracking, and a
+    credible unconfirmed proposal the reverse."""
+
+    reporting_rationale: str = ""
+    tracking_rationale: str = ""
+
+    evidence_conflicts: tuple[str, ...] = ()
+    """Material disagreements between sources, recorded rather than resolved."""
 
     verification_notes: str = ""
     verified_sources: tuple[Source, ...] = ()

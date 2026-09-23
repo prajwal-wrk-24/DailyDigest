@@ -60,6 +60,12 @@ class ModelResponse[T: BaseModel](BaseModel):
     input_tokens: int = Field(default=0, ge=0)
     output_tokens: int = Field(default=0, ge=0)
     cached_tokens: int = Field(default=0, ge=0)
+
+    reasoning_tokens: int = Field(default=0, ge=0)
+    """Reasoning tokens, where the provider reports them. Already included in
+    ``output_tokens``; broken out so a high-effort stage's real cost shape is
+    visible rather than hidden inside the total."""
+
     elapsed_seconds: float = Field(ge=0.0)
     retry_count: int = Field(default=0, ge=0)
 

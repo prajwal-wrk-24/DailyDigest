@@ -31,8 +31,15 @@ class StoryMilestone(DomainModel):
 
     milestone_id: MilestoneId
 
-    occurred_on: date
-    """When the development happened."""
+    occurred_on: date | None = None
+    """When the development itself happened, where the evidence establishes it.
+
+    ``None`` means the occurrence date is genuinely unknown. It is never
+    filled in from ``recorded_at``, a publication date, or today - a guessed
+    occurrence date is worse than an absent one (ADR-0012). History ordering
+    relies on ``recorded_at``, which is always present, so an undated
+    milestone still sits in the right place in the record.
+    """
 
     recorded_at: UtcDatetime
     """When the system learned of it. Separate from ``occurred_on`` by design."""
@@ -64,10 +71,24 @@ class StoryEvent(DomainModel):
     event_id: StoryEventId
     canonical_title: str = Field(min_length=1)
 
-    event_date: date
-    """When the underlying development occurred."""
+    event_date: date | None = None
+    """The best-supported occurrence date of the underlying real-world event.
+
+    ``None`` where the evidence does not establish one - a development can be
+    worth tracking before its date is known, which is the ordinary case for a
+    MONITORING story about a proposed change. It must **never** fall back to
+    the publication date, the retrieval date, ``first_seen`` or today: those
+    answer different questions, and conflating them is exactly what lets
+    recycled coverage pass as a current event (brief section 6). An ACTIVE
+    story is not required to carry one either.
+
+    Once known it is not revised away: ``StoryLedger.update_state`` fills an
+    unknown date but never overwrites a known one. See ADR-0012.
+    """
 
     first_seen: UtcDatetime
+    """When DailyDigest first identified this development. Always known."""
+
     last_material_update: UtcDatetime
 
     current_status: StoryStatus

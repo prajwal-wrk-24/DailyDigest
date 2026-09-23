@@ -264,10 +264,17 @@ class StoryLedger:
             return False
         if status is not None and story.current_status is not status:
             return False
-        if event_date_from is not None and story.event_date < event_date_from:
-            return False
-        if event_date_to is not None and story.event_date > event_date_to:
-            return False
+        if event_date_from is not None or event_date_to is not None:
+            # A story whose occurrence date is unknown cannot satisfy a
+            # date-bounded query. Treating it as a match would silently widen
+            # every window; treating the absence as an error would make the
+            # filter unusable once undated stories exist (ADR-0012).
+            if story.event_date is None:
+                return False
+            if event_date_from is not None and story.event_date < event_date_from:
+                return False
+            if event_date_to is not None and story.event_date > event_date_to:
+                return False
         if first_seen_from is not None and story.first_seen < first_seen_from:
             return False
         if first_seen_to is not None and story.first_seen > first_seen_to:  # noqa: SIM103
@@ -318,6 +325,7 @@ class StoryLedger:
         summary: str | None = None,
         status: StoryStatus | None = None,
         dpworld_relevance: DPWorldRelevance | None = None,
+        event_date: date | None = None,
         material: bool = True,
         recorded_at: datetime | None = None,
     ) -> StoryEvent:
@@ -332,6 +340,13 @@ class StoryLedger:
         lifecycle state genuinely changes.
 
         Args:
+            event_date: fill in a previously unknown occurrence date. **Only**
+                fills: a story that already has a date keeps it, because later
+                coverage is not automatically better evidence than what first
+                established the date, and a canonical date that silently moves
+                is worse than one that is missing. The guard lives here rather
+                than in the caller so no caller can lose a known date
+                (ADR-0012).
             material: whether this constitutes a material change, advancing
                 ``last_material_update``.
             recorded_at: when the change was learned of. Defaults to now.
@@ -346,6 +361,9 @@ class StoryLedger:
         """
         story = self.get(event_id)
         changes: dict[str, object] = {}
+
+        if event_date is not None and story.event_date is None:
+            changes["event_date"] = event_date
 
         if status is not None:
             allowed = ALLOWED_STATUS_TRANSITIONS[story.current_status]

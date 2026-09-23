@@ -100,6 +100,23 @@ class ProviderUsage(DomainModel):
     cached_tokens: int = Field(default=0, ge=0)
     """Input tokens served from the provider's cache, where it reports them."""
 
+    reasoning_tokens: int = Field(default=0, ge=0)
+    """Output tokens the provider spent on reasoning, where it reports them.
+
+    Already counted inside ``output_tokens`` - broken out because a
+    high-effort reasoning stage can spend most of its output budget here, and
+    a cost report that cannot see that is misleading rather than merely
+    incomplete.
+    """
+
+    reasoning_effort: str | None = None
+    """The effort level requested, for stages configured with one.
+
+    A plain string rather than an enum for the same reason ``provider`` and
+    ``stage`` are: the vocabulary belongs to the provider, not to this
+    codebase.
+    """
+
     search_requests: int = Field(default=0, ge=0)
 
     model_calls: int = Field(default=0, ge=0)

@@ -1,0 +1,147 @@
+"""Gather the evidence one candidate is verified against.
+
+Python builds and executes the searches; the model never browses and never
+decides what to look for (brief section 15). Retrieval stays with Brave and
+reasoning stays with the model, so what the verifier saw is always a
+recorded, replayable list rather than a side effect of a model's own
+exploration.
+
+Queries are deliberately few and targeted. The default budget is three per
+candidate, in descending order of value:
+
+1. **Corroboration** - the event itself, in independent coverage.
+2. **Primary source** - what the company itself said, aimed at a configured
+   carrier's own domain. A company announcement establishes what that company
+   announced; broader commercial consequences still need (1).
+3. **Recency** - only when the existing evidence is thin, to find a later
+   development that would make old coverage stale.
+
+Verification searches are not freshness-limited: confirming an event often
+means finding the *original* announcement, which predates the coverage that
+surfaced it.
+"""
+
+from collections.abc import Sequence
+from typing import Final
+
+from daily_digest.config.schema import CarriersConfig, VerificationConfig
+from daily_digest.logging_setup import get_logger
+from daily_digest.models.events import CandidateEvent
+from daily_digest.models.search import SearchResult
+from daily_digest.models.story import StoryEvent
+from daily_digest.models.verification import EvidencePacket
+from daily_digest.providers.base import SearchProvider, SearchRequest
+from daily_digest.providers.errors import ProviderError
+from daily_digest.verification.shortlist import shortlist_stories
+
+logger = get_logger(__name__)
+
+THIN_EVIDENCE_SOURCES: Final = 2
+"""At or below this many sources, a candidate gets the third, recency query.
+A single-source candidate is exactly the case where corroboration matters
+most and where a later development is most likely to have been missed."""
+
+_QUERY_WORD_LIMIT: Final = 12
+"""Headline words carried into a query. Long verbatim headlines make search
+engines match the article rather than the event."""
+
+_STOPWORDS: Final[frozenset[str]] = frozenset(
+    {"a", "an", "and", "as", "at", "by", "for", "from", "in", "of", "on", "the", "to", "with"}
+)
+
+
+def _keywords(headline: str) -> str:
+    """The searchable core of a headline."""
+    words = [word for word in headline.split() if word.lower() not in _STOPWORDS]
+    return " ".join(words[:_QUERY_WORD_LIMIT])
+
+
+def build_verification_queries(
+    candidate: CandidateEvent,
+    *,
+    carriers: CarriersConfig,
+    max_queries: int,
+) -> tuple[str, ...]:
+    """The searches to run for this candidate, most valuable first.
+
+    Deterministic: the same candidate and configuration always produce the
+    same queries, so a verification run can be reproduced from its artefacts.
+    """
+    if max_queries <= 0:
+        return ()
+
+    keywords = _keywords(candidate.headline)
+    queries: list[str] = [keywords]
+
+    official = next(
+        (
+            carrier.official_domain
+            for entity in candidate.entities
+            if (carrier := carriers.find(entity)) is not None and carrier.official_domain
+        ),
+        None,
+    )
+    if official is not None:
+        queries.append(f"site:{official} {keywords}")
+
+    if len(candidate.sources) <= THIN_EVIDENCE_SOURCES:
+        subject = candidate.entities[0] if candidate.entities else keywords
+        queries.append(f"{subject} {candidate.event_type.replace('_', ' ').lower()} latest")
+
+    deduplicated = list(dict.fromkeys(queries))
+    return tuple(deduplicated[:max_queries])
+
+
+class EvidenceGatherer:
+    """Assembles the evidence packet for a candidate.
+
+    A failing verification search is not fatal: the packet is still built
+    from whatever was retrieved, and the verifier judges on thinner evidence
+    (which is what MONITOR and REJECT exist for). Losing the whole candidate
+    because one corroborating query timed out would be worse than verifying
+    it cautiously.
+    """
+
+    def __init__(
+        self,
+        provider: SearchProvider,
+        *,
+        carriers: CarriersConfig,
+        config: VerificationConfig,
+    ) -> None:
+        self._provider = provider
+        self._carriers = carriers
+        self._config = config
+
+    def gather(
+        self, candidate: CandidateEvent, *, stories: Sequence[StoryEvent] = ()
+    ) -> EvidencePacket:
+        """Search for corroboration and shortlist prior stories."""
+        queries = build_verification_queries(
+            candidate,
+            carriers=self._carriers,
+            max_queries=self._config.max_searches_per_candidate,
+        )
+
+        results: list[SearchResult] = []
+        for index, query in enumerate(queries):
+            request = SearchRequest(query=query, max_results=self._config.max_results_per_search)
+            query_id = f"verify:{candidate.candidate_id}:{index}"
+            try:
+                response = self._provider.search(request, query_id=query_id)
+            except ProviderError as exc:
+                logger.warning(
+                    "verification search failed",
+                    extra={"query_id": query_id, "error": str(exc)},
+                )
+                continue
+            results.extend(response.results)
+
+        return EvidencePacket(
+            candidate=candidate,
+            verification_results=tuple(results),
+            shortlist=shortlist_stories(
+                candidate, stories, limit=self._config.max_shortlist_stories
+            ),
+            queries_issued=queries,
+        )

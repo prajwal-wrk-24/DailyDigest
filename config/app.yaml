@@ -26,3 +26,15 @@ collection:
   freshness_days: 7
   request_timeout_seconds: 15.0
   max_retry_attempts: 3
+
+# Verification limits. These are per *candidate*, so the collection caps above
+# do not bound them - without a ceiling here a large candidate set multiplies
+# into an unbounded number of search requests. Verification searches are
+# deliberately not freshness-limited: confirming an event often means finding
+# the original announcement, which may predate the coverage that surfaced it.
+verification:
+  max_searches_per_candidate: 3
+  max_results_per_search: 5
+  # The verifier compares against at most this many prior stories. The whole
+  # Story Ledger is never sent to a model.
+  max_shortlist_stories: 5

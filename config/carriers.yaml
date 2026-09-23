@@ -5,19 +5,29 @@
 # list is also the carrier query budget. Expand on evidence that a missing
 # carrier caused a missed development.
 #
-# Aliases exist for entity matching in later milestones; Milestone 2 uses the
-# name only.
+# Aliases exist for entity matching; Milestone 2 uses the name only, and
+# Milestone 4's verification shortlist and evidence gathering match on both.
+#
+# official_domain is the carrier's own newsroom/advisory site, used to aim one
+# primary-source verification query at what the company itself said (brief
+# section 8's source hierarchy). Only the carriers configured here, and only
+# domains that are the carrier's real corporate site - never a guess.
 
 carriers:
   - name: Maersk
     aliases: [A.P. Moller-Maersk, Maersk Line]
+    official_domain: maersk.com
 
   - name: MSC
     aliases: [Mediterranean Shipping Company]
+    official_domain: msc.com
 
   - name: CMA CGM
+    official_domain: cma-cgm.com
 
   - name: Hapag-Lloyd
+    official_domain: hapag-lloyd.com
 
   - name: Ocean Network Express
     aliases: [ONE]
+    official_domain: one-line.com

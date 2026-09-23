@@ -76,8 +76,26 @@ def make_sources_config(*domains: str) -> SourcesConfig:
 
 
 def make_carriers_config(*names: str) -> CarriersConfig:
+    """A small carrier set.
+
+    With no arguments, mirrors the shipped configuration closely enough for
+    verification tests: real names, an alias, and official domains, so
+    primary-source query construction is exercised against the same shape
+    production uses.
+    """
+    if names:
+        return CarriersConfig.model_validate({"carriers": [{"name": n} for n in names]})
     return CarriersConfig.model_validate(
-        {"carriers": [{"name": n} for n in (names or ("Maersk",))]}
+        {
+            "carriers": [
+                {"name": "Maersk", "aliases": ["Maersk Line"], "official_domain": "maersk.com"},
+                {
+                    "name": "Ocean Network Express",
+                    "aliases": ["ONE"],
+                    "official_domain": "one-line.com",
+                },
+            ]
+        }
     )
 
 

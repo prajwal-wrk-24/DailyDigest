@@ -1,0 +1,127 @@
+"""Choose the few prior stories a candidate is worth compared against.
+
+Pure Python over structured fields: entity, event type, corridor, geography,
+date proximity and a simple normalised title overlap. No embeddings, no vector
+store, no model - a model deciding which stories to compare against would be
+the same unbounded search the brief rules out, and would make the choice
+uninspectable (brief section 12).
+
+This module answers only *what should the verifier look at*. It never decides
+NEW, UPDATE or DUPLICATE: a story appearing here is a question, not an answer,
+which is why one shared entity is enough to be compared and never enough to be
+matched.
+
+Takes stories rather than a ledger, so the selection logic is testable without
+any persistence at all.
+"""
+
+from collections.abc import Iterable, Sequence
+from datetime import date
+from typing import Final
+
+from daily_digest.models.events import CandidateEvent
+from daily_digest.models.story import StoryEvent
+from daily_digest.models.verification import HistoricalMatch, MatchReason
+
+DEFAULT_LIMIT: Final = 5
+DEFAULT_PROXIMITY_DAYS: Final = 45
+"""How close two occurrence dates must be to count as a reason to compare.
+
+Wide enough to survive the gap between an announcement and its implementation,
+narrow enough that unrelated events a season apart are not dragged in.
+"""
+
+MIN_TITLE_OVERLAP: Final = 2
+"""Significant words two titles must share before that counts as a signal.
+One shared word is noise - "service", "Gulf" and a carrier name recur across
+most of the corpus."""
+
+_STOPWORDS: Final[frozenset[str]] = frozenset(
+    {
+        "a", "an", "and", "as", "at", "by", "for", "from", "in", "into", "its",
+        "new", "of", "on", "or", "the", "to", "with",
+    }
+)  # fmt: skip
+
+
+def _normalise(text: str) -> set[str]:
+    """Significant lowercase word-tokens of a title."""
+    cleaned = "".join(char.lower() if char.isalnum() else " " for char in text)
+    return {word for word in cleaned.split() if len(word) > 2 and word not in _STOPWORDS}
+
+
+def _folded(values: Iterable[str]) -> set[str]:
+    return {value.casefold() for value in values}
+
+
+def _date_gap(left: date | None, right: date | None) -> int | None:
+    """Days between two dates, or ``None`` when either is unknown."""
+    if left is None or right is None:
+        return None
+    return abs((left - right).days)
+
+
+def _reasons_for(
+    candidate: CandidateEvent, story: StoryEvent, *, proximity_days: int
+) -> tuple[MatchReason, ...]:
+    """Every structured signal linking this candidate to this story."""
+    reasons: list[MatchReason] = []
+
+    if _folded(candidate.entities) & _folded(story.entities):
+        reasons.append(MatchReason.SHARED_ENTITY)
+    if candidate.event_type == story.event_type:
+        reasons.append(MatchReason.SAME_EVENT_TYPE)
+    if _folded(candidate.corridors) & _folded(story.corridors):
+        reasons.append(MatchReason.SHARED_CORRIDOR)
+    if _folded(candidate.countries) & _folded(story.geographies):
+        reasons.append(MatchReason.SHARED_GEOGRAPHY)
+
+    gap = _date_gap(candidate.possible_event_date, story.event_date)
+    if gap is not None and gap <= proximity_days:
+        reasons.append(MatchReason.DATE_PROXIMITY)
+
+    if len(_normalise(candidate.headline) & _normalise(story.canonical_title)) >= MIN_TITLE_OVERLAP:
+        reasons.append(MatchReason.TITLE_OVERLAP)
+
+    return tuple(reasons)
+
+
+def shortlist_stories(
+    candidate: CandidateEvent,
+    stories: Sequence[StoryEvent],
+    *,
+    limit: int = DEFAULT_LIMIT,
+    proximity_days: int = DEFAULT_PROXIMITY_DAYS,
+) -> tuple[HistoricalMatch, ...]:
+    """The stories worth comparing ``candidate`` against, best first.
+
+    A story qualifies on one signal, because the shortlist's job is to avoid
+    *missing* the right prior story, and the verifier is what rules the wrong
+    ones out. Empty when nothing is plausibly related - an empty shortlist is
+    a normal, informative answer, and forcing a comparison because some story
+    shares a carrier is exactly what produces false matches.
+
+    Ranking is fully deterministic: more signals first, then closer dates
+    (unknown last), then canonical id. The same ledger and candidate always
+    produce the same shortlist in the same order.
+    """
+    if limit <= 0:
+        return ()
+
+    scored: list[tuple[int, int, str, HistoricalMatch]] = []
+    for story in stories:
+        reasons = _reasons_for(candidate, story, proximity_days=proximity_days)
+        if not reasons:
+            continue
+        gap = _date_gap(candidate.possible_event_date, story.event_date)
+        scored.append(
+            (
+                -len(reasons),
+                gap if gap is not None else 10**6,
+                story.event_id,
+                HistoricalMatch(story=story, reasons=reasons),
+            )
+        )
+
+    scored.sort(key=lambda row: (row[0], row[1], row[2]))
+    return tuple(row[3] for row in scored[:limit])

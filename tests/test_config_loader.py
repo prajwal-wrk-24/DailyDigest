@@ -7,6 +7,7 @@ import pytest
 from daily_digest.config import (
     ConfigError,
     load_app_config,
+    load_materiality_config,
     load_models_config,
     load_yaml,
 )
@@ -30,8 +31,19 @@ def test_real_models_config_loads(config_dir: Path) -> None:
         "daily_writer",
         "weekly_writer",
     }
-    assert config.stages["verification"].provider == "anthropic"
+    # V1 serves both model stages from OpenAI (ADR-0013); the writer stages
+    # stay unpinned placeholders until their own milestones.
+    assert config.stages["candidate_extraction"].provider == "openai"
+    assert config.stages["verification"].provider == "openai"
     assert all(stage.model for stage in config.stages.values())
+
+
+def test_only_verification_configures_reasoning_effort(config_dir: Path) -> None:
+    # The split is by value: the higher-consequence stage reasons harder.
+    stages = load_models_config(config_dir).stages
+
+    assert stages["verification"].reasoning_effort == "high"
+    assert stages["candidate_extraction"].reasoning_effort is None
 
 
 def test_accepts_str_and_path_config_dir(config_dir: Path) -> None:
@@ -85,3 +97,34 @@ def test_directory_instead_of_file_raises(tmp_path: Path) -> None:
 
     with pytest.raises(ConfigError, match="could not read"):
         load_app_config(tmp_path)
+
+
+def test_real_materiality_config_loads(config_dir: Path) -> None:
+    config = load_materiality_config(config_dir)
+
+    # Guidance, not machinery: three lists of prose and nothing else.
+    assert config.normally_reportable
+    assert config.normally_trackable
+    assert config.normally_below_threshold
+
+
+def test_materiality_requires_every_list(tmp_path: Path) -> None:
+    (tmp_path / "materiality.yaml").write_text(
+        "normally_reportable: [something]\nnormally_trackable: [something]\n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ConfigError, match="normally_below_threshold"):
+        load_materiality_config(tmp_path)
+
+
+def test_materiality_rejects_an_empty_list(tmp_path: Path) -> None:
+    (tmp_path / "materiality.yaml").write_text(
+        "normally_reportable: []\n"
+        "normally_trackable: [something]\n"
+        "normally_below_threshold: [something]\n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ConfigError, match="normally_reportable"):
+        load_materiality_config(tmp_path)

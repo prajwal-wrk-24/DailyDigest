@@ -52,9 +52,15 @@ class OpenAIProvider(ModelProvider):
         client: httpx.Client | None = None,
         timeout_seconds: float = 30.0,
         max_attempts: int = 3,
+        reasoning_effort: str | None = None,
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
         """Build a provider.
+
+        One instance serves one workflow stage. Extraction and verification
+        differ only in the model and the effort configured here, so a second
+        provider class for the second stage would be pure duplication
+        (ADR-0013).
 
         Args:
             api_key: from ``OPENAI_API_KEY`` via ``Settings``. Required.
@@ -64,6 +70,10 @@ class OpenAIProvider(ModelProvider):
             client: an ``httpx.Client``; tests supply one with a
                 ``MockTransport`` so no test ever reaches the network.
             max_attempts: total attempts per call, retries included.
+            reasoning_effort: sent as the Responses API's top-level
+                ``reasoning.effort`` when set, and omitted entirely when not.
+                Also configuration (``StageModelConfig.reasoning_effort``):
+                verification runs deliberately higher than extraction.
             sleep: injected so tests exercise backoff without waiting.
 
         Raises:
@@ -81,6 +91,7 @@ class OpenAIProvider(ModelProvider):
         self._api_key = api_key
         self._model = model
         self._max_attempts = max_attempts
+        self._reasoning_effort = reasoning_effort
         self._sleep = sleep
         self._owns_client = client is None
         self._client = client or httpx.Client(timeout=timeout_seconds)
@@ -139,6 +150,8 @@ class OpenAIProvider(ModelProvider):
             usage: dict[str, Any] = usage_raw if isinstance(usage_raw, dict) else {}
             details_raw = usage.get("input_tokens_details")
             input_details: dict[str, Any] = details_raw if isinstance(details_raw, dict) else {}
+            output_raw = usage.get("output_tokens_details")
+            output_details: dict[str, Any] = output_raw if isinstance(output_raw, dict) else {}
 
             return ModelResponse[T](
                 provider=self.name,
@@ -147,6 +160,7 @@ class OpenAIProvider(ModelProvider):
                 input_tokens=_as_int(usage.get("input_tokens")),
                 output_tokens=_as_int(usage.get("output_tokens")),
                 cached_tokens=_as_int(input_details.get("cached_tokens")),
+                reasoning_tokens=_as_int(output_details.get("reasoning_tokens")),
                 elapsed_seconds=time.monotonic() - started,
                 retry_count=retries,
             )
@@ -166,7 +180,7 @@ class OpenAIProvider(ModelProvider):
     ) -> tuple[dict[str, Any], str]:
         """Perform one HTTP call and classify the outcome."""
         schema = json_schema if json_schema is not None else response_model.model_json_schema()
-        body = {
+        body: dict[str, Any] = {
             "model": self._model,
             "instructions": request.instructions,
             "input": request.input,
@@ -179,6 +193,8 @@ class OpenAIProvider(ModelProvider):
                 }
             },
         }
+        if self._reasoning_effort is not None:
+            body["reasoning"] = {"effort": self._reasoning_effort}
 
         try:
             response = self._client.post(

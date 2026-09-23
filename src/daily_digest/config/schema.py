@@ -69,6 +69,22 @@ class CollectionConfig(_StrictModel):
     max_retry_attempts: int = Field(default=3, ge=1, le=10)
 
 
+class VerificationConfig(_StrictModel):
+    """Caps on verification effort, per candidate.
+
+    Verification searches are per *candidate*, not per run, so
+    ``CollectionConfig``'s run-level ceiling does not bound them. Without a cap
+    here a large candidate set would multiply into an unbounded number of
+    search requests.
+    """
+
+    max_searches_per_candidate: int = Field(default=3, ge=0, le=10)
+    max_results_per_search: int = Field(default=5, ge=1, le=20)
+    max_shortlist_stories: int = Field(default=5, ge=1, le=20)
+    """How many prior stories the verifier may compare against. The whole
+    ledger is never sent (brief section 12's shortlist requirement)."""
+
+
 class AppConfig(_StrictModel):
     """Root schema for ``config/app.yaml``."""
 
@@ -76,6 +92,7 @@ class AppConfig(_StrictModel):
     logging: LoggingConfig = Field(default_factory=LoggingConfig)
     paths: PathsConfig = Field(default_factory=PathsConfig)
     collection: CollectionConfig = Field(default_factory=CollectionConfig)
+    verification: VerificationConfig = Field(default_factory=VerificationConfig)
 
 
 class StageModelConfig(_StrictModel):
@@ -87,6 +104,15 @@ class StageModelConfig(_StrictModel):
 
     provider: Provider
     model: str = Field(min_length=1)
+
+    reasoning_effort: str | None = None
+    """Reasoning effort for stages whose model supports it.
+
+    Kept a plain optional string rather than an enum: the vocabulary belongs
+    to the provider, and a stage whose provider has no such concept simply
+    leaves it unset, where it is omitted from the request entirely. Verification
+    runs deliberately higher than extraction (ADR-0013).
+    """
 
     input_price_per_million_tokens: float | None = Field(default=None, ge=0.0)
     output_price_per_million_tokens: float | None = Field(default=None, ge=0.0)
@@ -234,6 +260,23 @@ class Carrier(_StrictModel):
     name: str = Field(min_length=1)
     aliases: tuple[str, ...] = ()
 
+    official_domain: str | None = Field(default=None, pattern=r"^[a-z0-9.-]+\.[a-z]{2,}$")
+    """The carrier's own newsroom/advisory domain, where one is known.
+
+    Used to aim a primary-source verification query at what the company
+    itself said (brief section 8's source hierarchy). A company announcement
+    establishes what that company announced - broader commercial consequences
+    still need independent evidence, which is why this only shapes one of the
+    queries rather than settling the verdict.
+    """
+
+    def matches(self, text: str) -> bool:
+        """Whether ``text`` names this carrier, by name or any alias."""
+        folded = text.casefold()
+        return folded == self.name.casefold() or any(
+            folded == alias.casefold() for alias in self.aliases
+        )
+
 
 class CarriersConfig(_StrictModel):
     """Root schema for ``config/carriers.yaml``."""
@@ -254,6 +297,26 @@ class CarriersConfig(_StrictModel):
         if duplicates:
             raise ValueError(f"duplicate carrier names: {', '.join(sorted(duplicates))}")
         return value
+
+    def find(self, entity: str) -> Carrier | None:
+        """The configured carrier this entity names, by name or alias."""
+        return next((carrier for carrier in self.carriers if carrier.matches(entity)), None)
+
+
+class MaterialityConfig(_StrictModel):
+    """Root schema for ``config/materiality.yaml``.
+
+    Qualitative guidance the verifier is given when judging whether a
+    development is worth reporting or worth tracking. Deliberately three
+    lists of prose and nothing else: no weights, no scores, no thresholds.
+    Materiality here is a judgement made against stated guidance, not a
+    number computed from one (brief section 13's rule against machinery
+    nobody asked for).
+    """
+
+    normally_reportable: tuple[str, ...] = Field(min_length=1)
+    normally_trackable: tuple[str, ...] = Field(min_length=1)
+    normally_below_threshold: tuple[str, ...] = Field(min_length=1)
 
 
 class Corridor(_StrictModel):

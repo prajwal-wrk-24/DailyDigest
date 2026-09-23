@@ -1,0 +1,39 @@
+"""Verification, deduplication and tracking decisions (Milestone 4).
+
+Answers what a candidate *means* relative to what is already known: the
+underlying event, its best-supported date, whether it matches a tracked story,
+its lifecycle decision, whether it is report-eligible and whether it is worth
+tracking. Python owns search, shortlisting, identifiers, validation and
+persistence; the model judges the evidence it is handed.
+"""
+
+from daily_digest.verification.artifacts import write_verification_artifacts
+from daily_digest.verification.evidence import EvidenceGatherer, build_verification_queries
+from daily_digest.verification.mutations import apply_plan, apply_plans, plan_for
+from daily_digest.verification.schema import VerificationOutcome, schema_for_shortlist
+from daily_digest.verification.shortlist import shortlist_stories
+from daily_digest.verification.validation import repair_instruction, semantic_conflicts
+from daily_digest.verification.verifier import (
+    VERIFICATION_STAGE,
+    SemanticValidationError,
+    ShippingVerifier,
+    parse_confirmed_date,
+)
+
+__all__ = [
+    "VERIFICATION_STAGE",
+    "EvidenceGatherer",
+    "SemanticValidationError",
+    "ShippingVerifier",
+    "VerificationOutcome",
+    "apply_plan",
+    "apply_plans",
+    "build_verification_queries",
+    "parse_confirmed_date",
+    "plan_for",
+    "repair_instruction",
+    "schema_for_shortlist",
+    "semantic_conflicts",
+    "shortlist_stories",
+    "write_verification_artifacts",
+]

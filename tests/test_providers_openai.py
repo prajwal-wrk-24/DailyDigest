@@ -493,3 +493,114 @@ class TestDefensiveParsingBranches:
         )
 
         assert _generate(provider).parsed.is_candidate is True
+
+
+class TestStageSpecificConfiguration:
+    """One provider class serves both model stages (ADR-0013).
+
+    Extraction and verification differ only in the model and the reasoning
+    effort configured on the instance, which is why a second provider class
+    would be duplication rather than separation.
+    """
+
+    def test_reasoning_effort_is_omitted_when_unset(self) -> None:
+        # Extraction's stage configures none, and a model without the concept
+        # must not receive the parameter at all.
+        provider, requests = mock_model_provider(
+            json_response(
+                openai_response(output=[openai_output_text({"is_candidate": True, "note": None})])
+            )
+        )
+
+        _generate(provider)
+
+        assert "reasoning" not in json.loads(requests[0].content)
+
+    def test_reasoning_effort_is_sent_when_configured(self) -> None:
+        requests: list[httpx.Request] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            requests.append(request)
+            return json_response(
+                openai_response(output=[openai_output_text({"is_candidate": True, "note": None})])
+            )
+
+        provider = OpenAIProvider(
+            API_SECRET,
+            model="gpt-6-sol",
+            client=httpx.Client(transport=httpx.MockTransport(handler)),
+            reasoning_effort="high",
+            sleep=lambda _seconds: None,
+        )
+
+        _generate(provider)
+
+        body = json.loads(requests[0].content)
+        assert body["reasoning"] == {"effort": "high"}
+        assert body["model"] == "gpt-6-sol"
+
+    def test_two_stages_can_run_side_by_side(self) -> None:
+        # Nothing is shared between instances but the class itself.
+        luna, luna_requests = mock_model_provider(
+            json_response(
+                openai_response(output=[openai_output_text({"is_candidate": True, "note": None})])
+            ),
+            model="gpt-6-luna",
+        )
+        sol_requests: list[httpx.Request] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            sol_requests.append(request)
+            return json_response(
+                openai_response(output=[openai_output_text({"is_candidate": True, "note": None})])
+            )
+
+        sol = OpenAIProvider(
+            API_SECRET,
+            model="gpt-6-sol",
+            client=httpx.Client(transport=httpx.MockTransport(handler)),
+            reasoning_effort="high",
+            sleep=lambda _seconds: None,
+        )
+
+        _generate(luna)
+        _generate(sol)
+
+        assert json.loads(luna_requests[0].content)["model"] == "gpt-6-luna"
+        assert "reasoning" not in json.loads(luna_requests[0].content)
+        assert json.loads(sol_requests[0].content)["model"] == "gpt-6-sol"
+        assert json.loads(sol_requests[0].content)["reasoning"] == {"effort": "high"}
+
+    def test_reasoning_tokens_are_captured_from_usage(self) -> None:
+        # At high effort most output tokens can be reasoning tokens; a cost
+        # report that cannot see them is misleading.
+        provider, _ = mock_model_provider(
+            json_response(
+                openai_response(
+                    output=[openai_output_text({"is_candidate": True, "note": None})],
+                    usage={
+                        "input_tokens": 500,
+                        "output_tokens": 400,
+                        "input_tokens_details": {"cached_tokens": 50},
+                        "output_tokens_details": {"reasoning_tokens": 350},
+                    },
+                )
+            )
+        )
+
+        response = _generate(provider)
+
+        assert response.reasoning_tokens == 350
+        assert response.output_tokens == 400
+
+    def test_absent_reasoning_details_report_zero(self) -> None:
+        provider, _ = mock_model_provider(
+            json_response(
+                openai_response(
+                    output=[openai_output_text({"is_candidate": True, "note": None})],
+                    usage={"input_tokens": 10, "output_tokens": 5, "input_tokens_details": {}},
+                )
+            )
+        )
+
+        assert _generate(provider).reasoning_tokens == 0

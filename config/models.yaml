@@ -1,15 +1,24 @@
 # Per-stage provider and model assignment (build brief section 4.1).
 #
-# candidate_extraction is pinned to a real model, used by
-# daily_digest.providers.openai.OpenAIProvider. The rest remain PLACEHOLDERS,
-# validated as non-empty strings only - nothing constructs a client from an
-# unpinned value.
+# candidate_extraction and verification are pinned to real models, both served
+# by daily_digest.providers.openai.OpenAIProvider - one provider class, two
+# stage-specific instances (ADR-0013). V1 is deliberately OpenAI-only: the
+# provider-neutral interfaces remain, but a second provider implementation is
+# not built until evaluation evidence asks for one.
 #
-# Pricing fields are absent for candidate_extraction: this model's per-token
-# rates are not published anywhere this project can verify, so estimated cost
-# reports zero rather than a guessed number. Fill in
-# input_price_per_million_tokens / output_price_per_million_tokens once real
-# pricing exists - no code change needed.
+# The split is by value, not by preference: Luna handles high-volume
+# extraction, Sol the lower-volume, higher-consequence verification decision,
+# which is why only verification sets reasoning_effort. Stages whose provider
+# has no such concept simply omit it.
+#
+# The writer stages remain PLACEHOLDERS, validated as non-empty strings only -
+# nothing constructs a client from an unpinned value.
+#
+# Pricing fields are absent throughout: these models' per-token rates are not
+# published anywhere this project can verify, so estimated cost reports zero
+# rather than a guessed number. Fill in input_price_per_million_tokens /
+# output_price_per_million_tokens once real pricing exists - no code change
+# needed.
 
 stages:
   candidate_extraction:
@@ -17,8 +26,9 @@ stages:
     model: gpt-6-luna
 
   verification:
-    provider: anthropic
-    model: placeholder-verification-model
+    provider: openai
+    model: gpt-6-sol
+    reasoning_effort: high
 
   daily_writer:
     provider: anthropic
