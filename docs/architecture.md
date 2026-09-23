@@ -1,0 +1,738 @@
+# Architecture
+
+Companion to the specification in [`BUILD_BRIEF.md`](BUILD_BRIEF.md). This document
+records what exists today, what the end state looks like, and the conventions that get
+us from one to the other.
+
+**Current milestone: 4 - Verification, Deduplication and Tracking Decisions (complete, including
+the 4.1 closeout; baseline in [`evaluations/milestone_4_baseline.md`](evaluations/milestone_4_baseline.md)).
+Next: Milestone 5, one domain at a time, starting with Government & Regulation.**
+
+---
+
+## 1. System overview
+
+A controlled pipeline, not autonomous agents browsing the internet. Python owns
+execution and state; models are used only where language interpretation,
+classification, verification, reasoning or synthesis is genuinely required.
+
+```text
+DIRECT SOURCE MONITORING
+          +
+      WEB SEARCH
+          |
+          v
+CANDIDATE EVENT EXTRACTION
+          |
+          v
+DOMAIN CLASSIFICATION
+          |
+          v
+VERIFICATION + DEDUPLICATION
+          |
+          v
+STORY / EVENT LEDGER
+          |
+          v
+INTELLIGENCE COLLATION
+          |
+     +----+----+
+     |         |
+     v         v
+   DAILY     WEEKLY
+   DIGEST    DIGEST
+```
+
+The Story/Event Ledger - not the Markdown digests - is the system's memory. Digests are
+outputs. Every published story stays traceable:
+
+```text
+Source/Search -> Candidate Event -> Verification -> Story Ledger -> Digest
+```
+
+---
+
+## 2. What exists today
+
+```text
+config/
+├── app.yaml                    Application behaviour, incl. collection caps
+├── carriers.yaml               Ocean carriers monitored for GCC relevance
+├── corridors.yaml              Trade corridors and their search vocabulary
+├── event_types.yaml            Business event taxonomy (shipping only, for now)
+├── materiality.yaml            Qualitative reportable/trackable guidance (shipping)
+├── models.yaml                 Per-stage provider/model assignment (extraction + verification pinned)
+└── sources.yaml                Mandatory sources checked every run
+
+state/
+└── story_ledger.jsonl          Canonical, version-controlled memory (ADR-0005)
+
+prompts/
+├── shipping_extraction.md      Version-controlled Shipping & Maritime extraction prompt
+└── shipping_verification.md    Version-controlled Shipping & Maritime verification prompt
+
+evals/
+├── cases/                      Labelled evaluation fixtures (version-controlled)
+└── results/                    Evaluation run output (gitignored)
+
+src/daily_digest/
+├── __init__.py                 Package version
+├── py.typed                    Ships type information to consumers
+├── logging_setup.py            Logging foundation (text + JSON formatters)
+├── config/
+│   ├── errors.py               ConfigError
+│   ├── loader.py               YAML reading + validation
+│   ├── schema.py               Typed schemas for config/*.yaml
+│   └── settings.py             Environment/.env settings (credentials)
+├── models/
+│   ├── enums.py                Closed vocabularies code branches on
+│   ├── identifiers.py          UUIDv7 generation, typed prefixed ids
+│   ├── common.py               Base model, UtcDatetime, DPWorldRelevance
+│   ├── events.py               Source, CandidateEvent, VerifiedEvent
+│   ├── story.py                StoryEvent, StoryMilestone, DigestAppearance
+│   ├── operations.py           ResearchRun, SourceCoverage, MarketObservation,
+│   │                           DigestRecord, ProviderUsage
+│   ├── search.py                SearchQuery, SearchResult, CollectionResult
+│   ├── extraction.py           ExtractionDecision, ExtractionError, ExtractionRunResult
+│   └── verification.py         EvidencePacket, HistoricalMatch, LedgerMutationPlan, …
+├── ledger/
+│   ├── errors.py                LedgerError and subclasses
+│   └── store.py                 StoryLedger - JSONL persistence and queries
+├── providers/
+│   ├── base.py                  SearchProvider interface, request/response
+│   ├── brave.py                  Brave Search adapter
+│   ├── model.py                  ModelProvider interface, request/response
+│   ├── openai.py                 OpenAI Responses API adapter
+│   └── errors.py                 Provider errors; the hierarchy is the retry policy
+├── collection/
+│   ├── queries.py                Deterministic query construction
+│   ├── runner.py                 ShippingCollector - execute, normalise, record
+│   ├── artifacts.py               Transient run output under runs/
+│   └── poc.py                    Manual proof-of-concept command
+├── extraction/
+│   ├── schema.py                  ExtractionOutcome - what the model may decide
+│   ├── context.py                 What is sent to the model, and nothing more
+│   ├── cost.py                    Isolated, configuration-driven cost estimate
+│   ├── extractor.py               ShippingExtractor - decide, assemble, validate
+│   ├── artifacts.py                Transient run output, extends collection's
+│   ├── evaluation.py               Fixture loading and gate scoring (unit-tested)
+│   ├── evaluate.py                 Manual evaluation harness command
+│   └── smoke.py                    Manual collection-then-extraction smoke test
+└── verification/
+    ├── schema.py                  VerificationOutcome + per-call id constraint
+    ├── shortlist.py               Deterministic ≤5 prior-story selection
+    ├── evidence.py                Targeted Brave evidence + EvidencePacket
+    ├── context.py                 What the verifier sees, and nothing more
+    ├── validation.py              Semantic coherence rules (fail, never coerce)
+    ├── verifier.py                ShippingVerifier - judge, validate, repair once
+    ├── mutations.py               LedgerMutationPlan: derive, then apply
+    ├── artifacts.py                Transient run output, completes the trail
+    ├── evaluation.py               Frozen-fixture loading and gate scoring
+    ├── evaluate.py                 Manual evaluation harness command
+    └── smoke.py                    Manual end-to-end pipeline smoke test
+
+runs/                           Transient run artefacts (gitignored)
+tests/                          Test suite for the above
+.github/workflows/ci.yml        Lint, format, types, tests
+```
+
+No reporting, market-data or orchestration code exists yet, and no Anthropic provider -
+V1 serves both model stages from OpenAI (ADR-0013). Collection, extraction and
+verification reach the network only when run deliberately; the test suite never does.
+
+---
+
+## 3. Structural convention: add at first use
+
+**Packages and configuration files are created by the milestone that first gives them a
+real responsibility.** Empty placeholder packages are not created in advance.
+
+The rationale: an empty package invites premature imports and speculative abstraction,
+reports as dead coverage, and encodes a guess about a future milestone's needs. The
+intended end state is recorded here instead, which satisfies the same need - visibility
+of the target architecture - without the cost.
+
+### 3.1 End-state package structure
+
+From brief section 10. Each package arrives with its first real implementation.
+
+| Package | Responsibility | Introduced by |
+|---|---|---|
+| `models/` | Pydantic domain contracts (`CandidateEvent`, `VerifiedEvent`, `StoryEvent`, …) | **Milestone 1 - exists** |
+| `ledger/` | Story/Event Ledger persistence and queries (JSONL) | **Milestone 1 - exists** |
+| `collection/` | Direct source monitoring, search adapters, coverage logging | **Milestone 2 - exists** |
+| `providers/` | Search and model provider interfaces and adapters | **Milestone 2 - search; Milestone 3 - models (OpenAI)** |
+| `extraction/` | Candidate event extraction from retrieved sources | **Milestone 3 - exists** |
+| `verification/` | Verification, deduplication, lifecycle decisions | **Milestone 4 - exists** |
+| `reporting/` | Daily and weekly digest generation | Milestone 6-7 |
+| `market_data/` | Structured numeric indicator observations | Milestone 8 |
+| `orchestration/` | Run sequencing, budgets, failure handling | Milestone 6+ |
+
+Top-level directories `prompts/`, `evals/`, `state/`, `runs/` and `digests/` follow the
+same rule. The last three are runtime artefacts and are gitignored.
+
+### 3.2 End-state configuration files
+
+From brief section 9. `app.yaml` and `models.yaml` exist today.
+
+| File | Purpose | Introduced by |
+|---|---|---|
+| `app.yaml` | Environment, logging, core paths | **Milestone 0** |
+| `models.yaml` | Per-stage provider and model assignment | **Milestone 0** |
+| `event_types.yaml` | Business event taxonomy | **Milestone 1** |
+| `sources.yaml` | Mandatory sources checked every run | **Milestone 2** |
+| `carriers.yaml` | Ocean carriers relevant to GCC trade | **Milestone 2** |
+| `corridors.yaml` | Trade corridors | **Milestone 2** |
+| `geographies.yaml` | Countries, markets, priority weighting | Milestone 3-5 |
+| `materiality.yaml` | Qualitative reportable/trackable guidance (no scores) | **Milestone 4 - exists** |
+| `competitors.yaml` | Regional competitors by business line | Milestone 5 |
+| `economic_indicators.yaml` | Macro indicator definitions | Milestone 8 |
+| `freight_indices.yaml` | Freight-rate index definitions | Milestone 8 |
+
+Initial content stays small and deliberate; configuration expands after testing.
+
+---
+
+## 4. Configuration and secrets
+
+Two layers with **no overlapping keys**, so there is no precedence chain to reason about.
+
+| | `config/*.yaml` | Environment / `.env` |
+|---|---|---|
+| **Owns** | Application behaviour | Credentials, deployment context |
+| **Typed by** | `daily_digest.config.schema` | `daily_digest.config.Settings` |
+| **Version-controlled** | Yes | No (`.env` is gitignored) |
+| **Today** | environment, logging, paths; stage model assignment | `APP_ENV`, `CONFIG_DIR`, three API keys |
+
+Config models are `extra="forbid"` and frozen. A misspelled key raises rather than
+silently falling back to a default - silent misconfiguration would undermine the audit
+guarantees the brief requires.
+
+The loader collapses missing files, malformed YAML, non-mapping roots and schema
+violations into a single `ConfigError` carrying the offending field path.
+
+Credentials are `SecretStr | None`, all optional. Nothing calls an external API at this
+milestone; the milestone that introduces a provider requires its key at the point of
+use, so a missing key fails there rather than blocking unrelated commands.
+
+---
+
+## 5. Logging
+
+Standard library only - no third-party logging dependency.
+
+- `configure_logging(level, fmt)` installs exactly one stderr handler on the root
+  logger and is idempotent; it replaces its own handler and leaves others alone.
+- `text` format for local development, `json` for automated runs where log lines are
+  parsed. `extra={...}` fields are carried into the JSON payload.
+- Modules call `get_logger(__name__)`. `configure_logging()` is called once at an
+  application entry point, never at import time.
+
+Logs go to stderr, leaving stdout free for program output.
+
+---
+
+## 6. Data lifecycle
+
+The contracts in `daily_digest.models` and the ledger are the interface every later
+milestone builds against. This section is the handoff: enough detail to consume them
+without redesigning them.
+
+### 6.1 The path a fact takes
+
+```text
+   retrieval            extraction           verification          persistence      output
+       │                     │                     │                    │             │
+   Source ──────────► CandidateEvent ────► VerifiedEvent ──────► StoryEvent ────► DigestRecord
+   (M2)                   (M3)                  (M4)               (M1/M4)        (M6/M7)
+```
+
+| Model | Produced by | Holds |
+|---|---|---|
+| `Source` | Collection (M2) | One retrieved document. `publication_date` (may be absent) and `retrieved_at` are separate. |
+| `CandidateEvent` | Extraction (**M3 - exists**) | A proposed development. Unverified: `possible_event_date` is a guess, never invented when the evidence doesn't establish one. `publication_date` is also optional, inherited from `Source`'s own optionality (ADR-0011). `event_type` is guaranteed to be in the configured taxonomy - the extractor substitutes the registry's fallback otherwise. Requires at least one `Source`. |
+| `VerifiedEvent` | Verification (**M4 - exists**) | A decision about one candidate. **Composes** the candidate verbatim rather than subclassing it, so what was proposed stays distinguishable from what was concluded. Carries `report_eligible` and `should_track` as separate judgements - see section 9.4. Implies no ledger write by itself. |
+| `LedgerMutationPlan` | Verification (**M4 - exists**) | What the application decided to *do* about a verdict: `NONE`, `CREATE` or `UPDATE`. Derived deterministically in Python, never produced by a model (ADR-0013). |
+| `StoryEvent` | Ledger (M1) | The canonical tracked development, with its milestone, source and digest history embedded. `event_date` may be unknown (ADR-0012); `first_seen` never is. |
+| `DigestRecord` | Reporting (M6/M7) | A generated digest and the stories it carried. `DigestAppearance` is the back-reference stored on the story. |
+
+Each stage preserves the one before it, so brief section 4.5's audit trail
+(`Source → Candidate → Verification → Ledger → Digest`) is reconstructible from stored
+data alone.
+
+### 6.1a What the Story Ledger is not
+
+**The ledger is not a store of everything retrieved, or even of everything relevant.**
+It holds only developments explicitly determined to be worth tracking over time. That
+restraint is what keeps it useful: a ledger that absorbed every search result would stop
+being memory and become a scrape, and "what are we currently tracking?" would no longer
+have an answer.
+
+Consequences that hold from Milestone 2 onward, extraction included:
+
+- **Search results are transient collection data, and so are extraction's decisions.**
+  Neither is ever written to the ledger, and neither package creates or mutates a
+  `StoryEvent`.
+- Neither `daily_digest.collection` nor `daily_digest.extraction` imports
+  `daily_digest.ledger`. A test walks each package's import graph and fails if that
+  changes, so the boundary is enforced rather than remembered.
+- **Extraction answers only "is this a candidate, and what is it"** - never NEW/UPDATE,
+  never duplicate status, never materiality. Whether a candidate is persisted is
+  verification's decision, made later with the ledger in view (ADR-0011).
+- **"Reportable" and "worth tracking" are different questions.** A development can
+  merit a line in today's digest without deserving a tracked story, and a slow-moving
+  development can be worth tracking for months while rarely being reportable.
+  Verification will need to answer both, separately.
+- No tracking score or persistence framework exists yet, deliberately. That machinery
+  should be designed against real verification requirements rather than guessed at.
+
+See ADR-0008 and ADR-0011.
+
+### 6.2 Two state vocabularies, deliberately separate
+
+**`VerificationDecision`** describes the disposition of *incoming evidence*: `NEW`,
+`UPDATE`, `DUPLICATE`, `STALE`, `MONITOR`, `REJECT`.
+
+**`StoryStatus`** describes the lifecycle of a *persisted development*: `ACTIVE`,
+`MONITORING`, `CLOSED`.
+
+They are not interchangeable. A story is never "rejected" or "duplicate" - those
+describe a candidate's fate. Keeping the vocabularies apart makes the nonsensical states
+unrepresentable rather than merely discouraged.
+
+Story status is set **explicitly by application logic** and is never inferred from a
+candidate decision:
+
+| Decision | Expected effect on a story |
+|---|---|
+| `NEW` | Normally creates a story with status `ACTIVE`. |
+| `MONITOR` | May create, or move a story to, `MONITORING`. |
+| `UPDATE` | Revises the story's current state. **Does not change status by itself.** |
+| `DUPLICATE`, `STALE`, `REJECT` | Change no story status. |
+
+Milestone 4 owns the mapping from a decision to a ledger operation. Nothing in Milestone
+1 assumes a `VerifiedEvent` writes to the ledger at all.
+
+Permitted status transitions (`ledger.ALLOWED_STATUS_TRANSITIONS`):
+
+```text
+ACTIVE     ⇄  MONITORING
+   ↓            ↓
+ CLOSED  ──────┘        (CLOSED may revive to ACTIVE or MONITORING)
+```
+
+Self-transitions are rejected: re-asserting the current status is a no-op that usually
+means the caller is confused.
+
+### 6.3 Dates
+
+Publication date and underlying event date are **always separate fields** (brief section
+6). That separation is the whole mechanism for rejecting recycled coverage: an article
+published today about an event from last August has a recent `publication_date` and an
+old `possible_event_date`.
+
+| Kind | Type | Fields |
+|---|---|---|
+| When something happened | `date` | `publication_date`, `possible_event_date`, `confirmed_event_date`, `event_date`, `occurred_on` |
+| When the system acted | UTC-aware `datetime` | `retrieved_at`, `verified_at`, `first_seen`, `last_material_update`, `recorded_at` |
+
+Naive datetimes are rejected at construction and everything is normalised to UTC, so a
+date-range query cannot fail on a naive/aware comparison. Future event dates are
+allowed - announcements of future milestones are legitimate intelligence.
+
+### 6.4 Identifiers
+
+Minted by application code, never by a model. Format `<prefix>_<uuid7>` with prefixes
+`cnd`, `evt`, `mst`, `run`, `dig`; each model validates its own. Sortable by creation
+time, which is what gives the ledger a deterministic file order. See ADR-0006.
+
+### 6.5 Event types
+
+`event_type` is a **configured** value, not a Python enum: the taxonomy is expected to
+change, and adding a type must not require a code change. Models validate only its
+*shape* (`^[A-Z][A-Z0-9_]*$`); membership is checked against `EventTypesConfig` at the
+boundary that has the registry - `StoryLedger` does so when constructed with one.
+
+`config/event_types.yaml` currently covers Shipping & Maritime only, because Milestones
+2-4 are restricted to that domain. Other domains add theirs in Milestone 5. Types
+describe the underlying business event - not the article format, not its materiality,
+and not its lifecycle.
+
+### 6.6 Ledger operations
+
+Mutation happens only through explicit operations; there is no public way to write the
+file. Every write returns the resulting `StoryEvent`, and **no operation truncates
+history**.
+
+| Operation | Behaviour |
+|---|---|
+| `create_story` | Rejects a duplicate canonical id, and an unconfigured event type when a taxonomy was supplied. |
+| `append_milestone` | Appends; advances `last_material_update` but never rewinds it. |
+| `update_state` | Revises summary, status and relevance only. Status changes are validated against the transition table. Accepts `recorded_at` for historical replay. |
+| `add_sources` | Appends sources not already present, deduplicated on normalised URL, keeping the **earliest** copy so original `retrieved_at` survives. |
+| `record_digest_appearance` | Idempotent per `digest_id`. |
+| `search` | All filters AND together. Exact, case-insensitive membership. No semantic matching. |
+
+Domain models are frozen and their history collections are tuples, so history cannot be
+mutated in memory without going through an operation that also persists it.
+
+Every write re-validates the resulting story before persisting it. Operations build
+their result with `model_copy`, which skips validators, so without that check a write
+could produce a record violating a model invariant - and the ledger would write a file
+it then refuses to load. An invalid write raises `InvalidStoryError` and leaves the
+stored story untouched.
+
+Persistence, determinism and atomic writes: see ADR-0005.
+
+---
+
+## 7. Collection
+
+Retrieval, with no model involved. Proving this works on its own is what Milestone 2 is
+for: when a development is missed later, the first question is whether it was ever
+retrieved, and that has to be answerable without reasoning about an LLM.
+
+### 7.1 Provider abstraction
+
+`SearchProvider` (`providers/base.py`) is an ABC with one method, `search()`, taking a
+`SearchRequest` (query text, result count, freshness) and returning a `SearchResponse`
+of normalised `SearchResult` records. Credentials, timeout and retry budget are
+constructor arguments, because they do not vary per query.
+
+Provider-specific failures are translated into one hierarchy, and **the hierarchy is the
+retry policy**: `ProviderRateLimitError` and `ProviderTransientError` are retryable,
+`ProviderAuthError`, `ProviderResponseError` and `ProviderNotConfiguredError` are not.
+Callers never branch on an HTTP status. Retries are bounded by
+`collection.max_retry_attempts`, use exponential backoff with jitter, and honour
+`Retry-After`. See ADR-0007.
+
+`BraveSearchProvider` is the only implementation. Its key comes from
+`BRAVE_SEARCH_API_KEY` via `Settings` and is required at construction - never read from
+YAML.
+
+### 7.2 Query construction
+
+Deterministic and inspectable: a pure function from configuration to an ordered tuple of
+`SearchQuery`, with no model and no network. The same configuration always produces the
+same queries in the same order, so two runs differ only in what the web returned. Every
+query issued is written to the run directory, so "what did we actually ask?" is always
+answerable.
+
+The shipped configuration produces **19 queries**:
+
+| Kind | Count | Source |
+|---|---|---|
+| `CARRIER` | 5 | one per carrier in `carriers.yaml`, Gulf-scoped |
+| `THEMATIC` | 7 | service/port-call change, alliances, surcharges, insurance and war risk, fleet/capacity, and two Jebel Ali / Gulf |
+| `CORRIDOR` | 3 | one per corridor in `corridors.yaml` |
+| `MANDATORY_SOURCE` | 4 | `site:<domain>` sweep per source in `sources.yaml` |
+
+Carriers are deliberately **not** crossed with themes. That product would be 35 queries
+for this configuration and would grow multiplicatively with every addition.
+`collection.max_queries_per_run` caps the total regardless.
+
+### 7.3 Mandatory source coverage
+
+Brief section 8 requires that a failed check never silently count as successful
+coverage. That only holds if a missing row is impossible, so **every configured
+mandatory source gets a `SourceCoverage` row on every run** - including sources no
+query covered, which are reported as failed (or, on a deliberately scoped run, not
+attempted - see below) with a reason rather than omitted.
+
+| Status | When |
+|---|---|
+| `CHECKED` | Search succeeded, at least one result |
+| `NO_NEW_CONTENT` | Search succeeded, zero results. A valid answer, not a failure |
+| `SOURCE_FAILED` | *Our* check failed: timeout, 5xx, rate limit exhausted, auth error, unparseable response. Also a full run's uncovered mandatory source - budget trimming is never `NOT_ATTEMPTED` |
+| `SOURCE_UNAVAILABLE` | The *source itself* is gone or unreachable. Rare while collection goes through a search provider, which cannot establish it; ambiguity resolves to `SOURCE_FAILED` |
+| `NOT_ATTEMPTED` | Deliberately not run because *this run* was scoped smaller than full coverage (`collect(..., scoped=True)`) - the collection PoC's three-query demonstration, for instance. See ADR-0009 |
+
+`failure_reason` carries the specifics, keeping the vocabulary compact. `scoped`
+defaults to `False`; only `collection/poc.py` sets it.
+
+### 7.4 Run artefacts and telemetry
+
+Each run writes `runs/<run_id>/` (gitignored): `run.json`, `queries.json`,
+`results.jsonl`, `coverage.json`, `errors.json`. Complete provider responses are **not**
+written unless `--debug-raw` is passed or a response failed to parse (ADR-0008).
+
+Telemetry is a `ProviderUsage` record per run - provider, query count, retry count and
+elapsed time, with `model` left `None` because a search provider has no model. Result
+count is derived from the results themselves.
+
+### 7.5 Running it
+
+The automated suite never calls a live API: an autouse fixture blocks real HTTP
+transports, and the one live test is marked `integration` and deselected by default.
+To run collection for real:
+
+```bash
+export BRAVE_SEARCH_API_KEY=...
+python -m daily_digest.collection.poc     # three queries, deliberately tiny
+BRAVE_SEARCH_API_KEY=... pytest -m integration
+```
+
+---
+
+## 8. Candidate extraction
+
+Converts a `SearchResult` into a validated `CandidateEvent`, using a configured model.
+Answers exactly one question per result - is this a concrete, relevant Shipping &
+Maritime development, and what is it - never NEW/UPDATE, duplicate status, materiality
+or Story Ledger fit (ADR-0011). Extraction never imports `daily_digest.ledger`, enforced
+the same way collection's isolation is (§6.1a).
+
+### 8.1 Model provider abstraction
+
+`ModelProvider` (`providers/model.py`) mirrors `SearchProvider` exactly: one method,
+`generate()`, taking a `ModelRequest` (instructions, input) and a `response_model` type,
+returning a `ModelResponse[T]` with the validated `parsed: T`, token usage and retry
+count. `parsed` is always present on success - a valid "no candidate" decision is an
+ordinary instance of `T`, never an exception. Reuses the *same*
+`daily_digest.providers.errors` hierarchy as search: a model-provider failure means
+exactly the same thing (auth, rate limit, transient, malformed response) as a
+search-provider one.
+
+`OpenAIProvider` is the only implementation, calling the Responses API directly over
+`httpx` rather than through the official SDK (ADR-0010). Its key comes from
+`OPENAI_API_KEY` via `Settings`, required at construction, never read from YAML. Its
+model id comes from `config/models.yaml`'s `candidate_extraction` stage, never
+hard-coded.
+
+`generate()` accepts an optional `json_schema` override, used when the allowed values
+depend on configuration rather than the static Python type - extraction's event-type
+taxonomy, specifically.
+
+### 8.2 The two-schema boundary
+
+`ExtractionOutcome` (`extraction/schema.py`) is what the model is allowed to decide -
+deliberately not `CandidateEvent`. Absent by design: `candidate_id` (application-minted),
+`intelligence_domain` (derived from the resolved event type's configured domain),
+`publication_date` (already known from the `SearchResult`, sent as context only),
+`sources` and `collection_method` (assembled deterministically, always `SEARCH` this
+milestone).
+
+Every field is typed `X | None` with no default rather than optional-with-a-default -
+this is what makes the generated JSON schema already satisfy OpenAI Structured Outputs'
+strict mode (`additionalProperties: false`, every key required) with no post-processing,
+confirmed directly against this Pydantic version. The one exception,
+`schema_for_event_types`, patches only `event_type`'s allowed values to the currently
+configured taxonomy immediately before a request is sent.
+
+`ShippingExtractor.extract_one()`: builds `instructions` from the version-controlled
+`prompts/shipping_extraction.md` and `input` from the result's fields plus a small
+context block (configured event type ids, labels **and descriptions**, corridor names, a
+short static GCC/Jebel Ali/Red Sea geography list - never the full configuration
+universe, never the ledger) →
+calls the model → if `is_candidate` is false, returns a no-candidate decision, not an
+error → otherwise resolves `event_type` against the registry (substituting the
+taxonomy's configured fallback and recording `used_fallback_event_type` if the model's
+choice is not configured) → parses `possible_event_date` defensively, mirroring Brave's
+own date parsing (unparseable is unknown, never an error, never guessed) → assembles a
+`CandidateEvent` with a freshly minted `candidate_id` → **validates the assembly through
+ordinary Pydantic construction**. A `ValidationError` here is caught per-result and
+reported as a schema failure; the batch continues, mirroring `ShippingCollector`'s
+resilience policy for a failing query.
+
+`EventTypeDefinition.is_fallback` marks the taxonomy's configured catch-all
+(`OTHER_SHIPPING_EVENT`); `EventTypesConfig.fallback()` returns it. A registry property,
+not a hardcoded id, so renaming or reorganising the taxonomy at Milestone 5 cannot break
+the substitution path.
+
+**`EventTypeDefinition.description` (Milestone 3.1)** is a short, optional semantic
+definition - what distinguishes one event type from an adjacent one (for instance,
+`SERVICE_SUSPENSION`'s own operating decision versus `ROUTE_DISRUPTION`'s shared,
+corridor-wide event, or `ALLIANCE_CHANGE`'s network redesign versus a single carrier's
+own `SERVICE_ROTATION_CHANGE`). `config/event_types.yaml` remains the sole source of
+truth for it: `extraction/context.py` reads `definition.description` straight from the
+loaded `EventTypesConfig` when building each call's context, so nothing is duplicated in
+the prompt or in application code - the same "configuration, not a parallel enum"
+principle `is_fallback` already established, extended to event-type semantics rather than
+just membership. This was a calibration of the existing taxonomy - a live evaluation run
+found the plain labels ambiguous for closely related types - rather than a new
+architectural decision, so no new ADR was filed for it.
+
+### 8.3 Telemetry, cost, and run artefacts
+
+`ProviderUsage` gained `cached_tokens` and `model_calls` (ADR-0011) - the latter kept
+separate from collection's `search_requests` rather than overloading it. Cost estimation
+is one pure function, `estimate_cost_usd`, driven by two optional per-stage price fields
+on `StageModelConfig`; unset rates report `0.0` rather than a guessed number.
+
+Extends the same `runs/<run_id>/` bundle collection writes: `candidates.jsonl` (one line
+per `ExtractionDecision`, including no-candidate decisions - the trace
+`SearchResult → decision → CandidateEvent | none`), `extraction_usage.json`,
+`extraction_errors.jsonl`. No chain-of-thought, no raw provider payload by default, no
+API keys - the same rule as collection (ADR-0008), extended here.
+
+### 8.4 Evaluation
+
+`evals/cases/shipping_extraction_v1.jsonl` - 26 hand-labelled cases spanning every
+category the build brief's Milestone 3 section names. `extraction/evaluation.py` is pure
+scoring logic (unit-tested directly, no live call needed); `python -m
+daily_digest.extraction.evaluate --fixture <path>` is the live harness, reporting raw
+counts and percentages against four gates - schema reliability, relevant-event recall
+(≥90%), candidate precision (≥80%), event-type accuracy (≥85%) - and an invented-dates
+check that should always read zero. A gate with a zero denominator (for instance every
+call failing at the provider) reports `NOT_MEASURABLE` rather than a silent 100%, and
+never counts as passing. Results are written to `evals/results/` (gitignored -
+reproducible by rerunning, not a repository archive).
+
+**`evals/cases/shipping_extraction_regression_v1.jsonl`** (Milestone 3.1) is a separate,
+small (5-case) fixture targeting exactly the failure modes a live baseline run surfaced:
+a carrier's own suspension/reroute versus a corridor-wide disruption, an alliance's own
+network redesign versus a single carrier's rotation change, a retrospective/roundup
+mention of an old event, and geography precision (only the directly-involved countries,
+not every market a carrier's wider network happens to serve). Run separately from the
+26-case baseline (`--fixture evals/cases/shipping_extraction_regression_v1.jsonl`) and
+reported as raw counts, not against the four percentage gates - five cases is too small
+for a numeric threshold to mean anything, and the two fixtures must stay independently
+comparable over time rather than merged into one score.
+
+### 8.5 Running it
+
+Same guarantee as collection: the automated suite never calls a live API. To run
+extraction for real:
+
+```bash
+export OPENAI_API_KEY=...
+python -m daily_digest.extraction.evaluate          # score against the labelled fixture
+export BRAVE_SEARCH_API_KEY=...
+python -m daily_digest.extraction.smoke             # a few real Brave results through real extraction
+```
+
+---
+
+## 9. Verification, deduplication and tracking (Milestone 4 - exists)
+
+Answers what a candidate *means* relative to what is already known. The pipeline is
+deliberately linear, and Python owns every step except the judgement itself:
+
+```text
+CandidateEvent -> historical shortlist (Python, deterministic)
+               -> verification evidence (Brave, 1-3 targeted queries)
+               -> EvidencePacket
+               -> gpt-6-sol  (the only model step)
+               -> VerificationOutcome -> semantic validation -> VerifiedEvent
+               -> LedgerMutationPlan (Python, deterministic)
+               -> StoryLedger
+```
+
+### 9.1 What the model is and is not asked
+
+`VerificationOutcome` (`verification/schema.py`) is the narrow model-facing schema, the
+same two-schema pattern extraction uses (ADR-0011). It carries the decision, an optional
+matched story id, a confirmed date, confidence, the material-change flag and description,
+`report_eligible`, `should_track`, both rationales, the cited source URLs, notes and
+evidence conflicts. It does not carry canonical ids (minted in Python), the candidate
+(already known), the `Source` objects (resolved from the packet by URL, so a verdict
+cannot cite provenance that was never supplied) or `verified_at` (a clock reading).
+
+Fields are bare `str | None` with no `Field` constraints: an id type would contribute a
+`pattern` keyword, which OpenAI strict mode rejects. `schema_for_shortlist` patches
+`matched_story_id`'s allowed values to exactly the ids shortlisted for *this* candidate,
+and emits a null-only property when the shortlist is empty - so inventing a story id is
+structurally impossible rather than merely forbidden.
+
+### 9.2 The shortlist, and what the model never sees
+
+`shortlist_stories` scores prior stories on structured overlap alone - shared entity, same
+event type, shared corridor, shared geography, date proximity, normalised title overlap -
+ranks deterministically, and returns at most five. No embeddings, no vector store, no
+model choosing what to compare against; the selection stays inspectable, and each match
+carries the reasons it was offered.
+
+One shared signal is enough to be *compared* and never enough to be *matched*: the
+shortlist exists to avoid missing the right story, and the verifier is what rules the
+wrong ones out. An empty shortlist is a normal, informative answer.
+
+The verifier receives only the candidate, its sources, the targeted verification evidence,
+those ≤5 story summaries, the relevant event-type definitions and the materiality
+guidance. Never the whole ledger, never prior digests, never unrelated configuration.
+
+### 9.3 Evidence
+
+Python builds and runs the searches (Brave, never OpenAI web search), so what the verifier
+saw is a recorded, replayable list rather than a side effect of a model's own exploration.
+Up to three queries per candidate, in descending value: corroboration, a
+`site:<official_domain>` primary-source query when an entity matches a configured carrier,
+and a recency query only when the existing evidence is thin. They are not
+freshness-limited - confirming an event often means finding the original announcement.
+A failing search degrades the evidence rather than losing the candidate.
+
+### 9.4 Two decisions the model makes, one the application makes
+
+`report_eligible` and `should_track` answer different questions and frequently differ: a
+one-off operating development can be worth reporting and not worth tracking, and a credible
+unconfirmed proposal the reverse. Both are judged against `config/materiality.yaml` -
+qualitative guidance only, no weights or scores.
+
+The *third* decision is not the model's. `plan_for` derives a `LedgerMutationPlan` from the
+validated verdict: NEW+track → CREATE/ACTIVE, MONITOR+track → CREATE/MONITORING, UPDATE →
+UPDATE, everything else → NONE. See ADR-0013 for why the separation is load-bearing.
+`apply_plan` goes only through existing ledger operations, never truncates history, and
+never changes status - Milestone 4 neither promotes nor closes stories.
+
+### 9.5 Validation in two stages
+
+Structured Outputs settles shape; `semantic_conflicts` settles coherence. A contradictory
+verdict gets one bounded repair attempt with the broken rules stated, then becomes a
+recorded failure - never coerced into looking valid (ADR-0013).
+
+The rules, which match the verifier prompt one for one:
+
+| Decision | `report_eligible` | `should_track` | Matched story id | Ledger effect |
+|---|---|---|---|---|
+| `NEW` | either | either | must be null | CREATE (ACTIVE) only if tracked |
+| `UPDATE` | either | either | required; `material_change` true | UPDATE |
+| `MONITOR` | false | either | - | CREATE (MONITORING) only if tracked |
+| `DUPLICATE` | false | false | required | none |
+| `STALE` | false | false | optional - names the old story if it is tracked | none |
+| `REJECT` | false | false | - | none |
+
+A second publisher confirming a tracked story is `DUPLICATE` and adds nothing to the
+ledger: corroborating sources stay in the run's audit artefacts, and the ledger records
+material development history rather than every publisher (ADR-0013's `ADD_SOURCES` note
+stands).
+
+### 9.6 Evaluation
+
+`evals/cases/shipping_verification_v2.jsonl` - 28 frozen cases spanning all six decisions
+plus the awkward ones: same carrier with an unrelated event, one event across publishers,
+republished announcements, genuine later milestones, immaterial follow-ups, date
+corrections, conflicting sources, weak single-source evidence, three distinct STALE
+patterns, and both reportable-not-trackable and trackable-not-yet-reportable. v2 is v1
+after the Milestone 4.1 corrections; every change and its reason, and the accepted
+scores, are recorded in [`evaluations/milestone_4_baseline.md`](evaluations/milestone_4_baseline.md).
+
+**Dates are scored in both directions.** A labelled `event_date` is scored for accuracy.
+A null one is a claim that the evidence establishes no date, and any date returned there
+is an *invented date*, gated at zero - the same check extraction has. A case whose date
+was simply never labelled carries `event_date_scored: false` and is scored neither way,
+so a correct date is never counted as an invention.
+
+The **evidence** is frozen, so a score moves only when the model, prompt or taxonomy does.
+The **shortlist is not** - it is recomputed by the real selection logic, which makes "the
+shortlist never offered the right story" a measurable failure of this pipeline rather than
+something the fixture papers over. Failures bucket by cause (provider / schema / semantic),
+and false-positive matches are reported separately because a wrong link corrupts a tracked
+story's history, which is worse than failing to link at all.
+
+```bash
+export OPENAI_API_KEY=...
+python -m daily_digest.verification.evaluate        # frozen cases, no search runs
+export BRAVE_SEARCH_API_KEY=...
+python -m daily_digest.verification.smoke           # Brave -> Luna -> shortlist -> Brave -> Sol
+```
+
+Neither touches canonical state. `evaluate` produces mutation plans and never applies
+them; `smoke` applies only to a scratch ledger named with `--apply-to`, and refuses the
+canonical state directory outright.
+
+---
+
+## 10. Quality gates
+
+`ruff check` (lint), `ruff format --check` (formatting), `mypy` in strict mode (static
+types), and `pytest` with coverage. CI runs exactly these four on pull requests and on
+pushes to `main`, with no credentials and no external calls.

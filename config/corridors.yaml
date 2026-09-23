@@ -1,0 +1,14 @@
+# Trade corridors whose shipping developments bear on Dubai and Jebel Ali.
+#
+# Three to start. Terms are the search vocabulary for the corridor, kept in
+# configuration so a corridor can be retuned without a code change.
+
+corridors:
+  - name: Gulf-North Europe
+    terms: ["Jebel Ali", "North Europe"]
+
+  - name: Gulf-Indian Subcontinent
+    terms: ["Jebel Ali", "India", "Pakistan"]
+
+  - name: Red Sea-Suez
+    terms: ["Red Sea", "Suez Canal", "Bab el-Mandeb"]

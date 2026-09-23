@@ -1,2 +1,227 @@
 # DailyDigest
-Daily News Digest
+
+Strategic intelligence monitoring for **DP World GCC**.
+
+The system monitors the external environment across ports and terminals, economic
+zones, logistics, marine services, ocean shipping, trade corridors, government policy,
+macroeconomics, freight markets and commercially relevant geopolitics. It distinguishes
+genuinely new developments from updates to known developments, rejects recycled
+coverage, maintains persistent event history, and produces separate **Daily** and
+**Weekly** Strategic Intelligence Digests.
+
+The authoritative specification is [`docs/BUILD_BRIEF.md`](docs/BUILD_BRIEF.md).
+Architecture and the phased plan are in [`docs/architecture.md`](docs/architecture.md).
+
+## Status
+
+| | |
+|---|---|
+| **Current milestone** | **4 - Verification, Deduplication and Tracking Decisions (complete, incl. 4.1 closeout)** |
+| **Next milestone** | 5 - Add Remaining Domains, one at a time, starting with Government & Regulation |
+| **Quality baseline** | [`docs/evaluations/milestone_4_baseline.md`](docs/evaluations/milestone_4_baseline.md) |
+
+The data contracts, the Story Ledger, Shipping & Maritime retrieval, candidate extraction
+and verification all exist. There is **no** digest functionality yet, and no scheduled
+production run. The test suite makes **no external API calls**; collection, extraction and
+verification reach the network only when run deliberately.
+
+## Quickstart
+
+Requires Python 3.12.
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+```
+
+### Checks
+
+All four must pass before any commit:
+
+```bash
+ruff check .            # lint
+ruff format --check .   # formatting
+mypy                    # static types (strict)
+pytest                  # tests + coverage
+```
+
+### Configuration
+
+```bash
+cp .env.example .env    # then fill in locally; .env is gitignored
+```
+
+Two layers, with **no overlapping keys**:
+
+- **`config/*.yaml`** - application behaviour. Version-controlled, never secret.
+- **Environment / `.env`** - credentials and deployment context.
+
+```python
+from daily_digest.config import Settings, load_app_config, load_models_config
+from daily_digest.logging_setup import configure_logging
+
+settings = Settings()
+app_config = load_app_config(settings.config_dir)
+configure_logging(app_config.logging.level, app_config.logging.format)
+```
+
+## The Story Ledger
+
+`state/story_ledger.jsonl` is the system's memory and is **version-controlled**, so a
+fresh clone starts with the known state of every tracked development rather than an
+empty slate (see [ADR-0005](docs/decisions/0005-canonical-story-ledger-persistence.md)).
+Everything else under `state/` is transient and gitignored.
+
+Never edit it by hand. All changes go through explicit ledger operations, which maintain
+history and write the file atomically:
+
+```python
+from daily_digest.config import load_event_types_config
+from daily_digest.ledger import StoryLedger, default_ledger_path
+
+ledger = StoryLedger(
+    default_ledger_path("state"),
+    event_types=load_event_types_config("config"),
+)
+
+ledger.create_story(story)  # canonical id must be unique
+ledger.append_milestone(story.event_id, milestone)  # history is append-only
+ledger.update_state(story.event_id, summary="Revised.")  # status unchanged unless asked
+ledger.add_sources(story.event_id, sources)  # deduplicated on URL
+
+# The query verification uses to find a candidate's story:
+ledger.search(
+    entity="Example Carrier",
+    event_type="SERVICE_LAUNCH",
+    event_date_from=date(2026, 1, 1),
+    event_date_to=date(2026, 1, 31),
+)
+```
+
+Tests must never write to the canonical ledger; use `tmp_path`.
+
+## Collection
+
+Retrieval of Shipping & Maritime source material, with no model involved. Nineteen
+deterministic queries built from `carriers.yaml`, `corridors.yaml` and `sources.yaml`,
+covering carriers, service and port-call changes, alliances, surcharges, insurance and
+war risk, fleet and capacity, Jebel Ali / Gulf, trade corridors, and a `site:` sweep of
+every mandatory source.
+
+**Collection output is transient.** Search results are never written to the Story
+Ledger, and no `StoryEvent` is created - the ledger holds only developments later judged
+worth tracking (see
+[ADR-0008](docs/decisions/0008-collection-output-is-transient.md)). Each run writes
+normalised results, queries, coverage and telemetry to the gitignored `runs/<run_id>/`.
+
+To run a small live collection:
+
+```bash
+export BRAVE_SEARCH_API_KEY=...          # never stored in the repository
+python -m daily_digest.collection.poc    # three queries, to limit API spend
+```
+
+The automated suite makes **no external API calls**: an autouse fixture blocks real HTTP
+transports, and the single live test is marked `integration` and deselected by default.
+Run it deliberately with `BRAVE_SEARCH_API_KEY=... pytest -m integration`.
+
+## Candidate extraction
+
+Converts a `SearchResult` into a validated `CandidateEvent` using a configured model
+(`config/models.yaml`'s `candidate_extraction` stage - currently `gpt-6-luna` via
+OpenAI's Responses API, called directly over `httpx` rather than the official SDK; see
+[ADR-0010](docs/decisions/0010-openai-provider-hand-rolled-httpx.md)). Answers exactly
+one question - is this a concrete, relevant Shipping & Maritime development, and what is
+it - never NEW/UPDATE, duplicate status, materiality or Story Ledger fit (see
+[ADR-0011](docs/decisions/0011-extraction-boundary-and-schema-corrections.md)).
+Extraction never imports the ledger, enforced the same way collection's isolation is.
+Each configured event type in `config/event_types.yaml` may carry a short `description`
+distinguishing it from adjacent types (e.g. a carrier's own `SERVICE_SUSPENSION` versus a
+corridor-wide `ROUTE_DISRUPTION`); the taxonomy is the only place these live -
+`extraction/context.py` reads them at call time rather than duplicating them in the
+prompt.
+
+To run extraction for real:
+
+```bash
+export OPENAI_API_KEY=...                          # never stored in the repository
+python -m daily_digest.extraction.evaluate         # score against the labelled fixture
+export BRAVE_SEARCH_API_KEY=...
+python -m daily_digest.extraction.smoke            # a few real Brave results through real extraction
+```
+
+`evals/cases/shipping_extraction_v1.jsonl` is a 26-case labelled fixture covering carrier
+service changes, alliances, surcharges, insurance/war-risk, fleet and capacity,
+congestion/disruption, and deliberately negative cases (routine PR, general commentary,
+old events, irrelevant content, an ambiguous snippet). `evals/results/` (gitignored) holds
+scored run output.
+
+`evals/cases/shipping_extraction_regression_v1.jsonl` is a separate 5-case fixture added
+in Milestone 3.1, targeting the specific boundary cases a live baseline run surfaced
+(carrier-specific vs. corridor-wide disruption, alliance vs. rotation change, retrospective
+mentions, geography precision). Run it independently
+(`--fixture evals/cases/shipping_extraction_regression_v1.jsonl`); it is reported as raw
+counts, not against the percentage gates, and is kept separate from the 26-case baseline
+so both stay comparable over time.
+
+## Verification
+
+Decides what a candidate *means* relative to what is already tracked: the underlying
+event, its best-supported date, whether it matches an existing story, its
+`VerificationDecision`, whether it is **report-eligible**, and whether it is **worth
+tracking**. Those last two are separate judgements - a one-off operating event can be
+worth reporting and not worth tracking, and a credible unconfirmed proposal the reverse.
+
+Python owns everything except the judgement. It shortlists at most five plausible prior
+stories from the ledger on structured overlap alone (no embeddings, no model), runs one to
+three targeted Brave queries for corroboration, and assembles the evidence packet that is
+the verifier's entire world. `gpt-6-sol` at high reasoning effort judges it; the same
+`OpenAIProvider` serves both model stages, differing only in configured model and effort.
+
+**The verifier never writes the ledger.** A `LedgerMutationPlan` (`NONE` / `CREATE` /
+`UPDATE`) is derived deterministically from the validated verdict, so a model cannot cause
+a write it did not earn, and a plan can be inspected and tested with no ledger present at
+all (see [ADR-0013](docs/decisions/0013-verification-separated-from-mutation.md)).
+`should_track` - not the decision alone - gates creation: the ledger holds developments
+worth following over time, not every candidate and not every article.
+
+A verdict that contradicts itself (a DUPLICATE that is somehow report-eligible, an UPDATE
+with nothing changed) gets one bounded repair attempt and is then recorded as a failure.
+It is never quietly rewritten into something valid.
+
+```bash
+export OPENAI_API_KEY=...
+python -m daily_digest.verification.evaluate       # 28 frozen cases, no search runs
+export BRAVE_SEARCH_API_KEY=...
+python -m daily_digest.verification.smoke          # Brave -> Luna -> shortlist -> Brave -> Sol
+```
+
+Neither touches canonical state: `evaluate` plans and never applies, and `smoke` applies
+only to a scratch ledger named with `--apply-to`, refusing the canonical state directory.
+
+## Layout
+
+```text
+config/                 app, models, event_types, sources, carriers, corridors, materiality
+state/                  story_ledger.jsonl - canonical, version-controlled
+prompts/                Version-controlled model prompts
+evals/                  cases/ (labelled fixtures) and results/ (gitignored)
+runs/                   Transient run artefacts (gitignored)
+docs/                   Build brief, architecture, decision records
+src/daily_digest/       Application package
+  config/               Typed YAML schemas, loader, environment settings
+  models/               Pydantic data contracts, enums, identifiers
+  ledger/               Story Ledger persistence and queries
+  providers/            Search (Brave) and model (OpenAI) provider adapters
+  collection/           Query construction, collection runs, run artefacts
+  extraction/           Candidate extraction, evaluation, run artefacts
+  verification/         Shortlisting, evidence, verdicts, ledger mutation plans
+  logging_setup.py      Logging foundation (text and JSON formats)
+tests/                  Test suite
+.github/workflows/      CI (lint, format, types, tests)
+```
+
+Packages and configuration files are created by the milestone that first needs them
+rather than scaffolded in advance. The intended end-state structure is documented in
+[`docs/architecture.md`](docs/architecture.md).

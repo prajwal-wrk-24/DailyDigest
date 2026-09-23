@@ -1,0 +1,158 @@
+# CLAUDE.md
+
+Guidance for Claude Code working in this repository.
+
+## What this is
+
+Strategic intelligence monitoring for DP World GCC, producing Daily and Weekly digests.
+The authoritative specification is **`docs/BUILD_BRIEF.md`** - read it before any
+substantial change. Architecture and the phased plan: `docs/architecture.md`.
+Decision history: `docs/decisions/`.
+
+## Current state
+
+**Milestone 4 (Verification, Deduplication and Tracking Decisions) is complete, including
+the 4.1 closeout. Milestone 5 (Add Remaining Domains) is next and is not started.** It
+adds one domain at a time, starting with Government & Regulation only, reusing the
+existing pipeline. The accepted verification baseline is
+`docs/evaluations/milestone_4_baseline.md` - compare any verifier, prompt or materiality
+change against it.
+
+What exists: packaging, configuration, logging, the `daily_digest.models` data
+contracts, the JSONL Story Ledger, Shipping & Maritime collection (Brave), candidate
+extraction (`gpt-6-luna`) and verification (`gpt-6-sol`). What does not exist, by design:
+digest generation, scheduled production runs, other intelligence domains, an Anthropic
+provider - V1 serves both model stages from OpenAI (ADR-0013).
+
+**The test suite makes no external API calls** and must stay that way.
+
+## Working rules
+
+Work **one milestone at a time**. Do not silently proceed into the next milestone.
+
+For substantial tasks:
+
+1. Read this file and the relevant sections of `docs/BUILD_BRIEF.md`.
+2. Inspect existing code.
+3. Enter plan mode and state which files will change.
+4. Implement only the requested milestone.
+5. Add or update tests.
+6. Run all checks (below).
+7. Inspect the diff.
+8. Update documentation and add an ADR for any architectural decision.
+9. Summarise completed work, unresolved issues and the next milestone.
+
+Commit before starting the next milestone.
+
+## Checks
+
+All four must pass before any commit. CI runs exactly these.
+
+```bash
+ruff check .            # lint
+ruff format --check .   # formatting
+mypy                    # static types (strict mode)
+pytest                  # tests + coverage
+```
+
+## Conventions
+
+**Add structure at first real use.** Do not create empty packages or placeholder config
+files for future milestones. `docs/architecture.md` records the intended end state; the
+milestone that first implements a capability creates its package and config file.
+
+**Configuration has two disjoint layers.** No key appears in both, so there is no
+precedence chain:
+
+- `config/*.yaml` - application behaviour. Version-controlled, non-secret. Typed by
+  `daily_digest.config.schema`, loaded by `daily_digest.config.loader`.
+- Environment / `.env` - credentials and deployment context, via
+  `daily_digest.config.Settings`.
+
+Config models are `extra="forbid"` and frozen: a typo fails loudly instead of silently
+falling back to a default.
+
+**Never store secrets in the repository.** `.env` is gitignored; `.env.example` carries
+variable names only. In automation, credentials come from GitHub Secrets.
+
+**Keep deterministic work in Python.** Models are for language interpretation,
+classification, verification, reasoning and synthesis - not for anything ordinary code
+handles (brief section 3).
+
+**Do not build abstractions for hypothetical future requirements** (brief section 13).
+
+**Structured handoffs between stages.** Pass validated Pydantic objects, not narrative
+text. Validate model output before persisting it or passing it on (brief section 4.3).
+
+**Provider neutrality.** Do not hard-code providers in application logic. Stage-to-model
+assignment lives in `config/models.yaml` (brief section 4.1).
+
+**Two state vocabularies, never interchangeable.** `VerificationDecision`
+(NEW/UPDATE/DUPLICATE/STALE/MONITOR/REJECT) describes incoming evidence. `StoryStatus`
+(ACTIVE/MONITORING/CLOSED) describes a persisted development. Story status is set
+explicitly; never infer it from a candidate decision. See `docs/architecture.md` section
+6.2.
+
+**Canonical ids are minted by application code**, never supplied by a model. Use the
+`new_*_id()` helpers in `daily_digest.models.identifiers`.
+
+**Event types are configuration, not an enum.** Models validate the shape; membership is
+checked against `config/event_types.yaml` at the boundary holding the registry. Each
+type's `description` (semantics distinguishing it from adjacent types) lives there too,
+and only there - `extraction/context.py` reads it at call time rather than duplicating
+taxonomy-specific text in the prompt.
+
+**Collection and extraction output is transient, and never reaches the ledger.** Search
+results and extraction decisions are not stored; the ledger holds only developments
+verification judged worth tracking. Neither `daily_digest.collection` nor
+`daily_digest.extraction` may import `daily_digest.ledger` - a test enforces this against
+each package's import graph. "Reportable" and "worth tracking" are separate questions,
+both for verification to answer. See `docs/architecture.md` section 6.1a and ADR-0008.
+
+**Extraction decides relevance and content only.** Never NEW/UPDATE, duplicate status,
+materiality or Story Ledger fit - those are verification's questions (ADR-0011). The
+model is asked for `ExtractionOutcome`, a narrower schema than `CandidateEvent`; never
+widen what the model is asked for to include application-owned fields (`candidate_id`,
+`intelligence_domain`, `sources`, `collection_method`).
+
+**Never call a live API from a test.** Provider tests use `httpx.MockTransport`; an
+autouse fixture blocks real transports, and live tests are marked `integration` and
+deselected by default. Credentials are read from the environment at the point of use,
+never from YAML.
+
+**The Story Ledger.** `state/story_ledger.jsonl` is canonical version-controlled state
+(ADR-0005). Never hand-edit it, and never add a public API that writes the file
+directly - all mutation goes through `StoryLedger` operations, which preserve history
+and write atomically. **Tests must use `tmp_path`**; a session fixture fails the run if
+the canonical ledger is modified. Nothing secret may ever be written into a story.
+
+**For provider API behaviour, consult current documentation** rather than remembered
+syntax - verified against primary source (SDK type definitions), not summarised docs,
+for anything load-bearing (see ADR-0010). `candidate_extraction` (`gpt-6-luna`) and
+`verification` (`gpt-6-sol`, high reasoning effort) are pinned to real models; only
+`daily_writer` and `weekly_writer` in `config/models.yaml` remain placeholders. One
+`OpenAIProvider` serves both stages - do not add a second provider implementation, model
+router or escalation path without evaluation evidence asking for it.
+
+**A model never writes the Story Ledger.** Verification produces a judgement; a
+`LedgerMutationPlan` is derived from it deterministically in Python, and only
+`verification/mutations.py` may apply one. An import-graph test confines ledger access to
+that module and the smoke entry point. `should_track`, not the decision alone, gates
+creation - the ledger holds developments worth following over time, not every candidate.
+
+**Contradictory model output fails; it is never coerced.** Structured Outputs settles
+shape, `verification/validation.py` settles coherence. A contradiction gets one bounded
+repair attempt and is then recorded as a failure with the rules it broke. Silently fixing
+it would make a confused verifier score as accurate (ADR-0013).
+
+**An occurrence date may be unknown** (ADR-0012). `StoryEvent.event_date` and
+`StoryMilestone.occurred_on` mean only when the real-world event happened, and are never
+defaulted from a publication date, a retrieval date, `first_seen` or today. A known date
+is never overwritten - `StoryLedger.update_state` fills an unknown one and ignores the
+rest.
+
+## Logging
+
+Use `daily_digest.logging_setup.get_logger(__name__)`. Call `configure_logging()` once at
+an application entry point, never at import time. `text` format for local work, `json`
+for automated runs.

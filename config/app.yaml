@@ -1,0 +1,40 @@
+# Application behaviour. Non-secret, version-controlled.
+# Credentials are NEVER stored here - see .env.example.
+
+environment: development
+
+logging:
+  level: INFO
+  # text = readable locally, json = parseable in automated runs
+  format: text
+
+# Core paths. state_dir holds canonical, version-controlled state - the Story
+# Ledger (ADR-0005). prompts_dir holds version-controlled prompt templates.
+# runs_dir and digests_dir hold runtime artefacts and are gitignored.
+# Directories are created by the code that first writes to them.
+paths:
+  state_dir: state
+  prompts_dir: prompts
+  runs_dir: runs
+  digests_dir: digests
+
+# Collection limits. Brief section 15 requires configuration to cap search
+# volume; these are those caps. Keep them small - every query costs money.
+collection:
+  max_queries_per_run: 25
+  max_results_per_query: 10
+  freshness_days: 7
+  request_timeout_seconds: 15.0
+  max_retry_attempts: 3
+
+# Verification limits. These are per *candidate*, so the collection caps above
+# do not bound them - without a ceiling here a large candidate set multiplies
+# into an unbounded number of search requests. Verification searches are
+# deliberately not freshness-limited: confirming an event often means finding
+# the original announcement, which may predate the coverage that surfaced it.
+verification:
+  max_searches_per_candidate: 3
+  max_results_per_search: 5
+  # The verifier compares against at most this many prior stories. The whole
+  # Story Ledger is never sent to a model.
+  max_shortlist_stories: 5

@@ -1,0 +1,196 @@
+"""Decide, deterministically, what a verdict does to the Story Ledger.
+
+Two separate steps, and the separation is the point:
+
+``plan_for`` derives a :class:`LedgerMutationPlan` from a verdict using pure
+application logic - no model, no ledger, no clock. A plan can be inspected,
+written to run artefacts and asserted against in tests without any ledger
+existing, which is what lets evaluation and smoke runs exercise the whole
+decision path while touching nothing persistent.
+
+``apply_plan`` executes one, and only through the existing ``StoryLedger``
+operations: nothing here writes JSONL, and nothing truncates history.
+
+The model never participates in either. It produced a judgement; what that
+judgement *does* is the application's decision (brief section 4.4).
+
+**The ledger stores developments worth following over time, not every
+candidate and not every article.** That is why ``should_track`` - not the
+verification decision alone - gates creation: a NEW development that is worth
+reporting once and will never develop further is reported and not tracked.
+"""
+
+from datetime import datetime
+
+from daily_digest.ledger.store import StoryLedger
+from daily_digest.logging_setup import get_logger
+from daily_digest.models.enums import StoryStatus, VerificationDecision
+from daily_digest.models.events import VerifiedEvent
+from daily_digest.models.identifiers import new_milestone_id, new_story_event_id
+from daily_digest.models.story import StoryEvent, StoryMilestone
+from daily_digest.models.verification import (
+    AppliedMutation,
+    LedgerMutationPlan,
+    MutationAction,
+)
+
+logger = get_logger(__name__)
+
+_CREATE_STATUS: dict[VerificationDecision, StoryStatus] = {
+    VerificationDecision.NEW: StoryStatus.ACTIVE,
+    VerificationDecision.MONITOR: StoryStatus.MONITORING,
+}
+"""Which status a newly tracked story starts in.
+
+NEW is a confirmed development, so it is tracked and publication-eligible.
+MONITOR is credible but not yet ready to publish, which is exactly what
+MONITORING means - the one place a verification decision and a story status
+legitimately line up, and even here the mapping is explicit rather than
+inferred (``docs/architecture.md`` section 6.2).
+"""
+
+
+def plan_for(event: VerifiedEvent) -> LedgerMutationPlan:
+    """The ledger change this verdict implies."""
+    candidate_id = event.candidate.candidate_id
+    decision = event.decision
+
+    if decision is VerificationDecision.UPDATE:
+        return LedgerMutationPlan(
+            candidate_id=candidate_id,
+            action=MutationAction.UPDATE,
+            target_event_id=event.canonical_event_id,
+            reason="a material new milestone on an already tracked development",
+        )
+
+    if decision in _CREATE_STATUS and event.should_track:
+        status = _CREATE_STATUS[decision]
+        return LedgerMutationPlan(
+            candidate_id=candidate_id,
+            action=MutationAction.CREATE,
+            new_status=status,
+            reason=f"{decision} judged worth tracking; opens as {status}",
+        )
+
+    if decision in _CREATE_STATUS:
+        return LedgerMutationPlan(
+            candidate_id=candidate_id,
+            action=MutationAction.NONE,
+            reason=f"{decision} but not judged worth persistent tracking",
+        )
+
+    return LedgerMutationPlan(
+        candidate_id=candidate_id,
+        action=MutationAction.NONE,
+        reason=f"{decision} never creates or modifies a story",
+    )
+
+
+def apply_plan(
+    plan: LedgerMutationPlan, event: VerifiedEvent, ledger: StoryLedger
+) -> AppliedMutation:
+    """Execute one plan against a ledger.
+
+    The caller chooses the ledger, which is how evaluation and smoke runs stay
+    off canonical state: they either build no ledger at all or build one in a
+    temporary directory.
+
+    Raises:
+        StoryNotFoundError: an UPDATE targets a story that is not there.
+    """
+    if plan.action is MutationAction.NONE:
+        return AppliedMutation(plan=plan)
+    if plan.action is MutationAction.CREATE:
+        return _create(plan, event, ledger)
+    return _update(plan, event, ledger)
+
+
+def _milestone(event: VerifiedEvent, *, recorded_at: datetime) -> StoryMilestone:
+    return StoryMilestone(
+        milestone_id=new_milestone_id(),
+        occurred_on=event.confirmed_event_date,
+        recorded_at=recorded_at,
+        description=event.new_state or event.candidate.headline,
+        decision=event.decision,
+        source_urls=tuple(str(source.url) for source in event.candidate.sources),
+    )
+
+
+def _create(plan: LedgerMutationPlan, event: VerifiedEvent, ledger: StoryLedger) -> AppliedMutation:
+    """Open a new tracked story, with its first milestone already recorded."""
+    candidate = event.candidate
+    recorded_at = event.verified_at
+    assert plan.new_status is not None  # guaranteed by plan_for
+
+    story = StoryEvent(
+        event_id=new_story_event_id(),
+        canonical_title=candidate.headline,
+        # Only what the evidence established. Never the publication date,
+        # never today - an unknown occurrence date stays unknown (ADR-0012).
+        event_date=event.confirmed_event_date,
+        first_seen=recorded_at,
+        last_material_update=recorded_at,
+        current_status=plan.new_status,
+        entities=candidate.entities,
+        geographies=candidate.countries,
+        business_lines=candidate.business_lines,
+        intelligence_domains=(candidate.intelligence_domain,),
+        event_type=candidate.event_type,
+        corridors=candidate.corridors,
+        current_summary=candidate.summary,
+        dpworld_relevance=event.dpworld_relevance,
+        sources=candidate.sources,
+    )
+    created = ledger.create_story(story)
+    ledger.append_milestone(created.event_id, _milestone(event, recorded_at=recorded_at))
+
+    logger.info(
+        "story created from verification",
+        extra={"event_id": created.event_id, "status": str(plan.new_status)},
+    )
+    return AppliedMutation(plan=plan, event_id=created.event_id, created=True)
+
+
+def _update(plan: LedgerMutationPlan, event: VerifiedEvent, ledger: StoryLedger) -> AppliedMutation:
+    """Extend an existing story without losing anything already on it.
+
+    Appends rather than replaces throughout: a new milestone, any sources not
+    already on record, a revised current summary. Status is deliberately not
+    touched - Milestone 4 does not promote or close stories, and re-asserting
+    the current status is rejected by the ledger as the no-op it is.
+    """
+    target = plan.target_event_id
+    assert target is not None  # guaranteed by plan_for
+    recorded_at = event.verified_at
+
+    before = ledger.get(target)
+    ledger.append_milestone(target, _milestone(event, recorded_at=recorded_at))
+    ledger.add_sources(target, event.candidate.sources)
+    after = ledger.update_state(
+        target,
+        summary=event.new_state or event.candidate.summary,
+        event_date=event.confirmed_event_date,
+        material=True,
+        recorded_at=recorded_at,
+    )
+
+    filled = after.event_date if before.event_date is None and after.event_date else None
+    logger.info(
+        "story updated from verification",
+        extra={"event_id": target, "event_date_filled": str(filled) if filled else None},
+    )
+    return AppliedMutation(plan=plan, event_id=target, event_date_filled=filled)
+
+
+def apply_plans(
+    plans: tuple[LedgerMutationPlan, ...],
+    events: tuple[VerifiedEvent, ...],
+    ledger: StoryLedger,
+) -> tuple[AppliedMutation, ...]:
+    """Apply a run's plans in order, pairing each with its verdict."""
+    by_candidate = {event.candidate.candidate_id: event for event in events}
+    return tuple(
+        apply_plan(plan, by_candidate[plan.candidate_id], ledger)
+        for plan in plans
+        if plan.candidate_id in by_candidate
+    )

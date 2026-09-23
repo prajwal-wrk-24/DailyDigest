@@ -1,0 +1,31 @@
+# Sources that must be checked on every run (build brief section 8).
+#
+# Coverage of these is auditable: every run records a SourceCoverage row for
+# each entry below, whatever the outcome. A failed check must never be
+# indistinguishable from a successful one, so absence of a row is impossible
+# by construction.
+#
+# Scope: the four sources named in section 8. Equivalent official sources for
+# other priority GCC markets are a deliberate open decision and are added when
+# those markets are chosen - see docs/architecture.md.
+
+mandatory:
+  - name: WAM (Emirates News Agency)
+    domain: wam.ae
+    tier: TIER_1
+    source_type: GOVERNMENT
+
+  - name: Government of Dubai Media Office
+    domain: mediaoffice.ae
+    tier: TIER_1
+    source_type: GOVERNMENT
+
+  - name: The National
+    domain: thenationalnews.com
+    tier: TIER_2
+    source_type: NEWS_MEDIA
+
+  - name: Gulf News
+    domain: gulfnews.com
+    tier: TIER_2
+    source_type: NEWS_MEDIA
