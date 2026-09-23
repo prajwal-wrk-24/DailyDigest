@@ -6,14 +6,23 @@ that a person can read and predict is worth far more here than a clever one -
 when a development is missed, the first question is "what did we actually
 ask?", and the answer is written to every run directory.
 
-Scope is Shipping & Maritime, because Milestones 2 to 4 are.
+Shipping & Maritime's set is built here from carriers, corridors and fixed
+themes (Milestone 2). Every other monitoring domain's set is configuration
+only (``config/monitoring_domains.yaml``): see
+:func:`build_configured_queries`.
 """
 
 import re
 from typing import Final
 
-from daily_digest.config.schema import CarriersConfig, CorridorsConfig, SourcesConfig
-from daily_digest.models.enums import QueryKind
+from daily_digest.config.schema import (
+    CarriersConfig,
+    CorridorsConfig,
+    MonitoringDomainConfig,
+    MonitoringDomainsConfig,
+    SourcesConfig,
+)
+from daily_digest.models.enums import MonitoringDomain, QueryKind
 from daily_digest.models.search import SearchQuery
 
 GULF_SCOPE: Final = '("Jebel Ali" OR "United Arab Emirates" OR Gulf OR "Middle East")'
@@ -131,3 +140,89 @@ def build_shipping_queries(
     if max_queries is not None:
         queries = queries[:max_queries]
     return tuple(queries)
+
+
+class QueryBudgetError(ValueError):
+    """The mandatory-source sweeps alone need more queries than the run cap.
+
+    Raised rather than silently dropping a mandatory check: brief section 8
+    makes those checks non-negotiable, so a budget too small to hold them is a
+    configuration error to fix, not a run to degrade.
+    """
+
+
+def build_configured_queries(
+    profile: MonitoringDomainConfig,
+    *,
+    sources: SourcesConfig,
+    max_queries: int | None = None,
+) -> tuple[SearchQuery, ...]:
+    """Build a configuration-only query set for one monitoring domain.
+
+    Mandatory-source sweeps come first and are **reserved**: the cap trims
+    only the discretionary thematic queries, so a mandatory source is never
+    dropped because the discretionary budget ran out.
+
+    Args:
+        sources: the mandatory sources this domain checks - already filtered
+            with :meth:`SourcesConfig.for_domain`.
+        max_queries: the run cap from ``CollectionConfig``.
+
+    Raises:
+        QueryBudgetError: the sweeps alone exceed ``max_queries``.
+    """
+    terms = f" {profile.source_sweep_terms}" if profile.source_sweep_terms else ""
+    sweeps = [
+        SearchQuery(
+            query_id=f"source:{_slug(source.domain)}",
+            text=f"site:{source.domain}{terms}",
+            kind=QueryKind.MANDATORY_SOURCE,
+            subject=source.domain,
+        )
+        for source in sources.mandatory
+    ]
+    themes = [
+        SearchQuery(
+            query_id=f"theme:{theme.id}",
+            text=theme.text,
+            kind=QueryKind.THEMATIC,
+            subject=theme.id,
+        )
+        for theme in profile.thematic_queries
+    ]
+
+    if max_queries is not None:
+        if len(sweeps) > max_queries:
+            raise QueryBudgetError(
+                f"{len(sweeps)} mandatory-source sweeps exceed the run cap of {max_queries}; "
+                "raise collection.max_queries_per_run or check fewer sources"
+            )
+        themes = themes[: max_queries - len(sweeps)]
+    return (*sweeps, *themes)
+
+
+def build_domain_queries(
+    domain: MonitoringDomain,
+    *,
+    domains: MonitoringDomainsConfig,
+    sources: SourcesConfig,
+    carriers: CarriersConfig,
+    corridors: CorridorsConfig,
+    max_queries: int | None = None,
+) -> tuple[SearchQuery, ...]:
+    """The full query set for one monitoring domain's run.
+
+    The one place the domains differ in *how* queries are built. ``sources``
+    is the whole configured set; it is narrowed to the domain here.
+    """
+    domain_sources = sources.for_domain(domain)
+    if domain is MonitoringDomain.SHIPPING_MARITIME:
+        return build_shipping_queries(
+            carriers=carriers,
+            corridors=corridors,
+            sources=domain_sources,
+            max_queries=max_queries,
+        )
+    return build_configured_queries(
+        domains.get(domain), sources=domain_sources, max_queries=max_queries
+    )

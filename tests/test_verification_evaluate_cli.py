@@ -14,7 +14,7 @@ from pydantic import ValidationError
 
 from daily_digest.config import Settings
 from daily_digest.verification import evaluate
-from daily_digest.verification.verifier import ShippingVerifier
+from daily_digest.verification.verifier import CandidateVerifier
 from tests.factories_openai import openai_output_text, openai_response
 from tests.factories_search import json_response
 from tests.factories_verification import API_SECRET, verification_outcome
@@ -359,7 +359,7 @@ class TestEvaluateCommand:
         def explode(self: object, packet: object) -> None:
             raise ValidationError.from_exception_data("VerifiedEvent", [])
 
-        monkeypatch.setattr(ShippingVerifier, "verify_one", explode)
+        monkeypatch.setattr(CandidateVerifier, "verify_one", explode)
         fixture = _write_fixture(tmp_path, _case_row("c1"), _case_row("c2"))
 
         code = evaluate.main(["--fixture", str(fixture), "--results-dir", str(tmp_path)])
@@ -500,3 +500,47 @@ class TestEvaluateCommand:
         out = capsys.readouterr().out
         assert "report_eligible True" in out
         assert "should_track True" in out
+
+
+class TestDomainSelection:
+    @pytest.fixture(autouse=True)
+    def _in_repo_root(self, repo_root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.chdir(repo_root)
+
+    def test_government_regulation_guidance_reaches_the_shared_verifier(
+        self, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+    ) -> None:
+        monkeypatch.setenv("OPENAI_API_KEY", "x")
+        requests = TestEvaluateCommand()._patch_provider(
+            monkeypatch,
+            json_response(
+                openai_response(
+                    output=[
+                        openai_output_text(verification_outcome(confirmed_event_date="2026-03-15"))
+                    ]
+                )
+            ),
+        )
+        fixture = _write_fixture(tmp_path, _case_row("c1", event_date="2026-03-15"))
+
+        evaluate.main(
+            [
+                "--domain",
+                "GOVERNMENT_REGULATION",
+                "--fixture",
+                str(fixture),
+                "--results-dir",
+                str(tmp_path),
+            ]
+        )
+
+        body = json.loads(requests[0].content)
+        assert body["instructions"].startswith("# Candidate verification")
+        assert "## Materiality guidance (Government & Regulation)" in body["input"]
+        assert "## Source hierarchy (Government & Regulation)" in body["input"]
+        assert "(Government & Regulation)" in capsys.readouterr().out
+
+    def test_each_domain_has_a_default_fixture(self, repo_root: Path) -> None:
+        from daily_digest.models.enums import MonitoringDomain
+
+        assert set(evaluate.DEFAULT_FIXTURES) == set(MonitoringDomain)

@@ -18,7 +18,7 @@ from daily_digest.config import (
     load_corridors_config,
     load_sources_config,
 )
-from daily_digest.models.enums import QueryKind
+from daily_digest.models.enums import MonitoringDomain, QueryKind
 from daily_digest.models.search import SearchQuery
 from tests.factories_search import (
     API_SECRET,
@@ -38,7 +38,7 @@ def real_queries(config_dir: Path) -> tuple[SearchQuery, ...]:
     return build_shipping_queries(
         carriers=load_carriers_config(config_dir),
         corridors=load_corridors_config(config_dir),
-        sources=load_sources_config(config_dir),
+        sources=load_sources_config(config_dir).for_domain(MonitoringDomain.SHIPPING_MARITIME),
     )
 
 
@@ -48,7 +48,9 @@ class TestQuerySelection:
     ) -> None:
         chosen = poc.select_poc_queries(real_queries)
 
-        assert [q.query_id for q in chosen] == list(poc.POC_QUERY_IDS)
+        assert [q.query_id for q in chosen] == list(
+            poc.POC_QUERY_IDS[MonitoringDomain.SHIPPING_MARITIME]
+        )
 
     def test_covers_one_carrier_one_theme_one_mandatory_source(
         self, real_queries: tuple[SearchQuery, ...]

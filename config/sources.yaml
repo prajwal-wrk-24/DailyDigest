@@ -1,31 +1,202 @@
 # Sources that must be checked on every run (build brief section 8).
 #
 # Coverage of these is auditable: every run records a SourceCoverage row for
-# each entry below, whatever the outcome. A failed check must never be
-# indistinguishable from a successful one, so absence of a row is impossible
-# by construction.
+# each source its monitoring domain checks, whatever the outcome. A failed
+# check must never be indistinguishable from a successful one, so absence of a
+# row is impossible by construction.
 #
-# Scope: the four sources named in section 8. Equivalent official sources for
-# other priority GCC markets are a deliberate open decision and are added when
-# those markets are chosen - see docs/architecture.md.
+# monitored_by names the monitoring domains (config/monitoring_domains.yaml)
+# whose runs check a source. The four sources brief section 8 names are
+# checked by every domain. Government & Regulation adds a compact set of
+# official GCC sources, deepest for the UAE. The inclusion reason is given
+# above each one.
+#
+# Every domain below was verified before being added (Milestone 5, via a Brave
+# site: search confirming the domain serves the named authority). Never add a
+# domain from memory.
+#
+# aliases are other names an extracted entity may use for the authority. They
+# aim one primary-source verification query at the authority's own domain.
+# List only unambiguous official names: "Ministry of Finance" alone could be
+# any GCC state's, so it is not an alias.
+#
+# tier/source_type classify the source itself. Government & Regulation's
+# fuller evidence hierarchy (legal text > authority > wire > specialist >
+# general media) is verifier guidance in config/materiality.yaml, not a
+# reclassification of these shared sources.
 
 mandatory:
+  # --- Named in brief section 8; checked by every domain -------------------
+
   - name: WAM (Emirates News Agency)
     domain: wam.ae
     tier: TIER_1
     source_type: GOVERNMENT
+    monitored_by: [SHIPPING_MARITIME, GOVERNMENT_REGULATION]
+    aliases: [WAM, Emirates News Agency]
 
   - name: Government of Dubai Media Office
     domain: mediaoffice.ae
     tier: TIER_1
     source_type: GOVERNMENT
+    monitored_by: [SHIPPING_MARITIME, GOVERNMENT_REGULATION]
+    aliases: [Dubai Media Office]
 
+  # Discovery and corroboration, not regulatory authority.
   - name: The National
     domain: thenationalnews.com
     tier: TIER_2
     source_type: NEWS_MEDIA
+    monitored_by: [SHIPPING_MARITIME, GOVERNMENT_REGULATION]
 
   - name: Gulf News
     domain: gulfnews.com
     tier: TIER_2
     source_type: NEWS_MEDIA
+    monitored_by: [SHIPPING_MARITIME, GOVERNMENT_REGULATION]
+
+  # --- UAE official sources (Government & Regulation) -----------------------
+
+  # Federal trade, commercial-agency, company and foreign-ownership policy.
+  # Successor to the Ministry of Economy (moec.gov.ae is its legacy domain).
+  - name: UAE Ministry of Economy and Tourism
+    domain: moet.gov.ae
+    tier: TIER_1
+    source_type: GOVERNMENT
+    monitored_by: [GOVERNMENT_REGULATION]
+    aliases:
+      - Ministry of Economy and Tourism
+      - Ministry of Economy & Tourism
+      - UAE Ministry of Economy
+      - UAE Ministry of Economy & Tourism
+
+  # Federal fiscal policy: corporate tax, VAT and excise, including free-zone
+  # tax treatment.
+  - name: UAE Ministry of Finance
+    domain: mof.gov.ae
+    tier: TIER_1
+    source_type: GOVERNMENT
+    monitored_by: [GOVERNMENT_REGULATION]
+
+  # The federal customs authority.
+  - name: Federal Authority for Identity, Citizenship, Customs and Port Security
+    domain: icp.gov.ae
+    tier: TIER_1
+    source_type: GOVERNMENT
+    monitored_by: [GOVERNMENT_REGULATION]
+    aliases:
+      - ICP
+      - Federal Authority for Identity, Citizenship, Customs & Port Security
+      - UAE Federal Customs
+
+  # Customs procedures for Jebel Ali and the Dubai ports.
+  - name: Dubai Customs
+    domain: dubaicustoms.gov.ae
+    tier: TIER_1
+    source_type: GOVERNMENT
+    monitored_by: [GOVERNMENT_REGULATION]
+
+  # Dubai business licensing and economic policy.
+  - name: Dubai Department of Economy and Tourism
+    domain: dubaidet.gov.ae
+    tier: TIER_1
+    source_type: GOVERNMENT
+    monitored_by: [GOVERNMENT_REGULATION]
+    aliases: [DET, Dubai Department of Economy & Tourism]
+
+  # Rules and policy announcements for the Jebel Ali Free Zone. Jafza is the
+  # zone's licensing authority and is itself part of DP World, so its
+  # announcements are primary for the zone's own rules, not independent.
+  - name: Jebel Ali Free Zone
+    domain: jafza.ae
+    tier: TIER_1
+    source_type: GOVERNMENT
+    monitored_by: [GOVERNMENT_REGULATION]
+    aliases: [Jafza, JAFZA, Jebel Ali Free Zone Authority]
+
+  # The official federal legislation portal: the text of the law itself.
+  - name: UAE Legislation portal
+    domain: uaelegislation.gov.ae
+    tier: TIER_1
+    source_type: GOVERNMENT
+    monitored_by: [GOVERNMENT_REGULATION]
+
+  # --- Saudi Arabia (Government & Regulation) ------------------------------
+
+  # Official news agency: Council of Ministers decisions and ministry
+  # announcements across trade, industry and transport.
+  - name: Saudi Press Agency
+    domain: spa.gov.sa
+    tier: TIER_1
+    source_type: GOVERNMENT
+    monitored_by: [GOVERNMENT_REGULATION]
+    aliases: [SPA]
+
+  # Customs, tariffs and tax.
+  - name: Zakat, Tax and Customs Authority
+    domain: zatca.gov.sa
+    tier: TIER_1
+    source_type: GOVERNMENT
+    monitored_by: [GOVERNMENT_REGULATION]
+    aliases: [ZATCA, Saudi Zakat, Tax and Customs Authority]
+
+  # Foreign-investment law and licensing.
+  - name: Saudi Ministry of Investment
+    domain: misa.gov.sa
+    tier: TIER_1
+    source_type: GOVERNMENT
+    monitored_by: [GOVERNMENT_REGULATION]
+    aliases: [MISA, Ministry of Investment of Saudi Arabia]
+
+  # Saudi ports regulator.
+  - name: Saudi Ports Authority
+    domain: mawani.gov.sa
+    tier: TIER_1
+    source_type: GOVERNMENT
+    monitored_by: [GOVERNMENT_REGULATION]
+    aliases: [Mawani]
+
+  # --- Oman (Government & Regulation) --------------------------------------
+
+  # Official news agency: royal decrees and ministry decisions, including
+  # commerce, investment and customs.
+  - name: Oman News Agency
+    domain: omannews.gov.om
+    tier: TIER_1
+    source_type: GOVERNMENT
+    monitored_by: [GOVERNMENT_REGULATION]
+    aliases: [ONA]
+
+  # Special economic zones and free zones (Duqm, Sohar, Salalah).
+  - name: Public Authority for Special Economic Zones and Free Zones
+    domain: opaz.gov.om
+    tier: TIER_1
+    source_type: GOVERNMENT
+    monitored_by: [GOVERNMENT_REGULATION]
+    aliases: [OPAZ]
+
+  # --- Qatar, Bahrain, Kuwait (Government & Regulation) ---------------------
+  # One official news agency each. They carry cabinet, customs, trade and
+  # investment decisions, which keeps these markets covered without a sweep
+  # per ministry.
+
+  - name: Qatar News Agency
+    domain: qna.org.qa
+    tier: TIER_1
+    source_type: GOVERNMENT
+    monitored_by: [GOVERNMENT_REGULATION]
+    aliases: [QNA]
+
+  - name: Bahrain News Agency
+    domain: bna.bh
+    tier: TIER_1
+    source_type: GOVERNMENT
+    monitored_by: [GOVERNMENT_REGULATION]
+    aliases: [BNA]
+
+  - name: Kuwait News Agency
+    domain: kuna.net.kw
+    tier: TIER_1
+    source_type: GOVERNMENT
+    monitored_by: [GOVERNMENT_REGULATION]
+    aliases: [KUNA]

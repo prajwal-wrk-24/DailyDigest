@@ -1,0 +1,31 @@
+## Context for this call
+
+Allowed event types:
+- SERVICE_LAUNCH: Service Launch - A carrier introduces a new service, route, or port call that did not previously exist.
+- SERVICE_SUSPENSION: Service Suspension - A carrier-specific decision to suspend or temporarily stop a service, route, or port call. A suspension caused by an external disruption is still a SERVICE_SUSPENSION when the event being reported is the carrier's own operating decision.
+- PORT_CALL_CHANGE: Port Call Change - A carrier adds or removes a specific port call on an existing service, without a broader rotation redesign.
+- SERVICE_ROTATION_CHANGE: Service Rotation Change - A carrier or alliance changes the routing, port sequence, port calls, or design of an existing service while the service continues to operate.
+- ALLIANCE_CHANGE: Alliance Change - A material change to an alliance or carrier-cooperation arrangement, including changes to the alliance's joint network or cooperation design. If an alliance redesigns its joint network, classify the underlying development as ALLIANCE_CHANGE even where the implementation includes new loops or rotations.
+- VESSEL_SHARING_AGREEMENT: Vessel Sharing Agreement - Carriers agree to share vessel capacity on a route without necessarily forming or changing a broader alliance.
+- SURCHARGE_CHANGE: Surcharge Change - A carrier introduces, removes, or changes a freight surcharge, including war-risk and congestion surcharges.
+- INSURANCE_CHANGE: Insurance Change - A material change to marine insurance or war-risk coverage terms affecting shipping.
+- FLEET_ORDER: Fleet Order - A carrier places an order for new vessels.
+- FLEET_DELIVERY: Fleet Delivery - A carrier takes delivery of a previously ordered vessel or vessels.
+- CAPACITY_DEPLOYMENT: Capacity Deployment - A carrier redeploys or adds vessel capacity on a trade or corridor, distinct from launching a new service or redesigning a rotation.
+- BLANK_SAILING: Blank Sailing - A carrier cancels a scheduled sailing on an otherwise continuing service.
+- ROUTE_DISRUPTION: Route Disruption - A broader external disruption affecting movement through a corridor or route. Use this when the underlying event is the shared route/corridor disruption itself, rather than one carrier's response to that disruption.
+- PORT_CONGESTION: Port Congestion - Significant congestion or delay at a specific port, affecting operations there generally rather than one carrier's own schedule.
+- OPERATING_RESTRICTION: Operating Restriction - A material restriction on cargo acceptance or vessel operations, such as a dangerous-goods restriction, distinct from a route-wide disruption.
+- OTHER_SHIPPING_EVENT: Other Shipping Event - A relevant Shipping & Maritime development that does not fit any other configured event type. (fallback - use only if nothing else fits)
+
+Configured trade corridors: Gulf-North Europe, Gulf-Indian Subcontinent, Red Sea-Suez
+Priority geographies: United Arab Emirates, Jebel Ali, GCC, Red Sea / Suez, India-GCC flows, Gulf-Europe flows
+
+## Search result to evaluate
+
+This result was returned by a CARRIER search (Maersk).
+Title: Maersk to launch new weekly Jebel Ali-North Europe service
+Publisher: Example
+URL: https://www.example.com/a
+Publication date: 2026-02-20
+Snippet: Maersk announced a service from 15 March 2026.

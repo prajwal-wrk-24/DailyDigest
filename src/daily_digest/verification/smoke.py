@@ -3,13 +3,15 @@
     Brave -> Luna extraction -> CandidateEvent -> historical shortlist
           -> Brave verification evidence -> Sol verification -> mutation plans
 
-Reuses ``collection.poc``'s tiny query selection rather than the full
-nineteen, and caps how many candidates reach verification, because this
+Reuses ``collection.poc``'s tiny per-domain query selection rather than the
+full set, and caps how many candidates reach verification, because this
 exercises two models and two search stages and every one of them costs money.
+The same pipeline serves every monitoring domain; ``--domain`` selects the
+queries, sources, extraction prompt and materiality guidance.
 
     export BRAVE_SEARCH_API_KEY=...
     export OPENAI_API_KEY=...
-    python -m daily_digest.verification.smoke
+    python -m daily_digest.verification.smoke [--domain GOVERNMENT_REGULATION]
 
 **The canonical Story Ledger is never touched.** Mutation plans are produced
 and printed; applying them needs an explicit ``--apply-to`` pointing at a
@@ -23,8 +25,8 @@ from pathlib import Path
 
 from daily_digest.collection.artifacts import write_run_artifacts
 from daily_digest.collection.poc import select_poc_queries
-from daily_digest.collection.queries import build_shipping_queries
-from daily_digest.collection.runner import ShippingCollector, research_run_for
+from daily_digest.collection.queries import build_domain_queries
+from daily_digest.collection.runner import Collector, research_run_for
 from daily_digest.config import (
     Settings,
     load_app_config,
@@ -33,12 +35,14 @@ from daily_digest.config import (
     load_event_types_config,
     load_materiality_config,
     load_models_config,
+    load_monitoring_domains_config,
     load_sources_config,
 )
 from daily_digest.extraction.artifacts import write_extraction_artifacts
-from daily_digest.extraction.extractor import EXTRACTION_STAGE, ShippingExtractor
+from daily_digest.extraction.extractor import EXTRACTION_STAGE, CandidateExtractor
 from daily_digest.ledger.store import StoryLedger, default_ledger_path
 from daily_digest.logging_setup import configure_logging
+from daily_digest.models.enums import MonitoringDomain
 from daily_digest.models.verification import EvidencePacket, VerificationRunResult
 from daily_digest.providers.brave import BraveSearchProvider
 from daily_digest.providers.errors import ProviderNotConfiguredError
@@ -46,7 +50,7 @@ from daily_digest.providers.openai import OpenAIProvider
 from daily_digest.verification.artifacts import write_verification_artifacts
 from daily_digest.verification.evidence import EvidenceGatherer
 from daily_digest.verification.mutations import apply_plans
-from daily_digest.verification.verifier import VERIFICATION_STAGE, ShippingVerifier
+from daily_digest.verification.verifier import VERIFICATION_STAGE, CandidateVerifier
 
 
 def _report_packets(packets: tuple[EvidencePacket, ...]) -> None:
@@ -98,6 +102,12 @@ def main(argv: list[str] | None = None) -> int:
         description="A few real candidates through real extraction and verification.",
     )
     parser.add_argument(
+        "--domain",
+        type=MonitoringDomain,
+        choices=list(MonitoringDomain),
+        default=MonitoringDomain.SHIPPING_MARITIME,
+    )
+    parser.add_argument(
         "--max-candidates",
         type=int,
         default=4,
@@ -122,7 +132,9 @@ def main(argv: list[str] | None = None) -> int:
     corridors = load_corridors_config(settings.config_dir)
     sources = load_sources_config(settings.config_dir)
     event_types = load_event_types_config(settings.config_dir)
-    materiality = load_materiality_config(settings.config_dir)
+    guidance = load_materiality_config(settings.config_dir).for_domain(args.domain)
+    domains = load_monitoring_domains_config(settings.config_dir)
+    profile = domains.get(args.domain)
     models = load_models_config(settings.config_dir)
     extraction_stage = models.stages[EXTRACTION_STAGE]
     verification_stage = models.stages[VERIFICATION_STAGE]
@@ -155,25 +167,29 @@ def main(argv: list[str] | None = None) -> int:
 
     started_at = datetime.now(UTC)
     plan = select_poc_queries(
-        build_shipping_queries(
+        build_domain_queries(
+            args.domain,
+            domains=domains,
+            sources=sources,
             carriers=carriers,
             corridors=corridors,
-            sources=sources,
             max_queries=app_config.collection.max_queries_per_run,
-        )
+        ),
+        args.domain,
     )
 
     with search:
-        collection = ShippingCollector(search, collection=app_config.collection).collect(
-            carriers=carriers, corridors=corridors, sources=sources, queries=plan, scoped=True
+        collection = Collector(search, collection=app_config.collection).collect(
+            plan, sources=sources.for_domain(args.domain), scoped=True
         )
         print(f"=== COLLECTED ({len(collection.results)} results) ===")
         for result in collection.results:
             print(f"  - {result.title[:78]}")
 
         with extraction_model:
-            extraction = ShippingExtractor(
+            extraction = CandidateExtractor(
                 extraction_model,
+                profile=profile,
                 event_types=event_types,
                 corridors=corridors,
                 sources=sources,
@@ -198,16 +214,19 @@ def main(argv: list[str] | None = None) -> int:
         stories = ledger.list_stories()
         print(f"\nShortlisting against {len(stories)} tracked stories.")
 
-        gatherer = EvidenceGatherer(search, carriers=carriers, config=app_config.verification)
+        gatherer = EvidenceGatherer(
+            search, carriers=carriers, sources=sources, config=app_config.verification
+        )
         packets = tuple(gatherer.gather(candidate, stories=stories) for candidate in candidates)
 
     _report_packets(packets)
 
     with verification_model:
-        verification = ShippingVerifier(
+        verification = CandidateVerifier(
             verification_model,
             event_types=event_types,
-            materiality=materiality,
+            guidance=guidance,
+            domain_label=profile.label,
             prompts_dir=app_config.paths.prompts_dir,
             pricing=verification_stage,
         ).verify_all(packets)

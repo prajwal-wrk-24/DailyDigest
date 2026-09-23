@@ -6,10 +6,10 @@ from pathlib import Path
 import httpx
 
 from daily_digest.collection.queries import build_shipping_queries
-from daily_digest.collection.runner import ShippingCollector, research_run_for
+from daily_digest.collection.runner import Collector, research_run_for
 from daily_digest.models.enums import QueryKind, RunStatus, SourceCheckStatus
 from daily_digest.models.identifiers import new_research_run_id
-from daily_digest.models.search import CollectionResult
+from daily_digest.models.search import CollectionResult, SearchQuery
 from tests.factories_search import (
     brave_payload,
     brave_result,
@@ -29,16 +29,22 @@ CORRIDORS = make_corridors("Gulf-Asia")
 SOURCES = make_sources("wam.ae", "gulfnews.com")
 
 
-def run(*responses: httpx.Response, **kwargs: object) -> CollectionResult:
+def shipping_plan(max_queries: int | None = 25) -> tuple[SearchQuery, ...]:
+    """The Shipping plan a caller would build and hand to the collector."""
+    return build_shipping_queries(
+        carriers=CARRIERS, corridors=CORRIDORS, sources=SOURCES, max_queries=max_queries
+    )
+
+
+def run(
+    *responses: httpx.Response,
+    queries: tuple[SearchQuery, ...] | None = None,
+    scoped: bool = False,
+) -> CollectionResult:
     """Run a collection against a scripted transport."""
     provider, _ = mock_provider(*responses)
-    collector = ShippingCollector(provider, collection=make_collection_config())
-    return collector.collect(
-        carriers=CARRIERS,
-        corridors=CORRIDORS,
-        sources=SOURCES,
-        **kwargs,  # type: ignore[arg-type]
-    )
+    collector = Collector(provider, collection=make_collection_config())
+    return collector.collect(queries or shipping_plan(), sources=SOURCES, scoped=scoped)
 
 
 class TestSuccessfulRun:
@@ -147,9 +153,9 @@ class TestResilience:
             httpx.Response(401, text="{}"),
             json_response(brave_payload(brave_result())),
         )
-        collector = ShippingCollector(provider, collection=make_collection_config())
+        collector = Collector(provider, collection=make_collection_config())
 
-        result = collector.collect(carriers=CARRIERS, corridors=CORRIDORS, sources=SOURCES)
+        result = collector.collect(shipping_plan(), sources=SOURCES)
 
         assert len(result.errors) == 1
         assert result.result_count == result.query_count - 1
@@ -180,9 +186,9 @@ class TestTelemetry:
             httpx.Response(503, text="x"),
             json_response(brave_payload(brave_result())),
         )
-        collector = ShippingCollector(provider, collection=make_collection_config())
+        collector = Collector(provider, collection=make_collection_config())
 
-        result = collector.collect(carriers=CARRIERS, corridors=CORRIDORS, sources=SOURCES)
+        result = collector.collect(shipping_plan(), sources=SOURCES)
 
         assert result.usage.retry_count == 1
 
@@ -216,20 +222,21 @@ class TestResearchRunSummary:
 
 
 class TestBudgets:
-    def test_query_cap_from_configuration_is_applied(self) -> None:
+    def test_the_capped_plan_is_exactly_what_runs(self) -> None:
         provider, requests = mock_provider(json_response(brave_payload()))
-        collector = ShippingCollector(provider, collection=_cfg(max_queries_per_run=3))
+        collector = Collector(provider, collection=make_collection_config())
 
-        result = collector.collect(carriers=CARRIERS, corridors=CORRIDORS, sources=SOURCES)
+        # The builder applies the cap; the collector runs exactly the plan.
+        result = collector.collect(shipping_plan(max_queries=3), sources=SOURCES)
 
         assert result.query_count == 3
         assert len(requests) == 3
 
     def test_results_per_query_cap_reaches_the_provider(self) -> None:
         provider, requests = mock_provider(json_response(brave_payload()))
-        collector = ShippingCollector(provider, collection=_cfg(max_results_per_query=7))
+        collector = Collector(provider, collection=_cfg(max_results_per_query=7))
 
-        collector.collect(carriers=CARRIERS, corridors=CORRIDORS, sources=SOURCES)
+        collector.collect(shipping_plan(), sources=SOURCES)
 
         assert requests[0].url.params["count"] == "7"
 
@@ -289,7 +296,7 @@ class TestCoverageDefensiveBranch:
         """
         plan = build_shipping_queries(carriers=CARRIERS, corridors=CORRIDORS, sources=SOURCES)
 
-        rows = ShippingCollector._coverage(
+        rows = Collector._coverage(
             run_id=new_research_run_id(),
             sources=SOURCES,
             plan=plan,
@@ -306,7 +313,7 @@ class TestCoverageDefensiveBranch:
         # internal gap, never a deliberate exclusion - `scoped` must not mask it.
         plan = build_shipping_queries(carriers=CARRIERS, corridors=CORRIDORS, sources=SOURCES)
 
-        rows = ShippingCollector._coverage(
+        rows = Collector._coverage(
             run_id=new_research_run_id(),
             sources=SOURCES,
             plan=plan,

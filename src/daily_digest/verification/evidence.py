@@ -10,8 +10,10 @@ Queries are deliberately few and targeted. The default budget is three per
 candidate, in descending order of value:
 
 1. **Corroboration** - the event itself, in independent coverage.
-2. **Primary source** - what the company itself said, aimed at a configured
-   carrier's own domain. A company announcement establishes what that company
+2. **Primary source** - what the company or authority itself said, aimed at a
+   configured carrier's own domain or, failing that, the domain of a
+   configured mandatory source whose authority the candidate names (a
+   customs authority, a ministry). An announcement establishes what was
    announced; broader commercial consequences still need (1).
 3. **Recency** - only when the existing evidence is thin, to find a later
    development that would make old coverage stale.
@@ -24,7 +26,7 @@ surfaced it.
 from collections.abc import Sequence
 from typing import Final
 
-from daily_digest.config.schema import CarriersConfig, VerificationConfig
+from daily_digest.config.schema import CarriersConfig, SourcesConfig, VerificationConfig
 from daily_digest.logging_setup import get_logger
 from daily_digest.models.events import CandidateEvent
 from daily_digest.models.search import SearchResult
@@ -56,10 +58,30 @@ def _keywords(headline: str) -> str:
     return " ".join(words[:_QUERY_WORD_LIMIT])
 
 
+def _official_domain(
+    candidate: CandidateEvent, *, carriers: CarriersConfig, sources: SourcesConfig
+) -> str | None:
+    """The official domain of the first entity that names a configured party.
+
+    Carriers are checked before sources, entity by entity, so a shipping
+    candidate aims exactly where it did before sources were consulted.
+    """
+    for entity in candidate.entities:
+        carrier = carriers.find(entity)
+        if carrier is not None and carrier.official_domain:
+            return carrier.official_domain
+    for entity in candidate.entities:
+        source = sources.find(entity)
+        if source is not None:
+            return source.domain
+    return None
+
+
 def build_verification_queries(
     candidate: CandidateEvent,
     *,
     carriers: CarriersConfig,
+    sources: SourcesConfig,
     max_queries: int,
 ) -> tuple[str, ...]:
     """The searches to run for this candidate, most valuable first.
@@ -73,14 +95,7 @@ def build_verification_queries(
     keywords = _keywords(candidate.headline)
     queries: list[str] = [keywords]
 
-    official = next(
-        (
-            carrier.official_domain
-            for entity in candidate.entities
-            if (carrier := carriers.find(entity)) is not None and carrier.official_domain
-        ),
-        None,
-    )
+    official = _official_domain(candidate, carriers=carriers, sources=sources)
     if official is not None:
         queries.append(f"site:{official} {keywords}")
 
@@ -107,10 +122,12 @@ class EvidenceGatherer:
         provider: SearchProvider,
         *,
         carriers: CarriersConfig,
+        sources: SourcesConfig,
         config: VerificationConfig,
     ) -> None:
         self._provider = provider
         self._carriers = carriers
+        self._sources = sources
         self._config = config
 
     def gather(
@@ -120,6 +137,7 @@ class EvidenceGatherer:
         queries = build_verification_queries(
             candidate,
             carriers=self._carriers,
+            sources=self._sources,
             max_queries=self._config.max_searches_per_candidate,
         )
 

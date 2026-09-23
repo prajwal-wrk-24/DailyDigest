@@ -12,17 +12,19 @@ Decision history: `docs/decisions/`.
 ## Current state
 
 **Milestone 4 (Verification, Deduplication and Tracking Decisions) is complete, including
-the 4.1 closeout. Milestone 5 (Add Remaining Domains) is next and is not started.** It
-adds one domain at a time, starting with Government & Regulation only, reusing the
-existing pipeline. The accepted verification baseline is
+the 4.1 closeout. Milestone 5 (Add Remaining Domains) is in progress: Government &
+Regulation is the first domain.** It runs through the same pipeline as Shipping &
+Maritime. The two domains differ only in configuration, prompts and fixtures (ADR-0014,
+ADR-0015). Add one domain at a time. The accepted verification baseline is
 `docs/evaluations/milestone_4_baseline.md` - compare any verifier, prompt or materiality
 change against it.
 
 What exists: packaging, configuration, logging, the `daily_digest.models` data
-contracts, the JSONL Story Ledger, Shipping & Maritime collection (Brave), candidate
-extraction (`gpt-6-luna`) and verification (`gpt-6-sol`). What does not exist, by design:
-digest generation, scheduled production runs, other intelligence domains, an Anthropic
-provider - V1 serves both model stages from OpenAI (ADR-0013).
+contracts, the JSONL Story Ledger, collection (Brave), candidate extraction
+(`gpt-6-luna`) and verification (`gpt-6-sol`), for two monitoring domains: Shipping &
+Maritime and Government & Regulation. What does not exist, by design: digest generation,
+scheduled production runs, the remaining domains, an Anthropic provider - V1 serves both
+model stages from OpenAI (ADR-0013).
 
 **The test suite makes no external API calls** and must stay that way.
 
@@ -95,6 +97,15 @@ explicitly; never infer it from a candidate decision. See `docs/architecture.md`
 
 **Canonical ids are minted by application code**, never supplied by a model. Use the
 `new_*_id()` helpers in `daily_digest.models.identifiers`.
+
+**Monitoring domains share one pipeline.** A monitoring domain (`MonitoringDomain`) is the
+unit a run is scoped to. It is not an `IntelligenceDomain`, which classifies events.
+Everything about a domain is configuration: its profile in `config/monitoring_domains.yaml`,
+its sources via `monitored_by` in `config/sources.yaml`, its materiality section, its event
+types, its extraction prompt and its fixtures. Never add a domain-specific collector,
+extractor, verifier or pipeline. `tests/golden/` pins Shipping & Maritime's model inputs.
+If adding a domain moves them, that is a Shipping behaviour change needing its own
+justification and re-evaluation (ADR-0014).
 
 **Event types are configuration, not an enum.** Models validate the shape; membership is
 checked against `config/event_types.yaml` at the boundary holding the registry. Each

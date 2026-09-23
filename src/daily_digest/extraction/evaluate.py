@@ -1,12 +1,14 @@
-"""Run the labelled Shipping & Maritime extraction evaluation.
+"""Run a labelled extraction evaluation for one monitoring domain.
 
-Live: calls the real configured model against every case in
-``evals/cases/shipping_extraction_v1.jsonl``. Not part of the automated test
-suite - the scoring logic in ``extraction/evaluation.py`` is unit-tested
-directly; this command is the thing a person runs deliberately.
+Live: calls the real configured model against every case in the domain's
+fixture (by default ``evals/cases/shipping_extraction_v1.jsonl`` for Shipping &
+Maritime, ``evals/cases/government_regulation_extraction_v1.jsonl`` for
+Government & Regulation). Not part of the automated test suite - the scoring
+logic in ``extraction/evaluation.py`` is unit-tested directly; this command is
+the thing a person runs deliberately.
 
     export OPENAI_API_KEY=...
-    python -m daily_digest.extraction.evaluate
+    python -m daily_digest.extraction.evaluate [--domain GOVERNMENT_REGULATION]
 
 Structured so a second configured model can be scored against the identical
 fixture without touching extraction logic: pass ``--model`` to override the
@@ -29,15 +31,17 @@ from daily_digest.config import (
     load_corridors_config,
     load_event_types_config,
     load_models_config,
+    load_monitoring_domains_config,
     load_sources_config,
 )
 from daily_digest.extraction.evaluation import CaseOutcome, LabelledCase, load_cases, score
 from daily_digest.extraction.extractor import (
     EXTRACTION_STAGE,
+    CandidateExtractor,
     ExtractionAssemblyError,
-    ShippingExtractor,
 )
 from daily_digest.logging_setup import configure_logging
+from daily_digest.models.enums import MonitoringDomain
 from daily_digest.models.operations import ProviderUsage
 from daily_digest.providers.errors import (
     ProviderError,
@@ -46,11 +50,16 @@ from daily_digest.providers.errors import (
 )
 from daily_digest.providers.openai import OpenAIProvider
 
-DEFAULT_FIXTURE = Path("evals/cases/shipping_extraction_v1.jsonl")
+DEFAULT_FIXTURES: dict[MonitoringDomain, Path] = {
+    MonitoringDomain.SHIPPING_MARITIME: Path("evals/cases/shipping_extraction_v1.jsonl"),
+    MonitoringDomain.GOVERNMENT_REGULATION: Path(
+        "evals/cases/government_regulation_extraction_v1.jsonl"
+    ),
+}
 
 
 def _run_case(
-    extractor: ShippingExtractor, case: LabelledCase
+    extractor: CandidateExtractor, case: LabelledCase
 ) -> tuple[CaseOutcome, ProviderUsage | None]:
     """Run one case, returning its outcome and the call's usage (``None`` on
     a provider/schema failure - there is nothing to bill for a call that
@@ -90,9 +99,17 @@ def main(argv: list[str] | None = None) -> int:
     """Run the evaluation. Returns a process exit code."""
     parser = argparse.ArgumentParser(
         prog="python -m daily_digest.extraction.evaluate",
-        description="Score candidate extraction against the labelled Shipping & Maritime fixture.",
+        description="Score candidate extraction against a monitoring domain's labelled fixture.",
     )
-    parser.add_argument("--fixture", type=Path, default=DEFAULT_FIXTURE)
+    parser.add_argument(
+        "--domain",
+        type=MonitoringDomain,
+        choices=list(MonitoringDomain),
+        default=MonitoringDomain.SHIPPING_MARITIME,
+    )
+    parser.add_argument(
+        "--fixture", type=Path, default=None, help="defaults to the domain's own fixture"
+    )
     parser.add_argument(
         "--model", type=str, default=None, help="override the configured extraction model"
     )
@@ -106,6 +123,8 @@ def main(argv: list[str] | None = None) -> int:
     event_types = load_event_types_config(settings.config_dir)
     corridors = load_corridors_config(settings.config_dir)
     sources = load_sources_config(settings.config_dir)
+    profile = load_monitoring_domains_config(settings.config_dir).get(args.domain)
+    fixture: Path = args.fixture or DEFAULT_FIXTURES[args.domain]
     stage = load_models_config(settings.config_dir).stages[EXTRACTION_STAGE]
     model = args.model or stage.model
 
@@ -115,8 +134,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 
-    extractor = ShippingExtractor(
+    extractor = CandidateExtractor(
         provider,
+        profile=profile,
         event_types=event_types,
         corridors=corridors,
         sources=sources,
@@ -124,8 +144,8 @@ def main(argv: list[str] | None = None) -> int:
         pricing=stage,
     )
 
-    cases = load_cases(args.fixture)
-    print(f"Loaded {len(cases)} labelled cases from {args.fixture}")
+    cases = load_cases(fixture)
+    print(f"Loaded {len(cases)} labelled cases from {fixture} ({profile.label})")
 
     outcomes = []
     call_usages: list[ProviderUsage] = []
@@ -220,7 +240,7 @@ def main(argv: list[str] | None = None) -> int:
     results_dir = args.results_dir
     results_dir.mkdir(parents=True, exist_ok=True)
     timestamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-    results_path = results_dir / f"shipping_extraction_v1_{model}_{timestamp}.json"
+    results_path = results_dir / f"{fixture.stem}_{model}_{timestamp}.json"
     payload = report.as_dict()
     payload["usage"] = {
         "total_input_tokens": total_input_tokens,

@@ -4,9 +4,9 @@ Companion to the specification in [`BUILD_BRIEF.md`](BUILD_BRIEF.md). This docum
 records what exists today, what the end state looks like, and the conventions that get
 us from one to the other.
 
-**Current milestone: 4 - Verification, Deduplication and Tracking Decisions (complete, including
-the 4.1 closeout; baseline in [`evaluations/milestone_4_baseline.md`](evaluations/milestone_4_baseline.md)).
-Next: Milestone 5, one domain at a time, starting with Government & Regulation.**
+**Current milestone: 5 - Add Remaining Domains, one at a time. Government & Regulation is the
+first, run through the same pipeline as Shipping & Maritime (section 10, ADR-0014, ADR-0015).
+Milestone 4's accepted baseline is [`evaluations/milestone_4_baseline.md`](evaluations/milestone_4_baseline.md).**
 
 ---
 
@@ -59,17 +59,19 @@ config/
 ├── app.yaml                    Application behaviour, incl. collection caps
 ├── carriers.yaml               Ocean carriers monitored for GCC relevance
 ├── corridors.yaml              Trade corridors and their search vocabulary
-├── event_types.yaml            Business event taxonomy (shipping only, for now)
-├── materiality.yaml            Qualitative reportable/trackable guidance (shipping)
+├── event_types.yaml            Business event taxonomy (Shipping & Maritime, Government & Regulation)
+├── materiality.yaml            Qualitative reportable/trackable guidance, per monitoring domain
 ├── models.yaml                 Per-stage provider/model assignment (extraction + verification pinned)
-└── sources.yaml                Mandatory sources checked every run
+├── monitoring_domains.yaml     Per-domain profile: prompt, geographies, configured queries
+└── sources.yaml                Mandatory sources, tagged with the domains that check them
 
 state/
 └── story_ledger.jsonl          Canonical, version-controlled memory (ADR-0005)
 
 prompts/
-├── shipping_extraction.md      Version-controlled Shipping & Maritime extraction prompt
-└── shipping_verification.md    Version-controlled Shipping & Maritime verification prompt
+├── shipping_extraction.md                Shipping & Maritime extraction prompt
+├── government_regulation_extraction.md   Government & Regulation extraction prompt
+└── verification.md                       Verification prompt, shared by every domain
 
 evals/
 ├── cases/                      Labelled evaluation fixtures (version-controlled)
@@ -106,14 +108,14 @@ src/daily_digest/
 │   └── errors.py                 Provider errors; the hierarchy is the retry policy
 ├── collection/
 │   ├── queries.py                Deterministic query construction
-│   ├── runner.py                 ShippingCollector - execute, normalise, record
+│   ├── runner.py                 Collector - execute, normalise, record
 │   ├── artifacts.py               Transient run output under runs/
 │   └── poc.py                    Manual proof-of-concept command
 ├── extraction/
 │   ├── schema.py                  ExtractionOutcome - what the model may decide
 │   ├── context.py                 What is sent to the model, and nothing more
 │   ├── cost.py                    Isolated, configuration-driven cost estimate
-│   ├── extractor.py               ShippingExtractor - decide, assemble, validate
+│   ├── extractor.py               CandidateExtractor - decide, assemble, validate
 │   ├── artifacts.py                Transient run output, extends collection's
 │   ├── evaluation.py               Fixture loading and gate scoring (unit-tested)
 │   ├── evaluate.py                 Manual evaluation harness command
@@ -124,7 +126,7 @@ src/daily_digest/
     ├── evidence.py                Targeted Brave evidence + EvidencePacket
     ├── context.py                 What the verifier sees, and nothing more
     ├── validation.py              Semantic coherence rules (fail, never coerce)
-    ├── verifier.py                ShippingVerifier - judge, validate, repair once
+    ├── verifier.py                CandidateVerifier - judge, validate, repair once
     ├── mutations.py               LedgerMutationPlan: derive, then apply
     ├── artifacts.py                Transient run output, completes the trail
     ├── evaluation.py               Frozen-fixture loading and gate scoring
@@ -353,8 +355,10 @@ change, and adding a type must not require a code change. Models validate only i
 *shape* (`^[A-Z][A-Z0-9_]*$`); membership is checked against `EventTypesConfig` at the
 boundary that has the registry - `StoryLedger` does so when constructed with one.
 
-`config/event_types.yaml` currently covers Shipping & Maritime only, because Milestones
-2-4 are restricted to that domain. Other domains add theirs in Milestone 5. Types
+`config/event_types.yaml` covers Shipping & Maritime and, from Milestone 5, Government &
+Regulation (ADR-0015). Other domains add theirs as they enter Milestone 5. Each monitoring
+domain is offered only its own intelligence domains' types, and has exactly one fallback
+among them. Types
 describe the underlying business event - not the article format, not its materiality,
 and not its lifecycle.
 
@@ -477,8 +481,8 @@ BRAVE_SEARCH_API_KEY=... pytest -m integration
 ## 8. Candidate extraction
 
 Converts a `SearchResult` into a validated `CandidateEvent`, using a configured model.
-Answers exactly one question per result - is this a concrete, relevant Shipping &
-Maritime development, and what is it - never NEW/UPDATE, duplicate status, materiality
+Answers exactly one question per result - is this a concrete development relevant to
+the run's monitoring domain (section 10), and what is it - never NEW/UPDATE, duplicate status, materiality
 or Story Ledger fit (ADR-0011). Extraction never imports `daily_digest.ledger`, enforced
 the same way collection's isolation is (§6.1a).
 
@@ -519,8 +523,9 @@ confirmed directly against this Pydantic version. The one exception,
 `schema_for_event_types`, patches only `event_type`'s allowed values to the currently
 configured taxonomy immediately before a request is sent.
 
-`ShippingExtractor.extract_one()`: builds `instructions` from the version-controlled
-`prompts/shipping_extraction.md` and `input` from the result's fields plus a small
+`CandidateExtractor.extract_one()`: builds `instructions` from the version-controlled
+the monitoring domain's prompt (`prompts/shipping_extraction.md`, or
+`prompts/government_regulation_extraction.md` - named in `config/monitoring_domains.yaml`) and `input` from the result's fields plus a small
 context block (configured event type ids, labels **and descriptions**, corridor names, a
 short static GCC/Jebel Ali/Red Sea geography list - never the full configuration
 universe, never the ledger) →
@@ -531,7 +536,7 @@ choice is not configured) → parses `possible_event_date` defensively, mirrorin
 own date parsing (unparseable is unknown, never an error, never guessed) → assembles a
 `CandidateEvent` with a freshly minted `candidate_id` → **validates the assembly through
 ordinary Pydantic construction**. A `ValidationError` here is caught per-result and
-reported as a schema failure; the batch continues, mirroring `ShippingCollector`'s
+reported as a schema failure; the batch continues, mirroring `Collector`'s
 resilience policy for a failing query.
 
 `EventTypeDefinition.is_fallback` marks the taxonomy's configured catch-all
@@ -731,7 +736,55 @@ canonical state directory outright.
 
 ---
 
-## 10. Quality gates
+## 10. Monitoring domains (Milestone 5)
+
+A **monitoring domain** is the unit one run is scoped to. Shipping & Maritime was the
+first, and Government & Regulation is the second. It is not an `IntelligenceDomain`,
+which classifies events. Shipping's candidates fall into `OCEAN_CARRIERS` and
+`FREIGHT_SHIPPING_MARKETS`, and Government & Regulation's into `GOVERNMENT_REGULATION`
+(ADR-0014).
+
+Every domain runs the **same** code: `Collector`, `CandidateExtractor`, the shortlist,
+`EvidenceGatherer`, `CandidateVerifier`, semantic validation and `plan_for`. What differs
+is configuration:
+
+| | Where | Shipping & Maritime | Government & Regulation |
+|---|---|---|---|
+| Profile | `monitoring_domains.yaml` | label, prompt, 6 geographies | label, prompt, GCC geographies (UAE first), sweep terms, 10 themes |
+| Queries | `collection/queries.py` | 19, built from carriers + corridors + fixed themes (unchanged) | 30: 20 mandatory sweeps, reserved, + 10 themes |
+| Mandatory sources | `sources.yaml` `monitored_by` | the 4 brief sources | the same 4 + 16 official GCC sources (9 UAE official in all) |
+| Event types | `event_types.yaml` | 16, fallback `OTHER_SHIPPING_EVENT` | 8, fallback `OTHER_REGULATORY_DEVELOPMENT` |
+| Extraction prompt | `prompts/` | `shipping_extraction.md` | `government_regulation_extraction.md` |
+| Verifier guidance | `materiality.yaml` | materiality lists | materiality lists + source hierarchy |
+| Fixtures | `evals/cases/` | `shipping_*` | `government_regulation_*` |
+
+**Query budget.** A run covers one domain, so `max_queries_per_run` (30) is the domain
+cap. Configured domains issue their mandatory-source sweeps first and trim only the themes
+to fit. Sweeps that alone exceed the cap raise `QueryBudgetError`, and are never silently
+dropped.
+
+**Evidence.** The primary-source verification query targets a configured carrier's domain
+or, failing that, the domain of a configured source whose authority the candidate names
+(`MandatorySource.aliases`).
+
+**Shipping is pinned.** `tests/golden/` holds Shipping's query set, extraction input,
+structured-output schema and verifier input, captured from the Milestone 4.1 code. A test
+fails if adding a domain moves any of them. The shared verifier prompt's wording is the
+one deliberate Shipping-visible change. It is re-evaluated against the Milestone 4
+baseline.
+
+Every entry point takes `--domain` (default `SHIPPING_MARITIME`):
+
+```bash
+python -m daily_digest.collection.poc          --domain GOVERNMENT_REGULATION
+python -m daily_digest.extraction.evaluate     --domain GOVERNMENT_REGULATION
+python -m daily_digest.verification.evaluate   --domain GOVERNMENT_REGULATION
+python -m daily_digest.verification.smoke      --domain GOVERNMENT_REGULATION
+```
+
+---
+
+## 11. Quality gates
 
 `ruff check` (lint), `ruff format --check` (formatting), `mypy` in strict mode (static
 types), and `pytest` with coverage. CI runs exactly these four on pull requests and on

@@ -1,4 +1,4 @@
-"""Load the labelled Shipping & Maritime extraction fixture and score a run.
+"""Load a labelled extraction fixture and score a run.
 
 Deliberately outside pytest: this calls a real model
 (``python -m daily_digest.extraction.evaluate``). Everything here is pure

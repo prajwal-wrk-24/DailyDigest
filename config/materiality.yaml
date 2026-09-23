@@ -1,4 +1,4 @@
-# Shipping & Maritime materiality guidance.
+# Materiality guidance, per monitoring domain (config/monitoring_domains.yaml).
 #
 # Qualitative guidance supplied to the verifier when it judges whether a
 # development is worth reporting and whether it is worth tracking. Prose
@@ -12,36 +12,75 @@
 #
 # These are guidance, not absolute rules - a development that fits none of
 # them can still qualify on its own merits, and one that fits a list can
-# still fail on weak evidence. Scope is Shipping & Maritime only; other
-# domains gain their guidance when they enter Milestone 5.
+# still fail on weak evidence. Each monitoring domain has its own section;
+# the verifier is given only the section for the domain it is verifying.
+#
+# source_hierarchy is optional: the verifier prompt already says primary
+# sources outweigh secondary reporting. A domain adds it only where it has
+# more to say.
 
-normally_reportable:
-  - A new, suspended or resumed carrier service touching the UAE, Jebel Ali or the wider GCC.
-  - A material change to a service's routing, port rotation or port calls on a Gulf trade.
-  - An alliance or vessel-sharing change affecting Gulf capacity or connectivity.
-  - Introduction, removal or material change of a surcharge, including war-risk and congestion.
-  - A material change to marine insurance or war-risk coverage terms affecting Gulf transits.
-  - A significant disruption to the Red Sea / Suez, Strait of Hormuz or another monitored corridor.
-  - Material congestion at Jebel Ali or another Gulf port affecting multiple carriers.
-  - A meaningful vessel order, delivery or capacity redeployment affecting Gulf services.
-  - An operating or cargo-acceptance restriction materially affecting Gulf trade.
+domains:
+  SHIPPING_MARITIME:
+    normally_reportable:
+      - A new, suspended or resumed carrier service touching the UAE, Jebel Ali or the wider GCC.
+      - A material change to a service's routing, port rotation or port calls on a Gulf trade.
+      - An alliance or vessel-sharing change affecting Gulf capacity or connectivity.
+      - Introduction, removal or material change of a surcharge, including war-risk and congestion.
+      - A material change to marine insurance or war-risk coverage terms affecting Gulf transits.
+      - A significant disruption to the Red Sea / Suez, Strait of Hormuz or another monitored corridor.
+      - Material congestion at Jebel Ali or another Gulf port affecting multiple carriers.
+      - A meaningful vessel order, delivery or capacity redeployment affecting Gulf services.
+      - An operating or cargo-acceptance restriction materially affecting Gulf trade.
 
-normally_trackable:
-  - A new strategic carrier service expected to develop through further milestones.
-  - A material service suspension whose resumption or extension is plausible.
-  - A major carrier network redesign being implemented in stages.
-  - An alliance change or restructuring with further phases expected.
-  - A strategic port-call addition or removal likely to be revisited.
-  - An ongoing route or corridor disruption with an evolving security or transit picture.
-  - A multi-stage fleet or capacity programme with scheduled future deliveries.
-  - An evolving surcharge or war-risk regime likely to be revised again.
-  - A credible proposed or announced change awaiting confirmation, entry into force or regulatory approval.
+    normally_trackable:
+      - A new strategic carrier service expected to develop through further milestones.
+      - A material service suspension whose resumption or extension is plausible.
+      - A major carrier network redesign being implemented in stages.
+      - An alliance change or restructuring with further phases expected.
+      - A strategic port-call addition or removal likely to be revisited.
+      - An ongoing route or corridor disruption with an evolving security or transit picture.
+      - A multi-stage fleet or capacity programme with scheduled future deliveries.
+      - An evolving surcharge or war-risk regime likely to be revised again.
+      - A credible proposed or announced change awaiting confirmation, entry into force or regulatory approval.
 
-normally_below_threshold:
-  - Routine minor schedule adjustments with no material capacity or connectivity effect.
-  - Isolated routine blank sailings consistent with normal seasonal management.
-  - Short, isolated operational interruptions with no wider consequence for services, capacity or connectivity.
-  - Generic corporate public relations, awards, sponsorships and personnel announcements.
-  - Commentary, forecasts or market opinion with no concrete underlying development.
-  - Restatements of a carrier's existing service offering with nothing new.
-  - Developments with no plausible connection to GCC trade, Gulf corridors or DP World's business lines.
+    normally_below_threshold:
+      - Routine minor schedule adjustments with no material capacity or connectivity effect.
+      - Isolated routine blank sailings consistent with normal seasonal management.
+      - Short, isolated operational interruptions with no wider consequence for services, capacity or connectivity.
+      - Generic corporate public relations, awards, sponsorships and personnel announcements.
+      - Commentary, forecasts or market opinion with no concrete underlying development.
+      - Restatements of a carrier's existing service offering with nothing new.
+      - Developments with no plausible connection to GCC trade, Gulf corridors or DP World's business lines.
+
+  GOVERNMENT_REGULATION:
+    normally_reportable:
+      - A regulation, decree or rule that materially changes market access, operating conditions or obligations for trade, logistics, ports, shipping, free zones or industrial activity in the GCC.
+      - A customs or tariff change that alters trade cost, clearance procedures or documentation requirements.
+      - Sanctions or trade restrictions imposed, expanded, eased or lifted where they affect GCC trade, shipping or counterparties.
+      - A significant change to foreign-ownership limits or foreign-investment rules.
+      - A major free-zone or economic-zone regulatory change, or a new zone established by law.
+      - A major industrial, logistics or trade incentive programme with specific, committed terms.
+      - A regulation directly affecting shipping, ports or maritime operations.
+      - A major trade-agreement milestone - conclusion, signing, ratification or entry into force.
+      - Entry into force, or a change to the implementation date or deadline, of a regulation with material commercial consequence.
+    normally_trackable:
+      - A regulation with phased implementation or later compliance deadlines.
+      - A draft or proposed regulation with a credible path to enactment.
+      - A major policy programme likely to generate later milestones.
+      - A trade agreement progressing through signing, ratification and implementation.
+      - An evolving sanctions regime likely to be revised again.
+      - A customs reform programme implemented in stages.
+      - A free-zone or economic-zone regulatory reform with implementation still to come.
+    normally_below_threshold:
+      - Routine administrative circulars, form or fee-schedule housekeeping, and minor procedural clarifications with no material effect on cost, access or obligations.
+      - Government public relations, ceremonies, visits and speeches with no specific policy action.
+      - Commentary, explainers or guides to an existing rule that report no change to it.
+      - Forecasts, aspirations or statements of intent with no specific measure attached.
+      - Diplomatic meetings and memoranda with no binding commitment or trade consequence.
+      - Developments with no plausible connection to GCC trade, logistics, zones, investment or DP World's business lines.
+    source_hierarchy:
+      - The text of the law, decree or regulation itself, or an official gazette or legislation portal.
+      - A statement by the issuing ministry, regulator, customs authority, port authority or free-zone authority, or an official government news agency.
+      - Established independent wire and business reporting, such as Reuters or Bloomberg.
+      - Specialist trade, logistics, legal and business publications.
+      - General media, which is for discovery and corroboration only. A media interpretation does not override official text; where they conflict, record the conflict and rely on the official text.

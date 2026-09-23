@@ -11,6 +11,7 @@ from daily_digest.config import (
     load_models_config,
     load_yaml,
 )
+from daily_digest.models.enums import MonitoringDomain
 
 
 def test_real_app_config_loads(config_dir: Path) -> None:
@@ -102,15 +103,18 @@ def test_directory_instead_of_file_raises(tmp_path: Path) -> None:
 def test_real_materiality_config_loads(config_dir: Path) -> None:
     config = load_materiality_config(config_dir)
 
-    # Guidance, not machinery: three lists of prose and nothing else.
-    assert config.normally_reportable
-    assert config.normally_trackable
-    assert config.normally_below_threshold
+    # Guidance, not machinery: lists of prose per monitoring domain.
+    for domain in MonitoringDomain:
+        guidance = config.for_domain(domain)
+        assert guidance.normally_reportable
+        assert guidance.normally_trackable
+        assert guidance.normally_below_threshold
 
 
 def test_materiality_requires_every_list(tmp_path: Path) -> None:
     (tmp_path / "materiality.yaml").write_text(
-        "normally_reportable: [something]\nnormally_trackable: [something]\n",
+        "domains:\n  SHIPPING_MARITIME:\n"
+        "    normally_reportable: [something]\n    normally_trackable: [something]\n",
         encoding="utf-8",
     )
 
@@ -120,9 +124,10 @@ def test_materiality_requires_every_list(tmp_path: Path) -> None:
 
 def test_materiality_rejects_an_empty_list(tmp_path: Path) -> None:
     (tmp_path / "materiality.yaml").write_text(
-        "normally_reportable: []\n"
-        "normally_trackable: [something]\n"
-        "normally_below_threshold: [something]\n",
+        "domains:\n  SHIPPING_MARITIME:\n"
+        "    normally_reportable: []\n"
+        "    normally_trackable: [something]\n"
+        "    normally_below_threshold: [something]\n",
         encoding="utf-8",
     )
 

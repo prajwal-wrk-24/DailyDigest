@@ -121,7 +121,7 @@ class TestEvaluate:
         assert "Relevant-event recall" in out
         assert "Candidate precision" in out
         assert "Event-type accuracy" in out
-        results = list(tmp_path.glob("shipping_extraction_v1_*.json"))
+        results = list(tmp_path.glob("fixture_*.json"))
         assert len(results) == 1
         payload = json.loads(results[0].read_text())
         assert payload["relevant_event_recall"]["passed"] is True
@@ -178,7 +178,7 @@ class TestEvaluate:
         # Zero successful responses to evaluate: every quality gate must be
         # reported as NOT_MEASURABLE, never as a passing or failing rate.
         assert "NOT_MEASURABLE" in out
-        results = list(tmp_path.glob("shipping_extraction_v1_*.json"))
+        results = list(tmp_path.glob("fixture_*.json"))
         payload = json.loads(results[0].read_text())
         assert payload["relevant_event_recall"]["status"] == "NOT_MEASURABLE"
         assert payload["relevant_event_recall"]["passed"] is False
@@ -280,7 +280,7 @@ class TestEvaluate:
         assert "Total input tokens   : 100" in out
         assert "Total output tokens  : 20" in out
         assert "Total cached tokens  : 5" in out
-        results = list(tmp_path.glob("shipping_extraction_v1_*.json"))
+        results = list(tmp_path.glob("fixture_*.json"))
         payload = json.loads(results[0].read_text())
         assert payload["usage"]["total_input_tokens"] == 100
         assert payload["usage"]["total_output_tokens"] == 20
@@ -354,3 +354,69 @@ class TestEvaluate:
         )
 
         assert captured["model"] == "some-other-model"
+
+
+class TestDomainSelection:
+    @pytest.fixture(autouse=True)
+    def _in_repo_root(self, repo_root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.chdir(repo_root)
+
+    def test_government_regulation_uses_its_own_prompt_and_types(
+        self, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+    ) -> None:
+        from daily_digest.providers.openai import OpenAIProvider
+
+        monkeypatch.setenv("OPENAI_API_KEY", "x")
+        requests: list[httpx.Request] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            requests.append(request)
+            return json_response(openai_response(output=[openai_output_text(_no_candidate())]))
+
+        def factory(api_key: object, **kwargs: object) -> OpenAIProvider:
+            return OpenAIProvider(
+                API_SECRET,
+                model="gpt-6-luna",
+                client=httpx.Client(transport=httpx.MockTransport(handler)),
+                sleep=lambda _s: None,
+            )
+
+        monkeypatch.setattr(evaluate, "OpenAIProvider", factory)
+        fixture = _write_fixture(tmp_path, _case_row("c1", is_candidate=False))
+
+        evaluate.main(
+            [
+                "--domain",
+                "GOVERNMENT_REGULATION",
+                "--fixture",
+                str(fixture),
+                "--results-dir",
+                str(tmp_path),
+            ]
+        )
+
+        body = json.loads(requests[0].content)
+        assert body["instructions"].startswith("# Government & Regulation candidate extraction")
+        assert "REGULATION_ADOPTED" in body["input"]
+        assert "SERVICE_LAUNCH" not in body["input"]
+        assert "(Government & Regulation)" in capsys.readouterr().out
+
+    def test_each_domain_has_a_default_fixture(self) -> None:
+        from daily_digest.models.enums import MonitoringDomain
+
+        assert set(evaluate.DEFAULT_FIXTURES) == set(MonitoringDomain)
+
+
+def _no_candidate() -> dict[str, object]:
+    return {
+        "is_candidate": False,
+        "headline": None,
+        "summary": None,
+        "possible_event_date": None,
+        "entities": [],
+        "countries": [],
+        "business_lines": [],
+        "event_type": None,
+        "corridors": [],
+        "reason_for_candidate": None,
+    }

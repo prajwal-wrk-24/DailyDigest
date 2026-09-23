@@ -15,17 +15,34 @@ from daily_digest.config import (
     load_corridors_config,
     load_sources_config,
 )
-from daily_digest.models import SourceTier, SourceType
+from daily_digest.models import MonitoringDomain, SourceTier, SourceType
 
 BRIEF_MANDATORY_DOMAINS = {"wam.ae", "mediaoffice.ae", "thenationalnews.com", "gulfnews.com"}
 
 
 class TestShippedSources:
     def test_real_file_loads(self, config_dir: Path) -> None:
-        assert len(load_sources_config(config_dir).mandatory) == 4
+        assert len(load_sources_config(config_dir).mandatory) == 20
 
     def test_covers_the_four_sources_the_brief_names(self, config_dir: Path) -> None:
-        assert set(load_sources_config(config_dir).domains()) == BRIEF_MANDATORY_DOMAINS
+        assert set(load_sources_config(config_dir).domains()) >= BRIEF_MANDATORY_DOMAINS
+
+    def test_the_brief_sources_are_checked_by_every_domain(self, config_dir: Path) -> None:
+        sources = load_sources_config(config_dir)
+
+        for domain in MonitoringDomain:
+            assert set(sources.for_domain(domain).domains()) >= BRIEF_MANDATORY_DOMAINS
+
+    def test_shipping_still_checks_exactly_the_four_brief_sources(self, config_dir: Path) -> None:
+        # Milestone 5 must not change Shipping & Maritime's coverage.
+        shipping = load_sources_config(config_dir).for_domain(MonitoringDomain.SHIPPING_MARITIME)
+
+        assert shipping.domains() == (
+            "wam.ae",
+            "mediaoffice.ae",
+            "thenationalnews.com",
+            "gulfnews.com",
+        )
 
     def test_government_sources_are_tier_one(self, config_dir: Path) -> None:
         sources = load_sources_config(config_dir)
@@ -58,7 +75,7 @@ class TestCollectionCaps:
     def test_real_app_config_has_collection_caps(self, config_dir: Path) -> None:
         collection = load_app_config(config_dir).collection
 
-        assert collection.max_queries_per_run == 25
+        assert collection.max_queries_per_run == 30
         assert collection.max_results_per_query == 10
         assert collection.freshness_days == 7
 
@@ -102,12 +119,14 @@ class TestSourcesValidation:
                             "domain": "wam.ae",
                             "tier": "TIER_1",
                             "source_type": "GOVERNMENT",
+                            "monitored_by": ["SHIPPING_MARITIME"],
                         },
                         {
                             "name": "B",
                             "domain": "wam.ae",
                             "tier": "TIER_1",
                             "source_type": "GOVERNMENT",
+                            "monitored_by": ["SHIPPING_MARITIME"],
                         },
                     ]
                 }
@@ -126,6 +145,7 @@ class TestSourcesValidation:
                             "domain": domain,
                             "tier": "TIER_1",
                             "source_type": "GOVERNMENT",
+                            "monitored_by": ["SHIPPING_MARITIME"],
                         }
                     ]
                 }
@@ -141,6 +161,7 @@ class TestSourcesValidation:
                             "domain": "x.ae",
                             "tier": "TIER_9",
                             "source_type": "GOVERNMENT",
+                            "monitored_by": ["SHIPPING_MARITIME"],
                         }
                     ]
                 }

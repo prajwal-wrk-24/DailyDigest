@@ -6,9 +6,11 @@
 # Lifecycle is likewise not encoded here - NEW and UPDATE are verification
 # decisions, not event types.
 #
-# Scope: Milestone 1 seeds Shipping & Maritime only, because Milestones 2-4 are
-# restricted to that domain. Ports, economic zones, logistics, regulation and
-# the rest gain their types when their domain enters Milestone 5.
+# Scope: Shipping & Maritime (Milestones 1-4) and Government & Regulation
+# (Milestone 5). Ports, economic zones, logistics and the rest gain their types
+# when their domain enters Milestone 5. Each monitoring domain is offered only
+# the types of its own intelligence domains (config/monitoring_domains.yaml),
+# and has exactly one fallback among them.
 #
 # IDs are stable and machine-readable; stored history refers to them. Labels
 # are display text and may be changed freely. ``description`` is a short,
@@ -17,9 +19,9 @@
 # distinguishing adjacent event types, so it is not duplicated in the prompt.
 # Keep it a sentence or two; it is a definition, not a policy.
 #
-# OTHER_SHIPPING_EVENT is a controlled fallback, and repeated use of it is a
-# warning signal: if the same kind of development keeps landing there, the
-# taxonomy needs a new explicit type.
+# OTHER_SHIPPING_EVENT and OTHER_REGULATORY_DEVELOPMENT are controlled
+# fallbacks, and repeated use of either is a warning signal: if the same kind
+# of development keeps landing there, the taxonomy needs a new explicit type.
 
 event_types:
   - id: SERVICE_LAUNCH
@@ -138,4 +140,92 @@ event_types:
     description: >-
       A relevant Shipping & Maritime development that does not fit any other
       configured event type.
+    is_fallback: true
+
+  # --- Government & Regulation (Milestone 5, ADR-0015) ----------------------
+  #
+  # Typed by the kind of government action that happened, not by policy
+  # subject. Customs, tariffs, foreign ownership, free zones and investment
+  # overlap too much to separate cleanly: a free-zone ownership rule is both.
+  # The subject belongs in the headline and summary. The type also settles
+  # which date is the event date. A regulation announced on 5 May and in force
+  # on 1 July is REGULATION_ADOPTED dated 5 May, and its entry into force is a
+  # later REGULATION_EFFECTIVE development dated 1 July. "Regulation" here
+  # means any binding government rule or measure: a law, decree, executive
+  # regulation, cabinet resolution, customs procedure, tariff, ownership rule,
+  # or free-zone or economic-zone rule.
+
+  - id: REGULATION_PROPOSED
+    label: Regulation Proposed
+    domain: GOVERNMENT_REGULATION
+    description: >-
+      A government or regulator publishes a draft, opens a consultation, or
+      announces its intention to adopt a specific rule change that is not yet
+      approved or binding. The event date is when the proposal was issued or
+      announced. Generic aspirations with no specific measure are not
+      proposals.
+
+  - id: REGULATION_ADOPTED
+    label: Regulation Adopted
+    domain: GOVERNMENT_REGULATION
+    description: >-
+      A binding rule is approved, issued or enacted, including an amendment
+      to or repeal of an existing rule, a new tariff or customs procedure, and
+      a change to ownership or zone rules. Use this when the news is that the
+      rule has been decided, even if it takes effect later. The event date is
+      when it was approved or issued, never its future effective date.
+
+  - id: REGULATION_EFFECTIVE
+    label: Regulation Effective
+    domain: GOVERNMENT_REGULATION
+    description: >-
+      A previously adopted rule enters into force or its implementation
+      begins. Use this only when the coverage reports the commencement
+      itself, not when a newly announced rule merely states a future start
+      date (that is REGULATION_ADOPTED). The event date is the date it takes
+      effect.
+
+  - id: IMPLEMENTATION_TIMELINE_CHANGE
+    label: Implementation Timeline Change
+    domain: GOVERNMENT_REGULATION
+    description: >-
+      The implementation date or compliance deadline of an already adopted
+      rule is postponed, extended, brought forward or re-phased, without a
+      change to what the rule requires. The event date is when the change
+      was decided or announced, not the new deadline.
+
+  - id: SANCTIONS_CHANGE
+    label: Sanctions Change
+    domain: GOVERNMENT_REGULATION
+    description: >-
+      Sanctions or export controls are imposed, expanded, eased or lifted
+      against specific countries, companies, individuals or vessels, for
+      security or foreign-policy reasons. Ordinary tariffs, import rules and
+      product bans set by trade or customs policy are REGULATION_ADOPTED.
+
+  - id: TRADE_AGREEMENT
+    label: Trade Agreement
+    domain: GOVERNMENT_REGULATION
+    description: >-
+      A milestone in a trade or economic agreement between governments, such
+      as negotiations concluded, signing, ratification or entry into force.
+      Use this for any stage of such an agreement, in preference to the
+      regulation types. The event date is the date of that milestone.
+
+  - id: INCENTIVE_PROGRAMME
+    label: Incentive Programme
+    domain: GOVERNMENT_REGULATION
+    description: >-
+      A government launches, expands or withdraws a business incentive,
+      subsidy, funding or support programme with specific terms, for example
+      for industry, logistics or exporters. A change to binding obligations
+      that apply to everyone in scope, such as a tax rate or ownership limit,
+      is REGULATION_ADOPTED.
+
+  - id: OTHER_REGULATORY_DEVELOPMENT
+    label: Other Regulatory Development
+    domain: GOVERNMENT_REGULATION
+    description: >-
+      A concrete, relevant government or regulatory development that does
+      not fit any other configured Government & Regulation type.
     is_fallback: true

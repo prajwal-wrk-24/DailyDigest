@@ -105,6 +105,7 @@ def make_sources(*domains: str) -> SourcesConfig:
                     "domain": domain,
                     "tier": "TIER_1",
                     "source_type": "GOVERNMENT",
+                    "monitored_by": ["SHIPPING_MARITIME"],
                 }
                 for domain in (domains or ("wam.ae",))
             ]

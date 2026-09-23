@@ -1,12 +1,15 @@
-"""Run the frozen Shipping & Maritime verification evaluation.
+"""Run a frozen verification evaluation for one monitoring domain.
 
-Live: calls the real configured verification model against every case in
-``evals/cases/shipping_verification_v2.jsonl``. Not part of the automated
-test suite - the scoring logic in ``verification/evaluation.py`` is unit-
-tested directly; this command is the thing a person runs deliberately.
+Live: calls the real configured verification model against every case in the
+domain's fixture (by default ``evals/cases/shipping_verification_v2.jsonl`` for
+Shipping & Maritime, ``evals/cases/government_regulation_verification_v1.jsonl``
+for Government & Regulation). The verifier is the same for both; only the
+materiality guidance it is handed differs. Not part of the automated test
+suite - the scoring logic in ``verification/evaluation.py`` is unit-tested
+directly; this command is the thing a person runs deliberately.
 
     export OPENAI_API_KEY=...
-    python -m daily_digest.verification.evaluate
+    python -m daily_digest.verification.evaluate [--domain GOVERNMENT_REGULATION]
 
 **No search runs.** The evidence is frozen in the fixture, so a change in the
 score means the model, prompt or taxonomy changed - not the web. Nothing here
@@ -32,8 +35,10 @@ from daily_digest.config import (
     load_event_types_config,
     load_materiality_config,
     load_models_config,
+    load_monitoring_domains_config,
 )
 from daily_digest.logging_setup import configure_logging
+from daily_digest.models.enums import MonitoringDomain
 from daily_digest.models.operations import ProviderUsage
 from daily_digest.providers.errors import (
     ProviderError,
@@ -50,11 +55,16 @@ from daily_digest.verification.evaluation import (
 from daily_digest.verification.mutations import plan_for
 from daily_digest.verification.verifier import (
     VERIFICATION_STAGE,
+    CandidateVerifier,
     SemanticValidationError,
-    ShippingVerifier,
 )
 
-DEFAULT_FIXTURE = Path("evals/cases/shipping_verification_v2.jsonl")
+DEFAULT_FIXTURES: dict[MonitoringDomain, Path] = {
+    MonitoringDomain.SHIPPING_MARITIME: Path("evals/cases/shipping_verification_v2.jsonl"),
+    MonitoringDomain.GOVERNMENT_REGULATION: Path(
+        "evals/cases/government_regulation_verification_v1.jsonl"
+    ),
+}
 
 GATES = (
     ("Verification decision", "decision_accuracy", 0.90),
@@ -66,7 +76,7 @@ GATES = (
 
 
 def _run_case(
-    verifier: ShippingVerifier, case: VerificationCase, *, shortlist_limit: int
+    verifier: CandidateVerifier, case: VerificationCase, *, shortlist_limit: int
 ) -> tuple[CaseOutcome, ProviderUsage | None]:
     """Verify one frozen case, classifying any failure by its cause."""
     packet = case.packet(limit=shortlist_limit)
@@ -134,9 +144,17 @@ def main(argv: list[str] | None = None) -> int:
     """Run the evaluation. Returns a process exit code."""
     parser = argparse.ArgumentParser(
         prog="python -m daily_digest.verification.evaluate",
-        description="Score verification against the frozen Shipping & Maritime fixture.",
+        description="Score verification against a monitoring domain's frozen fixture.",
     )
-    parser.add_argument("--fixture", type=Path, default=DEFAULT_FIXTURE)
+    parser.add_argument(
+        "--domain",
+        type=MonitoringDomain,
+        choices=list(MonitoringDomain),
+        default=MonitoringDomain.SHIPPING_MARITIME,
+    )
+    parser.add_argument(
+        "--fixture", type=Path, default=None, help="defaults to the domain's own fixture"
+    )
     parser.add_argument(
         "--model", type=str, default=None, help="override the configured verification model"
     )
@@ -148,7 +166,9 @@ def main(argv: list[str] | None = None) -> int:
     configure_logging(app_config.logging.level, app_config.logging.format)
 
     event_types = load_event_types_config(settings.config_dir)
-    materiality = load_materiality_config(settings.config_dir)
+    guidance = load_materiality_config(settings.config_dir).for_domain(args.domain)
+    profile = load_monitoring_domains_config(settings.config_dir).get(args.domain)
+    fixture: Path = args.fixture or DEFAULT_FIXTURES[args.domain]
     stage = load_models_config(settings.config_dir).stages[VERIFICATION_STAGE]
     model = args.model or stage.model
 
@@ -160,16 +180,17 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 
-    verifier = ShippingVerifier(
+    verifier = CandidateVerifier(
         provider,
         event_types=event_types,
-        materiality=materiality,
+        guidance=guidance,
+        domain_label=profile.label,
         prompts_dir=app_config.paths.prompts_dir,
         pricing=stage,
     )
 
-    cases = load_verification_cases(args.fixture)
-    print(f"Loaded {len(cases)} frozen cases from {args.fixture}")
+    cases = load_verification_cases(fixture)
+    print(f"Loaded {len(cases)} frozen cases from {fixture} ({profile.label})")
     print(f"Model: {model} (reasoning effort: {stage.reasoning_effort or 'default'})\n")
 
     outcomes: list[CaseOutcome] = []
@@ -309,7 +330,7 @@ def main(argv: list[str] | None = None) -> int:
     results_dir = args.results_dir
     results_dir.mkdir(parents=True, exist_ok=True)
     timestamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-    results_path = results_dir / f"{args.fixture.stem}_{model}_{timestamp}.json"
+    results_path = results_dir / f"{fixture.stem}_{model}_{timestamp}.json"
     payload = report.as_dict()
     payload["usage"] = {
         "model_calls": total_calls,

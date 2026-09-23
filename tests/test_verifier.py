@@ -13,8 +13,8 @@ import pytest
 from daily_digest.models.enums import StoryStatus, VerificationDecision
 from daily_digest.models.verification import MutationAction
 from daily_digest.verification.verifier import (
+    CandidateVerifier,
     SemanticValidationError,
-    ShippingVerifier,
     parse_confirmed_date,
 )
 from tests.factories import make_candidate, make_story
@@ -39,7 +39,7 @@ def sol_reply(**overrides: object) -> httpx.Response:
     )
 
 
-def verifier_for(*responses: httpx.Response, repo_root: Path) -> ShippingVerifier:
+def verifier_for(*responses: httpx.Response, repo_root: Path) -> CandidateVerifier:
     provider, _ = mock_sol_provider(*responses)
     return make_verifier(provider, prompts_dir=repo_root / "prompts")
 

@@ -1,4 +1,4 @@
-"""Run one Shipping & Maritime collection.
+"""Run one collection, for whichever monitoring domain built the query plan.
 
 Retrieves, normalises, and records what was checked and what it cost. It does
 **not** interpret: no candidates, no classification, no ledger writes. Output
@@ -8,13 +8,7 @@ import :mod:`daily_digest.ledger`.
 
 from datetime import UTC, datetime
 
-from daily_digest.collection.queries import build_shipping_queries
-from daily_digest.config.schema import (
-    CarriersConfig,
-    CollectionConfig,
-    CorridorsConfig,
-    SourcesConfig,
-)
+from daily_digest.config.schema import CollectionConfig, SourcesConfig
 from daily_digest.logging_setup import get_logger
 from daily_digest.models.enums import QueryKind, RunStatus, SourceCheckStatus
 from daily_digest.models.identifiers import new_research_run_id
@@ -33,7 +27,7 @@ logger = get_logger(__name__)
 COLLECTION_STAGE = "collection"
 
 
-class ShippingCollector:
+class Collector:
     """Executes a query set and reports coverage and usage.
 
     One query failing does not abort the run: the rest still execute, and the
@@ -52,18 +46,22 @@ class ShippingCollector:
 
     def collect(
         self,
+        queries: tuple[SearchQuery, ...],
         *,
-        carriers: CarriersConfig,
-        corridors: CorridorsConfig,
         sources: SourcesConfig,
-        queries: tuple[SearchQuery, ...] | None = None,
         scoped: bool = False,
     ) -> CollectionResult:
         """Run collection and return everything it produced.
 
+        The collector is the same for every monitoring domain: the caller
+        builds the plan (``collection.queries.build_domain_queries``) and
+        passes the mandatory sources that domain must check
+        (``SourcesConfig.for_domain``). Every one of those gets a coverage row.
+
         Args:
-            queries: override the constructed set. Used by the proof-of-concept
-                command to run a deliberately tiny subset.
+            queries: the plan to execute. The proof-of-concept and smoke
+                commands pass a deliberately tiny subset.
+            sources: the mandatory sources this run is accountable for.
             scoped: whether this run was deliberately restricted to less than
                 full mandatory-source coverage - true for the PoC's three-query
                 demonstration. A mandatory source outside a scoped run's plan
@@ -73,12 +71,7 @@ class ShippingCollector:
         """
         run_id = new_research_run_id()
         started_at = datetime.now(UTC)
-        plan = queries or build_shipping_queries(
-            carriers=carriers,
-            corridors=corridors,
-            sources=sources,
-            max_queries=self._config.max_queries_per_run,
-        )
+        plan = queries
 
         results: list[SearchResult] = []
         errors: list[CollectionError] = []

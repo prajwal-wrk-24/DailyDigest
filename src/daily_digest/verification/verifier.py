@@ -24,7 +24,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from daily_digest.config.schema import EventTypesConfig, MaterialityConfig, StageModelConfig
+from daily_digest.config.schema import EventTypesConfig, MaterialityGuidance, StageModelConfig
 from daily_digest.extraction.cost import estimate_cost_usd
 from daily_digest.logging_setup import get_logger
 from daily_digest.models.events import Source, VerifiedEvent
@@ -75,22 +75,29 @@ def parse_confirmed_date(text: str | None) -> date | None:
         return None
 
 
-class ShippingVerifier:
-    """Verifies candidates against supplied evidence using a configured model."""
+class CandidateVerifier:
+    """Verifies candidates against supplied evidence using a configured model.
+
+    One verifier, one prompt, for every monitoring domain. What differs is the
+    guidance it is handed: that domain's materiality and, where configured,
+    source hierarchy.
+    """
 
     def __init__(
         self,
         provider: ModelProvider,
         *,
         event_types: EventTypesConfig,
-        materiality: MaterialityConfig,
+        guidance: MaterialityGuidance,
+        domain_label: str,
         prompts_dir: Path | str,
         pricing: StageModelConfig | None = None,
         stage: str = VERIFICATION_STAGE,
     ) -> None:
         self._provider = provider
         self._event_types = event_types
-        self._materiality = materiality
+        self._guidance = guidance
+        self._domain_label = domain_label
         self._pricing = pricing
         self._stage = stage
         self._instructions = load_instructions(prompts_dir)
@@ -106,7 +113,10 @@ class ShippingVerifier:
             pydantic.ValidationError: the assembled ``VerifiedEvent`` is invalid.
         """
         base_input = build_input(
-            packet, event_types=self._event_types, materiality=self._materiality
+            packet,
+            event_types=self._event_types,
+            guidance=self._guidance,
+            domain_label=self._domain_label,
         )
         json_schema = schema_for_shortlist(packet.shortlist_ids)
         call_id = packet.candidate.candidate_id

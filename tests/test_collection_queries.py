@@ -9,7 +9,7 @@ from daily_digest.config import (
     load_sources_config,
 )
 from daily_digest.config.schema import CarriersConfig, CorridorsConfig, SourcesConfig
-from daily_digest.models.enums import QueryKind
+from daily_digest.models.enums import MonitoringDomain, QueryKind
 from daily_digest.models.search import SearchQuery
 from tests.factories_search import make_carriers, make_corridors, make_sources
 
@@ -128,7 +128,7 @@ class TestShippedConfiguration:
         queries = build_shipping_queries(
             carriers=load_carriers_config(config_dir),
             corridors=load_corridors_config(config_dir),
-            sources=load_sources_config(config_dir),
+            sources=load_sources_config(config_dir).for_domain(MonitoringDomain.SHIPPING_MARITIME),
         )
 
         counts = {kind: sum(1 for q in queries if q.kind is kind) for kind in QueryKind}
@@ -147,7 +147,7 @@ class TestShippedConfiguration:
         queries = build_shipping_queries(
             carriers=load_carriers_config(config_dir),
             corridors=load_corridors_config(config_dir),
-            sources=load_sources_config(config_dir),
+            sources=load_sources_config(config_dir).for_domain(MonitoringDomain.SHIPPING_MARITIME),
         )
 
         assert len(queries) <= cap

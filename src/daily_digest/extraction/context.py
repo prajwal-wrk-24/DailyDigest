@@ -1,32 +1,20 @@
 """What is sent to the extraction model, and nothing more.
 
 Deliberately small (brief section 9): the search result's own fields, the
-currently configured event types and corridors, and a short static geography
-list. Never the Story Ledger, never the full configuration universe.
+monitoring domain's event types, the configured corridors, and the domain's
+short priority-geography list. Never the Story Ledger, never the full
+configuration universe.
 """
 
 from pathlib import Path
-from typing import Final
 
 from daily_digest.config.schema import CorridorsConfig, EventTypesConfig
 from daily_digest.models.search import SearchQuery, SearchResult
 
-PRIORITY_GEOGRAPHIES: Final[tuple[str, ...]] = (
-    "United Arab Emirates",
-    "Jebel Ali",
-    "GCC",
-    "Red Sea / Suez",
-    "India-GCC flows",
-    "Gulf-Europe flows",
-)
-"""Static, not configuration - ``geographies.yaml`` remains deferred
-(``docs/architecture.md`` section 3.2). This is deliberately short."""
 
-
-def load_instructions(prompts_dir: Path | str) -> str:
-    """Read the version-controlled extraction prompt."""
-    path = Path(prompts_dir) / "shipping_extraction.md"
-    return path.read_text(encoding="utf-8")
+def load_instructions(prompts_dir: Path | str, filename: str) -> str:
+    """Read one monitoring domain's version-controlled extraction prompt."""
+    return (Path(prompts_dir) / filename).read_text(encoding="utf-8")
 
 
 def build_input(
@@ -35,6 +23,7 @@ def build_input(
     query: SearchQuery | None,
     event_types: EventTypesConfig,
     corridors: CorridorsConfig,
+    priority_geographies: tuple[str, ...],
 ) -> str:
     """Compose one call's user content: context, then the material to decide on."""
     event_type_lines = "\n".join(
@@ -44,7 +33,7 @@ def build_input(
         for definition in event_types.event_types
     )
     corridor_names = ", ".join(corridor.name for corridor in corridors.corridors)
-    geography_names = ", ".join(PRIORITY_GEOGRAPHIES)
+    geography_names = ", ".join(priority_geographies)
 
     query_context = ""
     if query is not None:
