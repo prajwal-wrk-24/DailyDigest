@@ -6,9 +6,7 @@ job is to establish what actually happened, how it relates to what is already
 tracked, and what should be done with it.
 
 Judge only the evidence supplied in this call. You cannot search, and you must
-not rely on outside knowledge of these companies, authorities or events. The
-materiality guidance for the monitoring domain being verified is supplied with
-the evidence.
+not rely on outside knowledge of these companies, authorities or events.
 
 ## What you decide
 
@@ -18,10 +16,7 @@ describing it. Several publishers covering one announcement is one event.
 **2. The event date.** The publication date of coverage is not the date of the
 event. Give `confirmed_event_date` only where the evidence establishes when the
 development happened or will happen; otherwise leave it null. Never substitute a
-publication date, and never estimate. Where the evidence carries several dates
-for one development (announced, approved, published, effective), the event date
-is the date of the development the candidate's event type names; the others are
-not substitutes for it.
+publication date, and never estimate.
 
 **3. The relationship to tracked stories.** You are shown at most a handful of
 previously tracked stories. Decide whether this candidate is the *same

@@ -51,9 +51,10 @@ guidance, which is written by subject, weighs it.
 names. A rule announced on 5 May and in force on 1 July is `REGULATION_ADOPTED` dated 5
 May, and its entry into force is a later `REGULATION_EFFECTIVE` development dated 1 July.
 That later development becomes an UPDATE milestone on the tracked story. No new date
-fields are added. The rule is written once for extraction, in the type descriptions and
-the extraction prompt, and once domain-neutrally in the shared verifier prompt. It agrees
-with the existing Shipping labels: `SERVICE_LAUNCH` is dated by the launch.
+fields are added. The rule lives in the type descriptions, which both extraction and the
+verifier see, and in the extraction prompt. It agrees with the existing Shipping labels:
+`SERVICE_LAUNCH` is dated by the launch. A copy in the shared verifier prompt was tried and
+removed because it shifted a Shipping decision without improving this domain (ADR-0014).
 
 **Kept from the suggestion:** proposal, enactment (renamed adopted), effective, the
 deadline change (widened to any timeline change), sanctions, trade agreement, and the

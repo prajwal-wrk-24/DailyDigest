@@ -6,7 +6,9 @@ us from one to the other.
 
 **Current milestone: 5 - Add Remaining Domains, one at a time. Government & Regulation is the
 first, run through the same pipeline as Shipping & Maritime (section 10, ADR-0014, ADR-0015).
-Milestone 4's accepted baseline is [`evaluations/milestone_4_baseline.md`](evaluations/milestone_4_baseline.md).**
+Baselines: [`evaluations/milestone_4_baseline.md`](evaluations/milestone_4_baseline.md) (Shipping
+verification), [`milestone_5_government_regulation_extraction.md`](evaluations/milestone_5_government_regulation_extraction.md)
+and [`milestone_5_government_regulation_verification.md`](evaluations/milestone_5_government_regulation_verification.md).**
 
 ---
 
@@ -769,8 +771,8 @@ or, failing that, the domain of a configured source whose authority the candidat
 
 **Shipping is pinned.** `tests/golden/` holds Shipping's query set, extraction input,
 structured-output schema and verifier input, captured from the Milestone 4.1 code. A test
-fails if adding a domain moves any of them. The shared verifier prompt's wording is the
-one deliberate Shipping-visible change. It is re-evaluated against the Milestone 4
+fails if adding a domain moves any of them. The shared verifier prompt's neutral wording is
+the one deliberate Shipping-visible change. It is re-evaluated against the Milestone 4
 baseline.
 
 Every entry point takes `--domain` (default `SHIPPING_MARITIME`):

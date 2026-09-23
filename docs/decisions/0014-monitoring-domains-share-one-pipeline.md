@@ -55,8 +55,10 @@ exactly one intelligence domain, and Shipping maps to two.
   `EventTypesConfig.for_domains`, so each domain's own fallback is the one substituted.
 - `CandidateVerifier` receives the domain's guidance and label.
 
-The verifier prompt becomes `prompts/verification.md`, shared by every domain. It gained
-domain-neutral wording and one domain-neutral date rule.
+The verifier prompt becomes `prompts/verification.md`, shared by every domain. Its only
+changes are domain-neutral wording: "companies, authorities" where it said "carriers",
+and "the text of a rule itself" plus "a supplied source hierarchy" in the evidence-strength
+rule. Domain-specific guidance reaches the verifier as configuration, not prompt text.
 
 **Mandatory checks are reserved in the query budget.** `build_configured_queries` issues
 every mandatory-source sweep first and trims only thematic queries to fit
@@ -83,8 +85,14 @@ Milestone 4.1 code before any change pin four things: the Shipping query set, th
 extraction input and structured-output schema, the extraction prompt's hash, and the
 verifier input. Two Shipping-visible changes remain, each deliberate:
 
-1. **The shared verifier prompt's wording.** It is re-evaluated against the Milestone 4
-   baseline rather than assumed neutral.
+1. **The shared verifier prompt's wording.** It was re-evaluated against the Milestone 4
+   baseline rather than assumed neutral, and that re-evaluation mattered. A first version
+   also added a sentence saying the domain's materiality is supplied, and a multi-date
+   rule. A controlled check (three runs per prompt on the affected case) showed that
+   version consistently flipped one Shipping tracking decision. Both additions were
+   removed as the single correction. They were redundant: the context names the
+   guidance, and each Government & Regulation type's description states its date. See
+   `docs/evaluations/milestone_5_government_regulation_verification.md`.
 2. **Classification of newly configured official domains.** A Shipping search result from
    a domain Milestone 5 configured (for example `mawani.gov.sa`) is now classified as the
    TIER_1 source it is, instead of as unclassified.

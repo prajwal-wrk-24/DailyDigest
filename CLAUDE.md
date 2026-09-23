@@ -15,9 +15,11 @@ Decision history: `docs/decisions/`.
 the 4.1 closeout. Milestone 5 (Add Remaining Domains) is in progress: Government &
 Regulation is the first domain.** It runs through the same pipeline as Shipping &
 Maritime. The two domains differ only in configuration, prompts and fixtures (ADR-0014,
-ADR-0015). Add one domain at a time. The accepted verification baseline is
-`docs/evaluations/milestone_4_baseline.md` - compare any verifier, prompt or materiality
-change against it.
+ADR-0015). Add one domain at a time. Accepted baselines:
+`docs/evaluations/milestone_4_baseline.md` (Shipping verification), and
+`docs/evaluations/milestone_5_government_regulation_extraction.md` and `..._verification.md`.
+The verifier prompt is shared, so compare any verifier, prompt or materiality change
+against every domain's baseline, not just the domain you changed.
 
 What exists: packaging, configuration, logging, the `daily_digest.models` data
 contracts, the JSONL Story Ledger, collection (Brave), candidate extraction
