@@ -14,6 +14,7 @@ from urllib.parse import urlsplit
 
 from pydantic import ValidationError
 
+from daily_digest.collection.dedup import deduplicate_results
 from daily_digest.config.schema import (
     CompetitorsConfig,
     CorridorsConfig,
@@ -166,7 +167,13 @@ class CandidateExtractor:
     def extract_all(
         self, results: tuple[SearchResult, ...], *, queries: tuple[SearchQuery, ...] = ()
     ) -> ExtractionRunResult:
-        """Extract decisions for many results, continuing past failures."""
+        """Extract decisions for many results, continuing past failures.
+
+        A page returned by several queries is extracted once: hits are first
+        collapsed by canonical URL, and the repeats' queries are recorded on
+        the kept hit's decision (``duplicate_origins``) rather than lost.
+        """
+        unique = deduplicate_results(results)
         by_id = {query.query_id: query for query in queries}
         run_id = new_research_run_id()
         started = time.monotonic()
@@ -177,7 +184,7 @@ class CandidateExtractor:
         retry_count = model_calls = 0
         model_used: str | None = None
 
-        for result in results:
+        for result, duplicate_origins in unique:
             try:
                 decision, usage = self.extract_one(result, query=by_id.get(result.query_id))
             except ProviderError as exc:
@@ -207,6 +214,8 @@ class CandidateExtractor:
                 )
                 continue
 
+            if duplicate_origins:
+                decision = decision.model_copy(update={"duplicate_origins": duplicate_origins})
             decisions.append(decision)
             input_tokens += usage.input_tokens
             output_tokens += usage.output_tokens
@@ -219,6 +228,7 @@ class CandidateExtractor:
             run_id=run_id,
             decisions=tuple(decisions),
             errors=tuple(errors),
+            duplicate_results=len(results) - len(unique),
             usage=ProviderUsage(
                 run_id=run_id,
                 provider=self._provider.name,

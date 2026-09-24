@@ -1,7 +1,12 @@
 """Manual live smoke test: the whole pipeline, end to end, on a few candidates.
 
-    Brave -> Luna extraction -> CandidateEvent -> historical shortlist
+    Brave -> canonical-URL dedup -> Luna extraction -> CandidateEvent
+          -> within-run consolidation -> historical shortlist
           -> Brave verification evidence -> Sol verification -> mutation plans
+
+Each development found in the run is verified once, whatever number of pages
+and queries surfaced it (Milestone 5.4.1, ADR-0019): ``--max-candidates``
+caps consolidated groups, not raw candidates.
 
 Reuses ``collection.poc``'s tiny per-domain query selection rather than the
 full set, and caps how many candidates reach verification, because this
@@ -44,14 +49,90 @@ from daily_digest.extraction.extractor import EXTRACTION_STAGE, CandidateExtract
 from daily_digest.ledger.store import StoryLedger, default_ledger_path
 from daily_digest.logging_setup import configure_logging
 from daily_digest.models.enums import MonitoringDomain
-from daily_digest.models.verification import EvidencePacket, VerificationRunResult
+from daily_digest.models.extraction import ExtractionRunResult
+from daily_digest.models.search import CollectionResult
+from daily_digest.models.verification import (
+    CandidateGroup,
+    ConsolidationResult,
+    EvidencePacket,
+    MutationAction,
+    VerificationRunResult,
+)
 from daily_digest.providers.brave import BraveSearchProvider
 from daily_digest.providers.errors import ProviderNotConfiguredError
 from daily_digest.providers.openai import OpenAIProvider
-from daily_digest.verification.artifacts import write_verification_artifacts
-from daily_digest.verification.evidence import EvidenceGatherer
+from daily_digest.verification.artifacts import (
+    write_consolidation_artifacts,
+    write_verification_artifacts,
+)
+from daily_digest.verification.consolidation import (
+    ConsolidationInvariantError,
+    check_group_plans,
+    consolidate,
+    consolidation_entity_key,
+)
+from daily_digest.verification.evidence import EvidenceGatherer, build_verification_queries
 from daily_digest.verification.mutations import apply_plans
 from daily_digest.verification.verifier import VERIFICATION_STAGE, CandidateVerifier
+
+
+def _report_consolidation(result: ConsolidationResult, *, verifying: int) -> None:
+    print(
+        f"\n=== CONSOLIDATION ({result.candidate_count} candidates -> "
+        f"{len(result.groups)} developments, verifying {verifying}) ==="
+    )
+    for group in result.groups:
+        print(f"  {group.group_id}  x{len(group.members)}  {group.representative.headline}")
+        if len(group.members) > 1:
+            print(f"    members : {list(group.member_candidate_ids)}")
+            print(f"    queries : {list(group.query_ids)}")
+            print(f"    urls    : {len(group.urls)}")
+    for disagreement in result.event_type_disagreements:
+        print(f"  kept apart on event type: {' vs '.join(disagreement.event_types)}")
+    for issue in result.issues:
+        print(f"  issue: {issue}")
+
+
+def _dedup_summary(
+    *,
+    collection: CollectionResult,
+    extraction: ExtractionRunResult,
+    groups: tuple[CandidateGroup, ...],
+    packets: tuple[EvidencePacket, ...],
+    verification: VerificationRunResult,
+    gatherer_queries: dict[str, int],
+) -> dict[str, object]:
+    """The run's before/after counts for the within-run duplicate protection.
+
+    Raw usage only - nothing here is priced."""
+    actions = [plan.action for plan in verification.plans]
+    evidence_issued = sum(len(packet.queries_issued) for packet in packets)
+    return {
+        "search_results": collection.result_count,
+        "unique_canonical_urls": collection.result_count - extraction.duplicate_results,
+        "duplicate_results_not_extracted": extraction.duplicate_results,
+        "luna_calls": extraction.usage.model_calls,
+        "luna_calls_avoided": extraction.duplicate_results,
+        "groups_verified": len(groups),
+        "candidates_in_verified_groups": sum(len(g.members) for g in groups),
+        "sol_calls": verification.usage.model_calls,
+        "sol_verifications_avoided": sum(len(g.members) - 1 for g in groups),
+        "evidence_searches_issued": evidence_issued,
+        "evidence_searches_without_consolidation": sum(gatherer_queries.values()),
+        "evidence_searches_avoided": sum(gatherer_queries.values()) - evidence_issued,
+        "plans": {action.value: actions.count(action) for action in MutationAction},
+        "groups_with_more_than_one_create": sum(
+            1
+            for group in groups
+            if sum(
+                1
+                for plan in verification.plans
+                if plan.action is MutationAction.CREATE
+                and plan.candidate_id in group.member_candidate_ids
+            )
+            > 1
+        ),
+    }
 
 
 def _report_packets(packets: tuple[EvidencePacket, ...]) -> None:
@@ -201,14 +282,28 @@ def main(argv: list[str] | None = None) -> int:
                 competitors=competitors,
             ).extract_all(collection.results, queries=collection.queries)
 
-        candidates = extraction.candidates[: args.max_candidates]
-        print(f"\n=== CANDIDATES ({len(extraction.candidates)}, verifying {len(candidates)}) ===")
-        for candidate in candidates:
+        print(
+            f"\n=== CANDIDATES ({len(extraction.candidates)} from "
+            f"{collection.result_count - extraction.duplicate_results} unique pages; "
+            f"{extraction.duplicate_results} repeated pages not re-extracted) ==="
+        )
+        for candidate in extraction.candidates:
             print(f"  [{candidate.event_type}] {candidate.headline}")
 
-        if not candidates:
+        if not extraction.candidates:
             print("\nNo candidates were extracted; nothing to verify.")
             return 0
+
+        consolidation = consolidate(
+            extraction.candidates,
+            provenance=extraction.provenance,
+            entity_key=consolidation_entity_key(
+                competitors=competitors, carriers=carriers, sources=sources
+            ),
+            corridor_keys=corridors,
+        )
+        groups = consolidation.groups[: args.max_candidates]
+        _report_consolidation(consolidation, verifying=len(groups))
 
         # The ledger is read here to shortlist against. Reading is safe; the
         # canonical file is only ever written when --apply-to says so, and
@@ -226,7 +321,7 @@ def main(argv: list[str] | None = None) -> int:
             competitors=competitors,
             corridors=corridors,
         )
-        packets = tuple(gatherer.gather(candidate, stories=stories) for candidate in candidates)
+        packets = tuple(gatherer.gather(group.representative, stories=stories) for group in groups)
 
     _report_packets(packets)
 
@@ -241,6 +336,12 @@ def main(argv: list[str] | None = None) -> int:
         ).verify_all(packets)
 
     _report_verification(verification)
+
+    try:
+        check_group_plans(groups, verification.plans)
+    except ConsolidationInvariantError as exc:
+        print(f"error: refusing to continue, {exc}", file=sys.stderr)
+        return 1
 
     if args.apply_to is not None:
         applied = apply_plans(verification.plans, verification.verified, ledger)
@@ -266,6 +367,43 @@ def main(argv: list[str] | None = None) -> int:
             f"cost=${usage.estimated_cost_usd:.4f} {usage.duration_seconds:.1f}s"
         )
 
+    # What the same groups would have cost in evidence searches had every
+    # member been verified on its own, as before consolidation existed.
+    by_id = {c.candidate_id: c for c in extraction.candidates}
+    unconsolidated = {
+        member_id: len(
+            build_verification_queries(
+                by_id[member_id],
+                carriers=carriers,
+                sources=sources,
+                competitors=competitors,
+                max_queries=app_config.verification.max_searches_per_candidate,
+            )
+        )
+        for group in groups
+        for member_id in group.member_candidate_ids
+    }
+    summary = _dedup_summary(
+        collection=collection,
+        extraction=extraction,
+        groups=groups,
+        packets=packets,
+        verification=verification,
+        gatherer_queries=unconsolidated,
+    )
+    print("\n=== WITHIN-RUN DEDUPLICATION ===")
+    for name in (
+        "search_results",
+        "unique_canonical_urls",
+        "luna_calls_avoided",
+        "groups_verified",
+        "candidates_in_verified_groups",
+        "sol_verifications_avoided",
+        "evidence_searches_issued",
+        "evidence_searches_avoided",
+    ):
+        print(f"  {name:32}: {summary[name]}")
+
     directory = write_run_artifacts(
         collection,
         runs_dir=app_config.paths.runs_dir,
@@ -279,6 +417,13 @@ def main(argv: list[str] | None = None) -> int:
         runs_dir=app_config.paths.runs_dir,
         packets=packets,
         run_id=collection.run_id,
+    )
+    write_consolidation_artifacts(
+        consolidation,
+        runs_dir=app_config.paths.runs_dir,
+        run_id=collection.run_id,
+        verification=verification,
+        summary=summary,
     )
     print(f"\nartefacts written to {directory}")
     return 0

@@ -18,7 +18,7 @@ from daily_digest.models.enums import StoryStatus
 from daily_digest.models.events import CandidateEvent, VerifiedEvent
 from daily_digest.models.identifiers import CandidateId, StoryEventId
 from daily_digest.models.operations import ProviderUsage
-from daily_digest.models.search import SearchResult
+from daily_digest.models.search import ResultOrigin, SearchResult
 from daily_digest.models.story import StoryEvent
 
 
@@ -69,6 +69,81 @@ class EvidencePacket(DomainModel):
     def shortlist_ids(self) -> tuple[str, ...]:
         """The only story ids the verifier may legitimately match against."""
         return tuple(match.event_id for match in self.shortlist)
+
+
+class GroupMember(DomainModel):
+    """One extracted candidate inside a within-run group (Milestone 5.4.1)."""
+
+    candidate_id: CandidateId
+    headline: str = Field(min_length=1)
+    event_type: str = Field(min_length=1)
+    origins: tuple[ResultOrigin, ...] = ()
+    """Every (query, URL) that surfaced this candidate, repeats included."""
+
+    grouped_because: tuple[str, ...] = ()
+    """The deterministic signals that tied this member to every other member
+    of its group. Empty for the member that opened the group."""
+
+
+class CandidateGroup(DomainModel):
+    """Candidates from one run judged to describe the same development.
+
+    Transient, like everything upstream of verification: written to run
+    artefacts, never to the Story Ledger (ADR-0019). A group of one is the
+    normal case, and its representative is the candidate exactly as extracted.
+    """
+
+    group_id: str = Field(pattern=r"^grp_")
+    """Derived by Python from the representative's candidate id - never a model."""
+
+    representative: CandidateEvent
+    """The candidate verified on the group's behalf. For a group of several,
+    its ``sources`` also carry a bounded set of the other members' sources, so
+    the verifier sees the corroboration; every other field is the
+    representative's own extraction, unchanged."""
+
+    members: tuple[GroupMember, ...] = Field(min_length=1)
+    """Representative first, then the rest in extraction order."""
+
+    @property
+    def member_candidate_ids(self) -> tuple[str, ...]:
+        return tuple(member.candidate_id for member in self.members)
+
+    @property
+    def urls(self) -> tuple[str, ...]:
+        """Every distinct URL any member was found at, in first-seen order."""
+        return tuple(dict.fromkeys(o.url for m in self.members for o in m.origins))
+
+    @property
+    def query_ids(self) -> tuple[str, ...]:
+        """Every query that surfaced any member, in first-seen order."""
+        return tuple(dict.fromkeys(o.query_id for m in self.members for o in m.origins))
+
+
+class EventTypeDisagreement(DomainModel):
+    """Two candidates that met every grouping condition except the event type.
+
+    Kept apart - there is no event-type compatibility matrix - and recorded, so
+    a taxonomy ambiguity that splits one development shows up in the run
+    artefacts instead of only as an extra verification."""
+
+    candidate_ids: tuple[CandidateId, CandidateId]
+    event_types: tuple[str, str]
+
+
+class ConsolidationResult(DomainModel):
+    """What within-run consolidation produced for one run."""
+
+    groups: tuple[CandidateGroup, ...] = ()
+    event_type_disagreements: tuple[EventTypeDisagreement, ...] = ()
+    issues: tuple[str, ...] = ()
+    """Comparisons that could not be made. Each left its candidates in
+    separate groups - consolidation fails towards more verification, never
+    towards dropping a candidate."""
+
+    @property
+    def candidate_count(self) -> int:
+        return sum(len(group.members) for group in self.groups)
 
 
 class MutationAction(StrEnum):

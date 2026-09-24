@@ -148,6 +148,7 @@ class TestSmoke:
         assert exit_code == 0
         assert "=== COLLECTED" in out
         assert "=== EXTRACTION DECISIONS" in out
+        assert "repeated pages were not extracted again" in out
         assert "=== EXTRACTION USAGE TELEMETRY ===" in out
         assert "artefacts written to" in out
 

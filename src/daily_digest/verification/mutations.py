@@ -187,7 +187,16 @@ def apply_plans(
     events: tuple[VerifiedEvent, ...],
     ledger: StoryLedger,
 ) -> tuple[AppliedMutation, ...]:
-    """Apply a run's plans in order, pairing each with its verdict."""
+    """Apply a run's plans in order, pairing each with its verdict.
+
+    Raises:
+        ValueError: two plans name the same candidate. One verdict changes the
+            ledger at most once, so this is refused before anything is written.
+    """
+    candidate_ids = [plan.candidate_id for plan in plans]
+    repeated = sorted({c for c in candidate_ids if candidate_ids.count(c) > 1})
+    if repeated:
+        raise ValueError(f"more than one plan for candidate(s): {', '.join(repeated)}")
     by_candidate = {event.candidate.candidate_id: event for event in events}
     return tuple(
         apply_plan(plan, by_candidate[plan.candidate_id], ledger)

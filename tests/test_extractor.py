@@ -328,7 +328,10 @@ class TestExtractAll:
         extractor = make_extractor(provider)
 
         result = extractor.extract_all(
-            (make_search_result(query_id="a"), make_search_result(query_id="b"))
+            (
+                make_search_result(query_id="a"),
+                make_search_result(query_id="b", url="https://www.example-news.com/other"),
+            )
         )
 
         assert len(result.decisions) == 2
@@ -365,7 +368,10 @@ class TestExtractAll:
         extractor = make_extractor(provider)
 
         result = extractor.extract_all(
-            (make_search_result(query_id="a"), make_search_result(query_id="b"))
+            (
+                make_search_result(query_id="a"),
+                make_search_result(query_id="b", url="https://www.example-news.com/other"),
+            )
         )
 
         assert len(result.errors) == 1
@@ -386,7 +392,10 @@ class TestExtractAll:
         extractor = make_extractor(provider)
 
         result = extractor.extract_all(
-            (make_search_result(query_id="a"), make_search_result(query_id="b"))
+            (
+                make_search_result(query_id="a"),
+                make_search_result(query_id="b", url="https://www.example-news.com/other"),
+            )
         )
 
         assert result.usage.input_tokens == 200

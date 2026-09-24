@@ -7,7 +7,16 @@ tracking. Python owns search, shortlisting, identifiers, validation and
 persistence; the model judges the evidence it is handed.
 """
 
-from daily_digest.verification.artifacts import write_verification_artifacts
+from daily_digest.verification.artifacts import (
+    write_consolidation_artifacts,
+    write_verification_artifacts,
+)
+from daily_digest.verification.consolidation import (
+    ConsolidationInvariantError,
+    check_group_plans,
+    consolidate,
+    consolidation_entity_key,
+)
 from daily_digest.verification.evidence import EvidenceGatherer, build_verification_queries
 from daily_digest.verification.mutations import apply_plan, apply_plans, plan_for
 from daily_digest.verification.schema import VerificationOutcome, schema_for_shortlist
@@ -23,17 +32,22 @@ from daily_digest.verification.verifier import (
 __all__ = [
     "VERIFICATION_STAGE",
     "CandidateVerifier",
+    "ConsolidationInvariantError",
     "EvidenceGatherer",
     "SemanticValidationError",
     "VerificationOutcome",
     "apply_plan",
     "apply_plans",
     "build_verification_queries",
+    "check_group_plans",
+    "consolidate",
+    "consolidation_entity_key",
     "parse_confirmed_date",
     "plan_for",
     "repair_instruction",
     "schema_for_shortlist",
     "semantic_conflicts",
     "shortlist_stories",
+    "write_consolidation_artifacts",
     "write_verification_artifacts",
 ]

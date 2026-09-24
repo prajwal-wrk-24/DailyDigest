@@ -16,14 +16,18 @@ and never stored.
 """
 
 import json
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 from pydantic import BaseModel
 
 from daily_digest.collection.artifacts import run_directory
 from daily_digest.logging_setup import get_logger
-from daily_digest.models.verification import EvidencePacket, VerificationRunResult
+from daily_digest.models.verification import (
+    ConsolidationResult,
+    EvidencePacket,
+    VerificationRunResult,
+)
 
 logger = get_logger(__name__)
 
@@ -32,6 +36,8 @@ RESULTS_FILENAME = "verification_results.jsonl"
 USAGE_FILENAME = "verification_usage.json"
 ERRORS_FILENAME = "verification_errors.jsonl"
 MUTATIONS_FILENAME = "ledger_mutations.jsonl"
+CONSOLIDATION_FILENAME = "consolidation.jsonl"
+CONSOLIDATION_SUMMARY_FILENAME = "consolidation_summary.json"
 
 
 def write_verification_artifacts(
@@ -76,3 +82,66 @@ def _write_lines(path: Path, records: Sequence[BaseModel]) -> None:
     path.write_text(
         "".join(record.model_dump_json() + "\n" for record in records), encoding="utf-8"
     )
+
+
+def write_consolidation_artifacts(
+    consolidation: ConsolidationResult,
+    *,
+    runs_dir: Path | str,
+    run_id: str,
+    verification: VerificationRunResult | None = None,
+    summary: Mapping[str, object] | None = None,
+) -> Path:
+    """Persist how one run's candidates were grouped, and what each group became.
+
+    ``consolidation.jsonl`` has one line per group: its representative, every
+    member with the queries and URLs that found it and why it was grouped,
+    and - where the group was verified - the decision and the mutation plan.
+    That is enough to walk any verdict back to every page that fed it.
+    ``consolidation_summary.json`` holds the run's before/after counts.
+    """
+    directory = run_directory(runs_dir, run_id)
+    directory.mkdir(parents=True, exist_ok=True)
+
+    verdicts = verification.decisions_by_id if verification is not None else {}
+    plans = {p.candidate_id: p for p in verification.plans} if verification is not None else {}
+    errors = {e.candidate_id: e for e in verification.errors} if verification is not None else {}
+
+    lines: list[str] = []
+    for group in consolidation.groups:
+        lead = group.representative.candidate_id
+        verdict = verdicts.get(lead)
+        plan = plans.get(lead)
+        error = errors.get(lead)
+        record: dict[str, object] = {
+            "group_id": group.group_id,
+            "representative_candidate_id": lead,
+            "representative_headline": group.representative.headline,
+            "member_count": len(group.members),
+            "member_candidate_ids": list(group.member_candidate_ids),
+            "urls": list(group.urls),
+            "query_ids": list(group.query_ids),
+            "representative_sources": [str(s.url) for s in group.representative.sources],
+            "members": [json.loads(m.model_dump_json()) for m in group.members],
+            "decision": str(verdict.decision) if verdict is not None else None,
+            "report_eligible": verdict.report_eligible if verdict is not None else None,
+            "should_track": verdict.should_track if verdict is not None else None,
+            "plan_action": str(plan.action) if plan is not None else None,
+            "verification_error": error.message if error is not None else None,
+        }
+        lines.append(json.dumps(record, sort_keys=True) + "\n")
+    (directory / CONSOLIDATION_FILENAME).write_text("".join(lines), encoding="utf-8")
+
+    payload: dict[str, object] = {
+        "candidates": consolidation.candidate_count,
+        "groups": len(consolidation.groups),
+        "event_type_disagreements": [
+            json.loads(d.model_dump_json()) for d in consolidation.event_type_disagreements
+        ],
+        "issues": list(consolidation.issues),
+        **(summary or {}),
+    }
+    (directory / CONSOLIDATION_SUMMARY_FILENAME).write_text(
+        json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    return directory

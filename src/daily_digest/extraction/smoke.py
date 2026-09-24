@@ -45,6 +45,8 @@ from daily_digest.providers.openai import OpenAIProvider
 
 def _report_extraction(result: ExtractionRunResult) -> None:
     print(f"\n=== EXTRACTION DECISIONS ({len(result.decisions)}) ===")
+    if result.duplicate_results:
+        print(f"  ({result.duplicate_results} repeated pages were not extracted again)")
     for decision in result.decisions:
         if decision.is_candidate and decision.candidate is not None:
             candidate = decision.candidate
