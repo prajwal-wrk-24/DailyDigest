@@ -35,6 +35,20 @@ correction and its two-domain live regression), and
 any verifier, prompt or materiality change against every domain's baseline, not just the
 domain you changed.
 
+**Milestone 5.4.1 (Within-Run Duplicate Protection) is complete. It is a cross-domain
+correctness milestone, not a domain, and leaves M5.4's deferred status unchanged** (ADR-0019,
+`docs/evaluations/milestone_5_4_1_within_run_dedup.md`).
+- One canonical URL is extracted once, and the repeats' queries are kept as
+  `duplicate_origins`.
+- Then `verification/consolidation.py` groups one run's candidates that describe the
+  same development, before shortlisting.
+- One group gets one shortlist, one evidence packet, one Sol call and at most one plan.
+- The frozen fixture `evals/cases/within_run_consolidation_v1.jsonl` gates it at 100%
+  grouping and zero false merges.
+- Before any write, `apply_plans` runs a CREATE-collision preflight
+  (`verification/preflight.py`). If two CREATE plans may be one development, the whole
+  batch is refused and nothing is written.
+
 **Brave freshness values must be one of `FRESHNESS_CODES` in `providers/brave.py`**
 (`1→pd`, `7→pw`, `31→pm`, `365→py`) - never a hand-built string. An unsupported
 `freshness_days` raises `ValueError` before any request is sent, rather than silently
@@ -161,6 +175,18 @@ the central development, not the companies involved:**
 - a terminal's capacity or concession is Competitors & Infrastructure's;
 - a national customs rule is Government & Regulation's;
 - corridor-level connectivity is Trade Corridors'.
+
+**Within-run duplicates are collapsed deterministically and conservatively** (ADR-0019).
+URL dedup uses `canonical_url`, a comparison key only; never rewrite the original URL.
+Event consolidation is pure Python over extracted fields and configured aliases. Never
+add a model call, embeddings or fuzzy clustering to it. When uncertain, keep candidates
+apart: a false merge is a hard failure on the fixture, a missed merge is an accepted
+conservative miss. Do not add an event-type compatibility matrix. A group of one must
+stay the candidate exactly as extracted. Consolidation never reads the ledger and never
+decides NEW/UPDATE/DUPLICATE; the historical shortlist still does that job.
+The CREATE-collision preflight is the second, deliberately broader layer. It may
+refuse a batch; it never merges, picks, downgrades or drops a plan. It never examines
+UPDATEs, and it never limits a run to one CREATE. Keep `apply_plans` all-or-nothing.
 
 **Event types are configuration, not an enum.** Models validate the shape; membership is
 checked against `config/event_types.yaml` at the boundary holding the registry. Each

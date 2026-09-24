@@ -45,7 +45,7 @@ _STOPWORDS: Final[frozenset[str]] = frozenset(
 )  # fmt: skip
 
 
-def _normalise(text: str) -> set[str]:
+def significant_words(text: str) -> set[str]:
     """Significant lowercase word-tokens of a title."""
     cleaned = "".join(char.lower() if char.isalnum() else " " for char in text)
     return {word for word in cleaned.split() if len(word) > 2 and word not in _STOPWORDS}
@@ -83,7 +83,7 @@ def _folded(values: Iterable[str], key: EntityKey = _casefold) -> set[str]:
     return {key(value) for value in values}
 
 
-def _date_gap(left: date | None, right: date | None) -> int | None:
+def date_gap(left: date | None, right: date | None) -> int | None:
     """Days between two dates, or ``None`` when either is unknown."""
     if left is None or right is None:
         return None
@@ -110,11 +110,14 @@ def _reasons_for(
     if _folded(candidate.countries) & _folded(story.geographies):
         reasons.append(MatchReason.SHARED_GEOGRAPHY)
 
-    gap = _date_gap(candidate.possible_event_date, story.event_date)
+    gap = date_gap(candidate.possible_event_date, story.event_date)
     if gap is not None and gap <= proximity_days:
         reasons.append(MatchReason.DATE_PROXIMITY)
 
-    if len(_normalise(candidate.headline) & _normalise(story.canonical_title)) >= MIN_TITLE_OVERLAP:
+    if (
+        len(significant_words(candidate.headline) & significant_words(story.canonical_title))
+        >= MIN_TITLE_OVERLAP
+    ):
         reasons.append(MatchReason.TITLE_OVERLAP)
 
     return tuple(reasons)
@@ -166,7 +169,7 @@ def shortlist_stories(
         )
         if not reasons:
             continue
-        gap = _date_gap(candidate.possible_event_date, story.event_date)
+        gap = date_gap(candidate.possible_event_date, story.event_date)
         scored.append(
             (
                 -len(reasons),
