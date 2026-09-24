@@ -416,6 +416,31 @@ Callers never branch on an HTTP status. Retries are bounded by
 `BRAVE_SEARCH_API_KEY` via `Settings` and is required at construction - never read from
 YAML.
 
+### 7.1a Freshness is a filter, not event-recency proof
+
+`SearchRequest.freshness_days` restricts *which pages Brave returns*, by page age.
+`BraveSearchProvider` maps it to Brave's documented `freshness` codes - `FRESHNESS_CODES`
+in `providers/brave.py` - `1 -> pd` (24h), `7 -> pw` (7d), `31 -> pm` (31d), `365 -> py`
+(365d). A `freshness_days` value outside that set raises `ValueError` before any request
+is sent, rather than constructing an undocumented value: Milestone 5's own code briefly
+sent `f"pd{n}"`, so a 7-day request produced `pd7`, which is not a documented Brave value
+and appears to be silently ignored (corrected in Milestone 5.1; see
+`docs/evaluations/milestone_5_government_regulation_retrieval_noise.md` for the
+comparison that surfaced it). Explicit `YYYY-MM-DDtoYYYY-MM-DD` date-range freshness is
+not built yet - nothing in the application has the reference-date semantics an arbitrary
+window needs, and brief section 13 rules out building it before something requires it.
+
+Freshness is Brave's own filter, not this system's evidence. Brave documents the page age
+it filters on as "the most relevant date reported by the content, such as its published
+or last modified date" - not necessarily first publication. A result that passed the
+filter is not proof the underlying development is current, and a source with no fresh,
+dated result is not proof nothing happened there - only that Brave's index has no recent
+dated page for it (see 7.3's `NO_NEW_CONTENT` note). Nothing in collection or extraction
+infers an event date from `freshness` or from Brave's `page_age`; deciding whether a
+development is current, an update, stale or a repeat of something already tracked is
+verification's job, made from evidence, never inferred from the retrieval filter that
+happened to surface it (§9).
+
 ### 7.2 Query construction
 
 Deterministic and inspectable: a pure function from configuration to an ordered tuple of
@@ -455,6 +480,20 @@ attempted - see below) with a reason rather than omitted.
 
 `failure_reason` carries the specifics, keeping the vocabulary compact. `scoped`
 defaults to `False`; only `collection/poc.py` sets it.
+
+**`NO_NEW_CONTENT` means the configured search completed and matched nothing - not that
+the source published nothing.** It proves the check ran and Brave returned zero results
+for that query, no more. It does not prove the underlying website itself was silent: a
+site can publish something that Brave has not yet indexed, or has indexed without a
+dated `page_age`, which a freshness-filtered query then excludes or a snippet-only
+`site:` sweep never surfaces (see 7.1a). This gap is largest for official government and
+regulatory sites, where search-engine indexing and dating both tend to lag (Milestone
+5.1; `milestone_5_government_regulation_retrieval_noise.md`). No new coverage status
+exists for this - `NO_NEW_CONTENT` already means exactly "our search found nothing",
+and a five-status vocabulary that also had to distinguish *why* nothing was found would
+be guessing at a cause collection cannot establish. Direct source monitoring (brief
+section 4.2), not another search-coverage status, is the eventual answer if live
+operation shows this is a material gap.
 
 ### 7.4 Run artefacts and telemetry
 

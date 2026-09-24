@@ -16,9 +16,9 @@ Architecture and the phased plan are in [`docs/architecture.md`](docs/architectu
 
 | | |
 |---|---|
-| **Current milestone** | **5 - Add Remaining Domains: Government & Regulation added through the shared pipeline** |
+| **Current milestone** | **5 - Add Remaining Domains: Government & Regulation closed, including the 5.1 Brave freshness correction** |
 | **Next milestone** | 5 continued - the next single domain, after review |
-| **Quality baselines** | [`milestone_4_baseline.md`](docs/evaluations/milestone_4_baseline.md) (Shipping verification), [`milestone_5_government_regulation_extraction.md`](docs/evaluations/milestone_5_government_regulation_extraction.md), [`milestone_5_government_regulation_verification.md`](docs/evaluations/milestone_5_government_regulation_verification.md) |
+| **Quality baselines** | [`milestone_4_baseline.md`](docs/evaluations/milestone_4_baseline.md) (Shipping verification), [`milestone_5_government_regulation_extraction.md`](docs/evaluations/milestone_5_government_regulation_extraction.md), [`milestone_5_government_regulation_verification.md`](docs/evaluations/milestone_5_government_regulation_verification.md), [`milestone_5_1_freshness_fix_regression.md`](docs/evaluations/milestone_5_1_freshness_fix_regression.md) |
 
 The data contracts, the Story Ledger, Shipping & Maritime retrieval, candidate extraction
 and verification all exist. There is **no** digest functionality yet, and no scheduled

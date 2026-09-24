@@ -3,6 +3,19 @@
 The first :class:`~daily_digest.providers.base.SearchProvider`. Reads its API
 key from the environment only - never from a committed file - and is required
 at the point of use, so an absent key fails here rather than at import time.
+
+**Freshness is a retrieval filter, not evidence.** ``freshness`` (see
+``FRESHNESS_CODES``) asks Brave to restrict *which pages it returns* by page
+age - and Brave documents that age as "the most relevant date reported by the
+content, such as its published or last modified date", not necessarily first
+publication. A result passing the filter is not proof the underlying
+development is current, and a result Brave has no fresh index entry for is
+not proof it is old or that nothing happened - only that Brave's index has no
+recent, dated page for it. Nothing here infers an event date from freshness
+or from ``page_age``: :func:`_parse_page_age` only ever reads what Brave
+reports, and whether a development is itself current, stale or a repeat of
+something already tracked stays the verifier's decision, made from evidence
+(see ``docs/architecture.md`` section 7.1a).
 """
 
 import json
@@ -35,6 +48,22 @@ PROVIDER_NAME: Final = "brave"
 _AUTH_STATUSES: Final = frozenset({401, 403})
 _RATE_LIMIT_STATUS: Final = 429
 _MAX_BACKOFF_SECONDS: Final = 30.0
+
+FRESHNESS_CODES: Final[dict[int, str]] = {1: "pd", 7: "pw", 31: "pm", 365: "py"}
+"""``SearchRequest.freshness_days`` values this provider knows how to express.
+
+Brave's documented `freshness` values are `pd` (24h), `pw` (7d), `pm` (31d),
+`py` (365d), or an explicit `YYYY-MM-DDtoYYYY-MM-DD` range - never a bare
+number appended to a letter. `f"pd{n}"` (Milestone 5's own bug, corrected in
+5.1) silently sent an undocumented value that Brave appears to ignore, so a
+7-day request retrieved whatever Brave's default freshness happens to be
+rather than the last 7 days.
+
+Only these four values are mapped; a request for anything else raises rather
+than inventing a fifth undocumented code. Explicit date-range freshness is
+deliberately not built here - nothing yet has the reference-date semantics an
+arbitrary window needs, and brief section 13 rules out building it on spec.
+"""
 
 
 def _hostname(url: str) -> str | None:
@@ -158,13 +187,32 @@ class BraveSearchProvider(SearchProvider):
     # ------------------------------------------------------------------
 
     def _request(self, request: SearchRequest) -> tuple[dict[str, Any], str]:
-        """Perform one HTTP call and classify the outcome."""
+        """Perform one HTTP call and classify the outcome.
+
+        Raises:
+            ValueError: ``request.freshness_days`` has no documented Brave
+                freshness code (see ``FRESHNESS_CODES``). Raised before any
+                network call, and deliberately not a ``ProviderError`` - it
+                is not a Brave failure, it is a request this provider was
+                never able to send. Not caught by collection's per-query
+                resilience loop, because a bad value comes from run-wide
+                configuration and would be identically wrong for every query
+                in the run - failing the whole run loudly is the point.
+        """
         params: dict[str, str | int] = {
             "q": request.query,
             "count": request.max_results,
         }
         if request.freshness_days is not None:
-            params["freshness"] = f"pd{request.freshness_days}"
+            try:
+                params["freshness"] = FRESHNESS_CODES[request.freshness_days]
+            except KeyError:
+                raise ValueError(
+                    f"freshness_days={request.freshness_days} has no documented Brave "
+                    f"freshness code; supported values are "
+                    f"{sorted(FRESHNESS_CODES)} (mapping to "
+                    f"{[FRESHNESS_CODES[d] for d in sorted(FRESHNESS_CODES)]})"
+                ) from None
 
         try:
             response = self._client.get(

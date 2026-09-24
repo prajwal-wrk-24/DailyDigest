@@ -5,7 +5,7 @@ Application logic depends on the interfaces here, never on a specific vendor
 """
 
 from daily_digest.providers.base import SearchProvider, SearchRequest, SearchResponse
-from daily_digest.providers.brave import BRAVE_ENDPOINT, BraveSearchProvider
+from daily_digest.providers.brave import BRAVE_ENDPOINT, FRESHNESS_CODES, BraveSearchProvider
 from daily_digest.providers.errors import (
     ProviderAuthError,
     ProviderError,
@@ -19,6 +19,7 @@ from daily_digest.providers.openai import OPENAI_RESPONSES_ENDPOINT, OpenAIProvi
 
 __all__ = [
     "BRAVE_ENDPOINT",
+    "FRESHNESS_CODES",
     "OPENAI_RESPONSES_ENDPOINT",
     "BraveSearchProvider",
     "ModelProvider",

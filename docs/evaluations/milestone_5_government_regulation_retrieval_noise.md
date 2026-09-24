@@ -106,3 +106,16 @@ largest source of noise is the freshness format in the shared adapter.
    for official sites, and it is a later milestone.
 3. **Repeat this comparison over several days after step 1**, so that the relevant-result
    denominator is non-zero before adopting Option 3 or Option 4.
+
+## Addendum (Milestone 5.1)
+
+Step 1 above is done: `BraveSearchProvider` now maps `freshness_days` to Brave's
+documented `pd`/`pw`/`pm`/`py` codes and raises rather than sending an undocumented value
+(`FRESHNESS_CODES` in `providers/brave.py`; `docs/architecture.md` §7.1a). Both Government
+& Regulation and Shipping & Maritime were smoke-tested afterward - see
+`milestone_5_1_freshness_fix_regression.md` for the queries, the freshness parameter
+actually sent, and what changed and did not change in retrieval.
+
+**Steps 2 and 3 are still open**, by design: this task was scoped to the freshness defect
+alone, and the comparison above (options 1-4) remains unimplemented until a live run with
+a non-zero relevant-result denominator can show one of them preserves recall.

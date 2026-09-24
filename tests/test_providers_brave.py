@@ -13,6 +13,7 @@ from pydantic import SecretStr
 
 from daily_digest.providers import (
     BRAVE_ENDPOINT,
+    FRESHNESS_CODES,
     BraveSearchProvider,
     ProviderAuthError,
     ProviderNotConfiguredError,
@@ -86,7 +87,7 @@ class TestSuccessfulSearch:
         assert request.headers["X-Subscription-Token"] == API_KEY
         assert request.url.params["q"] == "Maersk Jebel Ali"
         assert request.url.params["count"] == "3"
-        assert request.url.params["freshness"] == "pd7"
+        assert request.url.params["freshness"] == "pw"
 
     def test_freshness_omitted_when_unset(self) -> None:
         provider, requests = mock_provider(json_response(brave_payload(brave_result())))
@@ -99,6 +100,79 @@ class TestSuccessfulSearch:
         provider, _ = mock_provider(json_response(brave_payload(brave_result())))
 
         assert provider.search(REQUEST, query_id="q").elapsed_seconds >= 0.0
+
+
+class TestFreshnessMapping:
+    """Milestone 5.1: the four documented Brave freshness codes, and nothing
+    else - never a fabricated value like the ``pd7`` this corrects."""
+
+    @pytest.mark.parametrize(
+        ("freshness_days", "code"),
+        [(1, "pd"), (7, "pw"), (31, "pm"), (365, "py")],
+    )
+    def test_documented_values_map_to_their_code(self, freshness_days: int, code: str) -> None:
+        provider, requests = mock_provider(json_response(brave_payload(brave_result())))
+
+        provider.search(SearchRequest(query="x", freshness_days=freshness_days), query_id="q")
+
+        assert requests[0].url.params["freshness"] == code
+
+    def test_the_mapping_covers_exactly_the_documented_codes(self) -> None:
+        # Pins the mapping itself, independent of how a request happens to
+        # exercise it - a value silently added or dropped here is a change
+        # to what this provider will send Brave.
+        assert FRESHNESS_CODES == {1: "pd", 7: "pw", 31: "pm", 365: "py"}
+
+    def test_seven_days_never_becomes_pd7(self) -> None:
+        # The exact regression this correction fixes: freshness_days=7 was
+        # sent as the undocumented "pd7" (an invalid pd-prefixed number)
+        # instead of the documented "pw" code for a 7-day window.
+        provider, requests = mock_provider(json_response(brave_payload(brave_result())))
+
+        provider.search(SearchRequest(query="x", freshness_days=7), query_id="q")
+
+        sent = requests[0].url.params["freshness"]
+        assert sent != "pd7"
+        assert sent == "pw"
+
+    @pytest.mark.parametrize("freshness_days", [2, 3, 10, 14, 30, 90, 200])
+    def test_an_undocumented_value_raises_before_any_request_is_sent(
+        self, freshness_days: int
+    ) -> None:
+        provider, requests = mock_provider(json_response(brave_payload(brave_result())))
+
+        with pytest.raises(ValueError, match=str(freshness_days)):
+            provider.search(SearchRequest(query="x", freshness_days=freshness_days), query_id="q")
+
+        # Fails clearly instead of silently sending an invalid parameter -
+        # Brave is never asked at all.
+        assert requests == []
+
+    def test_the_error_names_the_supported_values(self) -> None:
+        provider, _ = mock_provider(json_response(brave_payload(brave_result())))
+
+        with pytest.raises(ValueError, match=r"\[1, 7, 31, 365\]"):
+            provider.search(SearchRequest(query="x", freshness_days=10), query_id="q")
+
+    def test_an_undocumented_value_is_not_retried(self) -> None:
+        # A ValueError is a request we could never have sent, not a Brave
+        # failure - retrying it would just repeat the same mistake three
+        # times instead of failing loudly once.
+        provider, requests = mock_provider(
+            json_response(brave_payload(brave_result())), max_attempts=3
+        )
+
+        with pytest.raises(ValueError):
+            provider.search(SearchRequest(query="x", freshness_days=10), query_id="q")
+
+        assert requests == []
+
+    def test_no_freshness_days_leaves_the_no_filter_behaviour_untouched(self) -> None:
+        provider, requests = mock_provider(json_response(brave_payload(brave_result())))
+
+        provider.search(SearchRequest(query="x"), query_id="q")
+
+        assert "freshness" not in requests[0].url.params
 
 
 class TestResultNormalisation:
