@@ -5,7 +5,9 @@ the central development (ADR-0018, ADR-0020), and each monitoring domain's
 prompt says what belongs to the others. This command checks that on a small
 frozen fixture: every row names the domain that owns its development and, per
 domain, whether that domain's extractor should return a candidate. The owner
-should accept; a domain the row is routed away from should reject.
+should accept; a domain the row is routed away from should reject. A row with
+no owner is a development no configured domain monitors - Marine Services
+(Milestone 5.6) - and every domain it lists must reject it.
 
     export OPENAI_API_KEY=...
     python -m daily_digest.extraction.routing [--fixture ...]
@@ -57,12 +59,16 @@ class RoutingCase:
 
     case_id: str
     category: str
-    owner: MonitoringDomain
+    owner: MonitoringDomain | None
+    """``None`` when no configured domain owns the development."""
     search_result: SearchResult
     expected: Mapping[MonitoringDomain, bool]
 
     def __post_init__(self) -> None:
-        if self.expected.get(self.owner) is not True:
+        if self.owner is None:
+            if any(self.expected.values()):
+                raise ValueError(f"{self.case_id}: an unowned development must be rejected")
+        elif self.expected.get(self.owner) is not True:
             raise ValueError(f"{self.case_id}: the owning domain must be expected to accept")
 
 
@@ -94,7 +100,7 @@ def load_routing_cases(path: Path | str) -> tuple[RoutingCase, ...]:
             RoutingCase(
                 case_id=row["id"],
                 category=row["category"],
-                owner=MonitoringDomain(row["owner"]),
+                owner=MonitoringDomain(row["owner"]) if row["owner"] is not None else None,
                 search_result=SearchResult.model_validate(row["search_result"]),
                 expected={MonitoringDomain(k): bool(v) for k, v in row["expected"].items()},
             )

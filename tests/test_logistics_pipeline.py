@@ -35,6 +35,7 @@ from daily_digest.config import (
 )
 from daily_digest.extraction.evaluation import load_cases
 from daily_digest.extraction.extractor import CandidateExtractor
+from daily_digest.extraction.routing import RoutingCase, load_routing_cases
 from daily_digest.ledger.store import StoryLedger
 from daily_digest.models import IntelligenceDomain, MonitoringDomain, SourceTier, SourceType
 from daily_digest.models.enums import (
@@ -1309,3 +1310,237 @@ class TestExistingDomainsUnchanged:
         queries = _queries(config_dir, MonitoringDomain.SHIPPING_MARITIME)
 
         assert [q.query_id for q in queries] == [q["query_id"] for q in golden]
+
+
+# --- frozen fixtures ------------------------------------------------------------
+
+EXTRACTION_FIXTURE = "evals/cases/logistics_extraction_v1.jsonl"
+VERIFICATION_FIXTURE = "evals/cases/logistics_verification_v1.jsonl"
+ROUTING_FIXTURE = "evals/cases/logistics_routing_v1.jsonl"
+
+
+class TestExtractionFixture:
+    @pytest.fixture
+    def cases(self, repo_root: Path) -> tuple[Any, ...]:
+        return load_cases(repo_root / EXTRACTION_FIXTURE)
+
+    def test_twenty_two_to_twenty_six_cases(self, cases: tuple[Any, ...]) -> None:
+        assert 22 <= len(cases) <= 26
+
+    def test_every_expected_type_is_a_logistics_type(self, cases: tuple[Any, ...]) -> None:
+        for case in cases:
+            if case.expected_is_candidate:
+                assert case.expected_event_type in LOGISTICS_TYPES, case.case_id
+            else:
+                assert case.expected_event_type is None, case.case_id
+
+    def test_every_non_fallback_type_is_exercised(self, cases: tuple[Any, ...]) -> None:
+        exercised = {c.expected_event_type for c in cases if c.expected_is_candidate}
+
+        assert exercised == LOGISTICS_TYPES - {"OTHER_LOGISTICS_DEVELOPMENT"}
+
+    def test_negatives_and_absent_dates_are_measurable(self, cases: tuple[Any, ...]) -> None:
+        assert sum(not c.expected_is_candidate for c in cases) >= 8
+        assert any(c.expected_is_candidate and c.expected_event_date is None for c in cases)
+
+    def test_the_out_of_domain_cases_are_negatives(self, cases: tuple[Any, ...]) -> None:
+        by_category = {c.category: c for c in cases}
+
+        for category in (
+            "marine_service_outside_domain",
+            "shipping_service_outside_domain",
+            "corridor_development_outside_domain",
+            "zone_expansion_outside_domain",
+        ):
+            assert not by_category[category].expected_is_candidate, category
+
+    def test_a_carriers_warehouse_is_a_logistics_development(self, cases: tuple[Any, ...]) -> None:
+        case = next(c for c in cases if c.category == "contract_logistics_launch")
+
+        assert case.expected_entities == ("Maersk",)
+        assert case.expected_event_type == "LOGISTICS_FACILITY_OPENING"
+
+    def test_the_date_trap_labels_the_signing_not_the_go_live(self, cases: tuple[Any, ...]) -> None:
+        trap = next(c for c in cases if c.category == "publication_vs_event_date")
+
+        assert trap.expected_event_date == date(2026, 9, 12)
+        assert trap.search_result.publication_date == date(2026, 9, 20)
+
+    def test_it_covers_the_milestone_categories(self, cases: tuple[Any, ...]) -> None:
+        categories = {c.category for c in cases}
+
+        for required in (
+            "new_logistics_hub",
+            "facility_expansion",
+            "contract_logistics_launch",
+            "acquisition",
+            "major_customer_contract",
+            "cold_chain_capability",
+            "automotive_logistics",
+            "pharma_logistics",
+            "fulfilment_centre",
+            "market_entry",
+            "logistics_automation",
+            "construction_milestone",
+            "operations_start",
+            "small_warehouse_lease",
+            "routine_contract_renewal",
+            "ordinary_shipment",
+            "executive_appointment",
+            "marketing_article",
+            "marine_service_outside_domain",
+            "shipping_service_outside_domain",
+            "corridor_development_outside_domain",
+            "zone_expansion_outside_domain",
+            "stale_project_article",
+            "publication_vs_event_date",
+        ):
+            assert required in categories, required
+
+
+class TestVerificationFixture:
+    @pytest.fixture
+    def cases(self, repo_root: Path) -> tuple[Any, ...]:
+        return load_verification_cases(repo_root / VERIFICATION_FIXTURE)
+
+    @pytest.fixture
+    def key(self, config_dir: Path, competitors: CompetitorsConfig) -> EntityKey:
+        return _entity_key(competitors, config_dir)
+
+    def test_eighteen_to_twenty_two_cases(self, cases: tuple[Any, ...]) -> None:
+        assert 18 <= len(cases) <= 22
+
+    def test_every_decision_is_exercised(self, cases: tuple[Any, ...]) -> None:
+        decisions = {c.expected_decision.value for c in cases}
+
+        assert decisions == {"NEW", "UPDATE", "DUPLICATE", "STALE", "MONITOR", "REJECT"}
+
+    def test_every_expected_match_is_shortlisted_under_the_production_key(
+        self, cases: tuple[Any, ...], key: EntityKey
+    ) -> None:
+        for case in cases:
+            if case.expected_matched_story_id is not None:
+                assert case.expected_matched_story_id in case.packet(entity_key=key).shortlist_ids
+
+    def test_alias_matches_share_an_entity_only_through_the_registry(
+        self, cases: tuple[Any, ...], key: EntityKey
+    ) -> None:
+        by_id = {c.case_id: c for c in cases}
+        for case_id in (
+            "lgv-02-update-construction-alias",
+            "lgv-03-update-operations-start-alias",
+            "lgv-06-duplicate-secondary-coverage-alias",
+        ):
+            case = by_id[case_id]
+            story = next(s for s in case.stories if s.event_id == case.expected_matched_story_id)
+            plain = {e.casefold() for e in case.candidate.entities} & {
+                e.casefold() for e in story.entities
+            }
+            keyed = {key(e) for e in case.candidate.entities} & {key(e) for e in story.entities}
+            assert not plain, case_id
+            assert keyed, case_id
+
+    def test_the_false_match_traps_put_a_related_story_in_front(
+        self, cases: tuple[Any, ...], key: EntityKey
+    ) -> None:
+        traps = {
+            "lgv-04-new-acquisition-announcement",
+            "lgv-07-stale-project-recap",
+            "lgv-09-reject-small-contract",
+            "lgv-10-reject-routine-warehouse-deal",
+            "lgv-11-same-company-different-customer",
+            "lgv-12-same-company-different-facility",
+            "lgv-14-same-company-different-acquisition",
+            "lgv-15-reportable-not-trackable-contract",
+            "lgv-18-reject-routine-renewal",
+            "lgv-19-same-customer-new-contract",
+        }
+        for case in cases:
+            if case.case_id in traps:
+                assert case.expected_matched_story_id is None, case.case_id
+                shared = [
+                    m
+                    for m in case.packet(entity_key=key).shortlist
+                    if MatchReason.SHARED_ENTITY in m.reasons
+                ]
+                assert shared, case.case_id
+
+    def test_the_cross_domain_case_updates_an_economic_zones_story(
+        self, cases: tuple[Any, ...]
+    ) -> None:
+        case = next(c for c in cases if c.category == "same_facility_later_milestone")
+        story = next(s for s in case.stories if s.event_id == case.expected_matched_story_id)
+
+        assert case.expected_decision is VerificationDecision.UPDATE
+        assert story.intelligence_domains == (IntelligenceDomain.ECONOMIC_ZONES_INDUSTRIAL_CITIES,)
+        assert case.candidate.intelligence_domain is LOGISTICS_DOMAIN
+
+    def test_it_covers_the_milestone_categories(self, cases: tuple[Any, ...]) -> None:
+        categories = {c.category for c in cases}
+
+        for required in (
+            "new_facility",
+            "update_construction_milestone",
+            "update_operations_start",
+            "acquisition_announcement",
+            "acquisition_completion",
+            "duplicate_secondary_coverage",
+            "stale_project_recap",
+            "monitor_proposed_facility",
+            "reject_small_contract",
+            "reject_routine_warehouse_deal",
+            "same_company_different_customer",
+            "same_company_different_facility",
+            "same_facility_later_milestone",
+            "reportable_not_trackable_contract",
+            "trackable_phased_facility",
+            "conflicting_first_party_vs_secondary",
+            "renewal_vs_new_contract",
+        ):
+            assert required in categories, required
+        assert any(c.expected_report_eligible and not c.expected_should_track for c in cases)
+        assert any(not c.expected_report_eligible and c.expected_should_track for c in cases)
+
+
+class TestRoutingFixture:
+    @pytest.fixture
+    def cases(self, repo_root: Path) -> tuple[RoutingCase, ...]:
+        return load_routing_cases(repo_root / ROUTING_FIXTURE)
+
+    def test_each_adjacent_owner_accepts_and_logistics_rejects(
+        self, cases: tuple[RoutingCase, ...]
+    ) -> None:
+        owners = {c.owner for c in cases}
+
+        assert owners == {
+            MonitoringDomain.SHIPPING_MARITIME,
+            MonitoringDomain.TRADE_CORRIDORS,
+            MonitoringDomain.COMPETITORS_INFRASTRUCTURE,
+            MonitoringDomain.ECONOMIC_ZONES_INDUSTRIAL_CITIES,
+            LOG,
+            None,
+        }
+        for case in cases:
+            if case.owner is not None:
+                assert case.expected[case.owner] is True
+            if case.owner is not LOG:
+                assert case.expected[LOG] is False, case.case_id
+        assert sum(len(c.expected) for c in cases) == 10
+
+    def test_marine_services_have_no_owner_and_are_rejected(
+        self, cases: tuple[RoutingCase, ...]
+    ) -> None:
+        (marine,) = [c for c in cases if c.owner is None]
+
+        assert marine.expected == {LOG: False}
+        assert "towage" in (marine.search_result.snippet or "")
+
+    def test_an_unowned_case_expected_to_be_accepted_is_a_fixture_error(self) -> None:
+        with pytest.raises(ValueError, match="unowned"):
+            RoutingCase(
+                case_id="x",
+                category="x",
+                owner=None,
+                search_result=make_search_result(),
+                expected={LOG: True},
+            )
