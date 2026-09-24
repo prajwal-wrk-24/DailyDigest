@@ -19,7 +19,12 @@ from collections.abc import Callable, Iterable, Sequence
 from datetime import date
 from typing import Final
 
-from daily_digest.config.schema import CompetitorsConfig, CorridorsConfig, EconomicZonesConfig
+from daily_digest.config.schema import (
+    CompetitorsConfig,
+    CorridorsConfig,
+    EconomicZonesConfig,
+    EntityAliasesConfig,
+)
 from daily_digest.models.events import CandidateEvent
 from daily_digest.models.story import StoryEvent
 from daily_digest.models.verification import HistoricalMatch, MatchReason
@@ -60,23 +65,31 @@ def _casefold(value: str) -> str:
 
 
 def competitor_entity_key(
-    competitors: CompetitorsConfig | None, zones: EconomicZonesConfig | None = None
+    competitors: CompetitorsConfig | None,
+    zones: EconomicZonesConfig | None = None,
+    aliases: EntityAliasesConfig | None = None,
 ) -> EntityKey:
     """The entity comparison key for a run.
 
     With competitors configured, a competitor's name and aliases share one key
     ("AD Ports" = "Abu Dhabi Ports" = "AD Ports Group"). With economic zones
     configured, a zone's do too ("KEZAD" = "Khalifa Economic Zones Abu Dhabi",
-    ADR-0020); competitors are checked first. Any other entity is compared
-    casefolded, exactly as it was before either existed.
+    ADR-0020), and with known entity aliases a listed company's ("SABIC AN" =
+    "SABIC Agri-Nutrients"). Competitors are checked first, then zones, then
+    known aliases; every match is exact. Any other entity is compared
+    casefolded, exactly as it was before any of them existed.
     """
-    if zones is None:
+    if zones is None and aliases is None:
         return competitors.canonical_key if competitors is not None else _casefold
 
     def key(entity: str) -> str:
         if competitors is not None and (competitor := competitors.find(entity)) is not None:
             return competitor.name.casefold()
-        return zones.canonical_key(entity)
+        if zones is not None and (zone := zones.find(entity)) is not None:
+            return zone.name.casefold()
+        if aliases is not None and (known := aliases.find(entity)) is not None:
+            return known.name.casefold()
+        return entity.casefold()
 
     return key
 

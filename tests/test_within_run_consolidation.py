@@ -20,6 +20,7 @@ from daily_digest.config import (
     load_competitors_config,
     load_corridors_config,
     load_economic_zones_config,
+    load_entity_aliases_config,
     load_event_types_config,
     load_sources_config,
 )
@@ -76,6 +77,7 @@ def keys(repo_root: Path) -> tuple[Any, CorridorsConfig]:
         carriers=load_carriers_config(config),
         sources=load_sources_config(config),
         zones=load_economic_zones_config(config),
+        aliases=load_entity_aliases_config(config),
     )
     return entity_key, load_corridors_config(config)
 

@@ -1,0 +1,33 @@
+# Companies known under more than one name (Milestone 5.5 closeout, ADR-0020).
+#
+# A tracked tenant project keeps the entity strings it was created with, so a
+# later milestone reported under another name for the same company ("SABIC AN"
+# for "SABIC Agri-Nutrients") would share no identity with it: the historical
+# shortlist, within-run consolidation and the CREATE preflight could all miss
+# the link. Each group below makes such names compare equal - exactly, never by
+# prefix, initials or similarity.
+#
+# This is not a company database. An entry exists only because a cited
+# first-party or official source establishes the names, and only for a company
+# in no other identity registry (competitors.yaml, economic_zones.yaml,
+# carriers.yaml, sources.yaml - a test enforces it). No sectors, zones, projects
+# or ownership. Aliases are never inferred from text and never supplied by a
+# model: a person adds a group, with its evidence, as with competitor domains.
+#
+# ambiguous_names are short names that could mean more than one company. None
+# may be an alias: "SABIC" is the parent and every subsidiary, so it resolves to
+# nothing and is compared, as today, only by its own spelling.
+
+ambiguous_names:
+  - SABIC
+  - AN
+
+entities:
+  - name: SABIC Agri-Nutrients Company
+    aliases: [SABIC Agri-Nutrients, SABIC AN]
+    evidence:
+      - https://www.sabic-agrinutrients.com/en/Images/SABIC%20Agri-Nutrients%20%20-%20ER%202023_tcm1039-42970.pdf
+    reason: >-
+      The company's own 2023 annual report names it "SABIC Agri-Nutrients
+      Company (SABIC AN)"; the M5.5 shadow run found one Jubail FID reported
+      under both names, which neither duplicate layer linked.

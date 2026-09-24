@@ -28,6 +28,7 @@ from daily_digest.config import (
     load_competitors_config,
     load_corridors_config,
     load_economic_zones_config,
+    load_entity_aliases_config,
     load_event_types_config,
     load_materiality_config,
     load_monitoring_domains_config,
@@ -699,6 +700,7 @@ def run_key(repo_root: Path) -> EntityKey:
         carriers=load_carriers_config(config),
         sources=load_sources_config(config),
         zones=load_economic_zones_config(config),
+        aliases=load_entity_aliases_config(config),
     )
 
 

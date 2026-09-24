@@ -35,6 +35,7 @@ from daily_digest.config import (
     load_competitors_config,
     load_corridors_config,
     load_economic_zones_config,
+    load_entity_aliases_config,
     load_event_types_config,
     load_materiality_config,
     load_models_config,
@@ -192,6 +193,7 @@ def main(argv: list[str] | None = None) -> int:
     entity_key = competitor_entity_key(
         load_competitors_config(settings.config_dir),
         load_economic_zones_config(settings.config_dir),
+        load_entity_aliases_config(settings.config_dir),
     )
     corridors_key = corridor_key(load_corridors_config(settings.config_dir))
     profile = load_monitoring_domains_config(settings.config_dir).get(args.domain)

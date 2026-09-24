@@ -32,6 +32,7 @@ from daily_digest.config.schema import (
     CompetitorsConfig,
     CorridorsConfig,
     EconomicZonesConfig,
+    EntityAliasesConfig,
     SourcesConfig,
     VerificationConfig,
 )
@@ -160,6 +161,7 @@ class EvidenceGatherer:
         competitors: CompetitorsConfig | None = None,
         corridors: CorridorsConfig | None = None,
         zones: EconomicZonesConfig | None = None,
+        aliases: EntityAliasesConfig | None = None,
     ) -> None:
         self._provider = provider
         self._carriers = carriers
@@ -168,6 +170,7 @@ class EvidenceGatherer:
         self._competitors = competitors
         self._corridors = corridors
         self._zones = zones
+        self._aliases = aliases
 
     def gather(
         self, candidate: CandidateEvent, *, stories: Sequence[StoryEvent] = ()
@@ -203,7 +206,7 @@ class EvidenceGatherer:
                 candidate,
                 stories,
                 limit=self._config.max_shortlist_stories,
-                entity_key=competitor_entity_key(self._competitors, self._zones),
+                entity_key=competitor_entity_key(self._competitors, self._zones, self._aliases),
                 corridor_key=corridor_key(self._corridors),
             ),
             queries_issued=queries,

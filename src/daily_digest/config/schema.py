@@ -591,6 +591,86 @@ class EconomicZonesConfig(_StrictModel):
         return frozenset(d for z in self.zones for d in z.official_domains)
 
 
+class KnownEntity(_StrictModel):
+    """One company known under several names (Milestone 5.5 closeout, ADR-0020).
+
+    Only for a company that is in no other identity registry - typically a
+    zone tenant - and only where a cited first-party or official source
+    establishes the names. Not a company database: no sectors, zones,
+    projects or ownership.
+    """
+
+    name: str = Field(min_length=1)
+    """The canonical name. Comparisons resolve every alias to it."""
+
+    aliases: tuple[str, ...] = Field(min_length=1)
+    """Other names the cited evidence establishes for the same company."""
+
+    evidence: tuple[str, ...] = Field(min_length=1)
+    """``https://`` URLs of the sources establishing the names - the audit
+    trail for why these strings are one company."""
+
+    reason: str = Field(min_length=1)
+
+    @field_validator("evidence")
+    @classmethod
+    def _https_urls(cls, value: tuple[str, ...]) -> tuple[str, ...]:
+        for url in value:
+            if not url.startswith("https://"):
+                raise ValueError(f"evidence must be https:// URLs, got {url!r}")
+        return value
+
+    def names(self) -> tuple[str, ...]:
+        """The canonical name followed by every alias."""
+        return (self.name, *self.aliases)
+
+    def matches(self, text: str) -> bool:
+        """Whether ``text`` names this company exactly, by name or any alias."""
+        folded = text.strip().casefold()
+        return any(folded == name.casefold() for name in self.names())
+
+
+class EntityAliasesConfig(_StrictModel):
+    """Root schema for ``config/entity_aliases.yaml``.
+
+    Matching is exact (casefolded) and nothing else: no prefixes, initials or
+    similarity, so "Gulf Cables" never matches "Gulf Cables & Wires" and an
+    abbreviation resolves only when it is listed.
+    """
+
+    ambiguous_names: tuple[str, ...] = ()
+    """Short names that could mean more than one company ("SABIC" is the
+    parent and every subsidiary). No entry may use one as its name or alias."""
+
+    entities: tuple[KnownEntity, ...] = ()
+
+    @model_validator(mode="after")
+    def _unambiguous(self) -> "EntityAliasesConfig":
+        ambiguous = {name.casefold() for name in self.ambiguous_names}
+        owners: dict[str, str] = {}
+        clashes: set[str] = set()
+        refused: set[str] = set()
+        for entity in self.entities:
+            for name in entity.names():
+                folded = name.casefold()
+                if folded in ambiguous:
+                    refused.add(name)
+                if folded in owners and owners[folded] != entity.name:
+                    clashes.add(name)
+                owners.setdefault(folded, entity.name)
+            if len({name.casefold() for name in entity.names()}) != len(entity.names()):
+                clashes.add(entity.name)
+        if refused:
+            raise ValueError(f"names are listed as ambiguous: {', '.join(sorted(refused))}")
+        if clashes:
+            raise ValueError(f"names or aliases are not unique: {', '.join(sorted(clashes))}")
+        return self
+
+    def find(self, entity: str) -> KnownEntity | None:
+        """The known company this entity names exactly, if any."""
+        return next((e for e in self.entities if e.matches(entity)), None)
+
+
 class MaterialityGuidance(_StrictModel):
     """One monitoring domain's qualitative materiality guidance.
 
