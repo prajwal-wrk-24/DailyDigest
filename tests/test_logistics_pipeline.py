@@ -1315,7 +1315,17 @@ class TestExistingDomainsUnchanged:
 # --- frozen fixtures ------------------------------------------------------------
 
 EXTRACTION_FIXTURE = "evals/cases/logistics_extraction_v1.jsonl"
-VERIFICATION_FIXTURE = "evals/cases/logistics_verification_v1.jsonl"
+VERIFICATION_FIXTURE = "evals/cases/logistics_verification_v2.jsonl"
+FIRST_RUN_VERIFICATION_FIXTURE = "evals/cases/logistics_verification_v1.jsonl"
+CALIBRATED_CASES = (
+    "lgv-15-reportable-not-trackable-contract",
+    "lgv-16-trackable-phased-campus",
+    "lgv-17-first-party-conflicts-with-secondary",
+    "lgv-19-same-customer-new-contract",
+)
+"""The four v1 cases the one calibration round corrected (fixture defects:
+a lone general-media source, and a candidate whose central claim was false).
+Their labels did not change."""
 ROUTING_FIXTURE = "evals/cases/logistics_routing_v1.jsonl"
 
 
@@ -1500,6 +1510,22 @@ class TestVerificationFixture:
             assert required in categories, required
         assert any(c.expected_report_eligible and not c.expected_should_track for c in cases)
         assert any(not c.expected_report_eligible and c.expected_should_track for c in cases)
+
+
+class TestCalibration:
+    def test_v2_differs_from_the_first_run_only_in_the_corrected_inputs(
+        self, repo_root: Path
+    ) -> None:
+        def rows(name: str) -> list[dict[str, Any]]:
+            text = (repo_root / name).read_text(encoding="utf-8")
+            return [json.loads(line) for line in text.splitlines() if line.strip()]
+
+        first, calibrated = rows(FIRST_RUN_VERIFICATION_FIXTURE), rows(VERIFICATION_FIXTURE)
+
+        assert [r["id"] for r in first] == [r["id"] for r in calibrated]
+        assert [r["expected"] for r in first] == [r["expected"] for r in calibrated]
+        changed = tuple(a["id"] for a, b in zip(first, calibrated, strict=True) if a != b)
+        assert changed == CALIBRATED_CASES
 
 
 class TestRoutingFixture:
