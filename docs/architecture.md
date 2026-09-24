@@ -136,7 +136,8 @@ src/daily_digest/
     ├── context.py                 What the verifier sees, and nothing more
     ├── validation.py              Semantic coherence rules (fail, never coerce)
     ├── verifier.py                CandidateVerifier - judge, validate, repair once
-    ├── mutations.py               LedgerMutationPlan: derive, then apply
+    ├── mutations.py               LedgerMutationPlan: derive, preflight, then apply
+    ├── preflight.py               Refuse a batch whose CREATEs may be one development (M5.4.1)
     ├── artifacts.py                Transient run output, completes the trail
     ├── evaluation.py               Frozen-fixture loading and gate scoring
     ├── evaluate.py                 Manual evaluation harness command
@@ -706,6 +707,7 @@ CandidateGroup representative
                -> gpt-6-sol  (the only model step)
                -> VerificationOutcome -> semantic validation -> VerifiedEvent
                -> LedgerMutationPlan (Python, deterministic)
+               -> CREATE-collision preflight (Python; refuses the batch, §9.7)
                -> StoryLedger
 ```
 
@@ -825,7 +827,8 @@ canonical state directory outright.
 The historical shortlist compares a candidate with *tracked stories*. It cannot see the
 run's other candidates. So before Milestone 5.4.1, one development covered by ten
 outlets was verified ten times against an empty ledger, and more than one copy could
-open a story. Two deterministic stages now sit in front of verification (ADR-0019):
+open a story. Two deterministic stages now sit in front of verification, and a third in
+front of the ledger (ADR-0019):
 
 1. **Canonical-URL dedup, before extraction.** `CandidateExtractor.extract_all`
    extracts each `canonical_url` once.
@@ -846,8 +849,17 @@ open a story. Two deterministic stages now sit in front of verification (ADR-001
    - A group of one is the candidate exactly as extracted.
 
 One group gets one shortlist, one evidence packet, one verification and at most one
-plan. `check_group_plans` enforces this before anything is applied. Each run writes
-`consolidation.jsonl` (members, queries, URLs, reasons, verdict, plan) and
+plan. `check_group_plans` enforces this before anything is applied.
+
+3. **CREATE-collision preflight, before persistence.** `apply_plans` first runs
+   `verification/preflight.py` over the batch's CREATE plans.
+   - The rule is deliberately broader than consolidation: the event type counts as
+     evidence, the entity mention test is loose, and there is no headline-name rule.
+   - If two CREATEs may be one development, the whole batch is refused
+     (`CreateCollisionError`, `mutation_preflight.json`) and nothing is written.
+   - Nothing is ever merged or dropped here. UPDATE plans are not examined.
+
+Each run writes `consolidation.jsonl` (members, queries, URLs, reasons, verdict, plan) and
 `consolidation_summary.json` (before/after counts). The frozen fixture is
 `evals/cases/within_run_consolidation_v1.jsonl`, scored offline by
 `tests/test_within_run_consolidation.py`. Results are in

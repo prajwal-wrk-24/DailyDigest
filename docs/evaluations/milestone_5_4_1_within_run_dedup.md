@@ -4,6 +4,9 @@ A cross-domain pipeline correctness milestone, not a new domain. Design and rati
 [ADR-0019](../decisions/0019-within-run-duplicate-protection.md) and
 `docs/architecture.md` §9.7.
 
+**Status: complete.** All of the closure conditions set for this milestone are met (see
+"Write-path guard" and "Quality checks").
+
 **Status of Milestone 5.4 is unchanged:** Trade Corridors is IMPLEMENTED - CLOSURE
 DEFERRED, with report eligibility at 16/18 = 89%. No Milestone 5.4 fixture, label, gate
 or adjudication was touched, and no domain was recalibrated.
@@ -188,6 +191,37 @@ trackable. Had two been, two CREATEs would still have been possible (see limitat
 No money figures are given. `config/models.yaml` carries no prices, so the cost
 estimate is 0, and raw usage is reported instead.
 
+## Write-path guard: CREATE-collision preflight
+
+The live run showed that consolidation's conservative misses can still reach the
+ledger. The two unmerged Fujairah-ICAD copies each went to Sol. In that run none was
+judged trackable, but had two been, two stories would have opened for one launch.
+
+A preflight now runs inside `apply_plans` before any write. It is broader than
+consolidation (ADR-0019), and on a possible duplicate it refuses the whole batch and
+records why. Tests are in `tests/test_mutation_preflight.py` and in the pipeline file.
+
+| Gate | Result |
+|---|---|
+| The three live Fujairah-ICAD paths, forced NEW + `should_track`: 3 CREATE plans | all 3 pairs collide; batch refused |
+| Ledger after the refused batch (pre-populated with one story) | byte-identical |
+| Mixed batch: the 3 colliding CREATEs + an unrelated CREATE + an UPDATE | refused whole; nothing written |
+| Same event as 2 CREATEs | detected |
+| Same event as 5 CREATEs (fixture evt-08, including the copy typed differently) | all 10 pairs detected |
+| Every positive shape in the consolidation fixture, as CREATEs | 8/8 detected |
+| Legitimate independent batches (ownership + unrelated concession; two corridors; one competitor, two assets; same type, different geography; two terminal projects the same day) | 5/5 pass; all 10 CREATEs applied as 10 stories |
+| Consolidation fixture traps, as CREATE pairs | 9/10 pass. neg-08 (same operators and day, nodes only in the text) is refused for review. That is the intended direction: nothing distinguishes it from one launch reported twice |
+| Every permutation of the batch and plan order | identical result |
+| Two UPDATEs to one story in one run | still applied |
+| End to end, `smoke.main --apply-to` with the three live paths | 3 developments, 3 Sol calls, 3 CREATE plans. `MUTATION PREFLIGHT (BLOCKED)`, exit 1, scratch directory empty, `mutation_preflight.json` shows `blocked` with 3 collisions |
+
+The collision rule is in `verification/preflight.py`. After the first run, one
+adjustment was made: country words no longer count as mentioning an entity, so a
+border agency named after its country ("Kazakhstan State Revenue Committee") is not
+"mentioned" by any story set in Kazakhstan. Before that change, neg-03 collided.
+Consolidation, its fixture and every upstream stage are unchanged by this patch. No
+new live run was needed; the regression is built from the live run's own candidates.
+
 ## Cross-domain regression
 
 - `tests/golden/*` (Shipping's extraction and verification inputs, schema and queries)
@@ -210,18 +244,22 @@ estimate is 0, and raw usage is reported instead.
 ## Quality checks
 
 - `ruff check .`, `ruff format --check .` and `mypy` (strict) are clean.
-- `pytest`: 1235 passed, coverage 100%.
+- `pytest`: 1260 passed, coverage 100%.
 - No test makes a network call.
 - The canonical ledger is unchanged, and the session fixture that guards it passed.
 - `runs/` and `.venv/` are ignored, and no run artefact was committed.
 
 ## Known limitations
 
-- **Recall is incomplete by design.** Descriptions of a node instead of its name, and
-  copies that name different parts of one development, stay separate. When more than one
-  such path is judged trackable, one development can still open more than one story.
-  This milestone reduces that risk and does not eliminate it. Grouping them safely needs
-  semantic judgement this milestone excludes.
+- **Consolidation recall is incomplete by design.** Descriptions of a node instead of
+  its name, and copies that name different parts of one development, stay separate and
+  are verified separately. When more than one is judged trackable, the preflight refuses
+  the batch. A person resolves it; nothing resolves it automatically.
+- **The preflight can refuse legitimate batches** (neg-08's shape). That costs a review,
+  never a wrong write.
+- **The preflight cannot catch copies that share no canonical identity**, for example
+  two extractions that name entirely different parties for one event. Neither layer
+  sees those as related.
 - **Event-type splits are recorded, not merged.** In M5.4, 1 of 20 copies was typed
   `CORRIDOR_CAPACITY_CHANGE`. That copy would be verified separately.
 - **The rules lean on extraction conventions**: sentence-case headlines, and entities

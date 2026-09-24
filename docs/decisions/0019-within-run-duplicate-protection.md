@@ -1,4 +1,4 @@
-# ADR-0019: Within-run duplicate protection - canonical URLs before extraction, deterministic consolidation after it
+# ADR-0019: Within-run duplicate protection - canonical URLs before extraction, deterministic consolidation after it, a CREATE-collision preflight before persistence
 
 - **Status:** Accepted
 - **Date:** 2026-09-24
@@ -119,8 +119,61 @@ never persisted to the ledger. A created story carries the representative's bund
 sources, through the existing CREATE, with no ADD_SOURCES mutation and no ledger schema
 change. `group_id` is `grp_` plus the representative's id, minted by Python.
 
+**Two layers, with opposite burdens of proof.** Consolidation is the first layer and
+is precision-first: it needs confidence to merge, so it keeps copies apart. That
+leaves one gap, which the live run exposed. Copies that consolidation could not
+safely merge each reach the verifier, and if two are judged NEW and worth tracking,
+each yields a CREATE. The second layer closes that gap on the write path.
+
+**A CREATE-collision preflight runs before any mutation is applied**
+(`verification/preflight.py`, enforced inside `apply_plans`). It examines every pair
+of pending CREATE plans in a batch. If any pair plausibly records one development,
+the **whole batch is refused before anything is written**: `CreateCollisionError`
+carries a `CreateCollision` per pair. Each collision records:
+- both candidate ids and group ids;
+- the headlines, event types and dates;
+- the entities and corridors;
+- the reasons the rule fired.
+
+The smoke command records this in `mutation_preflight.json` next to
+`ledger_mutations.jsonl` and exits 1. Plan-only runs report what would be refused.
+
+The guard never merges, never picks one CREATE, never turns one into NONE, never
+invents a matched story and never drops evidence. It only stops automatic persistence
+and asks a person.
+
+It is deliberately **broader** than consolidation, because its errors cost less. A
+wrong merge in consolidation corrupts a verdict silently. A false collision here costs
+one manual review, and a missed one costs a duplicate story. So a pair collides when
+all of the following hold:
+- the same intelligence domain (the event type counts as evidence, not a gate);
+- no conflicting occurrence dates, using the verifier's confirmed date where it gave
+  one;
+- no disjoint countries;
+- a shared canonical identity;
+- no two-sided *unrelated* entity. An entity counts as mentioned if any one of its
+  distinctive words (country names aside) appears on the other side;
+- shared identities, plus one for the same event type, plus shared distinctive words,
+  reach 3.
+
+Consolidation's headline-name rule is absent. That is exactly the rule that correctly
+kept the node-less copy apart for verification.
+
+The guard examines CREATE plans only. Two genuine milestones may still UPDATE one story
+in one run, and one run may still open many stories. Historical matching is untouched:
+consolidation → shortlist → verifier → plan → **preflight** → apply.
+
 ## Consequences
 
+- **A development cannot be opened twice by one automatic batch** when its copies share
+  an identity and nothing marks them as unrelated.
+  - The three live Fujairah-ICAD paths, each forced to NEW and trackable, collide
+    pairwise. Applying them writes nothing.
+  - So does every positive shape in the frozen consolidation fixture, including the copy
+    typed differently.
+- **Some legitimate batches will be refused for review.** An example is two services by
+  the same operators, same day, whose nodes appear only in the text (fixture neg-08).
+  This is the intended failure direction.
 - One real development surfaced by several queries or outlets no longer produces several
   independent NEW or CREATE paths when the rules can recognise it.
   - On the frozen fixture (`evals/cases/within_run_consolidation_v1.jsonl`, 24 scenarios
@@ -134,8 +187,7 @@ change. `group_id` is `grp_` plus the representative's id, minted by Python.
     heartland").
 
   Those still reach verification separately. If more than one is judged trackable, the
-  ledger can still receive more than one CREATE for one development. Consolidation
-  reduces that risk, and does not remove it.
+  batch now produces more than one CREATE plan, and the preflight refuses to write it.
 - The rules depend on extraction's conventions: sentence-case headlines, and entities
   that list operators then assets. A title-cased headline makes every word a name, which
   only ever keeps more candidates apart.
@@ -148,6 +200,18 @@ change. `group_id` is `grp_` plus the representative's id, minted by Python.
   sources.
 
 ## Alternatives considered
+
+- **Loosen consolidation to catch the node-less copies.** The same loosening merges
+  "Fujairah-ICAD" with "Khalifa Port-Ruwais". A false merge corrupts verification, while
+  a refused write only waits for review.
+- **Keep one CREATE and drop the others, or downgrade them to NONE.** That is a silent
+  merge at write time: it chooses a winner and loses the loser's evidence without anyone
+  judging it.
+- **Allow only one CREATE per run.** One run legitimately reports several unrelated new
+  developments.
+- **Apply the non-colliding plans and hold back the rest.** A partial batch leaves the
+  ledger half-updated, with the reason in a log. Refusing the whole batch keeps the
+  ledger's state explainable by one artefact.
 
 - **Rely on the verifier and the empty ledger.** This is what failed live: each copy is
   NEW against an empty ledger.

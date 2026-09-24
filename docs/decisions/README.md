@@ -34,4 +34,4 @@ design lives in [`../architecture.md`](../architecture.md).
 | [0016](0016-exa-shadow-search-provider.md) | Exa as a second, shadow-only search provider | Accepted |
 | [0017](0017-competitors-infrastructure-ports-terminals.md) | Competitors & Infrastructure: ports and terminals typed by kind of development, deterministic competitor identity | Accepted |
 | [0018](0018-trade-corridors-corridor-registry.md) | Trade Corridors: one corridor registry scoped by domain, deterministic corridor identity, ownership by central development | Accepted |
-| [0019](0019-within-run-duplicate-protection.md) | Within-run duplicate protection: canonical URLs before extraction, deterministic consolidation after it | Accepted |
+| [0019](0019-within-run-duplicate-protection.md) | Within-run duplicate protection: canonical URLs before extraction, deterministic consolidation after it, CREATE-collision preflight before persistence | Accepted |
