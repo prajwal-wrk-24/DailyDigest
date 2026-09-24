@@ -24,6 +24,7 @@ from daily_digest.config import (
     Settings,
     load_app_config,
     load_carriers_config,
+    load_competitors_config,
     load_corridors_config,
     load_monitoring_domains_config,
     load_sources_config,
@@ -46,6 +47,13 @@ POC_QUERY_IDS: dict[MonitoringDomain, tuple[str, ...]] = {
         "source:wam-ae",
         "source:spa-gov-sa",
     ),
+    MonitoringDomain.COMPETITORS_INFRASTRUCTURE: (
+        "competitor:ad-ports-group",
+        "competitor:red-sea-gateway-terminal",
+        "theme:concession-awards",
+        "theme:capacity-expansion",
+        "source:mawani-gov-sa",
+    ),
 }
 """The demonstration queries per domain: each kind the domain issues, kept tiny."""
 
@@ -56,6 +64,11 @@ _FALLBACK_KINDS: dict[MonitoringDomain, tuple[QueryKind, ...]] = {
         QueryKind.MANDATORY_SOURCE,
     ),
     MonitoringDomain.GOVERNMENT_REGULATION: (QueryKind.THEMATIC, QueryKind.MANDATORY_SOURCE),
+    MonitoringDomain.COMPETITORS_INFRASTRUCTURE: (
+        QueryKind.COMPETITOR,
+        QueryKind.THEMATIC,
+        QueryKind.MANDATORY_SOURCE,
+    ),
 }
 
 
@@ -145,6 +158,7 @@ def main(argv: list[str] | None = None) -> int:
     configure_logging(app_config.logging.level, app_config.logging.format)
 
     carriers = load_carriers_config(settings.config_dir)
+    competitors = load_competitors_config(settings.config_dir)
     corridors = load_corridors_config(settings.config_dir)
     sources = load_sources_config(settings.config_dir)
     domains = load_monitoring_domains_config(settings.config_dir)
@@ -159,6 +173,7 @@ def main(argv: list[str] | None = None) -> int:
             sources=sources,
             carriers=carriers,
             corridors=corridors,
+            competitors=competitors,
             max_queries=collection.max_queries_per_run,
         ),
         args.domain,

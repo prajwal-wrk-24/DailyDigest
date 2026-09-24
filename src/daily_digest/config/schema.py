@@ -4,6 +4,7 @@ These models describe *application behaviour*, never secrets. Credentials live
 in the environment and are modelled by :mod:`daily_digest.config.settings`.
 """
 
+import re
 from collections.abc import Iterable
 from pathlib import Path
 from typing import Literal
@@ -23,6 +24,9 @@ LogFormat = Literal["text", "json"]
 Environment = Literal["development", "ci", "production"]
 Provider = Literal["openai", "anthropic"]
 SearchProviderName = Literal["brave", "exa"]
+
+
+_BARE_DOMAIN = re.compile(r"[a-z0-9.-]+\.[a-z]{2,}")
 
 
 class _StrictModel(BaseModel):
@@ -360,6 +364,98 @@ class CarriersConfig(_StrictModel):
         return next((carrier for carrier in self.carriers if carrier.matches(entity)), None)
 
 
+class Competitor(_StrictModel):
+    """A port or terminal operator monitored as a competitor (Milestone 5.3).
+
+    Competitors are to Competitors & Infrastructure what carriers are to
+    Shipping & Maritime: one name-and-alias query each, and an official domain
+    to aim the primary-source verification query at. Aliases are also what
+    makes entity comparison deterministic - see
+    :meth:`CompetitorsConfig.canonical_key`.
+    """
+
+    name: str = Field(min_length=1)
+    """The canonical name. Stored history and comparisons resolve to it."""
+
+    aliases: tuple[str, ...] = ()
+    """Other unambiguous names for the same company. Never a bare word that
+    another company could be called."""
+
+    official_domains: tuple[str, ...] = Field(min_length=1)
+    """The company's own corporate or newsroom domains, verified before being
+    added - never a guess. The first is the primary-source verification
+    target; all of them classify a retrieved page as first-party."""
+
+    headquarters: str = Field(min_length=1)
+    reason: str = Field(min_length=1)
+    """Why this company is in the universe, in one line. Every entry needs one:
+    the list is a deliberate competitor set, not a directory."""
+
+    @field_validator("official_domains")
+    @classmethod
+    def _bare_domains(cls, value: tuple[str, ...]) -> tuple[str, ...]:
+        for domain in value:
+            if not _BARE_DOMAIN.fullmatch(domain):
+                raise ValueError(f"official_domains must be bare domains, got {domain!r}")
+        return value
+
+    def names(self) -> tuple[str, ...]:
+        """The canonical name followed by every alias."""
+        return (self.name, *self.aliases)
+
+    def matches(self, text: str) -> bool:
+        """Whether ``text`` names this competitor, by name or any alias."""
+        folded = text.strip().casefold()
+        return any(folded == name.casefold() for name in self.names())
+
+
+class CompetitorsConfig(_StrictModel):
+    """Root schema for ``config/competitors.yaml``."""
+
+    competitors: tuple[Competitor, ...]
+
+    @field_validator("competitors")
+    @classmethod
+    def _non_empty_and_unambiguous(cls, value: tuple[Competitor, ...]) -> tuple[Competitor, ...]:
+        if not value:
+            raise ValueError("at least one competitor must be configured")
+        owners: dict[str, str] = {}
+        clashes: set[str] = set()
+        for competitor in value:
+            for name in competitor.names():
+                folded = name.casefold()
+                if folded in owners and owners[folded] != competitor.name:
+                    clashes.add(name)
+                owners.setdefault(folded, competitor.name)
+            if len({name.casefold() for name in competitor.names()}) != len(competitor.names()):
+                clashes.add(competitor.name)
+        if clashes:
+            raise ValueError(
+                f"competitor names or aliases are not unique: {', '.join(sorted(clashes))}"
+            )
+        return value
+
+    def find(self, entity: str) -> Competitor | None:
+        """The configured competitor this entity names, by name or alias."""
+        return next((c for c in self.competitors if c.matches(entity)), None)
+
+    def canonical_key(self, entity: str) -> str:
+        """A deterministic comparison key for an entity name.
+
+        A configured competitor's name or alias resolves to its casefolded
+        canonical name, so "AD Ports", "Abu Dhabi Ports" and "AD Ports Group"
+        compare equal. Anything else - an unconfigured company, a port, an
+        authority - is just casefolded, exactly as before. The model's own
+        entity strings are never rewritten; this only decides equality.
+        """
+        competitor = self.find(entity)
+        return (competitor.name if competitor is not None else entity).casefold()
+
+    def official_domains(self) -> frozenset[str]:
+        """Every configured competitor domain."""
+        return frozenset(d for c in self.competitors for d in c.official_domains)
+
+
 class MaterialityGuidance(_StrictModel):
     """One monitoring domain's qualitative materiality guidance.
 
@@ -456,6 +552,11 @@ class MonitoringDomainConfig(_StrictModel):
     Absent for Shipping & Maritime, whose Milestone 2 query set is built in
     ``collection/queries.py`` from ``carriers.yaml`` and ``corridors.yaml``
     and was deliberately left as it was."""
+
+    competitor_query_terms: str | None = None
+    """Terms appended to one name-and-alias query per configured competitor
+    (``config/competitors.yaml``). Absent for every domain that does not
+    search by competitor."""
 
     thematic_queries: tuple[ThematicQuery, ...] = ()
 

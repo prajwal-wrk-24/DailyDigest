@@ -283,7 +283,9 @@ class TestQueryKindsExecuted:
     def test_every_kind_is_issued(self) -> None:
         result = run(json_response(brave_payload()))
 
-        assert {q.kind for q in result.queries} == set(QueryKind)
+        # Every kind the Shipping & Maritime plan uses. COMPETITOR queries belong
+        # to Competitors & Infrastructure's configured plan.
+        assert {q.kind for q in result.queries} == set(QueryKind) - {QueryKind.COMPETITOR}
 
 
 class TestCoverageDefensiveBranch:

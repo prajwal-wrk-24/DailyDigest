@@ -39,7 +39,7 @@ from daily_digest.models.events import CandidateEvent, VerifiedEvent
 from daily_digest.models.search import SearchResult
 from daily_digest.models.story import StoryEvent
 from daily_digest.models.verification import EvidencePacket
-from daily_digest.verification.shortlist import shortlist_stories
+from daily_digest.verification.shortlist import EntityKey, shortlist_stories
 
 FailureStage = Literal["provider", "schema", "semantic"]
 """Why a case produced no verdict.
@@ -85,12 +85,14 @@ class VerificationCase:
         """Whether returning any date here would be an invented date."""
         return self.event_date_scored and self.expected_event_date is None
 
-    def packet(self, *, limit: int = 5) -> EvidencePacket:
+    def packet(self, *, limit: int = 5, entity_key: EntityKey = str.casefold) -> EvidencePacket:
         """The evidence packet as the real pipeline would assemble it."""
         return EvidencePacket(
             candidate=self.candidate,
             verification_results=self.evidence,
-            shortlist=shortlist_stories(self.candidate, self.stories, limit=limit),
+            shortlist=shortlist_stories(
+                self.candidate, self.stories, limit=limit, entity_key=entity_key
+            ),
             queries_issued=(),
         )
 

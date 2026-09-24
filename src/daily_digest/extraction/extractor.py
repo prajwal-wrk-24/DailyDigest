@@ -15,6 +15,7 @@ from urllib.parse import urlsplit
 from pydantic import ValidationError
 
 from daily_digest.config.schema import (
+    CompetitorsConfig,
     CorridorsConfig,
     EventTypesConfig,
     MonitoringDomainConfig,
@@ -85,15 +86,20 @@ class CandidateExtractor:
         prompts_dir: Path | str,
         pricing: StageModelConfig | None = None,
         stage: str = EXTRACTION_STAGE,
+        competitors: CompetitorsConfig | None = None,
     ) -> None:
         # event_types is the whole taxonomy, narrowed here to the profile's
         # intelligence domains. sources is every configured source, not just
         # this domain's, so a result from any known official domain gets its
-        # configured tier rather than "unclassified".
+        # configured tier rather than "unclassified". competitors does the
+        # same for a configured competitor's own domains.
         self._provider = provider
         self._event_types = event_types.for_domains(profile.intelligence_domains)
         self._corridors = corridors
         self._sources = sources
+        self._competitor_domains = (
+            competitors.official_domains() if competitors is not None else frozenset()
+        )
         self._priority_geographies = profile.priority_geographies
         self._pricing = pricing
         self._stage = stage
@@ -265,7 +271,9 @@ class CandidateExtractor:
         """Tier and type for a retrieved URL.
 
         Matched against the configured mandatory sources when the domain is
-        one of them; otherwise an honest "unclassified" default. This is not
+        one of them, then a configured competitor's own domains (first-party:
+        what the company itself published); otherwise an honest
+        "unclassified" default. This is not
         inventing a fact - it is declaring that we have no stronger
         classification for an arbitrary web result, the same spirit as
         Brave's own hostname fallback for a missing publisher name.
@@ -276,6 +284,8 @@ class CandidateExtractor:
             for configured in self._sources.mandatory:
                 if configured.domain == host:
                     return configured.tier, configured.source_type
+            if host in self._competitor_domains:
+                return SourceTier.TIER_1, SourceType.COMPANY_NEWSROOM
         return SourceTier.TIER_3, SourceType.OTHER
 
     def _assemble_candidate(

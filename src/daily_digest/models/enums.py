@@ -79,7 +79,8 @@ class MonitoringDomain(StrEnum):
     sources, extraction prompt and materiality guidance - and its candidates
     are classified into one or more intelligence domains through their event
     types. Shipping & Maritime spans two (``OCEAN_CARRIERS`` and
-    ``FREIGHT_SHIPPING_MARKETS``); Government & Regulation maps to exactly one.
+    ``FREIGHT_SHIPPING_MARKETS``); Government & Regulation and Competitors &
+    Infrastructure each map to exactly one.
 
     An enum rather than configuration because code branches on it: how a
     domain's query set is constructed. Everything else about a domain lives in
@@ -88,6 +89,7 @@ class MonitoringDomain(StrEnum):
 
     SHIPPING_MARITIME = "SHIPPING_MARITIME"
     GOVERNMENT_REGULATION = "GOVERNMENT_REGULATION"
+    COMPETITORS_INFRASTRUCTURE = "COMPETITORS_INFRASTRUCTURE"
 
 
 class BusinessLine(StrEnum):
@@ -230,3 +232,6 @@ class QueryKind(StrEnum):
 
     MANDATORY_SOURCE = "MANDATORY_SOURCE"
     """A site-scoped sweep of a source that must be checked every run."""
+
+    COMPETITOR = "COMPETITOR"
+    """Activity by one configured competitor, searched by name and aliases."""

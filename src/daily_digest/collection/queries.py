@@ -8,8 +8,8 @@ ask?", and the answer is written to every run directory.
 
 Shipping & Maritime's set is built here from carriers, corridors and fixed
 themes (Milestone 2). Every other monitoring domain's set is configuration
-only (``config/monitoring_domains.yaml``): see
-:func:`build_configured_queries`.
+only (``config/monitoring_domains.yaml``, plus ``config/competitors.yaml`` for
+a domain that searches by competitor): see :func:`build_configured_queries`.
 """
 
 import re
@@ -17,6 +17,7 @@ from typing import Final
 
 from daily_digest.config.schema import (
     CarriersConfig,
+    CompetitorsConfig,
     CorridorsConfig,
     MonitoringDomainConfig,
     MonitoringDomainsConfig,
@@ -151,21 +152,32 @@ class QueryBudgetError(ValueError):
     """
 
 
+def _competitor_query_text(names: tuple[str, ...], terms: str) -> str:
+    """One competitor's names ORed together, then the domain's terms."""
+    alternatives = " OR ".join(f'"{name}"' for name in names)
+    return f"({alternatives}) {terms}" if len(names) > 1 else f"{alternatives} {terms}"
+
+
 def build_configured_queries(
     profile: MonitoringDomainConfig,
     *,
     sources: SourcesConfig,
+    competitors: CompetitorsConfig | None = None,
     max_queries: int | None = None,
 ) -> tuple[SearchQuery, ...]:
     """Build a configuration-only query set for one monitoring domain.
 
-    Mandatory-source sweeps come first and are **reserved**: the cap trims
-    only the discretionary thematic queries, so a mandatory source is never
-    dropped because the discretionary budget ran out.
+    Mandatory-source sweeps come first and are **reserved**. Next come
+    competitor queries, one per configured competitor, only when the profile
+    sets ``competitor_query_terms``. Thematic queries come last. The cap trims
+    from the end, so a mandatory source is never dropped because the
+    discretionary budget ran out.
 
     Args:
         sources: the mandatory sources this domain checks - already filtered
             with :meth:`SourcesConfig.for_domain`.
+        competitors: the configured competitor set. Ignored by a profile
+            without ``competitor_query_terms``.
         max_queries: the run cap from ``CollectionConfig``.
 
     Raises:
@@ -181,6 +193,17 @@ def build_configured_queries(
         )
         for source in sources.mandatory
     ]
+    by_competitor: list[SearchQuery] = []
+    if profile.competitor_query_terms and competitors is not None:
+        by_competitor = [
+            SearchQuery(
+                query_id=f"competitor:{_slug(competitor.name)}",
+                text=_competitor_query_text(competitor.names(), profile.competitor_query_terms),
+                kind=QueryKind.COMPETITOR,
+                subject=competitor.name,
+            )
+            for competitor in competitors.competitors
+        ]
     themes = [
         SearchQuery(
             query_id=f"theme:{theme.id}",
@@ -197,8 +220,9 @@ def build_configured_queries(
                 f"{len(sweeps)} mandatory-source sweeps exceed the run cap of {max_queries}; "
                 "raise collection.max_queries_per_run or check fewer sources"
             )
-        themes = themes[: max_queries - len(sweeps)]
-    return (*sweeps, *themes)
+        discretionary = [*by_competitor, *themes][: max_queries - len(sweeps)]
+        return (*sweeps, *discretionary)
+    return (*sweeps, *by_competitor, *themes)
 
 
 def build_domain_queries(
@@ -208,6 +232,7 @@ def build_domain_queries(
     sources: SourcesConfig,
     carriers: CarriersConfig,
     corridors: CorridorsConfig,
+    competitors: CompetitorsConfig | None = None,
     max_queries: int | None = None,
 ) -> tuple[SearchQuery, ...]:
     """The full query set for one monitoring domain's run.
@@ -224,5 +249,8 @@ def build_domain_queries(
             max_queries=max_queries,
         )
     return build_configured_queries(
-        domains.get(domain), sources=domain_sources, max_queries=max_queries
+        domains.get(domain),
+        sources=domain_sources,
+        competitors=competitors,
+        max_queries=max_queries,
     )

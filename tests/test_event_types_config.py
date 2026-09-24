@@ -54,7 +54,7 @@ class TestShippedTaxonomy:
     def test_real_file_loads(self, config_dir: Path) -> None:
         config = load_event_types_config(config_dir)
 
-        assert len(config.event_types) == 24
+        assert len(config.event_types) == 36
 
     def test_shipping_taxonomy_is_unchanged_by_milestone_5(self, config_dir: Path) -> None:
         shipping = load_event_types_config(config_dir).for_domains(SHIPPING_DOMAINS)
@@ -84,6 +84,7 @@ class TestShippedTaxonomy:
             IntelligenceDomain.OCEAN_CARRIERS,
             IntelligenceDomain.FREIGHT_SHIPPING_MARKETS,
             IntelligenceDomain.GOVERNMENT_REGULATION,
+            IntelligenceDomain.PORTS_TERMINALS,
         }
 
     def test_no_lifecycle_or_format_types_leaked_in(self, config_dir: Path) -> None:

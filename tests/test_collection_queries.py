@@ -137,6 +137,7 @@ class TestShippedConfiguration:
             QueryKind.THEMATIC: 7,
             QueryKind.CORRIDOR: 3,
             QueryKind.MANDATORY_SOURCE: 4,
+            QueryKind.COMPETITOR: 0,
         }
         assert len(queries) == 19
 
