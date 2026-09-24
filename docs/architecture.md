@@ -116,6 +116,7 @@ src/daily_digest/
 ├── collection/
 │   ├── queries.py                Deterministic query construction
 │   ├── runner.py                 Collector - execute, normalise, record
+│   ├── dedup.py                  One extraction per canonical URL, repeats kept as provenance
 │   ├── artifacts.py               Transient run output under runs/
 │   └── poc.py                    Manual proof-of-concept command
 ├── extraction/
@@ -129,6 +130,7 @@ src/daily_digest/
 │   └── smoke.py                    Manual collection-then-extraction smoke test
 └── verification/
     ├── schema.py                  VerificationOutcome + per-call id constraint
+    ├── consolidation.py           Within-run grouping of one development's candidates (M5.4.1)
     ├── shortlist.py               Deterministic ≤5 prior-story selection
     ├── evidence.py                Targeted Brave evidence + EvidencePacket
     ├── context.py                 What the verifier sees, and nothing more
@@ -695,7 +697,10 @@ Answers what a candidate *means* relative to what is already known. The pipeline
 deliberately linear, and Python owns every step except the judgement itself:
 
 ```text
-CandidateEvent -> historical shortlist (Python, deterministic)
+SearchResults  -> canonical-URL dedup (Python; one extraction per page, §9.7)
+               -> CandidateEvents -> within-run consolidation (Python, §9.7)
+CandidateGroup representative
+               -> historical shortlist (Python, deterministic)
                -> verification evidence (Brave, 1-3 targeted queries)
                -> EvidencePacket
                -> gpt-6-sol  (the only model step)
@@ -814,6 +819,39 @@ python -m daily_digest.verification.smoke           # Brave -> Luna -> shortlist
 Neither touches canonical state. `evaluate` produces mutation plans and never applies
 them; `smoke` applies only to a scratch ledger named with `--apply-to`, and refuses the
 canonical state directory outright.
+
+### 9.7 Within-run duplicate protection (Milestone 5.4.1)
+
+The historical shortlist compares a candidate with *tracked stories*. It cannot see the
+run's other candidates. So before Milestone 5.4.1, one development covered by ten
+outlets was verified ten times against an empty ledger, and more than one copy could
+open a story. Two deterministic stages now sit in front of verification (ADR-0019):
+
+1. **Canonical-URL dedup, before extraction.** `CandidateExtractor.extract_all`
+   extracts each `canonical_url` once.
+   - The key is conservative: case, default port, fragment, trailing slash and
+     click-tracking parameters only.
+   - Repeats are kept on the decision as `duplicate_origins`, so every query that found
+     a page stays on record.
+2. **Consolidation, after extraction.** `verification/consolidation.py` groups
+   candidates that describe one development. It uses the same event type, compatible
+   dates and countries, a shared canonical entity or corridor, no two-sided exclusive
+   entity or headline name, and enough shared evidence.
+   - Grouping is complete-linkage over configured competitor, carrier, authority and
+     corridor aliases.
+   - When in doubt, candidates stay apart. There is no event-type compatibility matrix;
+     a pair split only by type is recorded as a disagreement.
+   - The representative (source tier, then known date, then entity count, then order)
+     carries up to five members' sources to the verifier.
+   - A group of one is the candidate exactly as extracted.
+
+One group gets one shortlist, one evidence packet, one verification and at most one
+plan. `check_group_plans` enforces this before anything is applied. Each run writes
+`consolidation.jsonl` (members, queries, URLs, reasons, verdict, plan) and
+`consolidation_summary.json` (before/after counts). The frozen fixture is
+`evals/cases/within_run_consolidation_v1.jsonl`, scored offline by
+`tests/test_within_run_consolidation.py`. Results are in
+[`evaluations/milestone_5_4_1_within_run_dedup.md`](evaluations/milestone_5_4_1_within_run_dedup.md).
 
 ---
 
