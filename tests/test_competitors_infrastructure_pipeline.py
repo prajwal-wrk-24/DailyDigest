@@ -542,3 +542,130 @@ class TestEvidenceGatherer:
 
         assert gather(None).shortlist == ()
         assert [m.story.event_id for m in gather(competitors).shortlist] == [story.event_id]
+
+
+# --- frozen fixtures ------------------------------------------------------------
+
+EXTRACTION_FIXTURE = "evals/cases/competitors_infrastructure_extraction_v1.jsonl"
+VERIFICATION_FIXTURE = "evals/cases/competitors_infrastructure_verification_v1.jsonl"
+
+
+class TestExtractionFixture:
+    @pytest.fixture
+    def cases(self, repo_root: Path) -> tuple[Any, ...]:
+        from daily_digest.extraction.evaluation import load_cases
+
+        return load_cases(repo_root / EXTRACTION_FIXTURE)
+
+    def test_eighteen_to_twenty_two_cases(self, cases: tuple[Any, ...]) -> None:
+        assert 18 <= len(cases) <= 22
+
+    def test_every_expected_type_is_a_ports_and_terminals_type(
+        self, cases: tuple[Any, ...]
+    ) -> None:
+        expected = {c.expected_event_type for c in cases if c.expected_is_candidate}
+
+        assert expected <= CI_TYPES
+        assert len(expected) >= 9
+
+    def test_negatives_and_absent_dates_are_measurable(self, cases: tuple[Any, ...]) -> None:
+        assert sum(not c.expected_is_candidate for c in cases) >= 8
+        assert any(c.expected_is_candidate and c.expected_event_date is None for c in cases)
+
+    def test_it_covers_the_milestone_categories(self, cases: tuple[Any, ...]) -> None:
+        categories = {c.category for c in cases}
+
+        for required in (
+            "concession_award",
+            "concession_extension",
+            "terminal_acquisition",
+            "terminal_divestment",
+            "capacity_expansion",
+            "greenfield_terminal",
+            "automation_programme",
+            "commissioning",
+            "construction_milestone",
+            "project_announcement",
+            "project_restatement",
+            "routine_throughput",
+            "generic_mou",
+            "executive_appointment",
+            "small_equipment_delivery",
+            "old_project_repeated",
+            "ambiguous_thin_snippet",
+            "same_operator_unrelated_development",
+            "first_party_release",
+            "secondary_report_same_event",
+        ):
+            assert required in categories, required
+
+
+class TestVerificationFixture:
+    @pytest.fixture
+    def cases(self, repo_root: Path) -> tuple[Any, ...]:
+        from daily_digest.verification.evaluation import load_verification_cases
+
+        return load_verification_cases(repo_root / VERIFICATION_FIXTURE)
+
+    def test_fourteen_to_eighteen_cases(self, cases: tuple[Any, ...]) -> None:
+        assert 14 <= len(cases) <= 18
+
+    def test_every_decision_is_exercised(self, cases: tuple[Any, ...]) -> None:
+        decisions = {c.expected_decision.value for c in cases}
+
+        assert decisions == {"NEW", "UPDATE", "DUPLICATE", "STALE", "MONITOR", "REJECT"}
+
+    def test_every_expected_match_is_shortlisted_under_the_competitor_key(
+        self, cases: tuple[Any, ...], competitors: CompetitorsConfig
+    ) -> None:
+        from daily_digest.verification.shortlist import competitor_entity_key
+
+        key = competitor_entity_key(competitors)
+        for case in cases:
+            shortlisted = case.packet(entity_key=key).shortlist_ids
+            if case.expected_matched_story_id is not None:
+                assert case.expected_matched_story_id in shortlisted, case.case_id
+
+    def test_the_false_match_traps_put_a_same_operator_or_port_story_in_front(
+        self, cases: tuple[Any, ...], competitors: CompetitorsConfig
+    ) -> None:
+        from daily_digest.verification.shortlist import competitor_entity_key
+
+        key = competitor_entity_key(competitors)
+        traps = {
+            "civ-01-new-concession-same-operator-elsewhere",
+            "civ-05-stale-old-project-same-operator",
+            "civ-09-same-competitor-different-asset",
+            "civ-10-same-port-different-terminal",
+        }
+        for case in cases:
+            if case.case_id in traps:
+                assert case.expected_matched_story_id is None
+                assert case.packet(entity_key=key).shortlist, case.case_id
+
+    def test_alias_pairs_are_present(self, cases: tuple[Any, ...]) -> None:
+        entities = {e for c in cases for e in c.candidate.entities}
+
+        assert {"Abu Dhabi Ports", "RSGT", "APMT", "SGP"} <= entities
+
+    def test_it_covers_the_milestone_categories(self, cases: tuple[Any, ...]) -> None:
+        categories = {c.category for c in cases}
+
+        for required in (
+            "new_concession",
+            "update_construction_milestone",
+            "update_project_commissioning",
+            "duplicate_media_coverage",
+            "stale_old_project",
+            "monitor_early_stage_concession",
+            "reject_vague_mou",
+            "reject_routine_throughput",
+            "same_competitor_different_asset",
+            "same_port_unrelated_terminal",
+            "acquisition_to_close",
+            "reportable_not_trackable",
+            "old_concession_as_new",
+            "first_party_conflicts_with_secondary",
+        ):
+            assert required in categories, required
+        assert any(not c.expected_report_eligible and c.expected_should_track for c in cases)
