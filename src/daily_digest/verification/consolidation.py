@@ -212,9 +212,11 @@ def _profile(candidate: CandidateEvent, *, entity_key: EntityKey, corridors: Ent
 def _mentioned(name: str, other: _Profile) -> bool:
     """Whether ``other`` refers to ``name`` anywhere, by its words or acronym.
 
-    A name made only of generic words ("Port") distinguishes nothing, so it
-    counts as mentioned."""
-    words = _distinctive(name)
+    Distinctive words decide where the name has any; a name built only from
+    domain words ("AD Ports Group") is matched on those words instead, since
+    as a whole it still names one party. A name with no significant word at
+    all ("Port") distinguishes nothing and counts as mentioned."""
+    words = _distinctive(name) or significant_words(name)
     acronym = _acronym(name)
     return words <= other.words or (acronym is not None and acronym in other.words)
 
