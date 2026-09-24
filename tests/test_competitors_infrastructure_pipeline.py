@@ -187,7 +187,9 @@ class TestQueries:
 
         assert len({q.query_id for q in queries}) == len(queries)
         assert sum(q.kind is QueryKind.COMPETITOR for q in queries) == len(
-            load_competitors_config(config_dir).competitors
+            load_competitors_config(config_dir)
+            .for_domain(MonitoringDomain.COMPETITORS_INFRASTRUCTURE)
+            .competitors
         )
 
     def test_the_cap_trims_themes_before_competitors_and_never_sweeps(

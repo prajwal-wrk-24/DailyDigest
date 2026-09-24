@@ -108,6 +108,7 @@ Suite = Literal[
     "COMPETITORS_INFRASTRUCTURE",
     "TRADE_CORRIDORS",
     "ECONOMIC_ZONES_INDUSTRIAL_CITIES",
+    "LOGISTICS",
     "OFFICIAL_SOURCES",
 ]
 DiscoverySuite = Literal[
@@ -116,6 +117,7 @@ DiscoverySuite = Literal[
     "COMPETITORS_INFRASTRUCTURE",
     "TRADE_CORRIDORS",
     "ECONOMIC_ZONES_INDUSTRIAL_CITIES",
+    "LOGISTICS",
 ]
 DISCOVERY_SUITES: Final[tuple[DiscoverySuite, ...]] = (
     "SHIPPING_MARITIME",
@@ -175,12 +177,23 @@ ECONOMIC_ZONES_QUERY_IDS: Final = (
 """The Milestone 5.5 zone sub-test: three name-and-alias zone queries and two
 broad themes, where official zone pages and neural discovery might differ."""
 
+LOGISTICS_QUERY_IDS: Final = (
+    "competitor:dhl-group",
+    "competitor:kuehne-nagel",
+    "competitor:aramex",
+    "theme:contract-logistics",
+    "theme:cold-chain",
+)
+"""The Milestone 5.6 logistics sub-test: three name-and-alias company queries,
+where first-party newsrooms matter, and two broad themes."""
+
 QUERY_IDS: Final[dict[DiscoverySuite, tuple[str, ...]]] = {
     "SHIPPING_MARITIME": SHIPPING_QUERY_IDS,
     "GOVERNMENT_REGULATION": GOVERNMENT_REGULATION_QUERY_IDS,
     "COMPETITORS_INFRASTRUCTURE": COMPETITORS_INFRASTRUCTURE_QUERY_IDS,
     "TRADE_CORRIDORS": TRADE_CORRIDORS_QUERY_IDS,
     "ECONOMIC_ZONES_INDUSTRIAL_CITIES": ECONOMIC_ZONES_QUERY_IDS,
+    "LOGISTICS": LOGISTICS_QUERY_IDS,
 }
 
 OFFICIAL_SOURCE_DOMAINS: Final = (

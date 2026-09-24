@@ -184,8 +184,9 @@ def build_configured_queries(
     Args:
         sources: the mandatory sources this domain checks - already filtered
             with :meth:`SourcesConfig.for_domain`.
-        competitors: the configured competitor set. Ignored by a profile
-            without ``competitor_query_terms``.
+        competitors: the competitors this domain searches for - already
+            filtered with :meth:`CompetitorsConfig.for_domain`. Ignored by a
+            profile without ``competitor_query_terms``.
         corridors: the corridors this domain monitors - already filtered with
             :meth:`CorridorsConfig.for_domain`. Ignored by a profile without
             ``corridor_query_terms``.
@@ -275,9 +276,10 @@ def build_domain_queries(
 ) -> tuple[SearchQuery, ...]:
     """The full query set for one monitoring domain's run.
 
-    The one place the domains differ in *how* queries are built. ``sources``
-    and ``corridors`` are the whole configured sets; they are narrowed to the
-    domain here, so Shipping searches only its own lanes.
+    The one place the domains differ in *how* queries are built. ``sources``,
+    ``corridors`` and ``competitors`` are the whole configured sets; they are
+    narrowed to the domain here, so Shipping searches only its own lanes and
+    Logistics only its own companies (ADR-0021).
     """
     domain_sources = sources.for_domain(domain)
     domain_corridors = corridors.for_domain(domain)
@@ -288,10 +290,16 @@ def build_domain_queries(
             sources=domain_sources,
             max_queries=max_queries,
         )
+    profile = domains.get(domain)
+    domain_competitors = (
+        competitors.for_domain(domain)
+        if competitors is not None and profile.competitor_query_terms
+        else None
+    )
     return build_configured_queries(
-        domains.get(domain),
+        profile,
         sources=domain_sources,
-        competitors=competitors,
+        competitors=domain_competitors,
         corridors=domain_corridors,
         zones=zones,
         max_queries=max_queries,

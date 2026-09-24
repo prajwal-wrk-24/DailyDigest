@@ -8,9 +8,10 @@
 #
 # Scope: Shipping & Maritime (Milestones 1-4), Government & Regulation
 # (Milestone 5), Competitors & Infrastructure's ports and terminals
-# (Milestone 5.3), Trade Corridors (Milestone 5.4) and Economic Zones &
-# Industrial Cities (Milestone 5.5). Logistics and the rest gain their types
-# when their domain enters Milestone 5. Each monitoring domain is offered only
+# (Milestone 5.3), Trade Corridors (Milestone 5.4), Economic Zones &
+# Industrial Cities (Milestone 5.5) and Logistics (Milestone 5.6). The rest
+# gain their types when their domain enters Milestone 5. Marine Services is out
+# of scope and has no types. Each monitoring domain is offered only
 # the types of its own intelligence domains (config/monitoring_domains.yaml),
 # and has exactly one fallback among them.
 #
@@ -22,8 +23,8 @@
 # Keep it a sentence or two; it is a definition, not a policy.
 #
 # OTHER_SHIPPING_EVENT, OTHER_REGULATORY_DEVELOPMENT,
-# OTHER_PORT_TERMINAL_DEVELOPMENT, OTHER_TRADE_CORRIDOR_DEVELOPMENT and
-# OTHER_ZONE_DEVELOPMENT are controlled fallbacks, and repeated use of
+# OTHER_PORT_TERMINAL_DEVELOPMENT, OTHER_TRADE_CORRIDOR_DEVELOPMENT,
+# OTHER_ZONE_DEVELOPMENT and OTHER_LOGISTICS_DEVELOPMENT are controlled fallbacks, and repeated use of
 # any of them is a warning signal: if the same kind of development keeps
 # landing there, the taxonomy needs a new explicit type.
 
@@ -545,4 +546,107 @@ event_types:
       A concrete, relevant economic-zone or industrial-city development that
       does not fit any other configured Economic Zones & Industrial Cities
       type.
+    is_fallback: true
+
+  # --- Logistics (Milestone 5.6, ADR-0021) -----------------------------------
+  #
+  # Typed by what changed for a logistics provider's business, never by the
+  # customer's sector or by size: a cold-chain hub and a general warehouse are
+  # both facility types, and pharma, automotive or e-commerce belongs in the
+  # headline and entities. "Major" is a materiality judgement for
+  # verification, not a type. A non-binding memorandum is not a candidate.
+  #
+  # As in the other domains, the type fixes which date is the event date, and
+  # a facility's or a deal's later stages are later developments, each an
+  # UPDATE milestone on the tracked story: a facility is announced
+  # (LOGISTICS_FACILITY_PROJECT), then opens (LOGISTICS_FACILITY_OPENING); an
+  # acquisition is agreed, approved and completed (LOGISTICS_ACQUISITION at
+  # each stage).
+  #
+  # Ownership follows the central development, not the company: a carrier's
+  # ocean service is Shipping's even when a logistics group runs it; a
+  # terminal or dry port is Competitors & Infrastructure's; a corridor-level
+  # rail, road-rail or sea-rail link is Trade Corridors'; a zone's own launch
+  # or expansion, and a non-logistics company's plant in a zone, are Economic
+  # Zones'; a logistics law or licensing rule is Government & Regulation's.
+  # Marine services (towage, pilotage, ship agency, bunkering, vessel repair,
+  # offshore vessels, dredging, harbour craft) are nobody's here.
+  #
+  # Precedence: an acquisition beats a contract, a contract beats a facility,
+  # and any of them beats a market expansion - buying a forwarder to enter
+  # Saudi Arabia is LOGISTICS_ACQUISITION, and a warehouse built for a named
+  # customer's outsourcing contract is LOGISTICS_CONTRACT.
+
+  - id: LOGISTICS_FACILITY_PROJECT
+    label: Logistics Facility Project
+    domain: LOGISTICS
+    description: >-
+      A logistics provider commits to a new or expanded logistics facility - a
+      warehouse, distribution or fulfilment centre, cold store, logistics hub,
+      campus or park, or express hub - by announcing it, signing for the land
+      or building, taking an investment decision, or starting construction.
+      The event date is the date of that step, never a planned opening.
+
+  - id: LOGISTICS_FACILITY_OPENING
+    label: Logistics Facility Opening
+    domain: LOGISTICS
+    description: >-
+      A new or expanded logistics facility is completed, opened or begins
+      operations. The event date is when it opened or operations began, not
+      when the project was announced.
+
+  - id: LOGISTICS_CONTRACT
+    label: Logistics Contract
+    domain: LOGISTICS
+    description: >-
+      A named customer awards, signs or extends a logistics contract with a
+      provider - contract logistics, supply-chain outsourcing, freight
+      forwarding, distribution, fulfilment or project logistics - including
+      when the announcement calls it a partnership. The event date is the
+      award or signing date.
+
+  - id: LOGISTICS_ACQUISITION
+    label: Logistics Acquisition
+    domain: LOGISTICS
+    description: >-
+      A company acquires, sells or changes its stake in a logistics company or
+      logistics business, at any stage: agreed, approved or completed. The
+      event date is the date of the stage reported.
+
+  - id: LOGISTICS_PARTNERSHIP
+    label: Logistics Partnership
+    domain: LOGISTICS
+    description: >-
+      A binding joint venture or alliance between logistics providers, or
+      between a provider and an investor or developer, to build or run a
+      logistics business. A customer's contract with a provider is
+      LOGISTICS_CONTRACT, and buying a stake is LOGISTICS_ACQUISITION. The
+      event date is the signing date.
+
+  - id: LOGISTICS_MARKET_EXPANSION
+    label: Logistics Market Expansion
+    domain: LOGISTICS
+    description: >-
+      A logistics provider enters a new country, establishes a regional
+      network, or launches a new logistics service line or sector capability
+      (such as cold chain, automotive, pharmaceutical, e-commerce or project
+      logistics, or a scheduled trucking or consolidation product), when no
+      specific facility, contract or acquisition is the news. The event date
+      is the launch or entry date.
+
+  - id: LOGISTICS_AUTOMATION
+    label: Logistics Automation
+    domain: LOGISTICS
+    description: >-
+      An automation, robotics or operating-technology programme that
+      materially changes the capability of a provider's existing logistics
+      operations, announced or brought into use. A new automated facility is a
+      facility type. The event date is the announcement or go-live date.
+
+  - id: OTHER_LOGISTICS_DEVELOPMENT
+    label: Other Logistics Development
+    domain: LOGISTICS
+    description: >-
+      A concrete, relevant logistics development that does not fit any other
+      configured Logistics type.
     is_fallback: true

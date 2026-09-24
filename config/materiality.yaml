@@ -195,3 +195,52 @@ domains:
       - Established independent wire and business reporting, such as Reuters or Bloomberg.
       - Specialist industrial, property and logistics publications.
       - General media, which is for discovery and corroboration only. Where a secondary account conflicts with an operator, authority or tenant source, record the conflict and rely on the first-party source for what was announced.
+
+  LOGISTICS:
+    # Scale may be shown by physical size, investment, throughput or capacity,
+    # regional or multi-country role, customer importance, strategic sector,
+    # first-of-kind capability, integration with port or zone operations,
+    # employment or network position - not only square metres or a price. No
+    # global size threshold applies. A contract qualifies on its strategic
+    # significance, never because a press release was issued.
+    normally_reportable:
+      - A major new logistics facility in the GCC - a regional distribution hub, logistics campus or park, or large contract-logistics, fulfilment or express facility.
+      - A substantial addition to warehousing or distribution capacity in a GCC market.
+      - A major logistics provider entering a GCC market, or a new country or regional network.
+      - A significant acquisition of, or stake in, a logistics company or business with GCC consequences.
+      - A major logistics contract with a strategic customer - a global manufacturer, automotive OEM, pharmaceutical company, large retailer or e-commerce platform, or industrial project - especially a regional or multi-country outsourcing.
+      - A material new cold-chain, automotive, industrial, project or pharmaceutical logistics capability in the GCC.
+      - An integrated logistics expansion that joins ports, zones and inland markets into one offer.
+      - A major automation or technology programme that materially changes a provider's logistics capability.
+      - A strategic logistics joint venture with a committed investment or operating business.
+    normally_trackable:
+      - A multi-phase logistics campus or park with further phases expected.
+      - A major logistics facility under construction, with completion or opening still to come.
+      - An acquisition awaiting regulatory approval or completion.
+      - A phased regional network expansion.
+      - A major strategic customer contract with rollout or go-live milestones still ahead.
+      - A new logistics business or joint venture entering a market, likely to bring further milestones.
+      - A substantial automation programme being rolled out in stages.
+    normally_below_threshold:
+      - A small warehouse lease or minor facility fit-out.
+      - A minor contract win, an unnamed-customer win, or an ordinary freight-forwarding transaction.
+      - A routine contract renewal with no change in scope.
+      - An individual shipment or project move, however unusual.
+      - A small office or branch opening.
+      - A routine fleet addition of trucks or vans.
+      - A local last-mile or delivery contract.
+      - Marketing, service brochures and generic capability announcements.
+      - Awards, rankings and conference participation.
+      - Executive appointments and other personnel news.
+      - A minor software implementation.
+      - A non-binding memorandum of understanding with no facility, contract or investment commitment.
+      - Marine services - towage, pilotage, ship agency, bunkering, vessel repair, offshore support vessels, dredging, harbour craft - which are outside this domain.
+      - A restatement of a previously announced facility, contract or deal with no new milestone.
+      - Logistics developments with no plausible connection to the GCC, a configured competitor or DP World's business lines.
+    source_hierarchy:
+      - The acquirer's, seller's or provider's own stock-exchange filing, or the approving regulator's announcement, for a transaction or its stage.
+      - The logistics provider's own press release or newsroom, which establishes what it announced; for a contract, the customer's own announcement establishes the customer's commitment.
+      - A government or investment authority announcement, or an official news agency, where the facility or contract involves one.
+      - Established independent wire and business reporting, such as Reuters or Bloomberg.
+      - Specialist logistics and supply-chain trade publications.
+      - General media, which is for discovery and corroboration only. Where a secondary account conflicts with a first-party source, record the conflict and rely on the first-party source for what was announced.

@@ -70,6 +70,7 @@ DEFAULT_FIXTURES: dict[MonitoringDomain, Path] = {
     MonitoringDomain.ECONOMIC_ZONES_INDUSTRIAL_CITIES: Path(
         "evals/cases/economic_zones_extraction_v1.jsonl"
     ),
+    MonitoringDomain.LOGISTICS: Path("evals/cases/logistics_extraction_v1.jsonl"),
 }
 
 
