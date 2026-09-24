@@ -59,6 +59,7 @@ DEFAULT_FIXTURES: dict[MonitoringDomain, Path] = {
     MonitoringDomain.GOVERNMENT_REGULATION: Path(
         "evals/cases/government_regulation_extraction_v1.jsonl"
     ),
+    MonitoringDomain.TRADE_CORRIDORS: Path("evals/cases/trade_corridors_extraction_v1.jsonl"),
 }
 
 
@@ -143,7 +144,7 @@ def main(argv: list[str] | None = None) -> int:
         provider,
         profile=profile,
         event_types=event_types,
-        corridors=corridors,
+        corridors=corridors.for_domain(args.domain),
         sources=sources,
         prompts_dir=app_config.paths.prompts_dir,
         pricing=stage,

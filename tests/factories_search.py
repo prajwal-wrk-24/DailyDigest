@@ -91,7 +91,17 @@ def make_carriers(*names: str) -> CarriersConfig:
 def make_corridors(*names: str) -> CorridorsConfig:
     """A corridors config from bare names."""
     return CorridorsConfig.model_validate(
-        {"corridors": [{"name": name, "terms": [name]} for name in (names or ("Gulf-Asia",))]}
+        {
+            "corridors": [
+                {
+                    "name": name,
+                    "terms": [name],
+                    "reason": "test",
+                    "monitored_by": ["SHIPPING_MARITIME"],
+                }
+                for name in (names or ("Gulf-Asia",))
+            ]
+        }
     )
 
 

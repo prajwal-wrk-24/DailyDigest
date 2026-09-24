@@ -85,13 +85,23 @@ class VerificationCase:
         """Whether returning any date here would be an invented date."""
         return self.event_date_scored and self.expected_event_date is None
 
-    def packet(self, *, limit: int = 5, entity_key: EntityKey = str.casefold) -> EvidencePacket:
+    def packet(
+        self,
+        *,
+        limit: int = 5,
+        entity_key: EntityKey = str.casefold,
+        corridor_key: EntityKey = str.casefold,
+    ) -> EvidencePacket:
         """The evidence packet as the real pipeline would assemble it."""
         return EvidencePacket(
             candidate=self.candidate,
             verification_results=self.evidence,
             shortlist=shortlist_stories(
-                self.candidate, self.stories, limit=limit, entity_key=entity_key
+                self.candidate,
+                self.stories,
+                limit=limit,
+                entity_key=entity_key,
+                corridor_key=corridor_key,
             ),
             queries_issued=(),
         )

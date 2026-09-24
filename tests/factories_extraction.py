@@ -73,7 +73,12 @@ def make_profile(**overrides: Any) -> MonitoringDomainConfig:
 
 def make_corridors_config(*names: str) -> CorridorsConfig:
     return CorridorsConfig.model_validate(
-        {"corridors": [{"name": n, "terms": [n]} for n in (names or ("Gulf-North Europe",))]}
+        {
+            "corridors": [
+                {"name": n, "terms": [n], "reason": "test", "monitored_by": ["SHIPPING_MARITIME"]}
+                for n in (names or ("Gulf-North Europe",))
+            ]
+        }
     )
 
 

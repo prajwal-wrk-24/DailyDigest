@@ -11,7 +11,11 @@
 # official GCC sources, deepest for the UAE. Competitors & Infrastructure adds
 # only the Saudi Ports Authority, which grants terminal concessions. Its
 # first-party competitor pages come from config/competitors.yaml, and trade
-# press is found by search. The inclusion reason is given above each source.
+# press is found by search. Trade Corridors adds four rail and corridor
+# operators, whose own pages carry service launches and corridor milestones
+# (Milestone 5.4); no Iraq Development Road source is configured because no
+# official domain could be verified. The inclusion reason is given above each
+# source.
 #
 # Every domain below was verified before being added (Milestone 5, via a Brave
 # site: search confirming the domain serves the named authority). Never add a
@@ -34,14 +38,14 @@ mandatory:
     domain: wam.ae
     tier: TIER_1
     source_type: GOVERNMENT
-    monitored_by: [SHIPPING_MARITIME, GOVERNMENT_REGULATION, COMPETITORS_INFRASTRUCTURE]
+    monitored_by: [SHIPPING_MARITIME, GOVERNMENT_REGULATION, COMPETITORS_INFRASTRUCTURE, TRADE_CORRIDORS]
     aliases: [WAM, Emirates News Agency]
 
   - name: Government of Dubai Media Office
     domain: mediaoffice.ae
     tier: TIER_1
     source_type: GOVERNMENT
-    monitored_by: [SHIPPING_MARITIME, GOVERNMENT_REGULATION, COMPETITORS_INFRASTRUCTURE]
+    monitored_by: [SHIPPING_MARITIME, GOVERNMENT_REGULATION, COMPETITORS_INFRASTRUCTURE, TRADE_CORRIDORS]
     aliases: [Dubai Media Office]
 
   # Discovery and corroboration, not regulatory authority.
@@ -49,13 +53,13 @@ mandatory:
     domain: thenationalnews.com
     tier: TIER_2
     source_type: NEWS_MEDIA
-    monitored_by: [SHIPPING_MARITIME, GOVERNMENT_REGULATION, COMPETITORS_INFRASTRUCTURE]
+    monitored_by: [SHIPPING_MARITIME, GOVERNMENT_REGULATION, COMPETITORS_INFRASTRUCTURE, TRADE_CORRIDORS]
 
   - name: Gulf News
     domain: gulfnews.com
     tier: TIER_2
     source_type: NEWS_MEDIA
-    monitored_by: [SHIPPING_MARITIME, GOVERNMENT_REGULATION, COMPETITORS_INFRASTRUCTURE]
+    monitored_by: [SHIPPING_MARITIME, GOVERNMENT_REGULATION, COMPETITORS_INFRASTRUCTURE, TRADE_CORRIDORS]
 
   # --- UAE official sources (Government & Regulation) -----------------------
 
@@ -203,3 +207,40 @@ mandatory:
     source_type: GOVERNMENT
     monitored_by: [GOVERNMENT_REGULATION]
     aliases: [KUNA]
+
+  # --- Trade Corridors (Milestone 5.4) --------------------------------------
+  # Verified 2026-09-24 with a Brave site: search confirming each domain
+  # serves the named operator or body.
+
+  # The UAE national rail network: freight services linking Jebel Ali and the
+  # other UAE ports to inland hubs and the borders.
+  - name: Etihad Rail
+    domain: etihadrail.ae
+    tier: TIER_1
+    source_type: COMPANY_NEWSROOM
+    monitored_by: [TRADE_CORRIDORS]
+    aliases: [Etihad Rail Company]
+
+  # The UAE-Oman rail link from Sohar.
+  - name: Hafeet Rail
+    domain: hafeetrail.com
+    tier: TIER_1
+    source_type: COMPANY_NEWSROOM
+    monitored_by: [TRADE_CORRIDORS]
+
+  # Saudi Arabia's rail operator, including the east-west freight lines the
+  # Saudi Landbridge would join.
+  - name: Saudi Arabia Railways
+    domain: sar.com.sa
+    tier: TIER_1
+    source_type: COMPANY_NEWSROOM
+    monitored_by: [TRADE_CORRIDORS]
+    aliases: [SAR]
+
+  # The Middle Corridor's operators' association (TITR).
+  - name: International Association Trans-Caspian International Transport Route
+    domain: middlecorridor.com
+    tier: TIER_1
+    source_type: INDUSTRY_BODY
+    monitored_by: [TRADE_CORRIDORS]
+    aliases: [International Association TITR, TITR Association, TITR]

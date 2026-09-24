@@ -9,7 +9,8 @@ ask?", and the answer is written to every run directory.
 Shipping & Maritime's set is built here from carriers, corridors and fixed
 themes (Milestone 2). Every other monitoring domain's set is configuration
 only (``config/monitoring_domains.yaml``, plus ``config/competitors.yaml`` for
-a domain that searches by competitor): see :func:`build_configured_queries`.
+a domain that searches by competitor and ``config/corridors.yaml`` for one that
+searches by corridor name): see :func:`build_configured_queries`.
 """
 
 import re
@@ -152,8 +153,8 @@ class QueryBudgetError(ValueError):
     """
 
 
-def _competitor_query_text(names: tuple[str, ...], terms: str) -> str:
-    """One competitor's names ORed together, then the domain's terms."""
+def _named_query_text(names: tuple[str, ...], terms: str) -> str:
+    """One competitor's or corridor's names ORed together, then the domain's terms."""
     alternatives = " OR ".join(f'"{name}"' for name in names)
     return f"({alternatives}) {terms}" if len(names) > 1 else f"{alternatives} {terms}"
 
@@ -163,21 +164,26 @@ def build_configured_queries(
     *,
     sources: SourcesConfig,
     competitors: CompetitorsConfig | None = None,
+    corridors: CorridorsConfig | None = None,
     max_queries: int | None = None,
 ) -> tuple[SearchQuery, ...]:
     """Build a configuration-only query set for one monitoring domain.
 
     Mandatory-source sweeps come first and are **reserved**. Next come
     competitor queries, one per configured competitor, only when the profile
-    sets ``competitor_query_terms``. Thematic queries come last. The cap trims
-    from the end, so a mandatory source is never dropped because the
-    discretionary budget ran out.
+    sets ``competitor_query_terms``; then corridor queries, one per corridor,
+    only when it sets ``corridor_query_terms``. Thematic queries come last.
+    The cap trims from the end, so a mandatory source is never dropped
+    because the discretionary budget ran out.
 
     Args:
         sources: the mandatory sources this domain checks - already filtered
             with :meth:`SourcesConfig.for_domain`.
         competitors: the configured competitor set. Ignored by a profile
             without ``competitor_query_terms``.
+        corridors: the corridors this domain monitors - already filtered with
+            :meth:`CorridorsConfig.for_domain`. Ignored by a profile without
+            ``corridor_query_terms``.
         max_queries: the run cap from ``CollectionConfig``.
 
     Raises:
@@ -198,11 +204,22 @@ def build_configured_queries(
         by_competitor = [
             SearchQuery(
                 query_id=f"competitor:{_slug(competitor.name)}",
-                text=_competitor_query_text(competitor.names(), profile.competitor_query_terms),
+                text=_named_query_text(competitor.names(), profile.competitor_query_terms),
                 kind=QueryKind.COMPETITOR,
                 subject=competitor.name,
             )
             for competitor in competitors.competitors
+        ]
+    by_corridor: list[SearchQuery] = []
+    if profile.corridor_query_terms and corridors is not None:
+        by_corridor = [
+            SearchQuery(
+                query_id=f"corridor:{_slug(corridor.name)}",
+                text=_named_query_text(corridor.names(), profile.corridor_query_terms),
+                kind=QueryKind.CORRIDOR,
+                subject=corridor.name,
+            )
+            for corridor in corridors.corridors
         ]
     themes = [
         SearchQuery(
@@ -220,9 +237,9 @@ def build_configured_queries(
                 f"{len(sweeps)} mandatory-source sweeps exceed the run cap of {max_queries}; "
                 "raise collection.max_queries_per_run or check fewer sources"
             )
-        discretionary = [*by_competitor, *themes][: max_queries - len(sweeps)]
+        discretionary = [*by_competitor, *by_corridor, *themes][: max_queries - len(sweeps)]
         return (*sweeps, *discretionary)
-    return (*sweeps, *by_competitor, *themes)
+    return (*sweeps, *by_competitor, *by_corridor, *themes)
 
 
 def build_domain_queries(
@@ -238,13 +255,15 @@ def build_domain_queries(
     """The full query set for one monitoring domain's run.
 
     The one place the domains differ in *how* queries are built. ``sources``
-    is the whole configured set; it is narrowed to the domain here.
+    and ``corridors`` are the whole configured sets; they are narrowed to the
+    domain here, so Shipping searches only its own lanes.
     """
     domain_sources = sources.for_domain(domain)
+    domain_corridors = corridors.for_domain(domain)
     if domain is MonitoringDomain.SHIPPING_MARITIME:
         return build_shipping_queries(
             carriers=carriers,
-            corridors=corridors,
+            corridors=domain_corridors,
             sources=domain_sources,
             max_queries=max_queries,
         )
@@ -252,5 +271,6 @@ def build_domain_queries(
         domains.get(domain),
         sources=domain_sources,
         competitors=competitors,
+        corridors=domain_corridors,
         max_queries=max_queries,
     )

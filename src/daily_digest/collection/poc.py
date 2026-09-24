@@ -54,6 +54,14 @@ POC_QUERY_IDS: dict[MonitoringDomain, tuple[str, ...]] = {
         "theme:capacity-expansion",
         "source:mawani-gov-sa",
     ),
+    MonitoringDomain.TRADE_CORRIDORS: (
+        "corridor:middle-corridor",
+        "corridor:iraq-development-road",
+        "corridor:india-middle-east-europe-economic-corridor",
+        "theme:etihad-rail-freight",
+        "theme:rail-sea-intermodal",
+        "theme:border-crossing-freight",
+    ),
 }
 """The demonstration queries per domain: each kind the domain issues, kept tiny."""
 
@@ -66,6 +74,11 @@ _FALLBACK_KINDS: dict[MonitoringDomain, tuple[QueryKind, ...]] = {
     MonitoringDomain.GOVERNMENT_REGULATION: (QueryKind.THEMATIC, QueryKind.MANDATORY_SOURCE),
     MonitoringDomain.COMPETITORS_INFRASTRUCTURE: (
         QueryKind.COMPETITOR,
+        QueryKind.THEMATIC,
+        QueryKind.MANDATORY_SOURCE,
+    ),
+    MonitoringDomain.TRADE_CORRIDORS: (
+        QueryKind.CORRIDOR,
         QueryKind.THEMATIC,
         QueryKind.MANDATORY_SOURCE,
     ),

@@ -401,6 +401,68 @@ class TestDomainSelection:
         assert "SERVICE_LAUNCH" not in body["input"]
         assert "(Government & Regulation)" in capsys.readouterr().out
 
+    @pytest.mark.parametrize(
+        ("domain", "corridor_line"),
+        [
+            (
+                "SHIPPING_MARITIME",
+                "Configured trade corridors: Gulf-North Europe, Gulf-Indian Subcontinent, "
+                "Red Sea-Suez\n",
+            ),
+            (
+                "GOVERNMENT_REGULATION",
+                "Configured trade corridors: Gulf-North Europe, Gulf-Indian Subcontinent, "
+                "Red Sea-Suez\n",
+            ),
+            (
+                "COMPETITORS_INFRASTRUCTURE",
+                "Configured trade corridors: Gulf-North Europe, Gulf-Indian Subcontinent, "
+                "Red Sea-Suez\n",
+            ),
+            (
+                "TRADE_CORRIDORS",
+                "Configured trade corridors: India-Middle East-Europe Economic Corridor, "
+                "Middle Corridor, Iraq Development Road, GCC Railway, Hafeet Rail, "
+                "UAE National Rail Network, Saudi Landbridge, Berbera Corridor\n",
+            ),
+        ],
+    )
+    def test_each_domain_is_given_only_its_own_corridors(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        tmp_path: Path,
+        domain: str,
+        corridor_line: str,
+    ) -> None:
+        # Through the real entry point: the corridor list a domain's model sees
+        # is the one the golden Shipping input pins, whatever corridors.yaml
+        # holds for other domains.
+        from daily_digest.providers.openai import OpenAIProvider
+
+        monkeypatch.setenv("OPENAI_API_KEY", "x")
+        requests: list[httpx.Request] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            requests.append(request)
+            return json_response(openai_response(output=[openai_output_text(_no_candidate())]))
+
+        def factory(api_key: object, **kwargs: object) -> OpenAIProvider:
+            return OpenAIProvider(
+                API_SECRET,
+                model="gpt-6-luna",
+                client=httpx.Client(transport=httpx.MockTransport(handler)),
+                sleep=lambda _s: None,
+            )
+
+        monkeypatch.setattr(evaluate, "OpenAIProvider", factory)
+        fixture = _write_fixture(tmp_path, _case_row("c1", is_candidate=False))
+
+        evaluate.main(
+            ["--domain", domain, "--fixture", str(fixture), "--results-dir", str(tmp_path)]
+        )
+
+        assert corridor_line in json.loads(requests[0].content)["input"]
+
     def test_each_domain_has_a_default_fixture(self) -> None:
         from daily_digest.models.enums import MonitoringDomain
 

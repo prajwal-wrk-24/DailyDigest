@@ -127,7 +127,9 @@ class TestShippedConfiguration:
     def test_real_configuration_produces_the_expected_set(self, config_dir: Path) -> None:
         queries = build_shipping_queries(
             carriers=load_carriers_config(config_dir),
-            corridors=load_corridors_config(config_dir),
+            corridors=load_corridors_config(config_dir).for_domain(
+                MonitoringDomain.SHIPPING_MARITIME
+            ),
             sources=load_sources_config(config_dir).for_domain(MonitoringDomain.SHIPPING_MARITIME),
         )
 
@@ -147,7 +149,9 @@ class TestShippedConfiguration:
         cap = load_app_config(config_dir).collection.max_queries_per_run
         queries = build_shipping_queries(
             carriers=load_carriers_config(config_dir),
-            corridors=load_corridors_config(config_dir),
+            corridors=load_corridors_config(config_dir).for_domain(
+                MonitoringDomain.SHIPPING_MARITIME
+            ),
             sources=load_sources_config(config_dir).for_domain(MonitoringDomain.SHIPPING_MARITIME),
         )
 

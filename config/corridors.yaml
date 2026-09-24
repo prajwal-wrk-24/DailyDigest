@@ -1,14 +1,143 @@
-# Trade corridors whose shipping developments bear on Dubai and Jebel Ali.
+# Trade corridors: one registry, two uses (ADR-0018).
 #
-# Three to start. Terms are the search vocabulary for the corridor, kept in
-# configuration so a corridor can be retuned without a code change.
+# Shipping & Maritime's maritime lanes (Milestone 2) are searched with their
+# `terms`. Trade Corridors' overland and multimodal corridors (Milestone 5.4)
+# are identities: a canonical name and unambiguous aliases, resolved
+# deterministically by CorridorsConfig.canonical_key, and searched by name.
+#
+# monitored_by names the monitoring domains whose runs use a corridor, both in
+# their queries and in the corridor list their extraction model is given. The
+# three maritime lanes keep exactly the domains they had before Trade
+# Corridors existed, so no other domain's queries or model inputs move. The
+# Trade Corridors set is compact and deliberate: a corridor is here because
+# it carries, enables or competes for GCC cargo flows, not because it exists.
+#
+# Aliases are other names for the same corridor. List only names that could
+# not mean a different configured corridor; validation rejects a clash. An
+# unconfigured corridor is still extracted under the name the source uses.
 
 corridors:
+  # --- Shipping & Maritime lanes (Milestone 2) -------------------------------
+  # Maritime service, routing and disruption on these lanes is Shipping's.
+  # They are not Trade Corridors targets: their overland alternatives are
+  # (IMEC, the Development Road, the Middle Corridor, the Saudi Landbridge).
+
   - name: Gulf-North Europe
     terms: ["Jebel Ali", "North Europe"]
+    modes: [sea]
+    reason: Jebel Ali's main long-haul westbound container trade.
+    monitored_by: [SHIPPING_MARITIME, GOVERNMENT_REGULATION, COMPETITORS_INFRASTRUCTURE]
 
   - name: Gulf-Indian Subcontinent
     terms: ["Jebel Ali", "India", "Pakistan"]
+    modes: [sea]
+    reason: Jebel Ali's largest regional feeder and transshipment trade.
+    monitored_by: [SHIPPING_MARITIME, GOVERNMENT_REGULATION, COMPETITORS_INFRASTRUCTURE]
 
   - name: Red Sea-Suez
     terms: ["Red Sea", "Suez Canal", "Bab el-Mandeb"]
+    modes: [sea]
+    reason: The Gulf's maritime route to Europe and the Mediterranean, and its chokepoints.
+    monitored_by: [SHIPPING_MARITIME, GOVERNMENT_REGULATION, COMPETITORS_INFRASTRUCTURE]
+
+  # --- Trade Corridors (Milestone 5.4) ---------------------------------------
+
+  - name: India-Middle East-Europe Economic Corridor
+    aliases:
+      - IMEC
+      - India-Middle East-Europe Corridor
+    geographies: [India, United Arab Emirates, Saudi Arabia, Jordan, Israel, Greece, Europe]
+    modes: [sea, rail, multimodal]
+    reason: >-
+      A ship-rail route from India through UAE ports and Gulf rail to the
+      Mediterranean; it would route India-Europe cargo through the GCC.
+    monitored_by: [TRADE_CORRIDORS]
+
+  - name: Middle Corridor
+    aliases:
+      - Trans-Caspian International Transport Route
+      - TITR
+      - Trans-Caspian route
+      - Trans-Caspian corridor
+    geographies: [China, Kazakhstan, Caspian Sea, Azerbaijan, Georgia, Türkiye, Europe]
+    modes: [rail, sea, multimodal]
+    reason: >-
+      A China-Europe overland alternative to Suez routing, and a route whose
+      Caspian and Central Asian nodes Gulf operators compete to serve.
+    monitored_by: [TRADE_CORRIDORS]
+
+  - name: Iraq Development Road
+    aliases:
+      - Development Road
+      - Development Road Project
+      - Iraq-Türkiye Development Road
+      - Iraq-Turkey Development Road
+      - Iraq-Europe Development Road
+    geographies: [Iraq, Grand Faw Port, Türkiye, Europe]
+    modes: [rail, road, multimodal]
+    reason: >-
+      A planned Gulf-to-Türkiye rail and road link from Grand Faw that would
+      compete with Suez routing and with UAE and Saudi gateways for Iraqi and
+      transit cargo.
+    monitored_by: [TRADE_CORRIDORS]
+
+  - name: GCC Railway
+    aliases:
+      - GCC Rail
+      - Gulf Railway
+      - GCC railway network
+      - GCC Railway Project
+    geographies: [United Arab Emirates, Saudi Arabia, Oman, Qatar, Bahrain, Kuwait]
+    modes: [rail]
+    reason: >-
+      The planned rail link between the six GCC states, including the
+      UAE-Saudi connection; it would change how cargo moves between Gulf
+      gateways and inland markets.
+    monitored_by: [TRADE_CORRIDORS]
+
+  - name: Hafeet Rail
+    aliases:
+      - Oman-Etihad Rail
+      - Oman and Etihad Rail Company
+      - UAE-Oman rail link
+      - Sohar-Abu Dhabi railway
+    geographies: [United Arab Emirates, Oman, Sohar, Abu Dhabi]
+    modes: [rail]
+    reason: >-
+      The UAE-Oman rail link from Sohar Port to the UAE network, which creates
+      a rail route between Omani and UAE gateways.
+    monitored_by: [TRADE_CORRIDORS]
+
+  - name: UAE National Rail Network
+    aliases:
+      - Etihad Rail network
+      - UAE national railway
+    geographies: [United Arab Emirates, Jebel Ali, Khalifa Port, Fujairah, Ruwais, Ghuwaifat]
+    modes: [rail, multimodal]
+    reason: >-
+      The rail network linking UAE ports, Jebel Ali included, to inland
+      logistics hubs and to the Saudi and Omani borders.
+    monitored_by: [TRADE_CORRIDORS]
+
+  - name: Saudi Landbridge
+    aliases:
+      - Saudi Land Bridge
+      - Saudi Landbridge Project
+      - Landbridge project
+    geographies: [Saudi Arabia, Jeddah, Riyadh, Dammam]
+    modes: [rail]
+    reason: >-
+      A planned Red Sea-to-Gulf rail link across Saudi Arabia, which would
+      create a land alternative to routing via Bab el-Mandeb and Hormuz.
+    monitored_by: [TRADE_CORRIDORS]
+
+  - name: Berbera Corridor
+    aliases:
+      - Berbera-Ethiopia corridor
+      - Berbera Economic Corridor
+    geographies: [Somaliland, Berbera, Ethiopia, East Africa]
+    modes: [road, multimodal]
+    reason: >-
+      DP World's Berbera port and road gateway to Ethiopia, the GCC's
+      principal East Africa corridor link.
+    monitored_by: [TRADE_CORRIDORS]

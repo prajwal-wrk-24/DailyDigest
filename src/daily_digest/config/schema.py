@@ -9,7 +9,7 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from daily_digest.models.common import EventTypeId
 from daily_digest.models.enums import (
@@ -496,11 +496,58 @@ class MaterialityConfig(_StrictModel):
             raise KeyError(f"no materiality guidance is configured for {domain}") from None
 
 
+CorridorMode = Literal["sea", "rail", "road", "multimodal"]
+
+
 class Corridor(_StrictModel):
-    """A trade corridor and the vocabulary used to search for it."""
+    """A trade corridor: its identity, and the vocabulary used to search for it.
+
+    One registry serves two uses (ADR-0018). For Shipping & Maritime a corridor
+    is a maritime lane searched with ``terms`` (Milestone 2). For Trade
+    Corridors it is an entity-like identity: a canonical name and unambiguous
+    aliases that :meth:`CorridorsConfig.canonical_key` resolves
+    deterministically. ``monitored_by`` decides which domains see a corridor,
+    so adding Trade Corridors' corridors leaves every other domain's queries
+    and extraction context exactly as they were.
+    """
 
     name: str = Field(min_length=1)
-    terms: tuple[str, ...] = Field(min_length=1)
+    """The canonical name. Comparisons resolve every alias to it."""
+
+    aliases: tuple[str, ...] = ()
+    """Other unambiguous names for the same corridor. Never a bare word another
+    corridor could be called."""
+
+    terms: tuple[str, ...] = ()
+    """Shipping & Maritime's search vocabulary for the lane. Required for a
+    corridor Shipping monitors; unused otherwise."""
+
+    geographies: tuple[str, ...] = ()
+    """The participating or anchor geographies, for people reading the file
+    and for the corridor query. Not a route graph."""
+
+    modes: tuple[CorridorMode, ...] = ()
+    reason: str = Field(min_length=1)
+    """Why this corridor is configured, in one line."""
+
+    monitored_by: tuple[MonitoringDomain, ...] = Field(min_length=1)
+    """The monitoring domains whose runs use this corridor: in their queries
+    and in the corridor list their extraction model is given."""
+
+    @model_validator(mode="after")
+    def _shipping_needs_terms(self) -> "Corridor":
+        if MonitoringDomain.SHIPPING_MARITIME in self.monitored_by and not self.terms:
+            raise ValueError(f"corridor {self.name!r} is monitored by Shipping and needs terms")
+        return self
+
+    def names(self) -> tuple[str, ...]:
+        """The canonical name followed by every alias."""
+        return (self.name, *self.aliases)
+
+    def matches(self, text: str) -> bool:
+        """Whether ``text`` names this corridor, by name or any alias."""
+        folded = text.strip().casefold()
+        return any(folded == name.casefold() for name in self.names())
 
 
 class CorridorsConfig(_StrictModel):
@@ -510,7 +557,7 @@ class CorridorsConfig(_StrictModel):
 
     @field_validator("corridors")
     @classmethod
-    def _non_empty_and_unique(cls, value: tuple[Corridor, ...]) -> tuple[Corridor, ...]:
+    def _non_empty_and_unambiguous(cls, value: tuple[Corridor, ...]) -> tuple[Corridor, ...]:
         if not value:
             raise ValueError("at least one corridor must be configured")
         seen: set[str] = set()
@@ -521,7 +568,48 @@ class CorridorsConfig(_StrictModel):
             seen.add(corridor.name)
         if duplicates:
             raise ValueError(f"duplicate corridor names: {', '.join(sorted(duplicates))}")
+        owners: dict[str, str] = {}
+        clashes: set[str] = set()
+        for corridor in value:
+            for name in corridor.names():
+                folded = name.casefold()
+                if folded in owners and owners[folded] != corridor.name:
+                    clashes.add(name)
+                owners.setdefault(folded, corridor.name)
+            if len({name.casefold() for name in corridor.names()}) != len(corridor.names()):
+                clashes.add(corridor.name)
+        if clashes:
+            raise ValueError(
+                f"corridor names or aliases are not unique: {', '.join(sorted(clashes))}"
+            )
         return value
+
+    def for_domain(self, domain: MonitoringDomain) -> "CorridorsConfig":
+        """The corridors one monitoring domain's run uses, in file order.
+
+        Raises:
+            ValueError: the domain monitors no corridor.
+        """
+        return CorridorsConfig(
+            corridors=tuple(c for c in self.corridors if domain in c.monitored_by)
+        )
+
+    def find(self, text: str) -> Corridor | None:
+        """The configured corridor this text names, by name or alias."""
+        return next((c for c in self.corridors if c.matches(text)), None)
+
+    def canonical_key(self, text: str) -> str:
+        """A deterministic comparison key for a corridor name.
+
+        A configured corridor's name or alias resolves to its casefolded
+        canonical name, so "Middle Corridor", "TITR" and "Trans-Caspian
+        International Transport Route" compare equal. Anything else - an
+        unconfigured corridor named as the source names it - is just
+        casefolded, exactly as before. Stored corridor strings are never
+        rewritten; this only decides equality.
+        """
+        corridor = self.find(text)
+        return (corridor.name if corridor is not None else text).casefold()
 
 
 class ThematicQuery(_StrictModel):
@@ -557,6 +645,11 @@ class MonitoringDomainConfig(_StrictModel):
     """Terms appended to one name-and-alias query per configured competitor
     (``config/competitors.yaml``). Absent for every domain that does not
     search by competitor."""
+
+    corridor_query_terms: str | None = None
+    """Terms appended to one name-and-alias query per corridor this domain
+    monitors (``config/corridors.yaml``). Absent for every domain that does
+    not search by corridor name; Shipping's lane queries are built in Python."""
 
     thematic_queries: tuple[ThematicQuery, ...] = ()
 
