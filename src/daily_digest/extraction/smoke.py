@@ -37,8 +37,8 @@ from daily_digest.extraction.extractor import EXTRACTION_STAGE, CandidateExtract
 from daily_digest.logging_setup import configure_logging
 from daily_digest.models.enums import MonitoringDomain
 from daily_digest.models.extraction import ExtractionRunResult
-from daily_digest.providers.brave import BraveSearchProvider
 from daily_digest.providers.errors import ProviderNotConfiguredError
+from daily_digest.providers.factory import build_search_provider
 from daily_digest.providers.openai import OpenAIProvider
 
 
@@ -86,6 +86,12 @@ def main(argv: list[str] | None = None) -> int:
         choices=list(MonitoringDomain),
         default=MonitoringDomain.SHIPPING_MARITIME,
     )
+    parser.add_argument(
+        "--provider",
+        choices=["brave", "exa"],
+        default=None,
+        help="search provider (default: collection.search_provider, i.e. brave)",
+    )
     parser.add_argument("--max-results", type=int, default=3)
     args = parser.parse_args(argv)
 
@@ -116,10 +122,10 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     try:
-        brave = BraveSearchProvider(
-            settings.brave_search_api_key,
-            timeout_seconds=collection.request_timeout_seconds,
-            max_attempts=collection.max_retry_attempts,
+        search = build_search_provider(
+            args.provider or collection.search_provider,
+            settings=settings,
+            collection=collection,
         )
     except ProviderNotConfiguredError as exc:
         print(f"error: {exc}", file=sys.stderr)
@@ -132,8 +138,8 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     started_at = datetime.now(UTC)
-    with brave:
-        collection_result = Collector(brave, collection=collection).collect(
+    with search:
+        collection_result = Collector(search, collection=collection).collect(
             queries, sources=sources.for_domain(args.domain), scoped=True
         )
 

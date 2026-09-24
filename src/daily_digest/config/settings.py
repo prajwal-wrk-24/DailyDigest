@@ -35,4 +35,7 @@ class Settings(BaseSettings):
 
     brave_search_api_key: SecretStr | None = Field(default=None)
     openai_api_key: SecretStr | None = Field(default=None)
+    exa_api_key: SecretStr | None = Field(default=None)
+    """Exa search (Milestone 5.2). Used only when Exa is selected explicitly -
+    Brave remains the default search provider."""
     anthropic_api_key: SecretStr | None = Field(default=None)

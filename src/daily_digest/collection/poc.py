@@ -31,8 +31,8 @@ from daily_digest.config import (
 from daily_digest.logging_setup import configure_logging
 from daily_digest.models.enums import MonitoringDomain, QueryKind
 from daily_digest.models.search import CollectionResult, SearchQuery
-from daily_digest.providers.brave import BraveSearchProvider
 from daily_digest.providers.errors import ProviderNotConfiguredError
+from daily_digest.providers.factory import build_search_provider
 
 POC_QUERY_IDS: dict[MonitoringDomain, tuple[str, ...]] = {
     MonitoringDomain.SHIPPING_MARITIME: (
@@ -126,6 +126,12 @@ def main(argv: list[str] | None = None) -> int:
         choices=list(MonitoringDomain),
         default=MonitoringDomain.SHIPPING_MARITIME,
     )
+    parser.add_argument(
+        "--provider",
+        choices=["brave", "exa"],
+        default=None,
+        help="search provider (default: collection.search_provider, i.e. brave)",
+    )
     parser.add_argument("--max-results", type=int, default=3, help="results per query (default: 3)")
     parser.add_argument(
         "--debug-raw",
@@ -159,10 +165,10 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     try:
-        provider = BraveSearchProvider(
-            settings.brave_search_api_key,
-            timeout_seconds=collection.request_timeout_seconds,
-            max_attempts=collection.max_retry_attempts,
+        provider = build_search_provider(
+            args.provider or collection.search_provider,
+            settings=settings,
+            collection=collection,
             capture_raw=args.debug_raw,
         )
     except ProviderNotConfiguredError as exc:

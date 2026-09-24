@@ -457,3 +457,28 @@ class TestErrorDiagnostics:
         assert not ProviderAuthError("x").retryable
         assert not ProviderResponseError("x").retryable
         assert not ProviderNotConfiguredError("x").retryable
+
+
+class TestDomainRestriction:
+    """Milestone 5.2 added provider-neutral ``include_domains``; Brave has no
+    parameter for it and must refuse rather than silently widen the search."""
+
+    def test_a_domain_restriction_is_refused_before_any_request(self) -> None:
+        provider, requests = mock_provider(json_response(brave_payload(brave_result())))
+
+        with pytest.raises(ValueError, match="site:"):
+            provider.search(SearchRequest(query="x", include_domains=("wam.ae",)), query_id="q")
+
+        assert requests == []
+
+    def test_existing_requests_are_unchanged(self) -> None:
+        provider, requests = mock_provider(json_response(brave_payload(brave_result())))
+
+        provider.search(REQUEST, query_id="q")
+
+        assert dict(requests[0].url.params) == {
+            "q": "Maersk Jebel Ali",
+            "count": "3",
+            "freshness": "pw",
+        }
+        assert requests[0].method == "GET"

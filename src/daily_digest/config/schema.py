@@ -22,6 +22,7 @@ LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
 LogFormat = Literal["text", "json"]
 Environment = Literal["development", "ci", "production"]
 Provider = Literal["openai", "anthropic"]
+SearchProviderName = Literal["brave", "exa"]
 
 
 class _StrictModel(BaseModel):
@@ -73,6 +74,12 @@ class CollectionConfig(_StrictModel):
     freshness_days: int | None = Field(default=7, ge=1, le=365)
     request_timeout_seconds: float = Field(default=15.0, gt=0.0, le=120.0)
     max_retry_attempts: int = Field(default=3, ge=1, le=10)
+
+    search_provider: SearchProviderName = "brave"
+    """Which search provider collection uses. Brave is the production default;
+    Exa exists for shadow evaluation (Milestone 5.2, ADR-0016) and is selected
+    explicitly per command. Changing this is a production-provider decision,
+    not a configuration tweak."""
 
 
 class VerificationConfig(_StrictModel):

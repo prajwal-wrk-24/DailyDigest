@@ -30,6 +30,9 @@ collection:
   freshness_days: 7
   request_timeout_seconds: 15.0
   max_retry_attempts: 3
+  # brave is the production search provider. exa is available for the
+  # Milestone 5.2 shadow evaluation and explicit --provider runs only.
+  search_provider: brave
 
 # Verification limits. These are per *candidate*, so the collection caps above
 # do not bound them - without a ceiling here a large candidate set multiplies

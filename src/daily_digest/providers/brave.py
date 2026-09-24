@@ -198,7 +198,17 @@ class BraveSearchProvider(SearchProvider):
                 resilience loop, because a bad value comes from run-wide
                 configuration and would be identically wrong for every query
                 in the run - failing the whole run loudly is the point.
+                Also raised, for the same reasons, for a non-empty
+                ``request.include_domains``, which Brave cannot express.
         """
+        if request.include_domains:
+            # Brave has no domain-restriction parameter. Ignoring the field
+            # would silently widen the search, so refuse it; a Brave query
+            # restricts by domain with `site:` in the query text instead.
+            raise ValueError(
+                "Brave has no domain-inclusion parameter; use site:<domain> in the query "
+                f"instead of include_domains={list(request.include_domains)}"
+            )
         params: dict[str, str | int] = {
             "q": request.query,
             "count": request.max_results,
