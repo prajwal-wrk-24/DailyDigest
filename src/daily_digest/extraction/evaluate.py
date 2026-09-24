@@ -30,6 +30,7 @@ from daily_digest.config import (
     load_app_config,
     load_competitors_config,
     load_corridors_config,
+    load_economic_zones_config,
     load_event_types_config,
     load_models_config,
     load_monitoring_domains_config,
@@ -66,6 +67,9 @@ DEFAULT_FIXTURES: dict[MonitoringDomain, Path] = {
         "evals/cases/government_regulation_extraction_v1.jsonl"
     ),
     MonitoringDomain.TRADE_CORRIDORS: Path("evals/cases/trade_corridors_extraction_v1.jsonl"),
+    MonitoringDomain.ECONOMIC_ZONES_INDUSTRIAL_CITIES: Path(
+        "evals/cases/economic_zones_extraction_v1.jsonl"
+    ),
 }
 
 
@@ -135,6 +139,7 @@ def main(argv: list[str] | None = None) -> int:
     corridors = load_corridors_config(settings.config_dir)
     sources = load_sources_config(settings.config_dir)
     competitors = load_competitors_config(settings.config_dir)
+    zones = load_economic_zones_config(settings.config_dir)
     profile = load_monitoring_domains_config(settings.config_dir).get(args.domain)
     fixture: Path = args.fixture or DEFAULT_FIXTURES[args.domain]
     stage = load_models_config(settings.config_dir).stages[EXTRACTION_STAGE]
@@ -155,6 +160,7 @@ def main(argv: list[str] | None = None) -> int:
         prompts_dir=app_config.paths.prompts_dir,
         pricing=stage,
         competitors=competitors,
+        zones=zones,
     )
 
     cases = load_cases(fixture)

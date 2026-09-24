@@ -14,8 +14,10 @@
 # press is found by search. Trade Corridors adds four rail and corridor
 # operators, whose own pages carry service launches and corridor milestones
 # (Milestone 5.4); no Iraq Development Road source is configured because no
-# official domain could be verified. The inclusion reason is given above each
-# source.
+# official domain could be verified. Economic Zones & Industrial Cities
+# (Milestone 5.5) checks only the four shared sources: its zones' own pages come
+# from config/economic_zones.yaml, one name-and-alias query each. The inclusion
+# reason is given above each source.
 #
 # Every domain below was verified before being added (Milestone 5, via a Brave
 # site: search confirming the domain serves the named authority). Never add a
@@ -38,14 +40,28 @@ mandatory:
     domain: wam.ae
     tier: TIER_1
     source_type: GOVERNMENT
-    monitored_by: [SHIPPING_MARITIME, GOVERNMENT_REGULATION, COMPETITORS_INFRASTRUCTURE, TRADE_CORRIDORS]
+    monitored_by:
+      [
+        SHIPPING_MARITIME,
+        GOVERNMENT_REGULATION,
+        COMPETITORS_INFRASTRUCTURE,
+        TRADE_CORRIDORS,
+        ECONOMIC_ZONES_INDUSTRIAL_CITIES,
+      ]
     aliases: [WAM, Emirates News Agency]
 
   - name: Government of Dubai Media Office
     domain: mediaoffice.ae
     tier: TIER_1
     source_type: GOVERNMENT
-    monitored_by: [SHIPPING_MARITIME, GOVERNMENT_REGULATION, COMPETITORS_INFRASTRUCTURE, TRADE_CORRIDORS]
+    monitored_by:
+      [
+        SHIPPING_MARITIME,
+        GOVERNMENT_REGULATION,
+        COMPETITORS_INFRASTRUCTURE,
+        TRADE_CORRIDORS,
+        ECONOMIC_ZONES_INDUSTRIAL_CITIES,
+      ]
     aliases: [Dubai Media Office]
 
   # Discovery and corroboration, not regulatory authority.
@@ -53,13 +69,27 @@ mandatory:
     domain: thenationalnews.com
     tier: TIER_2
     source_type: NEWS_MEDIA
-    monitored_by: [SHIPPING_MARITIME, GOVERNMENT_REGULATION, COMPETITORS_INFRASTRUCTURE, TRADE_CORRIDORS]
+    monitored_by:
+      [
+        SHIPPING_MARITIME,
+        GOVERNMENT_REGULATION,
+        COMPETITORS_INFRASTRUCTURE,
+        TRADE_CORRIDORS,
+        ECONOMIC_ZONES_INDUSTRIAL_CITIES,
+      ]
 
   - name: Gulf News
     domain: gulfnews.com
     tier: TIER_2
     source_type: NEWS_MEDIA
-    monitored_by: [SHIPPING_MARITIME, GOVERNMENT_REGULATION, COMPETITORS_INFRASTRUCTURE, TRADE_CORRIDORS]
+    monitored_by:
+      [
+        SHIPPING_MARITIME,
+        GOVERNMENT_REGULATION,
+        COMPETITORS_INFRASTRUCTURE,
+        TRADE_CORRIDORS,
+        ECONOMIC_ZONES_INDUSTRIAL_CITIES,
+      ]
 
   # --- UAE official sources (Government & Regulation) -----------------------
 

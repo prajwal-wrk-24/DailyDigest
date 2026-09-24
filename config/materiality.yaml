@@ -160,3 +160,38 @@ domains:
       - Specialist rail, logistics and trade publications.
       - General media, which is for discovery and corroboration only. Where a secondary account conflicts with an official or operator source, record the conflict and rely on the official or operator source for what was announced.
 
+  ECONOMIC_ZONES_INDUSTRIAL_CITIES:
+    normally_reportable:
+      - The launch of a major new free zone, economic zone, special economic zone or industrial city in the GCC.
+      - A major zone or industrial-city expansion that adds significant land, a new phase or built-up capacity.
+      - A major new manufacturing, logistics or distribution investment by an anchor or major tenant in a zone.
+      - A substantial addition to a zone's industrial or logistics capacity.
+      - A new strategic industrial cluster or sector district in a zone.
+      - A zone operator expanding into a strategically relevant market, or winning a zone to develop or manage.
+      - Zone infrastructure that materially changes what the zone can offer tenants.
+      - A zone's own incentive programme that materially changes its competitiveness against other GCC zones.
+    normally_trackable:
+      - A multi-phase zone or industrial-city project with further phases expected.
+      - A major factory or facility under construction in a zone, with commissioning or production still to come.
+      - An industrial-city expansion delivered in stages.
+      - A new zone being developed, from launch through first tenants.
+      - A cluster programme with future milestones.
+      - A large anchor investment with land, construction and start-up stages still ahead.
+    normally_below_threshold:
+      - A small tenant deal, licence or company registration.
+      - A routine warehouse, office or retail lease.
+      - An award, ranking or index position.
+      - An executive appointment.
+      - Generic promotion, marketing or investment-roadshow material.
+      - Conference participation or a delegation visit with no new commitment.
+      - A non-binding memorandum of understanding with no project, land or investment commitment.
+      - A small fit-out, maintenance or minor facility expansion.
+      - A routine renewal or administrative event.
+      - A ceremonial handover or sustainability announcement with no material investment.
+      - An old project explainer or republished announcement with no new development.
+    source_hierarchy:
+      - The zone operator or zone authority's own announcement, or the government or official news agency behind it. It establishes what the zone announced, not the tenant's own commitment.
+      - The tenant or investor's own first-party announcement, which establishes the size and stage of its commitment.
+      - Established independent wire and business reporting, such as Reuters or Bloomberg.
+      - Specialist industrial, property and logistics publications.
+      - General media, which is for discovery and corroboration only. Where a secondary account conflicts with an operator, authority or tenant source, record the conflict and rely on the first-party source for what was announced.

@@ -18,6 +18,7 @@ from daily_digest.collection.dedup import deduplicate_results
 from daily_digest.config.schema import (
     CompetitorsConfig,
     CorridorsConfig,
+    EconomicZonesConfig,
     EventTypesConfig,
     MonitoringDomainConfig,
     SourcesConfig,
@@ -88,12 +89,13 @@ class CandidateExtractor:
         pricing: StageModelConfig | None = None,
         stage: str = EXTRACTION_STAGE,
         competitors: CompetitorsConfig | None = None,
+        zones: EconomicZonesConfig | None = None,
     ) -> None:
         # event_types is the whole taxonomy, narrowed here to the profile's
         # intelligence domains. sources is every configured source, not just
         # this domain's, so a result from any known official domain gets its
-        # configured tier rather than "unclassified". competitors does the
-        # same for a configured competitor's own domains.
+        # configured tier rather than "unclassified". competitors and zones do
+        # the same for a configured competitor's or economic zone's own domains.
         self._provider = provider
         self._event_types = event_types.for_domains(profile.intelligence_domains)
         self._corridors = corridors
@@ -101,6 +103,7 @@ class CandidateExtractor:
         self._competitor_domains = (
             competitors.official_domains() if competitors is not None else frozenset()
         )
+        self._zone_domains = zones.official_domains() if zones is not None else frozenset()
         self._priority_geographies = profile.priority_geographies
         self._pricing = pricing
         self._stage = stage
@@ -281,8 +284,8 @@ class CandidateExtractor:
         """Tier and type for a retrieved URL.
 
         Matched against the configured mandatory sources when the domain is
-        one of them, then a configured competitor's own domains (first-party:
-        what the company itself published); otherwise an honest
+        one of them, then a configured competitor's or economic zone's own
+        domains (first-party: what the company or zone itself published); otherwise an honest
         "unclassified" default. This is not
         inventing a fact - it is declaring that we have no stronger
         classification for an arbitrary web result, the same spirit as
@@ -294,7 +297,7 @@ class CandidateExtractor:
             for configured in self._sources.mandatory:
                 if configured.domain == host:
                     return configured.tier, configured.source_type
-            if host in self._competitor_domains:
+            if host in self._competitor_domains or host in self._zone_domains:
                 return SourceTier.TIER_1, SourceType.COMPANY_NEWSROOM
         return SourceTier.TIER_3, SourceType.OTHER
 

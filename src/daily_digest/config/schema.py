@@ -457,6 +457,220 @@ class CompetitorsConfig(_StrictModel):
         return frozenset(d for c in self.competitors for d in c.official_domains)
 
 
+ZoneType = Literal[
+    "free_zone",
+    "economic_zone",
+    "special_economic_zone",
+    "industrial_city",
+    "logistics_zone",
+    "zone_authority",
+]
+
+_GENERIC_ZONE_WORDS: frozenset[str] = frozenset(
+    {
+        "free", "freezone", "zone", "zones", "economic", "special", "industrial",
+        "city", "cities", "park", "parks", "logistics", "area", "district", "authority",
+        "group", "company", "the", "of", "and", "at", "for",
+    }
+)  # fmt: skip
+"""Words that name a kind of zone, not a zone. An alias built only from these
+("Free Zone", "Industrial City") would name every zone at once."""
+
+
+class EconomicZone(_StrictModel):
+    """A free zone, economic zone, industrial city or zone authority (Milestone 5.5).
+
+    Zones are to Economic Zones & Industrial Cities what competitors are to
+    Competitors & Infrastructure: one name-and-alias query each, official
+    domains for the primary-source verification query and first-party
+    classification, and deterministic identity through
+    :meth:`EconomicZonesConfig.canonical_key` (ADR-0020). Nothing else: no
+    tenants, parcels, boundaries, capacity or ownership graph.
+    """
+
+    name: str = Field(min_length=1)
+    """The canonical name. Comparisons resolve every alias to it."""
+
+    aliases: tuple[str, ...] = ()
+    """Other unambiguous names for the same zone. Never a bare place name that a
+    port, city or other asset shares (see ``reserved_names``), and never a
+    generic phrase such as "Free Zone"."""
+
+    country: str = Field(min_length=1)
+
+    operator: str | None = None
+    """Who runs it, for people reading the file. Never used for identity: one
+    operator's zones are different zones."""
+
+    official_domains: tuple[str, ...] = ()
+    """The zone's or authority's own domains, verified before being added -
+    never a guess. May be empty where none could be verified."""
+
+    zone_type: ZoneType
+    reason: str = Field(min_length=1)
+    """Why this zone is in the universe, in one line."""
+
+    @field_validator("official_domains")
+    @classmethod
+    def _bare_domains(cls, value: tuple[str, ...]) -> tuple[str, ...]:
+        for domain in value:
+            if not _BARE_DOMAIN.fullmatch(domain):
+                raise ValueError(f"official_domains must be bare domains, got {domain!r}")
+        return value
+
+    @field_validator("aliases")
+    @classmethod
+    def _specific_aliases(cls, value: tuple[str, ...]) -> tuple[str, ...]:
+        for alias in value:
+            words = {w.casefold() for w in re.split(r"[^\w]+", alias) if w}
+            if not words - _GENERIC_ZONE_WORDS:
+                raise ValueError(f"alias {alias!r} names a kind of zone, not a zone")
+        return value
+
+    def names(self) -> tuple[str, ...]:
+        """The canonical name followed by every alias."""
+        return (self.name, *self.aliases)
+
+    def matches(self, text: str) -> bool:
+        """Whether ``text`` names this zone, by name or any alias."""
+        folded = text.strip().casefold()
+        return any(folded == name.casefold() for name in self.names())
+
+
+class EconomicZonesConfig(_StrictModel):
+    """Root schema for ``config/economic_zones.yaml``."""
+
+    reserved_names: tuple[str, ...] = ()
+    """Bare place names shared by a zone and a port, city or other asset
+    ("Jebel Ali", "Sohar", "Duqm"). No zone may use one as its name or alias,
+    so a port story is never folded into a zone."""
+
+    zones: tuple[EconomicZone, ...]
+
+    @model_validator(mode="after")
+    def _non_empty_and_unambiguous(self) -> "EconomicZonesConfig":
+        if not self.zones:
+            raise ValueError("at least one zone must be configured")
+        reserved = {name.casefold() for name in self.reserved_names}
+        owners: dict[str, str] = {}
+        clashes: set[str] = set()
+        ambiguous: set[str] = set()
+        for zone in self.zones:
+            for name in zone.names():
+                folded = name.casefold()
+                if folded in reserved:
+                    ambiguous.add(name)
+                if folded in owners and owners[folded] != zone.name:
+                    clashes.add(name)
+                owners.setdefault(folded, zone.name)
+            if len({name.casefold() for name in zone.names()}) != len(zone.names()):
+                clashes.add(zone.name)
+        if ambiguous:
+            raise ValueError(f"zone names or aliases are reserved: {', '.join(sorted(ambiguous))}")
+        if clashes:
+            raise ValueError(f"zone names or aliases are not unique: {', '.join(sorted(clashes))}")
+        return self
+
+    def find(self, entity: str) -> EconomicZone | None:
+        """The configured zone this entity names, by name or alias."""
+        return next((z for z in self.zones if z.matches(entity)), None)
+
+    def canonical_key(self, entity: str) -> str:
+        """A deterministic comparison key for an entity name.
+
+        A configured zone's name or alias resolves to its casefolded canonical
+        name, so "KEZAD" and "Khalifa Economic Zones Abu Dhabi" compare equal.
+        Anything else is casefolded, exactly as before. Stored entity strings
+        are never rewritten; this only decides equality.
+        """
+        zone = self.find(entity)
+        return (zone.name if zone is not None else entity).casefold()
+
+    def official_domains(self) -> frozenset[str]:
+        """Every configured zone domain."""
+        return frozenset(d for z in self.zones for d in z.official_domains)
+
+
+class KnownEntity(_StrictModel):
+    """One company known under several names (Milestone 5.5 closeout, ADR-0020).
+
+    Only for a company that is in no other identity registry - typically a
+    zone tenant - and only where a cited first-party or official source
+    establishes the names. Not a company database: no sectors, zones,
+    projects or ownership.
+    """
+
+    name: str = Field(min_length=1)
+    """The canonical name. Comparisons resolve every alias to it."""
+
+    aliases: tuple[str, ...] = Field(min_length=1)
+    """Other names the cited evidence establishes for the same company."""
+
+    evidence: tuple[str, ...] = Field(min_length=1)
+    """``https://`` URLs of the sources establishing the names - the audit
+    trail for why these strings are one company."""
+
+    reason: str = Field(min_length=1)
+
+    @field_validator("evidence")
+    @classmethod
+    def _https_urls(cls, value: tuple[str, ...]) -> tuple[str, ...]:
+        for url in value:
+            if not url.startswith("https://"):
+                raise ValueError(f"evidence must be https:// URLs, got {url!r}")
+        return value
+
+    def names(self) -> tuple[str, ...]:
+        """The canonical name followed by every alias."""
+        return (self.name, *self.aliases)
+
+    def matches(self, text: str) -> bool:
+        """Whether ``text`` names this company exactly, by name or any alias."""
+        folded = text.strip().casefold()
+        return any(folded == name.casefold() for name in self.names())
+
+
+class EntityAliasesConfig(_StrictModel):
+    """Root schema for ``config/entity_aliases.yaml``.
+
+    Matching is exact (casefolded) and nothing else: no prefixes, initials or
+    similarity, so "Gulf Cables" never matches "Gulf Cables & Wires" and an
+    abbreviation resolves only when it is listed.
+    """
+
+    ambiguous_names: tuple[str, ...] = ()
+    """Short names that could mean more than one company ("SABIC" is the
+    parent and every subsidiary). No entry may use one as its name or alias."""
+
+    entities: tuple[KnownEntity, ...] = ()
+
+    @model_validator(mode="after")
+    def _unambiguous(self) -> "EntityAliasesConfig":
+        ambiguous = {name.casefold() for name in self.ambiguous_names}
+        owners: dict[str, str] = {}
+        clashes: set[str] = set()
+        refused: set[str] = set()
+        for entity in self.entities:
+            for name in entity.names():
+                folded = name.casefold()
+                if folded in ambiguous:
+                    refused.add(name)
+                if folded in owners and owners[folded] != entity.name:
+                    clashes.add(name)
+                owners.setdefault(folded, entity.name)
+            if len({name.casefold() for name in entity.names()}) != len(entity.names()):
+                clashes.add(entity.name)
+        if refused:
+            raise ValueError(f"names are listed as ambiguous: {', '.join(sorted(refused))}")
+        if clashes:
+            raise ValueError(f"names or aliases are not unique: {', '.join(sorted(clashes))}")
+        return self
+
+    def find(self, entity: str) -> KnownEntity | None:
+        """The known company this entity names exactly, if any."""
+        return next((e for e in self.entities if e.matches(entity)), None)
+
+
 class MaterialityGuidance(_StrictModel):
     """One monitoring domain's qualitative materiality guidance.
 
@@ -664,6 +878,11 @@ class MonitoringDomainConfig(_StrictModel):
     """Terms appended to one name-and-alias query per corridor this domain
     monitors (``config/corridors.yaml``). Absent for every domain that does
     not search by corridor name; Shipping's lane queries are built in Python."""
+
+    zone_query_terms: str | None = None
+    """Terms appended to one name-and-alias query per configured economic zone
+    (``config/economic_zones.yaml``). Absent for every domain that does not
+    search by zone."""
 
     thematic_queries: tuple[ThematicQuery, ...] = ()
 

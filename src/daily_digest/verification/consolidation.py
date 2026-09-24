@@ -19,19 +19,24 @@ pair is grouped only when none of them fires:
 2. **No conflicting occurrence dates.** An unknown date conflicts with nothing;
    two known dates may differ by one day (time zones, overnight wires).
 3. **No disjoint countries**, when both name any.
-4. **A shared identity**: a canonical entity (configured competitor, carrier
-   or authority aliases fold together) or a canonical corridor.
+4. **A shared identity**: a canonical entity (configured competitor, zone,
+   known-entity, carrier or authority aliases fold together) or a canonical
+   corridor.
 5. **No two-sided exclusive entity.** If each names an operator or asset the
    other neither shares nor mentions, they are different developments - an
    operator's two terminals, a port's two operators, an authority's two
    concessions.
+   Nor may one side name a company that extends a name on the other with a
+   distinctive word ("Gulf Cables" vs "Gulf Cables & Wires").
 6. **No two-sided exclusive name in the headlines.** The same test on the
    capitalised words of each headline, which is where a node or asset appears
    when extraction did not list it as an entity.
 7. **Enough shared evidence**: shared identities plus the distinctive words
    both headlines and summaries use beyond those names must reach
    :data:`MIN_SHARED_EVIDENCE` - two further words with one shared identity,
-   one with two, none once operator, partner and asset all coincide.
+   one with two, none once operator, partner and asset all coincide. Words
+   of a shared identity's canonical name, and the zone-investment vocabulary
+   ("plant", "build", "lease"), never count as shared words.
 
 Grouping is complete-linkage: a candidate joins a group only if it passes every
 rule against *every* member, so A~B and B~C never chain A into C's group.
@@ -49,6 +54,8 @@ from daily_digest.config.schema import (
     CarriersConfig,
     CompetitorsConfig,
     CorridorsConfig,
+    EconomicZonesConfig,
+    EntityAliasesConfig,
     SourcesConfig,
 )
 from daily_digest.logging_setup import get_logger
@@ -107,6 +114,19 @@ _GENERIC_WORDS: Final[frozenset[str]] = frozenset(
     }
 )  # fmt: skip
 
+_INVESTMENT_WORDS: Final[frozenset[str]] = frozenset(
+    {
+        # What every zone and tenant-investment story says (Milestone 5.5
+        # closeout). Removed from the shared-word count only (rule 7), never
+        # from the headline-name rule, so it can only keep pairs apart: one
+        # tenant's two plants in one zone both "sign" to "build" a "plant".
+        "plant", "plants", "factory", "factories", "facility", "facilities",
+        "build", "builds", "building", "built", "sign", "signs", "signed",
+        "lease", "leases", "invest", "invests", "investment", "zone", "zones",
+        "free", "freezone", "economic", "industrial", "city", "park",
+    }
+)  # fmt: skip
+
 _TIER_RANK: Final[dict[SourceTier, int]] = {
     SourceTier.TIER_1: 0,
     SourceTier.TIER_2: 1,
@@ -123,12 +143,15 @@ def consolidation_entity_key(
     competitors: CompetitorsConfig | None = None,
     carriers: CarriersConfig | None = None,
     sources: SourcesConfig | None = None,
+    zones: EconomicZonesConfig | None = None,
+    aliases: EntityAliasesConfig | None = None,
 ) -> EntityKey:
     """When two entity names are the same party, for within-run grouping.
 
-    Every configured alias list folds together - competitors first, exactly as
-    the shortlist's :func:`~daily_digest.verification.shortlist.competitor_entity_key`
-    does, then carriers, then the authorities behind mandatory sources. Anything
+    Every configured alias list folds together - competitors, economic zones
+    and known entity aliases first, exactly as the shortlist's
+    :func:`~daily_digest.verification.shortlist.competitor_entity_key` does,
+    then carriers, then the authorities behind mandatory sources. Anything
     else is compared casefolded. The model's entity strings are never
     rewritten; this only decides equality.
     """
@@ -136,6 +159,10 @@ def consolidation_entity_key(
     def key(entity: str) -> str:
         if competitors is not None and (competitor := competitors.find(entity)) is not None:
             return competitor.name.casefold()
+        if zones is not None and (zone := zones.find(entity)) is not None:
+            return zone.name.casefold()
+        if aliases is not None and (known := aliases.find(entity)) is not None:
+            return known.name.casefold()
         if carriers is not None and (carrier := carriers.find(entity)) is not None:
             return carrier.name.casefold()
         if sources is not None and (source := sources.find(entity)) is not None:
@@ -221,6 +248,30 @@ def _mentioned(name: str, other: _Profile) -> bool:
     return words <= other.words or (acronym is not None and acronym in other.words)
 
 
+def _extended_names(a: _Profile, b: _Profile, shared: Sequence[str]) -> bool:
+    """Whether ``b`` names a different company that extends one of ``a``'s names.
+
+    "Gulf Cables & Wires" is every word of "Gulf Cables" plus a distinctive
+    one: a different company, not the same one written out. A generic suffix
+    ("Company", "Group") is not distinctive, so "Etihad Rail Company" still
+    reads as "Etihad Rail". Only names that are not a shared identity are
+    compared; configured aliases have already folded (Milestone 5.5 closeout).
+    """
+    for key, names in a.entities.items():
+        if key in shared:
+            continue
+        for other_key, other_names in b.entities.items():
+            if other_key in shared or other_key == key:
+                continue
+            for name in names:
+                words = significant_words(name)
+                for other in other_names:
+                    other_words = significant_words(other)
+                    if words and words < other_words and _distinctive(other) - words:
+                        return True
+    return False
+
+
 @dataclass(frozen=True)
 class _Comparison:
     same: bool
@@ -267,10 +318,21 @@ def _compare(a: _Profile, b: _Profile) -> _Comparison:
 
     if exclusive_entities(a, b) and exclusive_entities(b, a):
         return apart
+    if _extended_names(a, b, shared_entities) or _extended_names(b, a, shared_entities):
+        return apart
     if (a.headline_names - anchor_words - b.words) and (b.headline_names - anchor_words - a.words):
         return apart
 
-    common = sorted((a.distinctive & b.distinctive) - anchor_words)
+    # A shared identity is counted once. The words of the canonical name it
+    # resolves to ("RAKEZ" -> "Ras Al Khaimah Economic Zone") are that same
+    # identity spelled out, never further evidence (Milestone 5.5); nor is the
+    # zone-investment vocabulary every such story uses (Milestone 5.5
+    # closeout). Both only ever remove words from the count, so they can only
+    # keep pairs apart.
+    neutral: set[str] = set(_INVESTMENT_WORDS)
+    for key in (*shared_entities, *shared_corridors):
+        neutral |= significant_words(key)
+    common = sorted((a.distinctive & b.distinctive) - anchor_words - neutral)
     if anchors + len(common) < MIN_SHARED_EVIDENCE:
         return apart
 

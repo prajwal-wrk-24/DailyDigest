@@ -11,10 +11,11 @@ candidate, in descending order of value:
 
 1. **Corroboration** - the event itself, in independent coverage.
 2. **Primary source** - what the company or authority itself said, aimed at a
-   configured carrier's own domain, then a configured competitor's, and
-   failing both, the domain of a configured mandatory source whose authority
-   the candidate names (a customs authority, a ministry). An announcement establishes what was
-   announced; broader commercial consequences still need (1).
+   configured carrier's own domain, then a configured competitor's, then a
+   configured economic zone's, and failing all three, the domain of a
+   configured mandatory source whose authority the candidate names (a customs
+   authority, a ministry). An announcement establishes what was announced;
+   broader commercial consequences still need (1).
 3. **Recency** - only when the existing evidence is thin, to find a later
    development that would make old coverage stale.
 
@@ -30,6 +31,8 @@ from daily_digest.config.schema import (
     CarriersConfig,
     CompetitorsConfig,
     CorridorsConfig,
+    EconomicZonesConfig,
+    EntityAliasesConfig,
     SourcesConfig,
     VerificationConfig,
 )
@@ -74,12 +77,14 @@ def _official_domain(
     carriers: CarriersConfig,
     sources: SourcesConfig,
     competitors: CompetitorsConfig | None = None,
+    zones: EconomicZonesConfig | None = None,
 ) -> str | None:
     """The official domain of the first entity that names a configured party.
 
-    Carriers are checked first, then competitors, then sources, entity by
-    entity. A shipping candidate therefore aims exactly where it did before
-    sources and competitors were consulted.
+    Carriers are checked first, then competitors, then economic zones with a
+    verified domain, then sources, entity by entity. A shipping candidate
+    therefore aims exactly where it did before sources, competitors and zones
+    were consulted.
     """
     for entity in candidate.entities:
         carrier = carriers.find(entity)
@@ -90,6 +95,11 @@ def _official_domain(
             competitor = competitors.find(entity)
             if competitor is not None:
                 return competitor.official_domains[0]
+    if zones is not None:
+        for entity in candidate.entities:
+            zone = zones.find(entity)
+            if zone is not None and zone.official_domains:
+                return zone.official_domains[0]
     for entity in candidate.entities:
         source = sources.find(entity)
         if source is not None:
@@ -103,6 +113,7 @@ def build_verification_queries(
     carriers: CarriersConfig,
     sources: SourcesConfig,
     competitors: CompetitorsConfig | None = None,
+    zones: EconomicZonesConfig | None = None,
     max_queries: int,
 ) -> tuple[str, ...]:
     """The searches to run for this candidate, most valuable first.
@@ -117,7 +128,7 @@ def build_verification_queries(
     queries: list[str] = [keywords]
 
     official = _official_domain(
-        candidate, carriers=carriers, sources=sources, competitors=competitors
+        candidate, carriers=carriers, sources=sources, competitors=competitors, zones=zones
     )
     if official is not None:
         queries.append(f"site:{official} {keywords}")
@@ -149,6 +160,8 @@ class EvidenceGatherer:
         config: VerificationConfig,
         competitors: CompetitorsConfig | None = None,
         corridors: CorridorsConfig | None = None,
+        zones: EconomicZonesConfig | None = None,
+        aliases: EntityAliasesConfig | None = None,
     ) -> None:
         self._provider = provider
         self._carriers = carriers
@@ -156,6 +169,8 @@ class EvidenceGatherer:
         self._config = config
         self._competitors = competitors
         self._corridors = corridors
+        self._zones = zones
+        self._aliases = aliases
 
     def gather(
         self, candidate: CandidateEvent, *, stories: Sequence[StoryEvent] = ()
@@ -166,6 +181,7 @@ class EvidenceGatherer:
             carriers=self._carriers,
             sources=self._sources,
             competitors=self._competitors,
+            zones=self._zones,
             max_queries=self._config.max_searches_per_candidate,
         )
 
@@ -190,7 +206,7 @@ class EvidenceGatherer:
                 candidate,
                 stories,
                 limit=self._config.max_shortlist_stories,
-                entity_key=competitor_entity_key(self._competitors),
+                entity_key=competitor_entity_key(self._competitors, self._zones, self._aliases),
                 corridor_key=corridor_key(self._corridors),
             ),
             queries_issued=queries,

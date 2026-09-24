@@ -38,6 +38,8 @@ from daily_digest.config import (
     load_carriers_config,
     load_competitors_config,
     load_corridors_config,
+    load_economic_zones_config,
+    load_entity_aliases_config,
     load_event_types_config,
     load_materiality_config,
     load_models_config,
@@ -225,6 +227,8 @@ def main(argv: list[str] | None = None) -> int:
     carriers = load_carriers_config(settings.config_dir)
     competitors = load_competitors_config(settings.config_dir)
     corridors = load_corridors_config(settings.config_dir)
+    zones = load_economic_zones_config(settings.config_dir)
+    aliases = load_entity_aliases_config(settings.config_dir)
     sources = load_sources_config(settings.config_dir)
     event_types = load_event_types_config(settings.config_dir)
     guidance = load_materiality_config(settings.config_dir).for_domain(args.domain)
@@ -269,6 +273,7 @@ def main(argv: list[str] | None = None) -> int:
             carriers=carriers,
             corridors=corridors,
             competitors=competitors,
+            zones=zones,
             max_queries=app_config.collection.max_queries_per_run,
         ),
         args.domain,
@@ -292,6 +297,7 @@ def main(argv: list[str] | None = None) -> int:
                 prompts_dir=app_config.paths.prompts_dir,
                 pricing=extraction_stage,
                 competitors=competitors,
+                zones=zones,
             ).extract_all(collection.results, queries=collection.queries)
 
         print(
@@ -307,7 +313,11 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         entity_key = consolidation_entity_key(
-            competitors=competitors, carriers=carriers, sources=sources
+            competitors=competitors,
+            carriers=carriers,
+            sources=sources,
+            zones=zones,
+            aliases=aliases,
         )
         consolidation = consolidate(
             extraction.candidates,
@@ -333,6 +343,8 @@ def main(argv: list[str] | None = None) -> int:
             config=app_config.verification,
             competitors=competitors,
             corridors=corridors,
+            zones=zones,
+            aliases=aliases,
         )
         packets = tuple(gatherer.gather(group.representative, stories=stories) for group in groups)
 
@@ -413,6 +425,7 @@ def main(argv: list[str] | None = None) -> int:
                 carriers=carriers,
                 sources=sources,
                 competitors=competitors,
+                zones=zones,
                 max_queries=app_config.verification.max_searches_per_candidate,
             )
         )

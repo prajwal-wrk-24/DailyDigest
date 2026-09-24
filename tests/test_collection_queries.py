@@ -140,6 +140,7 @@ class TestShippedConfiguration:
             QueryKind.CORRIDOR: 3,
             QueryKind.MANDATORY_SOURCE: 4,
             QueryKind.COMPETITOR: 0,
+            QueryKind.ZONE: 0,
         }
         assert len(queries) == 19
 

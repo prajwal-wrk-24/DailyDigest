@@ -23,7 +23,7 @@ adjudication found both residual misses (tcv-12, tcv-18) to be genuinely ambiguo
 boundaries rather than fixture defects, so no fixture was changed and the milestone
 remains open. All four domains run through the same pipeline and differ only in
 configuration, prompts and fixtures (ADR-0014, ADR-0015, ADR-0017, ADR-0018). Add one
-domain at a time; the next (Economic Zones & Industrial Cities) is not started. Accepted
+domain at a time. Accepted
 baselines: `docs/evaluations/milestone_4_baseline.md` (Shipping verification),
 `docs/evaluations/milestone_5_government_regulation_extraction.md` and `..._verification.md`,
 `docs/evaluations/milestone_5_1_freshness_fix_regression.md` (the Brave freshness
@@ -34,6 +34,19 @@ correction and its two-domain live regression), and
 `..._retrieval.md`. The verifier prompt is shared, so compare
 any verifier, prompt or materiality change against every domain's baseline, not just the
 domain you changed.
+
+**Milestone 5.5 adds Economic Zones & Industrial Cities** (ADR-0020). Every gate passed
+on the first run with no calibration:
+- extraction 24/24 with 100% recall, precision and type accuracy;
+- cross-domain routing 7/7;
+- verification 18/18 on every gate, with 0 false-positive matches.
+
+The live smoke run was clean and left the canonical ledger unchanged. Its closeout proved tenant
+lifecycle continuity (one CREATE, then UPDATEs, through construction, completion,
+production and expansion; 7/7 live) and added exact, evidenced company aliases. It can
+close; Trade Corridors' status is unchanged. Baselines:
+`docs/evaluations/milestone_5_5_economic_zones_extraction.md`, `..._verification.md` and
+`..._retrieval.md`. The next domain (Macroeconomics & Trade in the brief) is not started.
 
 **Milestone 5.4.1 (Within-Run Duplicate Protection) is complete. It is a cross-domain
 correctness milestone, not a domain, and leaves M5.4's deferred status unchanged** (ADR-0019,
@@ -68,9 +81,9 @@ recommendation is more shadow data before any provider decision.
 
 What exists: packaging, configuration, logging, the `daily_digest.models` data
 contracts, the JSONL Story Ledger, collection (Brave), candidate extraction
-(`gpt-6-luna`) and verification (`gpt-6-sol`), for four monitoring domains: Shipping &
-Maritime, Government & Regulation, Competitors & Infrastructure (ports and terminals) and
-Trade Corridors. What does not exist, by design: digest generation,
+(`gpt-6-luna`) and verification (`gpt-6-sol`), for five monitoring domains: Shipping &
+Maritime, Government & Regulation, Competitors & Infrastructure (ports and terminals),
+Trade Corridors and Economic Zones & Industrial Cities. What does not exist, by design: digest generation,
 scheduled production runs, the remaining domains, an Anthropic provider - V1 serves both
 model stages from OpenAI (ADR-0013).
 
@@ -175,6 +188,29 @@ the central development, not the companies involved:**
 - a terminal's capacity or concession is Competitors & Infrastructure's;
 - a national customs rule is Government & Regulation's;
 - corridor-level connectivity is Trade Corridors'.
+
+**Zone identity is deterministic** (ADR-0020). `config/economic_zones.yaml` is the zone
+analogue of `competitors.yaml`. It holds name-and-alias queries, verified official
+domains, and `EconomicZonesConfig.canonical_key`, folded into the entity keys after
+competitors: `competitor_entity_key(competitors, zones)` and
+`consolidation_entity_key(..., zones=)`. Pass `zones` wherever `competitors` is passed.
+Never make a bare place name that a port or town shares ("Jebel Ali", "Sohar", "Duqm") an
+alias; `reserved_names` rejects it. Never make a sub-zone an alias of its parent. A shared
+zone is a reason to compare, never a match. Ownership:
+- a zone law, SEZ regulation or tax rule is Government & Regulation's;
+- a berth beside a zone is Competitors & Infrastructure's;
+- a rail link from a zone is Trade Corridors'.
+
+`python -m daily_digest.extraction.routing` checks this. The config holds no tenants,
+parcels, boundaries or capacities.
+
+**Known company aliases are explicit and exact** (ADR-0020 amendment).
+`config/entity_aliases.yaml` lists companies in no other registry that a cited source
+establishes under several names ("SABIC AN" = "SABIC Agri-Nutrients"). They fold into the
+same two key builders (`aliases=`). Every group needs `https://` evidence. Never list an
+`ambiguous_names` entry ("SABIC") as an alias. Never infer aliases from text or take them
+from a model. Matching is exact casefold, never by prefix or initials. A tenant project is
+one story: later stages are UPDATE milestones on it, with no per-stage event types.
 
 **Within-run duplicates are collapsed deterministically and conservatively** (ADR-0019).
 URL dedup uses `canonical_url`, a comparison key only; never rewrite the original URL.

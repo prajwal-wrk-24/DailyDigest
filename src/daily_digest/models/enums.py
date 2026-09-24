@@ -80,7 +80,8 @@ class MonitoringDomain(StrEnum):
     are classified into one or more intelligence domains through their event
     types. Shipping & Maritime spans two (``OCEAN_CARRIERS`` and
     ``FREIGHT_SHIPPING_MARKETS``); Government & Regulation, Competitors &
-    Infrastructure and Trade Corridors each map to exactly one.
+    Infrastructure, Trade Corridors and Economic Zones & Industrial Cities
+    each map to exactly one.
 
     An enum rather than configuration because code branches on it: how a
     domain's query set is constructed. Everything else about a domain lives in
@@ -91,6 +92,7 @@ class MonitoringDomain(StrEnum):
     GOVERNMENT_REGULATION = "GOVERNMENT_REGULATION"
     COMPETITORS_INFRASTRUCTURE = "COMPETITORS_INFRASTRUCTURE"
     TRADE_CORRIDORS = "TRADE_CORRIDORS"
+    ECONOMIC_ZONES_INDUSTRIAL_CITIES = "ECONOMIC_ZONES_INDUSTRIAL_CITIES"
 
 
 class BusinessLine(StrEnum):
@@ -236,3 +238,6 @@ class QueryKind(StrEnum):
 
     COMPETITOR = "COMPETITOR"
     """Activity by one configured competitor, searched by name and aliases."""
+
+    ZONE = "ZONE"
+    """Activity at one configured economic zone, searched by name and aliases."""

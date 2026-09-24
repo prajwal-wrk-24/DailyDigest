@@ -57,6 +57,8 @@ from daily_digest.config import (
     CarriersConfig,
     CompetitorsConfig,
     CorridorsConfig,
+    EconomicZonesConfig,
+    EntityAliasesConfig,
     EventTypesConfig,
     MaterialityConfig,
     MonitoringDomainsConfig,
@@ -68,6 +70,8 @@ from daily_digest.config import (
     load_carriers_config,
     load_competitors_config,
     load_corridors_config,
+    load_economic_zones_config,
+    load_entity_aliases_config,
     load_event_types_config,
     load_materiality_config,
     load_models_config,
@@ -103,10 +107,15 @@ Suite = Literal[
     "GOVERNMENT_REGULATION",
     "COMPETITORS_INFRASTRUCTURE",
     "TRADE_CORRIDORS",
+    "ECONOMIC_ZONES_INDUSTRIAL_CITIES",
     "OFFICIAL_SOURCES",
 ]
 DiscoverySuite = Literal[
-    "SHIPPING_MARITIME", "GOVERNMENT_REGULATION", "COMPETITORS_INFRASTRUCTURE", "TRADE_CORRIDORS"
+    "SHIPPING_MARITIME",
+    "GOVERNMENT_REGULATION",
+    "COMPETITORS_INFRASTRUCTURE",
+    "TRADE_CORRIDORS",
+    "ECONOMIC_ZONES_INDUSTRIAL_CITIES",
 ]
 DISCOVERY_SUITES: Final[tuple[DiscoverySuite, ...]] = (
     "SHIPPING_MARITIME",
@@ -156,11 +165,22 @@ TRADE_CORRIDORS_QUERY_IDS: Final = (
 """The Milestone 5.4 corridor sub-test: three name-and-alias corridor queries
 and two semantically broad themes, where a neural index might differ most."""
 
+ECONOMIC_ZONES_QUERY_IDS: Final = (
+    "zone:khalifa-economic-zones-abu-dhabi",
+    "zone:sohar-freezone",
+    "zone:saudi-authority-for-industrial-cities-and-technology-zones",
+    "theme:gcc-zone-expansion",
+    "theme:anchor-tenant",
+)
+"""The Milestone 5.5 zone sub-test: three name-and-alias zone queries and two
+broad themes, where official zone pages and neural discovery might differ."""
+
 QUERY_IDS: Final[dict[DiscoverySuite, tuple[str, ...]]] = {
     "SHIPPING_MARITIME": SHIPPING_QUERY_IDS,
     "GOVERNMENT_REGULATION": GOVERNMENT_REGULATION_QUERY_IDS,
     "COMPETITORS_INFRASTRUCTURE": COMPETITORS_INFRASTRUCTURE_QUERY_IDS,
     "TRADE_CORRIDORS": TRADE_CORRIDORS_QUERY_IDS,
+    "ECONOMIC_ZONES_INDUSTRIAL_CITIES": ECONOMIC_ZONES_QUERY_IDS,
 }
 
 OFFICIAL_SOURCE_DOMAINS: Final = (
@@ -240,6 +260,7 @@ def build_shadow_plan(
     max_results: int,
     include_official: bool = True,
     competitors: CompetitorsConfig | None = None,
+    zones: EconomicZonesConfig | None = None,
     suites: Sequence[DiscoverySuite] = DISCOVERY_SUITES,
 ) -> tuple[ShadowQuery, ...]:
     """The controlled query subset, built from the configured query sets.
@@ -263,6 +284,7 @@ def build_shadow_plan(
                 carriers=carriers,
                 corridors=corridors,
                 competitors=competitors,
+                zones=zones,
             )
         }
         for query_id in QUERY_IDS[suite]:
@@ -415,10 +437,11 @@ def first_party_domains(
     sources: SourcesConfig,
     carriers: CarriersConfig,
     competitors: CompetitorsConfig | None = None,
+    zones: EconomicZonesConfig | None = None,
 ) -> frozenset[str]:
-    """Every configured official source domain, carrier newsroom domain and
-    competitor domain, excluding general media, which is configured as a
-    source but is not first-party for anything it reports."""
+    """Every configured official source domain, carrier newsroom domain,
+    competitor domain and economic-zone domain, excluding general media, which
+    is configured as a source but is not first-party for anything it reports."""
     official = {
         source.domain for source in sources.mandatory if source.source_type.value != "NEWS_MEDIA"
     }
@@ -426,7 +449,8 @@ def first_party_domains(
         carrier.official_domain for carrier in carriers.carriers if carrier.official_domain
     }
     companies = competitors.official_domains() if competitors is not None else frozenset()
-    return frozenset(official | newsrooms | companies)
+    zone_sites = zones.official_domains() if zones is not None else frozenset()
+    return frozenset(official | newsrooms | companies | zone_sites)
 
 
 def significant_words(text: str) -> frozenset[str]:
@@ -630,6 +654,8 @@ class ShadowConfig:
     extraction_stage: StageModelConfig
     verification_stage: StageModelConfig
     competitors: CompetitorsConfig | None = None
+    zones: EconomicZonesConfig | None = None
+    aliases: EntityAliasesConfig | None = None
 
 
 def run_shadow(
@@ -673,6 +699,7 @@ def run_shadow(
             prompts_dir=config.prompts_dir,
             pricing=config.extraction_stage,
             competitors=config.competitors,
+            zones=config.zones,
         )
         for domain in MonitoringDomain
     }
@@ -710,6 +737,8 @@ def run_shadow(
         config=config.verification,
         competitors=config.competitors,
         corridors=config.corridors,
+        zones=config.zones,
+        aliases=config.aliases,
     )
     verifiers = {
         domain: CandidateVerifier(
@@ -957,6 +986,8 @@ def main(argv: list[str] | None = None) -> int:
         carriers=load_carriers_config(settings.config_dir),
         competitors=load_competitors_config(settings.config_dir),
         corridors=load_corridors_config(settings.config_dir),
+        zones=load_economic_zones_config(settings.config_dir),
+        aliases=load_entity_aliases_config(settings.config_dir),
         event_types=load_event_types_config(settings.config_dir),
         materiality=load_materiality_config(settings.config_dir),
         verification=app_config.verification,
@@ -999,6 +1030,7 @@ def main(argv: list[str] | None = None) -> int:
         max_results=app_config.collection.max_results_per_query,
         include_official=not args.skip_official,
         competitors=config.competitors,
+        zones=config.zones,
         suites=tuple(args.suites or DISCOVERY_SUITES),
     )
     run = run_shadow(
@@ -1013,7 +1045,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     report = build_report(
         run,
-        first_party=first_party_domains(config.sources, config.carriers, config.competitors),
+        first_party=first_party_domains(
+            config.sources, config.carriers, config.competitors, config.zones
+        ),
     )
     report["plan"] = [
         {
