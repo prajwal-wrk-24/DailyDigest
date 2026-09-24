@@ -249,7 +249,7 @@ competitors:
       - https://www.agility.com/en/about-agility-company/
 
   - name: Gulf Warehousing Company
-    aliases: [GWC]
+    aliases: [GWC, GWC Group, Gulf Warehousing Company Q.P.S.C.]
     official_domains: [gwclogistics.com]
     headquarters: Qatar
     reason: >-
@@ -259,3 +259,4 @@ competitors:
     monitored_by: [LOGISTICS]
     alias_evidence:
       - https://www.gwclogistics.com/news/gulf-warehousing-company-the-leading-domestic-logistics-service-provider/
+      - https://www.gwclogistics.com/news/gwc-group-expands-regional-footprint-with-new-subsidiaries-in-qatar-and-the-uae/

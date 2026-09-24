@@ -276,6 +276,16 @@ class TestLogisticsCompetitors:
     ) -> None:
         assert competitors.canonical_key(alias) == "dhl group"
 
+    def test_the_names_gwc_uses_for_itself_are_one_company(
+        self, competitors: CompetitorsConfig
+    ) -> None:
+        # Its own releases say "Gulf Warehousing Company Q.P.S.C. (GWC Group)";
+        # the M5.6 smoke run found one development reported under both names.
+        for name in ("GWC", "GWC Group", "Gulf Warehousing Company Q.P.S.C."):
+            assert competitors.canonical_key(name) == "gulf warehousing company", name
+        # Matching stays exact: a combined "Name (Alias)" string is not parsed.
+        assert competitors.find("Gulf Warehousing Company (GWC Group)") is None
+
     @pytest.mark.parametrize(
         ("name", "separate_from"),
         [
