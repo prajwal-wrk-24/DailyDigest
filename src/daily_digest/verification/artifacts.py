@@ -25,6 +25,7 @@ from daily_digest.collection.artifacts import run_directory
 from daily_digest.logging_setup import get_logger
 from daily_digest.models.verification import (
     ConsolidationResult,
+    CreateCollision,
     EvidencePacket,
     VerificationRunResult,
 )
@@ -36,6 +37,7 @@ RESULTS_FILENAME = "verification_results.jsonl"
 USAGE_FILENAME = "verification_usage.json"
 ERRORS_FILENAME = "verification_errors.jsonl"
 MUTATIONS_FILENAME = "ledger_mutations.jsonl"
+PREFLIGHT_FILENAME = "mutation_preflight.json"
 CONSOLIDATION_FILENAME = "consolidation.jsonl"
 CONSOLIDATION_SUMMARY_FILENAME = "consolidation_summary.json"
 
@@ -46,6 +48,7 @@ def write_verification_artifacts(
     runs_dir: Path | str,
     packets: tuple[EvidencePacket, ...] = (),
     run_id: str | None = None,
+    collisions: tuple[CreateCollision, ...] | None = None,
 ) -> Path:
     """Persist a verification run's transient output and return its directory.
 
@@ -57,6 +60,10 @@ def write_verification_artifacts(
             collection run these candidates came from - rather than this
             stage's own. Stages have separate run identities but one
             end-to-end run's artefacts belong together.
+        collisions: the mutation preflight's result for these plans, when it
+            ran. Written next to ``ledger_mutations.jsonl`` as
+            ``mutation_preflight.json``: ``blocked`` with every possible
+            duplicate CREATE pair and why, or ``clear``.
     """
     directory = run_directory(runs_dir, run_id or result.run_id)
     directory.mkdir(parents=True, exist_ok=True)
@@ -65,6 +72,19 @@ def write_verification_artifacts(
     _write_lines(directory / RESULTS_FILENAME, result.verified)
     _write_lines(directory / ERRORS_FILENAME, result.errors)
     _write_lines(directory / MUTATIONS_FILENAME, result.plans)
+    if collisions is not None:
+        (directory / PREFLIGHT_FILENAME).write_text(
+            json.dumps(
+                {
+                    "status": "blocked" if collisions else "clear",
+                    "collisions": [json.loads(c.model_dump_json()) for c in collisions],
+                },
+                indent=2,
+                sort_keys=True,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
 
     (directory / USAGE_FILENAME).write_text(
         json.dumps(json.loads(result.usage.model_dump_json()), indent=2, sort_keys=True) + "\n",

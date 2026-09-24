@@ -19,6 +19,7 @@ from daily_digest.verification.consolidation import (
 )
 from daily_digest.verification.evidence import EvidenceGatherer, build_verification_queries
 from daily_digest.verification.mutations import apply_plan, apply_plans, plan_for
+from daily_digest.verification.preflight import CreateCollisionError, find_create_collisions
 from daily_digest.verification.schema import VerificationOutcome, schema_for_shortlist
 from daily_digest.verification.shortlist import shortlist_stories
 from daily_digest.verification.validation import repair_instruction, semantic_conflicts
@@ -33,6 +34,7 @@ __all__ = [
     "VERIFICATION_STAGE",
     "CandidateVerifier",
     "ConsolidationInvariantError",
+    "CreateCollisionError",
     "EvidenceGatherer",
     "SemanticValidationError",
     "VerificationOutcome",
@@ -42,6 +44,7 @@ __all__ = [
     "check_group_plans",
     "consolidate",
     "consolidation_entity_key",
+    "find_create_collisions",
     "parse_confirmed_date",
     "plan_for",
     "repair_instruction",

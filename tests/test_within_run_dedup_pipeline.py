@@ -280,6 +280,71 @@ class TestTheM54FailureShape:
             {"query_id": "theme:rail-sea-intermodal", "url": ZAWYA_TRACKED}
         ]
 
+    def _use_the_live_conservative_misses(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """Make the three pages the three Fujairah-ICAD paths the M5.4.1 live
+        run could not safely merge."""
+        from tests.test_mutation_preflight import fujairah_paths
+
+        for url, candidate in zip((ZAWYA, GULF_BUSINESS, INDEXBOX), fujairah_paths(), strict=True):
+            outcome = _launch(candidate.headline, candidate.summary, list(candidate.entities))
+            outcome["possible_event_date"] = (
+                candidate.possible_event_date.isoformat() if candidate.possible_event_date else None
+            )
+            outcome["corridors"] = list(candidate.corridors)
+            monkeypatch.setitem(EXTRACTIONS, url, outcome)
+
+    def test_unmergeable_copies_judged_trackable_are_never_written_twice(
+        self,
+        calls: dict[str, list[str]],
+        runs: Path,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        """The key regression: three verification paths, each NEW and worth
+        tracking (the mocked verifier says so), three CREATE plans - and not
+        one story written."""
+        self._use_the_live_conservative_misses(monkeypatch)
+        scratch = tmp_path / "scratch"
+        scratch.mkdir()
+
+        assert self._run("--apply-to", str(scratch)) == 1
+
+        captured = capsys.readouterr()
+        assert "3 candidates -> 3 developments" in captured.out
+        assert len(calls["sol"]) == 3
+        assert "MUTATION PREFLIGHT (BLOCKED: 3 possible duplicate CREATEs)" in captured.out
+        assert "nothing was applied" in captured.err
+        assert list(scratch.iterdir()) == []
+        run = next(runs.iterdir())
+        plans = (run / "ledger_mutations.jsonl").read_text().splitlines()
+        assert [json.loads(line)["action"] for line in plans] == ["CREATE"] * 3
+        preflight = json.loads((run / "mutation_preflight.json").read_text())
+        assert preflight["status"] == "blocked"
+        assert len(preflight["collisions"]) == 3
+
+    def test_a_plan_only_run_reports_what_would_be_refused(
+        self,
+        calls: dict[str, list[str]],
+        runs: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        self._use_the_live_conservative_misses(monkeypatch)
+
+        assert self._run() == 0
+
+        assert "MUTATION PREFLIGHT (BLOCKED" in capsys.readouterr().out
+
+    def test_a_single_development_passes_the_preflight(
+        self, calls: dict[str, list[str]], runs: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        self._run()
+
+        assert "MUTATION PREFLIGHT (clear: 0 possible duplicate CREATEs)" in capsys.readouterr().out
+        preflight = json.loads((next(runs.iterdir()) / "mutation_preflight.json").read_text())
+        assert preflight == {"collisions": [], "status": "clear"}
+
     def test_a_broken_invariant_stops_the_run_before_anything_is_applied(
         self,
         calls: dict[str, list[str]],

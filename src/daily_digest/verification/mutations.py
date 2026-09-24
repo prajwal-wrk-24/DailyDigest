@@ -22,6 +22,7 @@ reporting once and will never develop further is reported and not tracked.
 
 from datetime import datetime
 
+from daily_digest.config.schema import CorridorsConfig
 from daily_digest.ledger.store import StoryLedger
 from daily_digest.logging_setup import get_logger
 from daily_digest.models.enums import StoryStatus, VerificationDecision
@@ -33,6 +34,8 @@ from daily_digest.models.verification import (
     LedgerMutationPlan,
     MutationAction,
 )
+from daily_digest.verification.preflight import CreateCollisionError, find_create_collisions
+from daily_digest.verification.shortlist import EntityKey
 
 logger = get_logger(__name__)
 
@@ -186,17 +189,40 @@ def apply_plans(
     plans: tuple[LedgerMutationPlan, ...],
     events: tuple[VerifiedEvent, ...],
     ledger: StoryLedger,
+    *,
+    entity_key: EntityKey | None = None,
+    corridor_keys: CorridorsConfig | None = None,
 ) -> tuple[AppliedMutation, ...]:
     """Apply a run's plans in order, pairing each with its verdict.
 
+    The whole batch is checked first, and refused whole: either every plan is
+    applied or nothing is written. A batch is refused when two plans name one
+    candidate, or when two CREATE plans may be the same development
+    (:func:`~daily_digest.verification.preflight.find_create_collisions`) -
+    opening two stories for one development cannot be undone by a later run,
+    so a plausible duplicate stops automation for a person to review.
+
+    ``entity_key`` and ``corridor_keys`` are the identity keys the collision
+    check compares by - pass the run's configured ones, as consolidation used.
+
     Raises:
-        ValueError: two plans name the same candidate. One verdict changes the
-            ledger at most once, so this is refused before anything is written.
+        ValueError: two plans name the same candidate.
+        CreateCollisionError: CREATE plans may duplicate one development; the
+            collisions are on the exception.
     """
     candidate_ids = [plan.candidate_id for plan in plans]
     repeated = sorted({c for c in candidate_ids if candidate_ids.count(c) > 1})
     if repeated:
         raise ValueError(f"more than one plan for candidate(s): {', '.join(repeated)}")
+    collisions = find_create_collisions(
+        plans, events, entity_key=entity_key, corridor_keys=corridor_keys
+    )
+    if collisions:
+        logger.warning(
+            "mutation batch refused: possible duplicate CREATE plans",
+            extra={"collisions": len(collisions)},
+        )
+        raise CreateCollisionError(collisions)
     by_candidate = {event.candidate.candidate_id: event for event in events}
     return tuple(
         apply_plan(plan, by_candidate[plan.candidate_id], ledger)

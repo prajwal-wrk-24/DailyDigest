@@ -81,6 +81,7 @@ class TestSmoke:
         monkeypatch.setattr(smoke, "write_run_artifacts", lambda *a, **k: tmp_path)
         monkeypatch.setattr(smoke, "write_extraction_artifacts", lambda *a, **k: tmp_path)
         monkeypatch.setattr(smoke, "write_verification_artifacts", lambda *a, **k: tmp_path)
+        monkeypatch.setattr(smoke, "write_consolidation_artifacts", lambda *a, **k: tmp_path)
 
         code = smoke.main(["--max-candidates", "1"])
 
@@ -99,6 +100,7 @@ class TestSmoke:
         monkeypatch.setattr(smoke, "write_run_artifacts", lambda *a, **k: tmp_path)
         monkeypatch.setattr(smoke, "write_extraction_artifacts", lambda *a, **k: tmp_path)
         monkeypatch.setattr(smoke, "write_verification_artifacts", lambda *a, **k: tmp_path)
+        monkeypatch.setattr(smoke, "write_consolidation_artifacts", lambda *a, **k: tmp_path)
 
         smoke.main(["--max-candidates", "1"])
 
@@ -111,6 +113,7 @@ class TestSmoke:
         monkeypatch.setattr(smoke, "write_run_artifacts", lambda *a, **k: tmp_path)
         monkeypatch.setattr(smoke, "write_extraction_artifacts", lambda *a, **k: tmp_path)
         monkeypatch.setattr(smoke, "write_verification_artifacts", lambda *a, **k: tmp_path)
+        monkeypatch.setattr(smoke, "write_consolidation_artifacts", lambda *a, **k: tmp_path)
         scratch = tmp_path / "scratch"
         scratch.mkdir()
 
@@ -140,6 +143,7 @@ class TestSmoke:
         monkeypatch.setattr(smoke, "write_run_artifacts", lambda *a, **k: tmp_path)
         monkeypatch.setattr(smoke, "write_extraction_artifacts", lambda *a, **k: tmp_path)
         monkeypatch.setattr(smoke, "write_verification_artifacts", lambda *a, **k: tmp_path)
+        monkeypatch.setattr(smoke, "write_consolidation_artifacts", lambda *a, **k: tmp_path)
         scratch = tmp_path / "scratch"
         scratch.mkdir()
         StoryLedger(scratch / STORY_LEDGER_FILENAME).create_story(make_story(entities=("Maersk",)))

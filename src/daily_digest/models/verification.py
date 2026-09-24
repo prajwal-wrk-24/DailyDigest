@@ -146,6 +146,25 @@ class ConsolidationResult(DomainModel):
         return sum(len(group.members) for group in self.groups)
 
 
+class CreateCollision(DomainModel):
+    """Two pending CREATE plans that may record one development twice.
+
+    Found by the mutation preflight (``verification.preflight``) before any
+    write. It is a reason to refuse automatic persistence and ask a person,
+    never a merge: nothing about either plan is changed (ADR-0019)."""
+
+    candidate_ids: tuple[CandidateId, CandidateId]
+    group_ids: tuple[str, str]
+    headlines: tuple[str, str]
+    event_types: tuple[str, str]
+    event_dates: tuple[date | None, date | None]
+    """The verifier's confirmed date where it gave one, else the extractor's."""
+    entities: tuple[tuple[str, ...], tuple[str, ...]]
+    corridors: tuple[tuple[str, ...], tuple[str, ...]]
+    reasons: tuple[str, ...] = Field(min_length=1)
+    """The deterministic signals that made the pair a possible duplicate."""
+
+
 class MutationAction(StrEnum):
     """What the application decided to do to the Story Ledger.
 

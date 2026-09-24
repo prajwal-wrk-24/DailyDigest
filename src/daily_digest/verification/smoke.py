@@ -54,6 +54,7 @@ from daily_digest.models.search import CollectionResult
 from daily_digest.models.verification import (
     CandidateGroup,
     ConsolidationResult,
+    CreateCollision,
     EvidencePacket,
     MutationAction,
     VerificationRunResult,
@@ -73,6 +74,7 @@ from daily_digest.verification.consolidation import (
 )
 from daily_digest.verification.evidence import EvidenceGatherer, build_verification_queries
 from daily_digest.verification.mutations import apply_plans
+from daily_digest.verification.preflight import CreateCollisionError, find_create_collisions
 from daily_digest.verification.verifier import VERIFICATION_STAGE, CandidateVerifier
 
 
@@ -133,6 +135,16 @@ def _dedup_summary(
             > 1
         ),
     }
+
+
+def _report_preflight(collisions: tuple[CreateCollision, ...]) -> None:
+    status = "BLOCKED" if collisions else "clear"
+    print(f"\n=== MUTATION PREFLIGHT ({status}: {len(collisions)} possible duplicate CREATEs) ===")
+    for collision in collisions:
+        left, right = collision.headlines
+        print(f"  {collision.group_ids[0]}  {left}")
+        print(f"  {collision.group_ids[1]}  {right}")
+        print(f"    because: {'; '.join(collision.reasons)}")
 
 
 def _report_packets(packets: tuple[EvidencePacket, ...]) -> None:
@@ -294,12 +306,13 @@ def main(argv: list[str] | None = None) -> int:
             print("\nNo candidates were extracted; nothing to verify.")
             return 0
 
+        entity_key = consolidation_entity_key(
+            competitors=competitors, carriers=carriers, sources=sources
+        )
         consolidation = consolidate(
             extraction.candidates,
             provenance=extraction.provenance,
-            entity_key=consolidation_entity_key(
-                competitors=competitors, carriers=carriers, sources=sources
-            ),
+            entity_key=entity_key,
             corridor_keys=corridors,
         )
         groups = consolidation.groups[: args.max_candidates]
@@ -343,13 +356,36 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: refusing to continue, {exc}", file=sys.stderr)
         return 1
 
+    # The write-time guard runs on every run, so a plan-only run shows whether
+    # its batch would have been refused; applying runs it again, authoritatively.
+    collisions = find_create_collisions(
+        verification.plans, verification.verified, entity_key=entity_key, corridor_keys=corridors
+    )
+    _report_preflight(collisions)
+
+    blocked = False
     if args.apply_to is not None:
-        applied = apply_plans(verification.plans, verification.verified, ledger)
-        created = sum(1 for item in applied if item.created)
-        print(
-            f"\nApplied {len(applied)} plans to {args.apply_to} "
-            f"({created} stories created, ledger now holds {len(ledger)})"
-        )
+        try:
+            applied = apply_plans(
+                verification.plans,
+                verification.verified,
+                ledger,
+                entity_key=entity_key,
+                corridor_keys=corridors,
+            )
+        except CreateCollisionError:
+            blocked = True
+            print(
+                f"\nerror: nothing was applied to {args.apply_to}: the batch has possible "
+                "duplicate CREATE plans (see MUTATION PREFLIGHT); review them before writing",
+                file=sys.stderr,
+            )
+        else:
+            created = sum(1 for item in applied if item.created)
+            print(
+                f"\nApplied {len(applied)} plans to {args.apply_to} "
+                f"({created} stories created, ledger now holds {len(ledger)})"
+            )
     else:
         print("\nPlans were not applied (pass --apply-to <dir> to write to a scratch ledger).")
 
@@ -417,6 +453,7 @@ def main(argv: list[str] | None = None) -> int:
         runs_dir=app_config.paths.runs_dir,
         packets=packets,
         run_id=collection.run_id,
+        collisions=collisions,
     )
     write_consolidation_artifacts(
         consolidation,
@@ -426,7 +463,7 @@ def main(argv: list[str] | None = None) -> int:
         summary=summary,
     )
     print(f"\nartefacts written to {directory}")
-    return 0
+    return 1 if blocked else 0
 
 
 if __name__ == "__main__":  # pragma: no cover - manual entry point
