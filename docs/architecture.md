@@ -104,7 +104,9 @@ src/daily_digest/
 │   └── store.py                 StoryLedger - JSONL persistence and queries
 ├── providers/
 │   ├── base.py                  SearchProvider interface, request/response
-│   ├── brave.py                  Brave Search adapter
+│   ├── brave.py                  Brave Search adapter (production default)
+│   ├── exa.py                    Exa Search adapter (shadow evaluation only, M5.2)
+│   ├── factory.py                build_search_provider("brave" | "exa")
 │   ├── model.py                  ModelProvider interface, request/response
 │   ├── openai.py                 OpenAI Responses API adapter
 │   └── errors.py                 Provider errors; the hierarchy is the retry policy
@@ -133,7 +135,8 @@ src/daily_digest/
     ├── artifacts.py                Transient run output, completes the trail
     ├── evaluation.py               Frozen-fixture loading and gate scoring
     ├── evaluate.py                 Manual evaluation harness command
-    └── smoke.py                    Manual end-to-end pipeline smoke test
+    ├── smoke.py                    Manual end-to-end pipeline smoke test
+    └── shadow.py                   Manual Brave vs Exa shadow comparison (M5.2)
 
 runs/                           Transient run artefacts (gitignored)
 tests/                          Test suite for the above
@@ -412,9 +415,26 @@ Callers never branch on an HTTP status. Retries are bounded by
 `collection.max_retry_attempts`, use exponential backoff with jitter, and honour
 `Retry-After`. See ADR-0007.
 
-`BraveSearchProvider` is the only implementation. Its key comes from
+`BraveSearchProvider` is the production implementation. Its key comes from
 `BRAVE_SEARCH_API_KEY` via `Settings` and is required at construction - never read from
 YAML.
+
+`ExaSearchProvider` (`providers/exa.py`, Milestone 5.2, ADR-0016) is a second
+implementation used only for shadow evaluation. It calls `POST https://api.exa.ai/search`
+(`type: "auto"`, `numResults`, `startPublishedDate`, optional `includeDomains`, highlights
+capped at 400 characters, never full text), with its key from `EXA_API_KEY`. Its results
+normalise into the same `SearchResult`; nothing downstream can tell the providers apart
+except `SearchResult.provider`. `collection.search_provider` in `config/app.yaml`
+(`brave`) selects the provider through the two-entry `build_search_provider`; only the
+manual `collection.poc` and `extraction.smoke` commands take `--provider`. There is no
+blending, routing, fallback or "both" mode.
+
+Two provider-neutral contract fields exist for this. `SearchRequest.include_domains`
+restricts results to bare domains; a provider that cannot express it refuses it - Brave
+raises `ValueError` before any request, because silently ignoring a restriction would
+widen the search (Brave's sweeps use `site:` in the query instead).
+`SearchResponse.reported_cost_usd` carries a provider's own reported per-request cost
+(Exa's `costDollars.total`); it is never estimated.
 
 ### 7.1a Freshness is a filter, not event-recency proof
 
@@ -440,6 +460,13 @@ infers an event date from `freshness` or from Brave's `page_age`; deciding wheth
 development is current, an update, stale or a repeat of something already tracked is
 verification's job, made from evidence, never inferred from the retrieval filter that
 happened to surface it (§9).
+
+Exa expresses freshness as `startPublishedDate = reference_time - freshness_days`, where
+`reference_time` is a constructor argument (default: now, per request). A comparison pins
+one `RUN_NOW` so every query and every inside/outside-window classification counts back
+from the same instant. Exa documents `publishedDate` as an estimate, and a live probe
+showed static regulation pages carrying recent crawl dates - the same caution as Brave's
+`page_age` applies.
 
 ### 7.2 Query construction
 
@@ -515,7 +542,17 @@ To run collection for real:
 export BRAVE_SEARCH_API_KEY=...
 python -m daily_digest.collection.poc     # three queries, deliberately tiny
 BRAVE_SEARCH_API_KEY=... pytest -m integration
+export EXA_API_KEY=...                   # shadow evaluation only
+python -m daily_digest.collection.poc --domain GOVERNMENT_REGULATION --provider exa
 ```
+
+The Brave vs Exa shadow comparison (`python -m daily_digest.verification.shadow`,
+Milestone 5.2) runs a fixed configured query subset per domain, plus an official-source
+sub-test, through both providers against one pinned `RUN_NOW`. It sends each provider's
+results separately through the same `CandidateExtractor` and a bounded `CandidateVerifier`
+whose evidence always comes from Brave, so the discovery provider is the only variable.
+It writes a JSON report to `evals/results/` (gitignored) and never touches the Story
+Ledger. The results are in `docs/evaluations/milestone_5_2_brave_vs_exa_shadow.md`.
 
 ---
 

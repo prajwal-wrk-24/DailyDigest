@@ -195,6 +195,8 @@ export OPENAI_API_KEY=...
 python -m daily_digest.verification.evaluate       # 28 frozen cases, no search runs
 export BRAVE_SEARCH_API_KEY=...
 python -m daily_digest.verification.smoke          # Brave -> Luna -> shortlist -> Brave -> Sol
+export EXA_API_KEY=...                             # shadow evaluation only
+python -m daily_digest.verification.shadow         # Brave vs Exa, same Luna + bounded Sol
 ```
 
 Neither touches canonical state: `evaluate` plans and never applies, and `smoke` applies
@@ -213,7 +215,7 @@ src/daily_digest/       Application package
   config/               Typed YAML schemas, loader, environment settings
   models/               Pydantic data contracts, enums, identifiers
   ledger/               Story Ledger persistence and queries
-  providers/            Search (Brave) and model (OpenAI) provider adapters
+  providers/            Search (Brave; Exa for shadow evaluation) and model (OpenAI) adapters
   collection/           Query construction, collection runs, run artefacts
   extraction/           Candidate extraction, evaluation, run artefacts
   verification/         Shortlisting, evidence, verdicts, ledger mutation plans
