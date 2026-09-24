@@ -1,0 +1,264 @@
+# Free zones, economic zones, industrial cities and zone authorities monitored by
+# Economic Zones & Industrial Cities (Milestone 5.5, ADR-0020).
+#
+# A deliberate, compact universe for search, identity and first-party
+# classification - not a global SEZ database. It holds no tenants, parcels,
+# boundaries, capacity figures or ownership graph. Each entry says why it is
+# here. Expand only on evidence that a missing zone caused a missed development.
+#
+# Zones are to this domain what competitors are to Competitors & Infrastructure
+# (config/competitors.yaml):
+#
+# - one name-and-alias search query each, built in collection/queries.py;
+# - official_domains aim the primary-source verification query at the zone's
+#   own site, and classify a retrieved page from them as first-party;
+# - name and aliases make entity comparison deterministic: "KEZAD" and
+#   "Khalifa Economic Zones Abu Dhabi" compare equal in the verification
+#   shortlist, in within-run consolidation and in the CREATE preflight. The
+#   model's own entity strings are never rewritten, and the model is never
+#   asked for a canonical identity.
+#
+# operator is informational only. One operator's zones are different zones, and
+# a shared operator is a reason to compare, never a match.
+#
+# Aliases must be unambiguous. Validation rejects an alias that names two zones,
+# an alias made only of generic zone words ("Free Zone", "Industrial City"),
+# and any name listed in reserved_names. A sub-zone is never an alias of its
+# parent: ICAD is part of KEZAD Group, and Ras Bufontas and Umm Alhoul are part of
+# Qatar Free Zones, but a development in one is not a development of the whole.
+# A zone that is not configured here can still be extracted under the name the
+# source uses; it is compared by its casefolded name.
+#
+# Every official domain was verified on 2026-09-24 with a Brave site: search
+# confirming that the domain serves the named zone or authority. Never add a
+# domain from memory.
+#
+# Considered and not configured, because they produce little monitorable
+# intelligence or are covered by another entry's query: National Industries
+# Park (DP World, reported through Jafza), Hamriyah Free Zone, Dubai Auto Zone,
+# Khazaen Economic City, Manateq, Bahrain Logistics Zone (no verifiable domain
+# of its own), and Kuwait's zones (Northern Economic Zone / Silk City has too
+# little activity to monitor).
+
+# Place names a port, city, plant or other asset shares with a zone. None may
+# be a zone's name or alias: "Jebel Ali" is a port as well as a free zone, and
+# "Duqm" is a port, a refinery and a town as well as an economic zone.
+reserved_names:
+  - Jebel Ali
+  - Khalifa
+  - Dubai World Central
+  - DWC
+  - DIC
+  - Sohar
+  - Salalah
+  - Duqm
+  - Jazan
+  - Jubail
+  - Yanbu
+  - Ras Al-Khair
+  - Ras Al Khair
+  - Hamriyah
+  - Sharjah
+  - Ras Al Khaimah
+  - Suez Canal
+
+zones:
+  # --- United Arab Emirates ----------------------------------------------------
+
+  - name: Jebel Ali Free Zone
+    aliases: [Jafza, Jebel Ali Free Zone Authority]
+    country: United Arab Emirates
+    operator: DP World
+    official_domains: [jafza.ae]
+    zone_type: free_zone
+    reason: >-
+      DP World Parks & Zones' flagship zone, integrated with Jebel Ali Port. Its
+      own anchor tenants, expansions and new districts are the baseline every
+      competing zone is measured against.
+
+  - name: Khalifa Economic Zones Abu Dhabi
+    aliases: [KEZAD, KEZAD Group]
+    country: United Arab Emirates
+    operator: AD Ports Group
+    official_domains: [kezadgroup.com]
+    zone_type: economic_zone
+    reason: >-
+      The largest competing zone operator in the UAE, integrated with Khalifa
+      Port and competing directly with Jafza for manufacturing and logistics
+      tenants.
+
+  - name: Dubai South
+    aliases: [Dubai South Free Zone]
+    country: United Arab Emirates
+    operator: Dubai Aviation City Corporation
+    official_domains: [dubaisouth.ae]
+    zone_type: free_zone
+    reason: >-
+      Dubai's airport-linked logistics and business district next to Jebel Ali,
+      competing for e-commerce, air-sea and distribution tenants.
+
+  - name: Dubai Industrial City
+    country: United Arab Emirates
+    operator: TECOM Group
+    official_domains: [dubaiindustrialcity.ae]
+    zone_type: industrial_city
+    reason: >-
+      Dubai's largest manufacturing and logistics hub outside Jafza, with
+      land-based expansion phases that compete for the same industrial tenants.
+
+  - name: Dubai Airport Freezone
+    aliases: [DAFZ, DAFZA, Dubai Airport Free Zone, Dubai Airport Freezone Authority]
+    country: United Arab Emirates
+    official_domains: [dafz.ae]
+    zone_type: free_zone
+    reason: >-
+      An airport free zone competing for high-value distribution and
+      regional-headquarters tenants.
+
+  - name: Ras Al Khaimah Economic Zone
+    aliases: [RAKEZ]
+    country: United Arab Emirates
+    official_domains: [rakez.com]
+    zone_type: economic_zone
+    reason: >-
+      The northern emirates' largest industrial zone, competing on land cost for
+      manufacturing tenants.
+
+  - name: Sharjah Airport International Free Zone
+    aliases: [SAIF Zone, SAIF-Zone, Sharjah Airport International Free Zone Authority]
+    country: United Arab Emirates
+    official_domains: [saif-zone.com]
+    zone_type: free_zone
+    reason: >-
+      Sharjah's main free zone, competing for light manufacturing and trading
+      tenants close to Dubai.
+
+  # --- Saudi Arabia ------------------------------------------------------------
+
+  - name: King Abdullah Economic City
+    aliases: [KAEC]
+    country: Saudi Arabia
+    operator: Emaar The Economic City
+    official_domains: [kaec.net]
+    zone_type: special_economic_zone
+    reason: >-
+      A Red Sea industrial city and special economic zone next to King Abdullah
+      Port, competing for Saudi manufacturing and logistics investment.
+
+  - name: Special Integrated Logistics Zone
+    aliases: [SILZ, Riyadh Special Integrated Logistics Zone]
+    country: Saudi Arabia
+    official_domains: [silz.sa, silz.com.sa]
+    zone_type: logistics_zone
+    reason: >-
+      Riyadh's special logistics zone at King Khalid International Airport,
+      targeting regional distribution hubs that would otherwise sit in the UAE.
+
+  - name: Jazan City for Primary and Downstream Industries
+    aliases: [JCPDI]
+    country: Saudi Arabia
+    operator: Royal Commission for Jubail and Yanbu
+    official_domains: [rcjy.gov.sa]
+    zone_type: industrial_city
+    reason: >-
+      A Red Sea heavy-industry city with its own port, anchoring Saudi
+      downstream manufacturing investment.
+
+  - name: Royal Commission for Jubail and Yanbu
+    aliases: [RCJY]
+    country: Saudi Arabia
+    official_domains: [rcjy.gov.sa]
+    zone_type: zone_authority
+    reason: >-
+      Develops and runs Jubail and Yanbu industrial cities, the Gulf's largest
+      industrial capacity, and the Jazan and Ras Al-Khair industrial cities.
+
+  - name: Saudi Authority for Industrial Cities and Technology Zones
+    aliases: [MODON]
+    country: Saudi Arabia
+    official_domains: [modon.gov.sa]
+    zone_type: zone_authority
+    reason: >-
+      Operates Saudi Arabia's network of industrial cities. Its new cities,
+      land releases and anchor factories set Saudi industrial capacity.
+
+  - name: Economic Cities and Special Zones Authority
+    aliases: [ECZA]
+    country: Saudi Arabia
+    official_domains: [ecza.gov.sa]
+    zone_type: zone_authority
+    reason: >-
+      Launches and regulates Saudi special economic zones. Their launches and
+      anchor investments belong here; their rules belong to Government &
+      Regulation.
+
+  # --- Oman --------------------------------------------------------------------
+
+  - name: SOHAR Freezone
+    aliases: [Sohar Free Zone, SOHAR Port and Freezone]
+    country: Oman
+    operator: SOHAR Port and Freezone
+    official_domains: [soharportandfreezone.om]
+    zone_type: free_zone
+    reason: >-
+      Oman's largest industrial free zone, next to SOHAR Port and the Hafeet
+      Rail link, competing for heavy-industry and logistics investment.
+
+  - name: Salalah Free Zone
+    aliases: [SFZ]
+    country: Oman
+    official_domains: [sfzco.com]
+    zone_type: free_zone
+    reason: >-
+      The free zone at the Port of Salalah transhipment hub, attracting
+      manufacturing aimed at Indian Ocean and East African markets.
+
+  - name: Special Economic Zone at Duqm
+    aliases: [SEZAD, Duqm Special Economic Zone, Special Economic Zone Authority at Duqm]
+    country: Oman
+    official_domains: [duqm.gov.om]
+    zone_type: special_economic_zone
+    reason: >-
+      Oman's flagship special economic zone outside the Strait of Hormuz, with
+      large industrial and green-hydrogen commitments.
+
+  - name: Public Authority for Special Economic Zones and Free Zones
+    aliases: [OPAZ]
+    country: Oman
+    official_domains: [opaz.gov.om]
+    zone_type: zone_authority
+    reason: >-
+      Oman's zone authority, over Duqm, Sohar, Salalah and the other free
+      zones. Its zone launches and investment announcements belong here.
+
+  # --- Qatar and Bahrain -------------------------------------------------------
+
+  - name: Qatar Free Zones Authority
+    aliases: [QFZA, QFZ, Qatar Free Zones]
+    country: Qatar
+    official_domains: [qfz.gov.qa]
+    zone_type: zone_authority
+    reason: >-
+      Runs the Ras Bufontas and Umm Alhoul free zones next to Hamad Port and
+      Hamad International Airport, competing for regional logistics tenants.
+
+  - name: Bahrain International Investment Park
+    aliases: [BIIP]
+    country: Bahrain
+    official_domains: [biip.com.bh]
+    zone_type: industrial_city
+    reason: >-
+      Bahrain's main industrial park for foreign manufacturers, marketed against
+      the UAE and Saudi zones.
+
+  # --- Secondary: a competing zone operator on a DP World corridor --------------
+
+  - name: Suez Canal Economic Zone
+    aliases: [SCZONE, General Authority for Suez Canal Economic Zone]
+    country: Egypt
+    official_domains: [sczone.eg]
+    zone_type: special_economic_zone
+    reason: >-
+      A competing zone operator on the Red Sea-Suez corridor, where DP World
+      operates at Sokhna. Its anchor investments compete with GCC zones for
+      manufacturing aimed at Europe and Africa.

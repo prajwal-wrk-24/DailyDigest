@@ -19,7 +19,7 @@ from collections.abc import Callable, Iterable, Sequence
 from datetime import date
 from typing import Final
 
-from daily_digest.config.schema import CompetitorsConfig, CorridorsConfig
+from daily_digest.config.schema import CompetitorsConfig, CorridorsConfig, EconomicZonesConfig
 from daily_digest.models.events import CandidateEvent
 from daily_digest.models.story import StoryEvent
 from daily_digest.models.verification import HistoricalMatch, MatchReason
@@ -59,14 +59,26 @@ def _casefold(value: str) -> str:
     return value.casefold()
 
 
-def competitor_entity_key(competitors: CompetitorsConfig | None) -> EntityKey:
+def competitor_entity_key(
+    competitors: CompetitorsConfig | None, zones: EconomicZonesConfig | None = None
+) -> EntityKey:
     """The entity comparison key for a run.
 
     With competitors configured, a competitor's name and aliases share one key
-    ("AD Ports" = "Abu Dhabi Ports" = "AD Ports Group"). Any other entity is
-    compared casefolded, exactly as it was before competitors existed.
+    ("AD Ports" = "Abu Dhabi Ports" = "AD Ports Group"). With economic zones
+    configured, a zone's do too ("KEZAD" = "Khalifa Economic Zones Abu Dhabi",
+    ADR-0020); competitors are checked first. Any other entity is compared
+    casefolded, exactly as it was before either existed.
     """
-    return competitors.canonical_key if competitors is not None else _casefold
+    if zones is None:
+        return competitors.canonical_key if competitors is not None else _casefold
+
+    def key(entity: str) -> str:
+        if competitors is not None and (competitor := competitors.find(entity)) is not None:
+            return competitor.name.casefold()
+        return zones.canonical_key(entity)
+
+    return key
 
 
 def corridor_key(corridors: CorridorsConfig | None) -> EntityKey:

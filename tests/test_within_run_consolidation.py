@@ -19,6 +19,7 @@ from daily_digest.config import (
     load_carriers_config,
     load_competitors_config,
     load_corridors_config,
+    load_economic_zones_config,
     load_event_types_config,
     load_sources_config,
 )
@@ -68,10 +69,13 @@ def cases(repo_root: Path) -> list[dict[str, Any]]:
 @pytest.fixture(scope="module")
 def keys(repo_root: Path) -> tuple[Any, CorridorsConfig]:
     config = repo_root / "config"
+    # The production key: economic-zone aliases (Milestone 5.5) fold too, and
+    # the frozen fixture must still score 24/24 with zero false merges.
     entity_key = consolidation_entity_key(
         competitors=load_competitors_config(config),
         carriers=load_carriers_config(config),
         sources=load_sources_config(config),
+        zones=load_economic_zones_config(config),
     )
     return entity_key, load_corridors_config(config)
 

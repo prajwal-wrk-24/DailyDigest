@@ -34,6 +34,7 @@ from daily_digest.config import (
     load_app_config,
     load_competitors_config,
     load_corridors_config,
+    load_economic_zones_config,
     load_event_types_config,
     load_materiality_config,
     load_models_config,
@@ -72,6 +73,9 @@ DEFAULT_FIXTURES: dict[MonitoringDomain, Path] = {
         "evals/cases/competitors_infrastructure_verification_v1.jsonl"
     ),
     MonitoringDomain.TRADE_CORRIDORS: Path("evals/cases/trade_corridors_verification_v1.jsonl"),
+    MonitoringDomain.ECONOMIC_ZONES_INDUSTRIAL_CITIES: Path(
+        "evals/cases/economic_zones_verification_v1.jsonl"
+    ),
 }
 
 GATES = (
@@ -185,7 +189,10 @@ def main(argv: list[str] | None = None) -> int:
 
     event_types = load_event_types_config(settings.config_dir)
     guidance = load_materiality_config(settings.config_dir).for_domain(args.domain)
-    entity_key = competitor_entity_key(load_competitors_config(settings.config_dir))
+    entity_key = competitor_entity_key(
+        load_competitors_config(settings.config_dir),
+        load_economic_zones_config(settings.config_dir),
+    )
     corridors_key = corridor_key(load_corridors_config(settings.config_dir))
     profile = load_monitoring_domains_config(settings.config_dir).get(args.domain)
     fixture: Path = args.fixture or DEFAULT_FIXTURES[args.domain]

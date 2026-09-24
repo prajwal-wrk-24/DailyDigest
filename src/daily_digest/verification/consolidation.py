@@ -19,8 +19,8 @@ pair is grouped only when none of them fires:
 2. **No conflicting occurrence dates.** An unknown date conflicts with nothing;
    two known dates may differ by one day (time zones, overnight wires).
 3. **No disjoint countries**, when both name any.
-4. **A shared identity**: a canonical entity (configured competitor, carrier
-   or authority aliases fold together) or a canonical corridor.
+4. **A shared identity**: a canonical entity (configured competitor, zone,
+   carrier or authority aliases fold together) or a canonical corridor.
 5. **No two-sided exclusive entity.** If each names an operator or asset the
    other neither shares nor mentions, they are different developments - an
    operator's two terminals, a port's two operators, an authority's two
@@ -49,6 +49,7 @@ from daily_digest.config.schema import (
     CarriersConfig,
     CompetitorsConfig,
     CorridorsConfig,
+    EconomicZonesConfig,
     SourcesConfig,
 )
 from daily_digest.logging_setup import get_logger
@@ -123,12 +124,14 @@ def consolidation_entity_key(
     competitors: CompetitorsConfig | None = None,
     carriers: CarriersConfig | None = None,
     sources: SourcesConfig | None = None,
+    zones: EconomicZonesConfig | None = None,
 ) -> EntityKey:
     """When two entity names are the same party, for within-run grouping.
 
-    Every configured alias list folds together - competitors first, exactly as
-    the shortlist's :func:`~daily_digest.verification.shortlist.competitor_entity_key`
-    does, then carriers, then the authorities behind mandatory sources. Anything
+    Every configured alias list folds together - competitors then economic
+    zones first, exactly as the shortlist's
+    :func:`~daily_digest.verification.shortlist.competitor_entity_key` does,
+    then carriers, then the authorities behind mandatory sources. Anything
     else is compared casefolded. The model's entity strings are never
     rewritten; this only decides equality.
     """
@@ -136,6 +139,8 @@ def consolidation_entity_key(
     def key(entity: str) -> str:
         if competitors is not None and (competitor := competitors.find(entity)) is not None:
             return competitor.name.casefold()
+        if zones is not None and (zone := zones.find(entity)) is not None:
+            return zone.name.casefold()
         if carriers is not None and (carrier := carriers.find(entity)) is not None:
             return carrier.name.casefold()
         if sources is not None and (source := sources.find(entity)) is not None:
@@ -270,7 +275,14 @@ def _compare(a: _Profile, b: _Profile) -> _Comparison:
     if (a.headline_names - anchor_words - b.words) and (b.headline_names - anchor_words - a.words):
         return apart
 
-    common = sorted((a.distinctive & b.distinctive) - anchor_words)
+    # A shared identity is counted once. The words of the canonical name it
+    # resolves to ("RAKEZ" -> "Ras Al Khaimah Economic Zone") are that same
+    # identity spelled out, never further evidence (Milestone 5.5). This only
+    # ever removes words from the count, so it can only keep pairs apart.
+    canonical_words: set[str] = set()
+    for key in (*shared_entities, *shared_corridors):
+        canonical_words |= significant_words(key)
+    common = sorted((a.distinctive & b.distinctive) - anchor_words - canonical_words)
     if anchors + len(common) < MIN_SHARED_EVIDENCE:
         return apart
 

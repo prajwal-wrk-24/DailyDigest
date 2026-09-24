@@ -119,7 +119,8 @@ class TestShippedProfiles:
 class TestProfileValidation:
     def test_an_unconfigured_domain_is_rejected(self) -> None:
         with pytest.raises(
-            ValueError, match="not configured: COMPETITORS_INFRASTRUCTURE, SHIPPING_MARITIME"
+            ValueError,
+            match="not configured: COMPETITORS_INFRASTRUCTURE, ECONOMIC_ZONES_INDUSTRIAL_CITIES",
         ):
             MonitoringDomainsConfig.model_validate(
                 {"domains": {"GOVERNMENT_REGULATION": _profile().model_dump(mode="json")}}

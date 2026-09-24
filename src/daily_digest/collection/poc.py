@@ -26,6 +26,7 @@ from daily_digest.config import (
     load_carriers_config,
     load_competitors_config,
     load_corridors_config,
+    load_economic_zones_config,
     load_monitoring_domains_config,
     load_sources_config,
 )
@@ -62,6 +63,14 @@ POC_QUERY_IDS: dict[MonitoringDomain, tuple[str, ...]] = {
         "theme:rail-sea-intermodal",
         "theme:border-crossing-freight",
     ),
+    MonitoringDomain.ECONOMIC_ZONES_INDUSTRIAL_CITIES: (
+        "zone:khalifa-economic-zones-abu-dhabi",
+        "zone:jebel-ali-free-zone",
+        "zone:special-economic-zone-at-duqm",
+        "theme:gcc-zone-expansion",
+        "theme:gulf-factory-investment",
+        "source:wam-ae",
+    ),
 }
 """The demonstration queries per domain: each kind the domain issues, kept tiny."""
 
@@ -79,6 +88,11 @@ _FALLBACK_KINDS: dict[MonitoringDomain, tuple[QueryKind, ...]] = {
     ),
     MonitoringDomain.TRADE_CORRIDORS: (
         QueryKind.CORRIDOR,
+        QueryKind.THEMATIC,
+        QueryKind.MANDATORY_SOURCE,
+    ),
+    MonitoringDomain.ECONOMIC_ZONES_INDUSTRIAL_CITIES: (
+        QueryKind.ZONE,
         QueryKind.THEMATIC,
         QueryKind.MANDATORY_SOURCE,
     ),
@@ -172,6 +186,7 @@ def main(argv: list[str] | None = None) -> int:
 
     carriers = load_carriers_config(settings.config_dir)
     competitors = load_competitors_config(settings.config_dir)
+    zones = load_economic_zones_config(settings.config_dir)
     corridors = load_corridors_config(settings.config_dir)
     sources = load_sources_config(settings.config_dir)
     domains = load_monitoring_domains_config(settings.config_dir)
@@ -187,6 +202,7 @@ def main(argv: list[str] | None = None) -> int:
             carriers=carriers,
             corridors=corridors,
             competitors=competitors,
+            zones=zones,
             max_queries=collection.max_queries_per_run,
         ),
         args.domain,

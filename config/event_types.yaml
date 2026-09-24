@@ -8,8 +8,8 @@
 #
 # Scope: Shipping & Maritime (Milestones 1-4), Government & Regulation
 # (Milestone 5), Competitors & Infrastructure's ports and terminals
-# (Milestone 5.3) and Trade Corridors (Milestone 5.4). Economic zones,
-# logistics and the rest gain their types
+# (Milestone 5.3), Trade Corridors (Milestone 5.4) and Economic Zones &
+# Industrial Cities (Milestone 5.5). Logistics and the rest gain their types
 # when their domain enters Milestone 5. Each monitoring domain is offered only
 # the types of its own intelligence domains (config/monitoring_domains.yaml),
 # and has exactly one fallback among them.
@@ -22,8 +22,8 @@
 # Keep it a sentence or two; it is a definition, not a policy.
 #
 # OTHER_SHIPPING_EVENT, OTHER_REGULATORY_DEVELOPMENT,
-# OTHER_PORT_TERMINAL_DEVELOPMENT and OTHER_TRADE_CORRIDOR_DEVELOPMENT are
-# controlled fallbacks, and repeated use of
+# OTHER_PORT_TERMINAL_DEVELOPMENT, OTHER_TRADE_CORRIDOR_DEVELOPMENT and
+# OTHER_ZONE_DEVELOPMENT are controlled fallbacks, and repeated use of
 # any of them is a warning signal: if the same kind of development keeps
 # landing there, the taxonomy needs a new explicit type.
 
@@ -449,4 +449,100 @@ event_types:
     description: >-
       A concrete, relevant corridor-level development that does not fit any
       other configured Trade Corridors type.
+    is_fallback: true
+
+  # --- Economic Zones & Industrial Cities (Milestone 5.5, ADR-0020) ----------
+  #
+  # Typed by what changed for a zone's offer to tenants and investors, never by
+  # sector: an automotive plant and a food plant are both TENANT_INVESTMENT,
+  # and the sector belongs in the headline and entities. Size is not a type
+  # either - "anchor" versus "minor" tenant is a materiality question for
+  # verification. A binding agreement is typed by what it commits to; a
+  # non-binding memorandum is not a candidate at all.
+  #
+  # As in the other domains, the type fixes which date is the event date, and
+  # a project's later stages (construction, commissioning, production start)
+  # are later developments, each an UPDATE milestone on the tracked story.
+  #
+  # Ownership follows the central development: a zone law, SEZ regulation, tax
+  # or ownership rule is Government & Regulation's; a berth, terminal or port
+  # concession is Competitors & Infrastructure's, even inside a zone
+  # operator's group; a rail, road or multimodal link is Trade Corridors'.
+
+  - id: ZONE_LAUNCH
+    label: Zone Launch
+    domain: ECONOMIC_ZONES_INDUSTRIAL_CITIES
+    description: >-
+      A new free zone, economic zone, special economic zone, industrial city
+      or logistics zone is formally launched, established or committed to with
+      a developer, masterplan or funding - a zone that did not exist before. A
+      new district or cluster inside an existing zone is ZONE_EXPANSION. The
+      legal act designating a zone, on its own, is a Government & Regulation
+      event. The event date is the launch or establishment date.
+
+  - id: ZONE_EXPANSION
+    label: Zone Expansion
+    domain: ECONOMIC_ZONES_INDUSTRIAL_CITIES
+    description: >-
+      An existing zone or industrial city commits to adding land, a new phase,
+      built-up space (warehouses, factories, offices) or a dedicated sector
+      cluster or district. A single tenant's own facility is TENANT_INVESTMENT.
+      The event date is the announcement or commitment date, not the planned
+      completion.
+
+  - id: ZONE_INFRASTRUCTURE_MILESTONE
+    label: Zone Infrastructure Milestone
+    domain: ECONOMIC_ZONES_INDUSTRIAL_CITIES
+    description: >-
+      A material step in building zone infrastructure that serves tenants -
+      utilities, roads, built-to-suit facilities, a zone phase - before it
+      opens: financing closed, the main contract awarded, construction
+      started, or a phase or facility completed. Routine progress is not a
+      milestone. A port berth or terminal is a Competitors & Infrastructure
+      event. The event date is the milestone's date.
+
+  - id: ZONE_OPERATIONS_START
+    label: Zone Operations Start
+    domain: ECONOMIC_ZONES_INDUSTRIAL_CITIES
+    description: >-
+      A zone, a zone phase or a tenant's facility in a zone begins commercial
+      operation or production, including the first tenants moving in or a
+      plant's commissioning. The event date is the date operations or
+      production began, not the date the project was announced.
+
+  - id: TENANT_INVESTMENT
+    label: Tenant Investment
+    domain: ECONOMIC_ZONES_INDUSTRIAL_CITIES
+    description: >-
+      A company commits to a new or expanded manufacturing plant, logistics or
+      distribution centre, or other substantial facility in a zone or
+      industrial city - by signing a land or facility agreement, taking an
+      investment decision or breaking ground. The event date is the signing
+      or announcement date. Its later commissioning is ZONE_OPERATIONS_START.
+
+  - id: ZONE_OPERATOR_EXPANSION
+    label: Zone Operator Expansion
+    domain: ECONOMIC_ZONES_INDUSTRIAL_CITIES
+    description: >-
+      A zone operator or developer takes on, wins or commits to develop or
+      manage a zone or industrial park in another market, or enters a new
+      country. The event date is the agreement or award date.
+
+  - id: ZONE_INCENTIVE_PROGRAMME
+    label: Zone Incentive Programme
+    domain: ECONOMIC_ZONES_INDUSTRIAL_CITIES
+    description: >-
+      A zone operator or authority launches its own commercial programme to
+      attract tenants - fee waivers, land-rate schemes, a funded package for a
+      sector, a new licence product. A change to law, tax, customs or
+      ownership rules is a Government & Regulation event. The event date is
+      the launch date.
+
+  - id: OTHER_ZONE_DEVELOPMENT
+    label: Other Zone Development
+    domain: ECONOMIC_ZONES_INDUSTRIAL_CITIES
+    description: >-
+      A concrete, relevant economic-zone or industrial-city development that
+      does not fit any other configured Economic Zones & Industrial Cities
+      type.
     is_fallback: true

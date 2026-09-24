@@ -232,3 +232,67 @@ domains:
           ("rail freight" OR "border crossing" OR "trade corridor" OR "transit
           route") (suspended OR closed OR halted OR disrupted OR reopened)
           (Gulf OR Iraq OR Caspian OR Türkiye OR Jordan OR Saudi)
+
+  ECONOMIC_ZONES_INDUSTRIAL_CITIES:
+    label: Economic Zones & Industrial Cities
+    # Milestone 5.5 scope: free zones, economic zones, special economic zones,
+    # industrial cities and the operators that run them - developments that
+    # change a zone's competitiveness against DP World Parks & Zones (ADR-0020).
+    # Not real estate and not company news in general. Ownership follows the
+    # central development: a zone law is Government & Regulation's, a berth or
+    # terminal Competitors & Infrastructure's, a rail or road link Trade
+    # Corridors'.
+    intelligence_domains: [ECONOMIC_ZONES_INDUSTRIAL_CITIES]
+    extraction_prompt: economic_zones_industrial_cities_extraction.md
+    # The GCC. Secondary geographies qualify only through a competing zone
+    # operator or a clear GCC link - that rule lives in the prompt.
+    priority_geographies:
+      - United Arab Emirates
+      - Saudi Arabia
+      - Oman
+      - Qatar
+      - Bahrain
+      - Kuwait
+      - GCC
+    source_sweep_terms: >-
+      ("free zone" OR "economic zone" OR "industrial city" OR "industrial zone"
+      OR factory OR manufacturing)
+    # One query per configured zone (config/economic_zones.yaml): its name and
+    # aliases ORed together, then these terms. It is not a zone x event-type
+    # product.
+    zone_query_terms: >-
+      (investment OR expansion OR factory OR plant OR manufacturing OR tenant
+      OR facility)
+    thematic_queries:
+      - id: gcc-zone-expansion
+        text: >-
+          ("free zone" OR "economic zone" OR "industrial city" OR "industrial
+          zone") (expansion OR "new phase" OR launch OR "new zone") (UAE OR
+          "Saudi Arabia" OR Oman OR Qatar OR Bahrain OR Kuwait OR GCC)
+      - id: gulf-factory-investment
+        text: >-
+          (factory OR "manufacturing plant" OR "production facility")
+          (investment OR "breaks ground" OR construction OR "starts production")
+          ("free zone" OR "economic zone" OR "industrial city") (UAE OR Saudi OR
+          Oman OR Qatar OR Bahrain)
+      - id: anchor-tenant
+        text: >-
+          ("anchor tenant" OR "anchor investor" OR "land lease" OR "usufruct")
+          ("free zone" OR "economic zone" OR "industrial zone" OR "industrial
+          park") (Gulf OR GCC OR UAE OR Saudi OR Oman OR Qatar OR Bahrain)
+      - id: saudi-special-economic-zones
+        text: >-
+          ("special economic zone" OR SEZ OR "industrial city") (Saudi OR
+          "Saudi Arabia") (investment OR launch OR tenant OR expansion OR
+          factory)
+      - id: industrial-cluster
+        text: >-
+          ("industrial cluster" OR "manufacturing cluster" OR "industrial park"
+          OR "logistics park") (launch OR opens OR expansion OR inaugurated)
+          (UAE OR "Saudi Arabia" OR Oman OR Qatar OR Bahrain OR GCC)
+      - id: zone-operator-abroad
+        text: >-
+          (Jafza OR KEZAD OR "Dubai South" OR RAKEZ OR "free zone operator" OR
+          "economic zone operator") (overseas OR abroad OR Egypt OR Africa OR
+          India OR "Central Asia") ("economic zone" OR "industrial park" OR
+          "free zone")

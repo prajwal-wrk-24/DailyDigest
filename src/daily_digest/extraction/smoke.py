@@ -28,6 +28,7 @@ from daily_digest.config import (
     load_carriers_config,
     load_competitors_config,
     load_corridors_config,
+    load_economic_zones_config,
     load_event_types_config,
     load_models_config,
     load_monitoring_domains_config,
@@ -104,6 +105,7 @@ def main(argv: list[str] | None = None) -> int:
 
     carriers = load_carriers_config(settings.config_dir)
     competitors = load_competitors_config(settings.config_dir)
+    zones = load_economic_zones_config(settings.config_dir)
     corridors = load_corridors_config(settings.config_dir)
     sources = load_sources_config(settings.config_dir)
     event_types = load_event_types_config(settings.config_dir)
@@ -121,6 +123,7 @@ def main(argv: list[str] | None = None) -> int:
             carriers=carriers,
             corridors=corridors,
             competitors=competitors,
+            zones=zones,
             max_queries=collection.max_queries_per_run,
         ),
         args.domain,
@@ -161,6 +164,7 @@ def main(argv: list[str] | None = None) -> int:
             sources=sources,
             prompts_dir=app_config.paths.prompts_dir,
             competitors=competitors,
+            zones=zones,
             pricing=extraction_stage,
         )
         extraction_result = extractor.extract_all(

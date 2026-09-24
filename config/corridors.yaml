@@ -8,7 +8,10 @@
 # monitored_by names the monitoring domains whose runs use a corridor, both in
 # their queries and in the corridor list their extraction model is given. The
 # three maritime lanes keep exactly the domains they had before Trade
-# Corridors existed, so no other domain's queries or model inputs move. The
+# Corridors existed, so no other domain's queries or model inputs move.
+# Economic Zones & Industrial Cities (Milestone 5.5) sees the same three lanes
+# as Government & Regulation and Competitors & Infrastructure; it has no
+# corridor queries of its own. The
 # Trade Corridors set is compact and deliberate: a corridor is here because
 # it carries, enables or competes for GCC cargo flows, not because it exists.
 #
@@ -26,19 +29,37 @@ corridors:
     terms: ["Jebel Ali", "North Europe"]
     modes: [sea]
     reason: Jebel Ali's main long-haul westbound container trade.
-    monitored_by: [SHIPPING_MARITIME, GOVERNMENT_REGULATION, COMPETITORS_INFRASTRUCTURE]
+    monitored_by:
+      [
+        SHIPPING_MARITIME,
+        GOVERNMENT_REGULATION,
+        COMPETITORS_INFRASTRUCTURE,
+        ECONOMIC_ZONES_INDUSTRIAL_CITIES,
+      ]
 
   - name: Gulf-Indian Subcontinent
     terms: ["Jebel Ali", "India", "Pakistan"]
     modes: [sea]
     reason: Jebel Ali's largest regional feeder and transshipment trade.
-    monitored_by: [SHIPPING_MARITIME, GOVERNMENT_REGULATION, COMPETITORS_INFRASTRUCTURE]
+    monitored_by:
+      [
+        SHIPPING_MARITIME,
+        GOVERNMENT_REGULATION,
+        COMPETITORS_INFRASTRUCTURE,
+        ECONOMIC_ZONES_INDUSTRIAL_CITIES,
+      ]
 
   - name: Red Sea-Suez
     terms: ["Red Sea", "Suez Canal", "Bab el-Mandeb"]
     modes: [sea]
     reason: The Gulf's maritime route to Europe and the Mediterranean, and its chokepoints.
-    monitored_by: [SHIPPING_MARITIME, GOVERNMENT_REGULATION, COMPETITORS_INFRASTRUCTURE]
+    monitored_by:
+      [
+        SHIPPING_MARITIME,
+        GOVERNMENT_REGULATION,
+        COMPETITORS_INFRASTRUCTURE,
+        ECONOMIC_ZONES_INDUSTRIAL_CITIES,
+      ]
 
   # --- Trade Corridors (Milestone 5.4) ---------------------------------------
 
