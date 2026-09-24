@@ -36,3 +36,4 @@ design lives in [`../architecture.md`](../architecture.md).
 | [0018](0018-trade-corridors-corridor-registry.md) | Trade Corridors: one corridor registry scoped by domain, deterministic corridor identity, ownership by central development | Accepted |
 | [0019](0019-within-run-duplicate-protection.md) | Within-run duplicate protection: canonical URLs before extraction, deterministic consolidation after it, CREATE-collision preflight before persistence | Accepted |
 | [0020](0020-economic-zones-zone-registry.md) | Economic Zones & Industrial Cities: a zone registry folded into the shared entity key, reserved place names, ownership by central development | Accepted |
+| [0021](0021-logistics-one-competitor-registry.md) | Logistics: one competitor registry scoped by domain, brand-division identity, ownership by central development, Marine Services excluded | Accepted |
