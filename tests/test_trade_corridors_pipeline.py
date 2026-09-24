@@ -36,7 +36,7 @@ from daily_digest.models.search import SearchQuery
 from daily_digest.models.verification import MatchReason
 from daily_digest.providers.base import SearchProvider, SearchRequest, SearchResponse
 from daily_digest.verification.context import build_input as build_verification_input
-from daily_digest.verification.evaluation import load_verification_cases
+from daily_digest.verification.evaluation import VerificationCase, load_verification_cases
 from daily_digest.verification.evidence import EvidenceGatherer, build_verification_queries
 from daily_digest.verification.shortlist import (
     competitor_entity_key,
@@ -613,3 +613,167 @@ class TestExistingDomainsUnchanged:
             for entity in case.candidate.entities:
                 found = sources.find(entity)
                 assert found is None or found.monitored_by != (TC,), (case.case_id, entity)
+
+
+# --- frozen fixtures ------------------------------------------------------------
+
+EXTRACTION_FIXTURE = "evals/cases/trade_corridors_extraction_v1.jsonl"
+VERIFICATION_FIXTURE = "evals/cases/trade_corridors_verification_v1.jsonl"
+
+
+class TestExtractionFixture:
+    @pytest.fixture
+    def cases(self, repo_root: Path) -> tuple[Any, ...]:
+        from daily_digest.extraction.evaluation import load_cases
+
+        return load_cases(repo_root / EXTRACTION_FIXTURE)
+
+    def test_twenty_to_twenty_four_cases(self, cases: tuple[Any, ...]) -> None:
+        assert 20 <= len(cases) <= 24
+
+    def test_every_expected_type_is_a_trade_corridors_type(self, cases: tuple[Any, ...]) -> None:
+        for case in cases:
+            if case.expected_is_candidate:
+                assert case.expected_event_type in TC_TYPES, case.case_id
+            else:
+                assert case.expected_event_type is None, case.case_id
+
+    def test_every_non_fallback_type_is_exercised(self, cases: tuple[Any, ...]) -> None:
+        exercised = {c.expected_event_type for c in cases if c.expected_is_candidate}
+
+        assert exercised == TC_TYPES - {"OTHER_TRADE_CORRIDOR_DEVELOPMENT"}
+
+    def test_negatives_and_absent_dates_are_measurable(self, cases: tuple[Any, ...]) -> None:
+        assert sum(not c.expected_is_candidate for c in cases) >= 6
+        assert any(c.expected_is_candidate and c.expected_event_date is None for c in cases)
+
+    def test_the_cross_domain_routing_cases_are_negatives(self, cases: tuple[Any, ...]) -> None:
+        by_category = {c.category: c for c in cases}
+
+        for category in (
+            "port_expansion_belongs_to_competitors",
+            "carrier_service_belongs_to_shipping",
+            "national_customs_rule_belongs_to_government",
+        ):
+            assert not by_category[category].expected_is_candidate, category
+        assert by_category["rail_sea_service_launch"].expected_is_candidate
+
+    def test_it_covers_the_milestone_categories(self, cases: tuple[Any, ...]) -> None:
+        categories = {c.category for c in cases}
+
+        for required in (
+            "rail_sea_service_launch",
+            "multimodal_corridor_launch",
+            "corridor_expansion",
+            "construction_milestone",
+            "first_commercial_freight_movement",
+            "new_border_crossing",
+            "corridor_customs_facilitation",
+            "corridor_disruption",
+            "capacity_increase",
+            "transit_time_reduction",
+            "route_realignment",
+            "rail_port_connection",
+            "vague_corridor_mou",
+            "political_support_statement",
+            "old_corridor_explainer",
+            "generic_infrastructure_construction",
+            "port_expansion_belongs_to_competitors",
+            "carrier_service_belongs_to_shipping",
+            "national_customs_rule_belongs_to_government",
+            "unconfigured_corridor",
+            "same_project_second_outlet",
+            "publication_vs_event_date",
+            "port_inland_rail_service_m53_case",
+        ):
+            assert required in categories, required
+
+
+class TestVerificationFixture:
+    @pytest.fixture
+    def cases(self, repo_root: Path) -> tuple[Any, ...]:
+        return load_verification_cases(repo_root / VERIFICATION_FIXTURE)
+
+    def test_sixteen_to_twenty_cases(self, cases: tuple[Any, ...]) -> None:
+        assert 16 <= len(cases) <= 20
+
+    def test_every_decision_is_exercised(self, cases: tuple[Any, ...]) -> None:
+        decisions = {c.expected_decision.value for c in cases}
+
+        assert decisions == {"NEW", "UPDATE", "DUPLICATE", "STALE", "MONITOR", "REJECT"}
+
+    def test_every_expected_match_is_shortlisted_under_the_corridor_key(
+        self, cases: tuple[Any, ...], config_dir: Path, corridors: CorridorsConfig
+    ) -> None:
+        entity_key = competitor_entity_key(load_competitors_config(config_dir))
+        for case in cases:
+            packet = case.packet(entity_key=entity_key, corridor_key=corridor_key(corridors))
+            if case.expected_matched_story_id is not None:
+                assert case.expected_matched_story_id in packet.shortlist_ids, case.case_id
+
+    def test_alias_pairs_only_share_a_corridor_under_the_corridor_key(
+        self, cases: tuple[Any, ...], corridors: CorridorsConfig
+    ) -> None:
+        # The candidate names the corridor differently from the story it matches.
+        for case_id in (
+            "tcv-02-update-construction-milestone-alias",
+            "tcv-03-update-first-commercial-movement",
+            "tcv-10-same-corridor-new-milestone-alias",
+            "tcv-13-capacity-expansion-alias",
+            "tcv-15-update-commercial-service-launch",
+        ):
+            case = next(c for c in cases if c.case_id == case_id)
+
+            def reasons(key: Any, case: VerificationCase = case) -> tuple[MatchReason, ...]:
+                match = next(
+                    m
+                    for m in case.packet(corridor_key=key, limit=10).shortlist
+                    if m.story.event_id == case.expected_matched_story_id
+                )
+                return match.reasons
+
+            assert MatchReason.SHARED_CORRIDOR not in reasons(str.casefold), case_id
+            assert MatchReason.SHARED_CORRIDOR in reasons(corridor_key(corridors)), case_id
+
+    def test_the_false_match_traps_put_a_related_story_in_front(
+        self, cases: tuple[Any, ...], corridors: CorridorsConfig
+    ) -> None:
+        traps = {
+            "tcv-05-stale-explainer",
+            "tcv-06-monitor-pre-operational-same-corridor",
+            "tcv-09-same-countries-unrelated-corridor",
+            "tcv-11-same-operator-different-route",
+            "tcv-14-mixed-corridor-and-port-article",
+            "tcv-16-same-ports-different-service",
+            "tcv-17-monitor-unconfirmed-spur",
+        }
+        for case in cases:
+            if case.case_id in traps:
+                assert case.expected_matched_story_id is None, case.case_id
+                assert case.packet(corridor_key=corridor_key(corridors)).shortlist, case.case_id
+
+    def test_it_covers_the_milestone_categories(self, cases: tuple[Any, ...]) -> None:
+        categories = {c.category for c in cases}
+
+        for required in (
+            "new_corridor_project",
+            "update_construction_milestone",
+            "update_commercial_service_launch",
+            "update_first_commercial_movement",
+            "duplicate_secondary_coverage",
+            "stale_explainer",
+            "monitor_pre_operational_same_corridor_different_project",
+            "reject_political_statement",
+            "reject_vague_mou",
+            "same_countries_unrelated_corridor",
+            "same_corridor_new_milestone",
+            "same_operator_different_route_reportable_not_trackable",
+            "corridor_disruption",
+            "trackable_programme_not_reportable",
+            "corridor_capacity_expansion",
+            "mixed_corridor_and_port_project",
+            "same_ports_different_service",
+        ):
+            assert required in categories, required
+        assert any(c.expected_report_eligible and not c.expected_should_track for c in cases)
+        assert any(not c.expected_report_eligible and c.expected_should_track for c in cases)
