@@ -63,6 +63,7 @@ config/
 ├── competitors.yaml            Port/terminal competitors: aliases, verified domains, reasons
 ├── corridors.yaml              Corridor registry: Shipping lanes + Trade Corridors identities, scoped by monitored_by
 ├── economic_zones.yaml         Zones, industrial cities, zone authorities: aliases, reserved names, verified domains
+├── entity_aliases.yaml         Companies known under several names: exact aliases, cited evidence, ambiguous names
 ├── event_types.yaml            Business event taxonomy (Shipping, Government & Regulation, Ports & Terminals, Trade Corridors, Economic Zones)
 ├── materiality.yaml            Qualitative reportable/trackable guidance, per monitoring domain
 ├── models.yaml                 Per-stage provider/model assignment (extraction + verification pinned)
@@ -929,6 +930,13 @@ zone, like one shared operator, is a reason to compare, never a match: a zone's 
 tenants are exactly what the verifier must rule out. Every existing domain's
 verification-fixture shortlist, verification queries and query set are pinned identical
 with and without zones.
+
+**Known company aliases are exact and evidenced** (ADR-0020 amendment).
+`entity_aliases.yaml` lists companies in no other registry that a cited source establishes
+under several names ("SABIC AN" = "SABIC Agri-Nutrients"). The keys resolve competitors,
+then zones, then known aliases. Matching is exact; `ambiguous_names` ("SABIC") never
+resolve. This is what keeps a tenant project one story when a later stage names the
+company differently: stages are UPDATE milestones, not new event types.
 
 **Corridors are one registry, scoped by domain** (ADR-0018). `corridors.yaml` holds
 Shipping's three maritime lanes, searched with their `terms`, and Trade Corridors' eight

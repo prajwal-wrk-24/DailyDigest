@@ -69,7 +69,15 @@ A pair is grouped only when all of the following hold:
   identity's canonical name ("Ras Al Khaimah Economic Zone" for "RAKEZ") are that
   identity spelled out, and never count as further shared words (a Milestone 5.5
   tightening that fixed a false merge of one tenant's two projects in one zone; it can
-  only keep pairs apart, and the frozen fixture still scores 24/24).
+  only keep pairs apart, and the frozen fixture still scores 24/24). The M5.5 closeout
+  added two more tightenings of the same kind:
+  - the zone-investment vocabulary ("plant", "factory", "build", "sign", "lease",
+    "invest", "zone" and similar) is not shared evidence;
+  - a company name that extends another with a distinctive word ("Gulf Cables & Wires"
+    vs "Gulf Cables") keeps a pair apart. A generic suffix ("Company") does not.
+
+  The headline-name rule is untouched, and the fixture still scores 24/24 with zero
+  false merges.
 
 Grouping is complete-linkage: a candidate joins a group only if it matches every
 member, so nothing chains.

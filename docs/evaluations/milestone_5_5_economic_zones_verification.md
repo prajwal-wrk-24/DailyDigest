@@ -179,5 +179,108 @@ The Shipping golden inputs are untouched. Trade Corridors remains
   were on thinner, more ambiguous evidence than any case here.
 - **The live smoke was small.** 10 pages and 2 verified developments; the week's zone
   news was thin on the six smoke queries.
-- **Unconfigured tenant aliases** can escape both duplicate layers (above).
+- **Unlisted tenant aliases** can still escape both duplicate layers. Listed ones no
+  longer can (see the closeout below).
 - **The 30-query set sits exactly at the run cap.** A new zone or theme would trim a theme.
+
+## Closeout: tenant lifecycle continuity and known aliases
+
+**Status: M5.5 can close.** All ten closeout acceptance points hold. The extraction,
+routing and verification gates above are unchanged and still passing:
+- no prompt, taxonomy, materiality or verifier change was made;
+- a test pins every frozen shortlist identical with the aliases.
+
+### What was added
+- **`config/entity_aliases.yaml`** (ADR-0020 amendment). This is an explicit, evidenced
+  list of companies known under several names, not a company database.
+  - It starts with one group: SABIC Agri-Nutrients Company = SABIC Agri-Nutrients =
+    SABIC AN. The company's own 2023 annual report is cited as evidence.
+  - `ambiguous_names` (SABIC, AN) can never resolve.
+  - Matching is exact only.
+  - The group folds into the shortlist, consolidation and preflight keys.
+- **Two consolidation tightenings** (ADR-0019), both found by the new tests as real false
+  merges:
+  - one tenant's battery-cell and recycling plants announced in one zone on one day
+    merged on "build, plant";
+  - "Gulf Cables" and "Gulf Cables & Wires" merged on name words.
+
+  Both now stay apart. The frozen consolidation fixture still scores **24/24 with zero
+  false merges**. A first attempt that also excluded all unshared-name words split two
+  labelled true merges (evt-05 and the Fujairah case) and was withdrawn.
+
+### Deterministic proof (`tests/test_tenant_lifecycle.py`)
+One tenant project runs through the real shortlist, `plan_for`, `apply_plans`, preflight
+and a `tmp_path` ledger. Stages are named under the full name, "Levant Battery" and
+"LBMC", and extracted under three different types:
+- announcement → CREATE;
+- construction start, completion, production start and later expansion → 4 UPDATEs to the
+  same `event_id`.
+
+At the end the ledger holds 3 stories, and the other two (a recycling plant in the same
+zone, a cathode plant in another zone) are untouched. The history reconstructs the project
+without any new field:
+
+| Question for M6/M7 | Where it is |
+|---|---|
+| What was announced | `canonical_title`, `event_date`, first milestone (`NEW`) |
+| Latest known stage | last milestone's description and date; `current_summary` |
+| Sequence of milestones | `milestones` in order: occurred-on dates, descriptions, decisions, source URLs |
+
+**Alias regressions (all pass):**
+- SABIC Agri-Nutrients ↔ SABIC AN ↔ SABIC Agri-Nutrients Company;
+- full legal name ↔ short name;
+- "SABIC" does not resolve;
+- "Levant Battery Trading" and "Gulf Cables & Wires" do not match;
+- names that are not listed keep exactly their previous keys;
+- a story opened as "SABIC Agri-Nutrients" is shortlisted with `SHARED_ENTITY` for
+  "SABIC AN", and only with the alias.
+
+**The M5.5 shadow shape is now caught within a run.** Two SABIC FID copies under the two
+names, with no zone, behave differently before and after the alias:
+
+| | Groups | Preflight collisions | CREATEs written |
+|---|---|---|---|
+| Before | 2 | 0 | 2 |
+| After | 1 | 1 (the batch is refused if they are kept apart) | 0 |
+
+**Same tenant, different project:**
+- across runs, each project gets its own story;
+- within one run on one day, consolidation keeps the two apart. The preflight refuses the
+  batch for review; that is its designed broadness, and it merges nothing.
+
+### Live check (`evals/cases/economic_zones_tenant_lifecycle_v1.jsonl`)
+Labelled and committed before the run, scored by the unchanged harness
+(`verification.evaluate --fixture`), `gpt-6-sol` high, 2026-09-24 16:03 UTC. The fixture
+has 7 cases over a story pool that grows stage by stage. From completion on, the same
+tenant's recycling-plant story ranks *above* the project story in the shortlist, so only
+the verifier's reading of the project decides.
+
+| Gate | Result |
+|---|---|
+| Decision / historical match | 100% (7/7) / 100% (7/7) |
+| Event date | 100% (6/6) |
+| Report eligibility / tracking | 100% (7/7) / 100% (7/7) |
+| False-positive matches | 0 |
+| Invented dates | NOT_MEASURABLE (no undated-but-scored case) |
+
+Per case:
+- construction start, completion, production start and later expansion: each an UPDATE to
+  the project story;
+- recycling plant (same tenant, same zone): NEW;
+- cathode plant (same tenant, SOHAR Freezone): NEW;
+- SABIC AN coverage: DUPLICATE of the story opened under "SABIC Agri-Nutrients".
+
+Usage: 7 calls, 21,726 input and 3,051 output tokens, 74 s.
+
+### Taxonomy
+It is unchanged. `TENANT_INVESTMENT` plus milestones represents the lifecycle, and stage
+drift in extraction (completion as `ZONE_INFRASTRUCTURE_MILESTONE`, production as
+`ZONE_OPERATIONS_START`) does not break continuity, because the tenant links the stage.
+
+No `TENANT_CONSTRUCTION_START`, `TENANT_COMPLETION` or `TENANT_OPERATIONS_START` was added.
+
+### Unchanged
+- Shipping golden files, the canonical ledger (empty, untouched) and every other domain's
+  frozen shortlists and query sets.
+- Trade Corridors remains IMPLEMENTED - CLOSURE DEFERRED.
+

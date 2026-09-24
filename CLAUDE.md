@@ -41,8 +41,10 @@ on the first run with no calibration:
 - cross-domain routing 7/7;
 - verification 18/18 on every gate, with 0 false-positive matches.
 
-The live smoke run was clean and left the canonical ledger unchanged. It is awaiting review
-before closure; Trade Corridors' status is unchanged. Baselines:
+The live smoke run was clean and left the canonical ledger unchanged. Its closeout proved tenant
+lifecycle continuity (one CREATE, then UPDATEs, through construction, completion,
+production and expansion; 7/7 live) and added exact, evidenced company aliases. It can
+close; Trade Corridors' status is unchanged. Baselines:
 `docs/evaluations/milestone_5_5_economic_zones_extraction.md`, `..._verification.md` and
 `..._retrieval.md`. The next domain (Macroeconomics & Trade in the brief) is not started.
 
@@ -201,6 +203,14 @@ zone is a reason to compare, never a match. Ownership:
 
 `python -m daily_digest.extraction.routing` checks this. The config holds no tenants,
 parcels, boundaries or capacities.
+
+**Known company aliases are explicit and exact** (ADR-0020 amendment).
+`config/entity_aliases.yaml` lists companies in no other registry that a cited source
+establishes under several names ("SABIC AN" = "SABIC Agri-Nutrients"). They fold into the
+same two key builders (`aliases=`). Every group needs `https://` evidence. Never list an
+`ambiguous_names` entry ("SABIC") as an alias. Never infer aliases from text or take them
+from a model. Matching is exact casefold, never by prefix or initials. A tenant project is
+one story: later stages are UPDATE milestones on it, with no per-stage event types.
 
 **Within-run duplicates are collapsed deterministically and conservatively** (ADR-0019).
 URL dedup uses `canonical_url`, a comparison key only; never rewrite the original URL.

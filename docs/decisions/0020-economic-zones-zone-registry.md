@@ -112,11 +112,9 @@ Costs:
   named entities will face the same choice. If it does, one shared key-builder is the
   place to consolidate, but not before a third registry exists.
 - **The query set sits at the 30-query cap.** A 21st zone or a 7th theme trims a theme.
-- **Tenants are not configured.** "SABIC AN" and "Sabic Agri-Nutrients" are two
-  entities. When two copies of one tenant investment share no configured identity,
-  neither consolidation nor the preflight links them (the M5.5 shadow run showed the
-  shape). This is accepted: a tenant database is out of scope, and ADR-0019 requires a
-  shared identity before either layer acts.
+- **Tenants are not configured as zones.** Known company aliases are handled by the
+  closeout amendment below. A tenant whose names are *not* listed is compared by its
+  own spelling, as before.
 - **Consolidation was tightened once.** The words of a shared identity's canonical name
   no longer count as further shared evidence (recorded in ADR-0019). This only removes
   evidence, and the frozen fixture still scores 24/24 with zero false merges.
@@ -140,3 +138,63 @@ comparison.
 
 **Separate types for anchor and minor tenants, or per sector.** Rejected. Size is a
 materiality judgement for the verifier, and sector belongs in the headline and entities.
+
+## Amendment: tenant lifecycle and known entity aliases (M5.5 closeout)
+
+**Context.** A material tenant investment must stay one story from announcement through
+construction, completion, operations and later expansion. A story keeps the entity
+strings it was created with; `mutations._update` appends milestones and never rewrites
+entities. So a later stage reported under another name for the same company ("SABIC AN"
+for "SABIC Agri-Nutrients") shared no identity with the story. The M5.5 shadow run showed
+it also escaped consolidation and the CREATE preflight.
+
+**Decision.** A third identity registry, `config/entity_aliases.yaml`
+(`EntityAliasesConfig`). It is folded into the two existing key builders after
+competitors and zones:
+- `competitor_entity_key(competitors, zones, aliases)`;
+- `consolidation_entity_key(..., aliases=)`.
+
+Rather than a new shared builder, each takes one more optional argument; that is still
+the smallest change.
+
+Each group is a company in no other registry, with:
+- a canonical name;
+- exact aliases;
+- at least one `https://` evidence URL establishing the names (SABIC AN: the company's own
+  2023 annual report);
+- a reason.
+
+Constraints:
+- `ambiguous_names` ("SABIC", "AN") may never be aliases;
+- matching is exact casefold only, never by prefix, initials or similarity;
+- aliases are never inferred from text and never supplied by a model;
+- tests enforce that no listed name belongs to another registry;
+- it holds no sectors, zones, projects or ownership, and is not a company database.
+
+**No new event types and no schema change.** `TENANT_INVESTMENT` plus the story's
+milestones represents the lifecycle unambiguously:
+- `canonical_title` and `event_date` keep what was announced;
+- each later stage is an UPDATE milestone with its own `occurred_on`, description,
+  decision and sources;
+- `current_summary` is the latest known stage.
+
+Later stages may be extracted as `ZONE_INFRASTRUCTURE_MILESTONE` or
+`ZONE_OPERATIONS_START`. The tenant identity, not the type, links them to the story.
+
+**Consequences.**
+- A listed alias preserves continuity in the shortlist, within-run consolidation and the
+  preflight.
+- An unlisted variant still behaves as today, as a conservative miss. Growing the list is
+  a person's decision, with evidence.
+- Two consolidation tightenings (ADR-0019) keep one tenant's different projects, and
+  similarly named companies, apart.
+- The preflight still refuses one tenant's two same-zone, same-day CREATEs for review.
+  That is by design: it never merges them.
+
+**Alternatives rejected:**
+- inferring aliases from "Full Name (ABBR)" text or initials, which is fuzzy abbreviation
+  matching and would resolve ambiguous abbreviations;
+- aliases supplied by the verifier, which is model identity resolution;
+- writing new entity strings onto the story at UPDATE, which is unverified identity
+  accumulating in canonical state;
+- a tenant database.
