@@ -12,17 +12,40 @@ Decision history: `docs/decisions/`.
 ## Current state
 
 **Milestone 4 (Verification, Deduplication and Tracking Decisions) is complete, including
-the 4.1 closeout. Milestone 5 (Add Remaining Domains) is next and is not started.** It
-adds one domain at a time, starting with Government & Regulation only, reusing the
-existing pipeline. The accepted verification baseline is
-`docs/evaluations/milestone_4_baseline.md` - compare any verifier, prompt or materiality
-change against it.
+the 4.1 closeout. Milestone 5 (Add Remaining Domains) has its first domain, Government &
+Regulation, closed, including the 5.1 retrieval correction.** It runs through the same
+pipeline as Shipping & Maritime. The two domains differ only in configuration, prompts and
+fixtures (ADR-0014, ADR-0015). Add one domain at a time; the next is not started. Accepted
+baselines: `docs/evaluations/milestone_4_baseline.md` (Shipping verification),
+`docs/evaluations/milestone_5_government_regulation_extraction.md` and `..._verification.md`,
+and `docs/evaluations/milestone_5_1_freshness_fix_regression.md` (the Brave freshness
+correction and its two-domain live regression). The verifier prompt is shared, so compare
+any verifier, prompt or materiality change against every domain's baseline, not just the
+domain you changed.
+
+**Brave freshness values must be one of `FRESHNESS_CODES` in `providers/brave.py`**
+(`1→pd`, `7→pw`, `31→pm`, `365→py`) - never a hand-built string. An unsupported
+`freshness_days` raises `ValueError` before any request is sent, rather than silently
+constructing an undocumented value (Milestone 5.1 corrected a `pd7`-shaped bug in this).
+Freshness is a retrieval filter on Brave's own page-age metadata, never evidence of
+underlying event recency - it does not change what extraction or verification decide
+(`docs/architecture.md` §7.1a).
+
+**Milestone 5.2 added Exa as a second, shadow-only `SearchProvider`** (ADR-0016) and a
+manual Brave vs Exa comparison (`verification/shadow.py`). **Brave remains the production
+default** (`collection.search_provider: brave`). Exa is never blended, routed to or used
+as a fallback. `EXA_API_KEY` comes from the environment only. The baseline,
+`docs/evaluations/milestone_5_2_brave_vs_exa_shadow.md`, found the providers
+complementary on one run (outcome B, low confidence). Exa reaches current news-agency
+pages that Brave's `site:` sweeps miss, while general discovery was level. The
+recommendation is more shadow data before any provider decision.
 
 What exists: packaging, configuration, logging, the `daily_digest.models` data
-contracts, the JSONL Story Ledger, Shipping & Maritime collection (Brave), candidate
-extraction (`gpt-6-luna`) and verification (`gpt-6-sol`). What does not exist, by design:
-digest generation, scheduled production runs, other intelligence domains, an Anthropic
-provider - V1 serves both model stages from OpenAI (ADR-0013).
+contracts, the JSONL Story Ledger, collection (Brave), candidate extraction
+(`gpt-6-luna`) and verification (`gpt-6-sol`), for two monitoring domains: Shipping &
+Maritime and Government & Regulation. What does not exist, by design: digest generation,
+scheduled production runs, the remaining domains, an Anthropic provider - V1 serves both
+model stages from OpenAI (ADR-0013).
 
 **The test suite makes no external API calls** and must stay that way.
 
@@ -95,6 +118,15 @@ explicitly; never infer it from a candidate decision. See `docs/architecture.md`
 
 **Canonical ids are minted by application code**, never supplied by a model. Use the
 `new_*_id()` helpers in `daily_digest.models.identifiers`.
+
+**Monitoring domains share one pipeline.** A monitoring domain (`MonitoringDomain`) is the
+unit a run is scoped to. It is not an `IntelligenceDomain`, which classifies events.
+Everything about a domain is configuration: its profile in `config/monitoring_domains.yaml`,
+its sources via `monitored_by` in `config/sources.yaml`, its materiality section, its event
+types, its extraction prompt and its fixtures. Never add a domain-specific collector,
+extractor, verifier or pipeline. `tests/golden/` pins Shipping & Maritime's model inputs.
+If adding a domain moves them, that is a Shipping behaviour change needing its own
+justification and re-evaluation (ADR-0014).
 
 **Event types are configuration, not an enum.** Models validate the shape; membership is
 checked against `config/event_types.yaml` at the boundary holding the registry. Each

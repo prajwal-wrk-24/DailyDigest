@@ -15,7 +15,8 @@ from daily_digest.collection.artifacts import (
     write_raw_payload,
     write_run_artifacts,
 )
-from daily_digest.collection.runner import ShippingCollector, research_run_for
+from daily_digest.collection.queries import build_shipping_queries
+from daily_digest.collection.runner import Collector, research_run_for
 from daily_digest.models.search import CollectionResult
 from tests.factories_search import (
     brave_payload,
@@ -38,10 +39,12 @@ def collect(*, failing: bool = False) -> CollectionResult:
         else json_response(brave_payload(brave_result()))
     )
     provider, _ = mock_provider(response)
-    return ShippingCollector(provider, collection=make_collection_config()).collect(
-        carriers=make_carriers("Maersk"),
-        corridors=make_corridors("Gulf-Asia"),
-        sources=make_sources("wam.ae"),
+    sources = make_sources("wam.ae")
+    queries = build_shipping_queries(
+        carriers=make_carriers("Maersk"), corridors=make_corridors("Gulf-Asia"), sources=sources
+    )
+    return Collector(provider, collection=make_collection_config()).collect(
+        queries, sources=sources
     )
 
 

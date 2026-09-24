@@ -71,6 +71,25 @@ class IntelligenceDomain(StrEnum):
     GEOPOLITICS_SECURITY = "GEOPOLITICS_SECURITY"
 
 
+class MonitoringDomain(StrEnum):
+    """A unit of monitoring run end to end through the one shared pipeline.
+
+    Distinct from :class:`IntelligenceDomain`, which classifies *events*. A
+    monitoring domain is what a run is scoped to - its queries, mandatory
+    sources, extraction prompt and materiality guidance - and its candidates
+    are classified into one or more intelligence domains through their event
+    types. Shipping & Maritime spans two (``OCEAN_CARRIERS`` and
+    ``FREIGHT_SHIPPING_MARKETS``); Government & Regulation maps to exactly one.
+
+    An enum rather than configuration because code branches on it: how a
+    domain's query set is constructed. Everything else about a domain lives in
+    ``config/monitoring_domains.yaml`` (ADR-0014).
+    """
+
+    SHIPPING_MARITIME = "SHIPPING_MARITIME"
+    GOVERNMENT_REGULATION = "GOVERNMENT_REGULATION"
+
+
 class BusinessLine(StrEnum):
     """DP World business relevance (brief section 5)."""
 

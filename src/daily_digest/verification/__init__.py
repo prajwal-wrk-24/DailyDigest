@@ -15,16 +15,16 @@ from daily_digest.verification.shortlist import shortlist_stories
 from daily_digest.verification.validation import repair_instruction, semantic_conflicts
 from daily_digest.verification.verifier import (
     VERIFICATION_STAGE,
+    CandidateVerifier,
     SemanticValidationError,
-    ShippingVerifier,
     parse_confirmed_date,
 )
 
 __all__ = [
     "VERIFICATION_STAGE",
+    "CandidateVerifier",
     "EvidenceGatherer",
     "SemanticValidationError",
-    "ShippingVerifier",
     "VerificationOutcome",
     "apply_plan",
     "apply_plans",

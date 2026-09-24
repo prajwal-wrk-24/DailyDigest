@@ -1,15 +1,15 @@
 """Manual live smoke test: real Brave results through real extraction.
 
-Reuses ``collection.poc``'s tiny query selection (one carrier query, one
-Jebel Ali query, one mandatory-source query) rather than the full 19-query
-set, and pipes whatever results come back through the real OpenAI extractor.
+Reuses ``collection.poc``'s tiny per-domain query selection rather than the
+full set, and pipes whatever results come back through the real OpenAI
+extractor.
 Prints candidate / no-candidate decisions and usage for both stages, and
 writes normal gitignored ``runs/`` artefacts. Makes no Story Ledger changes -
 nothing here can, since extraction never imports the ledger.
 
     export BRAVE_SEARCH_API_KEY=...
     export OPENAI_API_KEY=...
-    python -m daily_digest.extraction.smoke
+    python -m daily_digest.extraction.smoke [--domain GOVERNMENT_REGULATION]
 
 Deliberately small to limit API spend on both providers.
 """
@@ -20,8 +20,8 @@ from datetime import UTC, datetime
 
 from daily_digest.collection.artifacts import write_run_artifacts
 from daily_digest.collection.poc import select_poc_queries
-from daily_digest.collection.queries import build_shipping_queries
-from daily_digest.collection.runner import ShippingCollector, research_run_for
+from daily_digest.collection.queries import build_domain_queries
+from daily_digest.collection.runner import Collector, research_run_for
 from daily_digest.config import (
     Settings,
     load_app_config,
@@ -29,14 +29,16 @@ from daily_digest.config import (
     load_corridors_config,
     load_event_types_config,
     load_models_config,
+    load_monitoring_domains_config,
     load_sources_config,
 )
 from daily_digest.extraction.artifacts import write_extraction_artifacts
-from daily_digest.extraction.extractor import EXTRACTION_STAGE, ShippingExtractor
+from daily_digest.extraction.extractor import EXTRACTION_STAGE, CandidateExtractor
 from daily_digest.logging_setup import configure_logging
+from daily_digest.models.enums import MonitoringDomain
 from daily_digest.models.extraction import ExtractionRunResult
-from daily_digest.providers.brave import BraveSearchProvider
 from daily_digest.providers.errors import ProviderNotConfiguredError
+from daily_digest.providers.factory import build_search_provider
 from daily_digest.providers.openai import OpenAIProvider
 
 
@@ -78,6 +80,18 @@ def main(argv: list[str] | None = None) -> int:
         prog="python -m daily_digest.extraction.smoke",
         description="Run a small live collection-then-extraction smoke test.",
     )
+    parser.add_argument(
+        "--domain",
+        type=MonitoringDomain,
+        choices=list(MonitoringDomain),
+        default=MonitoringDomain.SHIPPING_MARITIME,
+    )
+    parser.add_argument(
+        "--provider",
+        choices=["brave", "exa"],
+        default=None,
+        help="search provider (default: collection.search_provider, i.e. brave)",
+    )
     parser.add_argument("--max-results", type=int, default=3)
     args = parser.parse_args(argv)
 
@@ -89,20 +103,29 @@ def main(argv: list[str] | None = None) -> int:
     corridors = load_corridors_config(settings.config_dir)
     sources = load_sources_config(settings.config_dir)
     event_types = load_event_types_config(settings.config_dir)
+    domains = load_monitoring_domains_config(settings.config_dir)
     extraction_stage = load_models_config(settings.config_dir).stages[EXTRACTION_STAGE]
 
     collection = app_config.collection.model_copy(
         update={"max_results_per_query": args.max_results}
     )
     queries = select_poc_queries(
-        build_shipping_queries(carriers=carriers, corridors=corridors, sources=sources)
+        build_domain_queries(
+            args.domain,
+            domains=domains,
+            sources=sources,
+            carriers=carriers,
+            corridors=corridors,
+            max_queries=collection.max_queries_per_run,
+        ),
+        args.domain,
     )
 
     try:
-        brave = BraveSearchProvider(
-            settings.brave_search_api_key,
-            timeout_seconds=collection.request_timeout_seconds,
-            max_attempts=collection.max_retry_attempts,
+        search = build_search_provider(
+            args.provider or collection.search_provider,
+            settings=settings,
+            collection=collection,
         )
     except ProviderNotConfiguredError as exc:
         print(f"error: {exc}", file=sys.stderr)
@@ -115,9 +138,9 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     started_at = datetime.now(UTC)
-    with brave:
-        collection_result = ShippingCollector(brave, collection=collection).collect(
-            carriers=carriers, corridors=corridors, sources=sources, queries=queries, scoped=True
+    with search:
+        collection_result = Collector(search, collection=collection).collect(
+            queries, sources=sources.for_domain(args.domain), scoped=True
         )
 
     print(f"\n=== COLLECTED ({collection_result.result_count} results) ===")
@@ -125,8 +148,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  - {item.title[:80]}  ({item.url})")
 
     with openai_provider:
-        extractor = ShippingExtractor(
+        extractor = CandidateExtractor(
             openai_provider,
+            profile=domains.get(args.domain),
             event_types=event_types,
             corridors=corridors,
             sources=sources,

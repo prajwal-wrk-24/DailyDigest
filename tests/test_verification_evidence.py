@@ -12,7 +12,7 @@ from daily_digest.config.schema import VerificationConfig
 from daily_digest.providers.brave import BraveSearchProvider
 from daily_digest.verification.evidence import EvidenceGatherer, build_verification_queries
 from tests.factories import make_candidate, make_source, make_story
-from tests.factories_extraction import make_carriers_config
+from tests.factories_extraction import make_carriers_config, make_sources_config
 from tests.factories_search import brave_payload, brave_result, json_response
 
 
@@ -37,6 +37,7 @@ def gatherer_for(
         EvidenceGatherer(
             provider,
             carriers=make_carriers_config(),
+            sources=make_sources_config(),
             config=config or VerificationConfig(),
         ),
         requests,
@@ -48,7 +49,7 @@ class TestQueryConstruction:
         candidate = make_candidate(headline="Maersk launches a new Jebel Ali service")
 
         queries = build_verification_queries(
-            candidate, carriers=make_carriers_config(), max_queries=3
+            candidate, carriers=make_carriers_config(), sources=make_sources_config(), max_queries=3
         )
 
         assert "Maersk launches" in queries[0]
@@ -58,7 +59,7 @@ class TestQueryConstruction:
         candidate = make_candidate(entities=("Maersk",))
 
         queries = build_verification_queries(
-            candidate, carriers=make_carriers_config(), max_queries=3
+            candidate, carriers=make_carriers_config(), sources=make_sources_config(), max_queries=3
         )
 
         assert any(query.startswith("site:maersk.com") for query in queries)
@@ -67,7 +68,7 @@ class TestQueryConstruction:
         candidate = make_candidate(entities=("ONE",))
 
         queries = build_verification_queries(
-            candidate, carriers=make_carriers_config(), max_queries=3
+            candidate, carriers=make_carriers_config(), sources=make_sources_config(), max_queries=3
         )
 
         assert any(query.startswith("site:one-line.com") for query in queries)
@@ -76,7 +77,7 @@ class TestQueryConstruction:
         candidate = make_candidate(entities=("Some Unlisted Operator",))
 
         queries = build_verification_queries(
-            candidate, carriers=make_carriers_config(), max_queries=3
+            candidate, carriers=make_carriers_config(), sources=make_sources_config(), max_queries=3
         )
 
         assert not any(query.startswith("site:") for query in queries)
@@ -85,7 +86,7 @@ class TestQueryConstruction:
         candidate = make_candidate(entities=("Maersk",), sources=(make_source(),))
 
         queries = build_verification_queries(
-            candidate, carriers=make_carriers_config(), max_queries=3
+            candidate, carriers=make_carriers_config(), sources=make_sources_config(), max_queries=3
         )
 
         assert len(queries) == 3
@@ -102,7 +103,7 @@ class TestQueryConstruction:
         )
 
         queries = build_verification_queries(
-            candidate, carriers=make_carriers_config(), max_queries=3
+            candidate, carriers=make_carriers_config(), sources=make_sources_config(), max_queries=3
         )
 
         assert len(queries) == 2
@@ -113,7 +114,10 @@ class TestQueryConstruction:
         assert (
             len(
                 build_verification_queries(
-                    candidate, carriers=make_carriers_config(), max_queries=1
+                    candidate,
+                    carriers=make_carriers_config(),
+                    sources=make_sources_config(),
+                    max_queries=1,
                 )
             )
             == 1
@@ -122,7 +126,10 @@ class TestQueryConstruction:
     def test_a_zero_budget_issues_nothing(self) -> None:
         assert (
             build_verification_queries(
-                make_candidate(), carriers=make_carriers_config(), max_queries=0
+                make_candidate(),
+                carriers=make_carriers_config(),
+                sources=make_sources_config(),
+                max_queries=0,
             )
             == ()
         )
@@ -131,10 +138,10 @@ class TestQueryConstruction:
         candidate = make_candidate(entities=("Maersk",))
 
         first = build_verification_queries(
-            candidate, carriers=make_carriers_config(), max_queries=3
+            candidate, carriers=make_carriers_config(), sources=make_sources_config(), max_queries=3
         )
         second = build_verification_queries(
-            candidate, carriers=make_carriers_config(), max_queries=3
+            candidate, carriers=make_carriers_config(), sources=make_sources_config(), max_queries=3
         )
 
         assert first == second
@@ -203,7 +210,10 @@ def test_verification_searches_are_not_freshness_limited() -> None:
 @pytest.mark.parametrize("entity", ["Maersk", "maersk", "MAERSK"])
 def test_carrier_matching_is_case_insensitive(entity: str) -> None:
     queries = build_verification_queries(
-        make_candidate(entities=(entity,)), carriers=make_carriers_config(), max_queries=3
+        make_candidate(entities=(entity,)),
+        carriers=make_carriers_config(),
+        sources=make_sources_config(),
+        max_queries=3,
     )
 
     assert any(query.startswith("site:maersk.com") for query in queries)

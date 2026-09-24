@@ -31,7 +31,8 @@ def render(**packet_kwargs: object) -> str:
                 }
             ]
         ),
-        materiality=make_materiality(),
+        guidance=make_materiality(),
+        domain_label="Shipping & Maritime",
     )
 
 
@@ -138,7 +139,9 @@ class TestInstructions:
     def test_the_shipped_prompt_loads(self, repo_root: Path) -> None:
         text = load_instructions(repo_root / "prompts")
 
-        assert "Shipping & Maritime verification" in text
+        # One shared prompt for every monitoring domain (Milestone 5).
+        assert text.startswith("# Candidate verification")
+        assert "Shipping" not in text
 
     def test_the_prompt_separates_reporting_from_tracking(self, repo_root: Path) -> None:
         text = load_instructions(repo_root / "prompts")

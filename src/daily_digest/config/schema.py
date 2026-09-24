@@ -4,18 +4,25 @@ These models describe *application behaviour*, never secrets. Credentials live
 in the environment and are modelled by :mod:`daily_digest.config.settings`.
 """
 
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from daily_digest.models.common import EventTypeId
-from daily_digest.models.enums import IntelligenceDomain, SourceTier, SourceType
+from daily_digest.models.enums import (
+    IntelligenceDomain,
+    MonitoringDomain,
+    SourceTier,
+    SourceType,
+)
 
 LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
 LogFormat = Literal["text", "json"]
 Environment = Literal["development", "ci", "production"]
 Provider = Literal["openai", "anthropic"]
+SearchProviderName = Literal["brave", "exa"]
 
 
 class _StrictModel(BaseModel):
@@ -67,6 +74,12 @@ class CollectionConfig(_StrictModel):
     freshness_days: int | None = Field(default=7, ge=1, le=365)
     request_timeout_seconds: float = Field(default=15.0, gt=0.0, le=120.0)
     max_retry_attempts: int = Field(default=3, ge=1, le=10)
+
+    search_provider: SearchProviderName = "brave"
+    """Which search provider collection uses. Brave is the production default;
+    Exa exists for shadow evaluation (Milestone 5.2, ADR-0016) and is selected
+    explicitly per command. Changing this is a production-provider decision,
+    not a configuration tweak."""
 
 
 class VerificationConfig(_StrictModel):
@@ -194,7 +207,24 @@ class EventTypesConfig(_StrictModel):
             seen.add(definition.id)
         if duplicates:
             raise ValueError(f"duplicate event type ids: {', '.join(sorted(duplicates))}")
+        fallback_domains = [d.domain for d in value if d.is_fallback]
+        repeated = sorted({str(d) for d in fallback_domains if fallback_domains.count(d) > 1})
+        if repeated:
+            raise ValueError(f"more than one fallback event type for: {', '.join(repeated)}")
         return value
+
+    def for_domains(self, domains: Iterable[IntelligenceDomain]) -> "EventTypesConfig":
+        """The subset of the taxonomy belonging to ``domains``, in file order.
+
+        What one monitoring domain's extraction is offered: Government &
+        Regulation is never asked to choose a shipping type, nor Shipping a
+        regulatory one. Raises ``ValueError`` when nothing is configured for
+        those domains, since an extractor with no types could not work.
+        """
+        wanted = frozenset(domains)
+        return EventTypesConfig(
+            event_types=tuple(d for d in self.event_types if d.domain in wanted)
+        )
 
     def ids(self) -> frozenset[str]:
         """Every configured event type id."""
@@ -211,9 +241,10 @@ class EventTypesConfig(_StrictModel):
     def fallback(self) -> EventTypeDefinition | None:
         """The configured fallback type, or ``None`` if the taxonomy has none.
 
-        At most one is expected; if more than one is marked, the first in
-        file order is used rather than raising, since the taxonomy is
-        reviewed configuration, not a place to fail a whole run over.
+        Validation allows at most one per intelligence domain, so on the
+        per-monitoring-domain subset an extractor actually receives (see
+        :meth:`for_domains`) this is that domain's own catch-all. On the whole
+        taxonomy it is simply the first in file order.
         """
         return next((d for d in self.event_types if d.is_fallback), None)
 
@@ -225,6 +256,22 @@ class MandatorySource(_StrictModel):
     domain: str = Field(min_length=1, pattern=r"^[a-z0-9.-]+\.[a-z]{2,}$")
     tier: SourceTier
     source_type: SourceType
+
+    monitored_by: tuple[MonitoringDomain, ...] = Field(min_length=1)
+    """The monitoring domains whose runs must check this source. A run checks,
+    and reports coverage for, only the sources of its own domain."""
+
+    aliases: tuple[str, ...] = ()
+    """Other names an extracted entity may use for the authority behind this
+    source. Used to aim one primary-source verification query at the
+    authority's own domain, exactly as ``Carrier.official_domain`` does."""
+
+    def matches(self, text: str) -> bool:
+        """Whether ``text`` names this source's authority, by name or alias."""
+        folded = text.casefold()
+        return folded == self.name.casefold() or any(
+            folded == alias.casefold() for alias in self.aliases
+        )
 
 
 class SourcesConfig(_StrictModel):
@@ -252,6 +299,16 @@ class SourcesConfig(_StrictModel):
     def domains(self) -> tuple[str, ...]:
         """Every configured mandatory domain, in file order."""
         return tuple(source.domain for source in self.mandatory)
+
+    def for_domain(self, domain: MonitoringDomain) -> "SourcesConfig":
+        """The sources one monitoring domain's run must check, in file order."""
+        return SourcesConfig(
+            mandatory=tuple(source for source in self.mandatory if domain in source.monitored_by)
+        )
+
+    def find(self, entity: str) -> MandatorySource | None:
+        """The configured source whose authority this entity names."""
+        return next((source for source in self.mandatory if source.matches(entity)), None)
 
 
 class Carrier(_StrictModel):
@@ -303,20 +360,44 @@ class CarriersConfig(_StrictModel):
         return next((carrier for carrier in self.carriers if carrier.matches(entity)), None)
 
 
-class MaterialityConfig(_StrictModel):
-    """Root schema for ``config/materiality.yaml``.
+class MaterialityGuidance(_StrictModel):
+    """One monitoring domain's qualitative materiality guidance.
 
-    Qualitative guidance the verifier is given when judging whether a
-    development is worth reporting or worth tracking. Deliberately three
-    lists of prose and nothing else: no weights, no scores, no thresholds.
-    Materiality here is a judgement made against stated guidance, not a
-    number computed from one (brief section 13's rule against machinery
-    nobody asked for).
+    Given to the verifier when it judges whether a development is worth
+    reporting or worth tracking. Deliberately lists of prose and nothing
+    else: no weights, no scores, no thresholds. Materiality here is a
+    judgement made against stated guidance, not a number computed from one
+    (brief section 13's rule against machinery nobody asked for).
     """
 
     normally_reportable: tuple[str, ...] = Field(min_length=1)
     normally_trackable: tuple[str, ...] = Field(min_length=1)
     normally_below_threshold: tuple[str, ...] = Field(min_length=1)
+
+    source_hierarchy: tuple[str, ...] = ()
+    """Domain-specific evidence precedence, most authoritative first.
+
+    Optional: the verifier prompt already states the general rule (primary
+    sources outweigh secondary reporting). A domain adds this only where it
+    has more to say - Government & Regulation, where the text of the rule
+    itself outranks any account of it."""
+
+
+class MaterialityConfig(_StrictModel):
+    """Root schema for ``config/materiality.yaml``: guidance per monitoring domain."""
+
+    domains: dict[MonitoringDomain, MaterialityGuidance] = Field(min_length=1)
+
+    def for_domain(self, domain: MonitoringDomain) -> MaterialityGuidance:
+        """The guidance for one monitoring domain.
+
+        Raises:
+            KeyError: no guidance is configured for it.
+        """
+        try:
+            return self.domains[domain]
+        except KeyError:
+            raise KeyError(f"no materiality guidance is configured for {domain}") from None
 
 
 class Corridor(_StrictModel):
@@ -345,3 +426,69 @@ class CorridorsConfig(_StrictModel):
         if duplicates:
             raise ValueError(f"duplicate corridor names: {', '.join(sorted(duplicates))}")
         return value
+
+
+class ThematicQuery(_StrictModel):
+    """One configured thematic search for a monitoring domain."""
+
+    id: str = Field(min_length=1, pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
+    text: str = Field(min_length=1)
+
+
+class MonitoringDomainConfig(_StrictModel):
+    """What distinguishes one monitoring domain's run of the shared pipeline."""
+
+    label: str = Field(min_length=1)
+    """Display name, used where a prompt names the domain."""
+
+    intelligence_domains: tuple[IntelligenceDomain, ...] = Field(min_length=1)
+    """Which event types extraction is offered: those configured for these."""
+
+    extraction_prompt: str = Field(pattern=r"^[a-z0-9_]+\.md$")
+    """File name of the extraction prompt under ``paths.prompts_dir``."""
+
+    priority_geographies: tuple[str, ...] = Field(min_length=1)
+    """The short geography list sent as extraction context."""
+
+    source_sweep_terms: str | None = None
+    """Terms appended to each ``site:`` sweep of a mandatory source.
+
+    Absent for Shipping & Maritime, whose Milestone 2 query set is built in
+    ``collection/queries.py`` from ``carriers.yaml`` and ``corridors.yaml``
+    and was deliberately left as it was."""
+
+    thematic_queries: tuple[ThematicQuery, ...] = ()
+
+    @field_validator("thematic_queries")
+    @classmethod
+    def _unique_ids(cls, value: tuple[ThematicQuery, ...]) -> tuple[ThematicQuery, ...]:
+        ids = [query.id for query in value]
+        duplicates = sorted({query_id for query_id in ids if ids.count(query_id) > 1})
+        if duplicates:
+            raise ValueError(f"duplicate thematic query ids: {', '.join(duplicates)}")
+        return value
+
+
+class MonitoringDomainsConfig(_StrictModel):
+    """Root schema for ``config/monitoring_domains.yaml``.
+
+    Every :class:`MonitoringDomain` must be configured: code branches on the
+    enum, so a member with no configuration would fail at run time instead
+    of at load.
+    """
+
+    domains: dict[MonitoringDomain, MonitoringDomainConfig]
+
+    @field_validator("domains")
+    @classmethod
+    def _every_domain_configured(
+        cls, value: dict[MonitoringDomain, MonitoringDomainConfig]
+    ) -> dict[MonitoringDomain, MonitoringDomainConfig]:
+        missing = sorted(str(domain) for domain in MonitoringDomain if domain not in value)
+        if missing:
+            raise ValueError(f"monitoring domains not configured: {', '.join(missing)}")
+        return value
+
+    def get(self, domain: MonitoringDomain) -> MonitoringDomainConfig:
+        """The configuration for ``domain`` (always present once loaded)."""
+        return self.domains[domain]

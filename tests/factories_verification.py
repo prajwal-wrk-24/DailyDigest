@@ -5,12 +5,12 @@ from typing import Any
 import httpx
 from pydantic import SecretStr
 
-from daily_digest.config.schema import MaterialityConfig, StageModelConfig
+from daily_digest.config.schema import MaterialityGuidance, StageModelConfig
 from daily_digest.models.enums import VerificationDecision
 from daily_digest.models.story import StoryEvent
 from daily_digest.models.verification import EvidencePacket, HistoricalMatch, MatchReason
 from daily_digest.providers.openai import OpenAIProvider
-from daily_digest.verification.verifier import ShippingVerifier
+from daily_digest.verification.verifier import CandidateVerifier
 from tests.factories import make_candidate
 from tests.factories_extraction import make_event_types
 from tests.factories_openai import API_SECRET
@@ -43,13 +43,13 @@ def verification_outcome(**overrides: Any) -> dict[str, Any]:
     return payload | overrides
 
 
-def make_materiality(**overrides: Any) -> MaterialityConfig:
+def make_materiality(**overrides: Any) -> MaterialityGuidance:
     fields: dict[str, Any] = {
         "normally_reportable": ("A new carrier service touching Jebel Ali.",),
         "normally_trackable": ("A development with plausible future milestones.",),
         "normally_below_threshold": ("Routine corporate public relations.",),
     }
-    return MaterialityConfig(**(fields | overrides))
+    return MaterialityGuidance(**(fields | overrides))
 
 
 def make_packet(
@@ -100,11 +100,12 @@ def make_verifier(
     *,
     prompts_dir: Any,
     reasoning_effort: str | None = "high",
-) -> ShippingVerifier:
-    return ShippingVerifier(
+) -> CandidateVerifier:
+    return CandidateVerifier(
         provider,
         event_types=make_event_types(),
-        materiality=make_materiality(),
+        guidance=make_materiality(),
+        domain_label="Shipping & Maritime",
         prompts_dir=prompts_dir,
         pricing=StageModelConfig(
             provider="openai", model=SOL_MODEL, reasoning_effort=reasoning_effort

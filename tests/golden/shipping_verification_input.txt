@@ -1,0 +1,114 @@
+## Candidate under verification
+
+Headline: Maersk resumes Red Sea transits on AE7 from 20 March
+Summary: Maersk will resume direct Red Sea routing for the AE7 Gulf-Europe loop from 20 March 2026, ending the Cape of Good Hope diversion.
+Event type: SERVICE_SUSPENSION (Service Suspension) - A carrier-specific decision to suspend or temporarily stop a service, route, or port call. A suspension caused by an external disruption is still a SERVICE_SUSPENSION when the event being reported is the carrier's own operating decision.
+Publication date of the coverage: 2026-03-18
+Extractor's possible event date: 2026-03-20
+Entities: Maersk
+Countries: United Arab Emirates, Egypt
+Corridors: Red Sea-Suez
+Why it was extracted: Concrete shipping development affecting Gulf trade.
+
+## Sources the candidate came from
+
+- https://www.example-shipping-news.com/a
+  publisher: Example Shipping News (tier TIER_2, TRADE_PRESS)
+  title: Maersk resumes Red Sea transits on AE7 from 20 March
+  published: 2026-03-18
+
+## Targeted verification evidence
+
+- https://www.maersk.com/news/articles/2026/03/18/ae7-red-sea-resumption
+  publisher: Maersk
+  title: AE7 to resume Red Sea routing
+  published: 2026-03-18
+  snippet: Maersk confirms AE7 vessels will resume Suez transits from 20 March 2026 following an improved security assessment.
+
+## Previously tracked stories you may match against
+
+These are the only story ids you may use. If none of them is the same underlying development, this is not a match - say so rather than forcing one.
+
+- id: evt_01a0cd23-b1c9-73ef-9e68-e5b79ac7c08f
+  title: Maersk suspends Red Sea routing for AE7 Gulf-Europe loop
+  event_type: SERVICE_SUSPENSION
+  event_date: 2026-02-01
+  status: ACTIVE
+  entities: Maersk
+  corridors: Red Sea-Suez
+  current_summary: Maersk suspended direct Red Sea routing on AE7, rerouting via the Cape of Good Hope from 1 February 2026.
+  recent_milestones: none recorded
+  shortlisted_because: SHARED_ENTITY, SAME_EVENT_TYPE, SHARED_CORRIDOR, SHARED_GEOGRAPHY, TITLE_OVERLAP
+- id: evt_01a0cd23-b1c9-73f1-af12-b6b611c57c98
+  title: CMA CGM raises war-risk surcharge for Red Sea transits
+  event_type: SURCHARGE_CHANGE
+  event_date: 2026-02-27
+  status: ACTIVE
+  entities: CMA CGM
+  corridors: Red Sea-Suez
+  current_summary: CMA CGM raised its war-risk surcharge for southern Red Sea transits effective 27 February 2026.
+  recent_milestones: none recorded
+  shortlisted_because: SHARED_CORRIDOR, SHARED_GEOGRAPHY, DATE_PROXIMITY, TITLE_OVERLAP
+- id: evt_01a0cd23-b1c9-73f0-9be8-be5a88fd0178
+  title: Maersk launches weekly Jebel Ali-North Europe service
+  event_type: SERVICE_LAUNCH
+  event_date: 2026-03-15
+  status: ACTIVE
+  entities: Maersk
+  corridors: Gulf-North Europe
+  current_summary: Maersk launched a new weekly container service linking Jebel Ali with Rotterdam and Hamburg from 15 March 2026.
+  recent_milestones: none recorded
+  shortlisted_because: SHARED_ENTITY, SHARED_GEOGRAPHY, DATE_PROXIMITY
+- id: evt_01a0cd23-b1c9-73f6-9d71-3277f06fb606
+  title: ONE revises FM2 Gulf-Mediterranean port rotation
+  event_type: SERVICE_ROTATION_CHANGE
+  event_date: 2026-03-10
+  status: ACTIVE
+  entities: Ocean Network Express, ONE
+  corridors: Red Sea-Suez
+  current_summary: ONE revised the FM2 port rotation, adding Gioia Tauro from 10 March 2026.
+  recent_milestones: none recorded
+  shortlisted_because: SHARED_CORRIDOR, SHARED_GEOGRAPHY, DATE_PROXIMITY
+- id: evt_01a0cd23-b1c9-73f4-8609-f8cf9a0f1735
+  title: Congestion builds at Jebel Ali as berth waits lengthen
+  event_type: PORT_CONGESTION
+  event_date: 2026-02-10
+  status: ACTIVE
+  entities: DP World
+  corridors: Gulf-North Europe
+  current_summary: Berth waiting times at Jebel Ali lengthened through February 2026 as diverted tonnage arrived.
+  recent_milestones: none recorded
+  shortlisted_because: SHARED_GEOGRAPHY, DATE_PROXIMITY
+
+## Materiality guidance (Shipping & Maritime)
+
+Normally reportable:
+- A new, suspended or resumed carrier service touching the UAE, Jebel Ali or the wider GCC.
+- A material change to a service's routing, port rotation or port calls on a Gulf trade.
+- An alliance or vessel-sharing change affecting Gulf capacity or connectivity.
+- Introduction, removal or material change of a surcharge, including war-risk and congestion.
+- A material change to marine insurance or war-risk coverage terms affecting Gulf transits.
+- A significant disruption to the Red Sea / Suez, Strait of Hormuz or another monitored corridor.
+- Material congestion at Jebel Ali or another Gulf port affecting multiple carriers.
+- A meaningful vessel order, delivery or capacity redeployment affecting Gulf services.
+- An operating or cargo-acceptance restriction materially affecting Gulf trade.
+
+Normally worth tracking:
+- A new strategic carrier service expected to develop through further milestones.
+- A material service suspension whose resumption or extension is plausible.
+- A major carrier network redesign being implemented in stages.
+- An alliance change or restructuring with further phases expected.
+- A strategic port-call addition or removal likely to be revisited.
+- An ongoing route or corridor disruption with an evolving security or transit picture.
+- A multi-stage fleet or capacity programme with scheduled future deliveries.
+- An evolving surcharge or war-risk regime likely to be revised again.
+- A credible proposed or announced change awaiting confirmation, entry into force or regulatory approval.
+
+Normally below the intelligence threshold:
+- Routine minor schedule adjustments with no material capacity or connectivity effect.
+- Isolated routine blank sailings consistent with normal seasonal management.
+- Short, isolated operational interruptions with no wider consequence for services, capacity or connectivity.
+- Generic corporate public relations, awards, sponsorships and personnel announcements.
+- Commentary, forecasts or market opinion with no concrete underlying development.
+- Restatements of a carrier's existing service offering with nothing new.
+- Developments with no plausible connection to GCC trade, Gulf corridors or DP World's business lines.

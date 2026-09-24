@@ -10,6 +10,8 @@ from pathlib import Path
 from daily_digest.extraction.context import build_input, load_instructions
 from tests.factories_extraction import make_corridors_config, make_event_types, make_search_result
 
+GEOGRAPHIES = ("United Arab Emirates", "Jebel Ali")
+
 
 class TestEventTypeContext:
     def test_a_description_is_included_when_configured(self) -> None:
@@ -29,6 +31,7 @@ class TestEventTypeContext:
             query=None,
             event_types=event_types,
             corridors=make_corridors_config(),
+            priority_geographies=GEOGRAPHIES,
         )
 
         assert "SERVICE_SUSPENSION" in text
@@ -43,6 +46,7 @@ class TestEventTypeContext:
             query=None,
             event_types=event_types,
             corridors=make_corridors_config(),
+            priority_geographies=GEOGRAPHIES,
         )
 
         assert "SERVICE_LAUNCH: Service Launch" in text
@@ -76,12 +80,14 @@ class TestEventTypeContext:
             query=None,
             event_types=event_types_a,
             corridors=make_corridors_config(),
+            priority_geographies=GEOGRAPHIES,
         )
         text_b = build_input(
             make_search_result(),
             query=None,
             event_types=event_types_b,
             corridors=make_corridors_config(),
+            priority_geographies=GEOGRAPHIES,
         )
 
         assert "Definition A." in text_a
@@ -95,7 +101,8 @@ class TestEventTypeContext:
                 {
                     "id": "OTHER_EVENT",
                     "label": "Other",
-                    "domain": "OCEAN_CARRIERS",
+                    # Another intelligence domain: at most one fallback each.
+                    "domain": "FREIGHT_SHIPPING_MARKETS",
                     "description": "Anything that fits no other type.",
                     "is_fallback": True,
                 }
@@ -107,6 +114,7 @@ class TestEventTypeContext:
             query=None,
             event_types=event_types,
             corridors=make_corridors_config(),
+            priority_geographies=GEOGRAPHIES,
         )
 
         assert "Anything that fits no other type." in text
@@ -115,7 +123,7 @@ class TestEventTypeContext:
 
 class TestPromptInstructions:
     def test_the_retrospective_background_rule_is_present(self, repo_root: Path) -> None:
-        text = load_instructions(repo_root / "prompts")
+        text = load_instructions(repo_root / "prompts", "shipping_extraction.md")
 
         lowered = text.lower()
         assert "retrospective" in lowered
@@ -123,7 +131,7 @@ class TestPromptInstructions:
         assert "no candidate" in lowered
 
     def test_the_geography_precision_rule_is_present(self, repo_root: Path) -> None:
-        text = load_instructions(repo_root / "prompts")
+        text = load_instructions(repo_root / "prompts", "shipping_extraction.md")
 
         lowered = text.lower()
         assert "directly involved" in lowered

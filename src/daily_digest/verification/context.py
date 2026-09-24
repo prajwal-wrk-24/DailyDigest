@@ -3,8 +3,13 @@
 The evidence packet is the model's whole universe (brief section 18): the
 candidate, the sources it came from, the targeted verification evidence, at
 most a handful of shortlisted prior stories, the event-type definitions and
-the materiality guidance. Never the Story Ledger, never previous digests,
-never the unrelated configuration, never the project brief.
+the materiality guidance of the monitoring domain being verified. Never the
+Story Ledger, never previous digests, never the unrelated configuration, never
+the project brief.
+
+The prompt is shared by every monitoring domain. What differs by domain
+arrives here, as configuration: the guidance and, where a domain has one, its
+source hierarchy.
 
 Prior stories are rendered as a summary, not a full ``StoryEvent`` dump: the
 verifier needs to recognise whether this is the same development, which takes
@@ -14,11 +19,11 @@ milestone and digest history.
 
 from pathlib import Path
 
-from daily_digest.config.schema import EventTypesConfig, MaterialityConfig
+from daily_digest.config.schema import EventTypesConfig, MaterialityGuidance
 from daily_digest.models.story import StoryEvent
 from daily_digest.models.verification import EvidencePacket, HistoricalMatch
 
-PROMPT_FILENAME = "shipping_verification.md"
+PROMPT_FILENAME = "verification.md"
 
 
 def load_instructions(prompts_dir: Path | str) -> str:
@@ -56,9 +61,16 @@ def build_input(
     packet: EvidencePacket,
     *,
     event_types: EventTypesConfig,
-    materiality: MaterialityConfig,
+    guidance: MaterialityGuidance,
+    domain_label: str,
 ) -> str:
-    """Compose one verification call's content."""
+    """Compose one verification call's content.
+
+    Args:
+        guidance: the materiality guidance of the monitoring domain being
+            verified - only that domain's, never every domain's.
+        domain_label: its display name, e.g. ``Shipping & Maritime``.
+    """
     candidate = packet.candidate
 
     definition = event_types.get(candidate.event_type)
@@ -93,18 +105,28 @@ def build_input(
         or "(no previously tracked story was plausibly related)"
     )
 
-    guidance = "\n".join(
+    guidance_text = "\n".join(
         [
             "Normally reportable:",
-            *(f"- {item}" for item in materiality.normally_reportable),
+            *(f"- {item}" for item in guidance.normally_reportable),
             "",
             "Normally worth tracking:",
-            *(f"- {item}" for item in materiality.normally_trackable),
+            *(f"- {item}" for item in guidance.normally_trackable),
             "",
             "Normally below the intelligence threshold:",
-            *(f"- {item}" for item in materiality.normally_below_threshold),
+            *(f"- {item}" for item in guidance.normally_below_threshold),
         ]
     )
+    # Only a domain that configures a hierarchy gets the section, so a domain
+    # without one sees exactly what it saw before the section existed.
+    hierarchy = ""
+    if guidance.source_hierarchy:
+        ranked = "\n".join(
+            f"{rank}. {item}" for rank, item in enumerate(guidance.source_hierarchy, start=1)
+        )
+        hierarchy = (
+            f"\n## Source hierarchy ({domain_label}), most authoritative first\n\n{ranked}\n"
+        )
 
     return (
         "## Candidate under verification\n\n"
@@ -125,6 +147,7 @@ def build_input(
         "These are the only story ids you may use. If none of them is the same "
         "underlying development, this is not a match - say so rather than forcing one.\n\n"
         f"{shortlist}\n\n"
-        "## Materiality guidance (Shipping & Maritime)\n\n"
-        f"{guidance}\n"
+        f"## Materiality guidance ({domain_label})\n\n"
+        f"{guidance_text}\n"
+        f"{hierarchy}"
     )

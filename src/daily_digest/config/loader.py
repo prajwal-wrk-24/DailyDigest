@@ -13,6 +13,7 @@ from daily_digest.config.schema import (
     EventTypesConfig,
     MaterialityConfig,
     ModelsConfig,
+    MonitoringDomainsConfig,
     SourcesConfig,
 )
 
@@ -23,6 +24,7 @@ SOURCES_CONFIG_FILENAME = "sources.yaml"
 CARRIERS_CONFIG_FILENAME = "carriers.yaml"
 CORRIDORS_CONFIG_FILENAME = "corridors.yaml"
 MATERIALITY_CONFIG_FILENAME = "materiality.yaml"
+MONITORING_DOMAINS_CONFIG_FILENAME = "monitoring_domains.yaml"
 
 
 def load_yaml(path: Path) -> dict[str, object]:
@@ -105,3 +107,9 @@ def load_materiality_config(config_dir: Path | str) -> MaterialityConfig:
     """Load and validate ``<config_dir>/materiality.yaml``."""
     path = Path(config_dir) / MATERIALITY_CONFIG_FILENAME
     return _validate(MaterialityConfig, load_yaml(path), path)
+
+
+def load_monitoring_domains_config(config_dir: Path | str) -> MonitoringDomainsConfig:
+    """Load and validate ``<config_dir>/monitoring_domains.yaml``."""
+    path = Path(config_dir) / MONITORING_DOMAINS_CONFIG_FILENAME
+    return _validate(MonitoringDomainsConfig, load_yaml(path), path)

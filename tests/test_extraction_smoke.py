@@ -44,7 +44,8 @@ class TestSmoke:
         def brave_handler(request: httpx.Request) -> httpx.Response:
             return brave_queue.pop(0) if len(brave_queue) > 1 else brave_queue[0]
 
-        def brave_factory(api_key: object, **kwargs: object) -> BraveSearchProvider:
+        def brave_factory(name: str, **kwargs: object) -> BraveSearchProvider:
+            self.requested_providers.append(name)
             return BraveSearchProvider(
                 API_SECRET,
                 client=httpx.Client(transport=httpx.MockTransport(brave_handler)),
@@ -64,7 +65,8 @@ class TestSmoke:
                 sleep=lambda _s: None,
             )
 
-        monkeypatch.setattr(smoke, "BraveSearchProvider", brave_factory)
+        self.requested_providers: list[str] = []
+        monkeypatch.setattr(smoke, "build_search_provider", brave_factory)
         monkeypatch.setattr(smoke, "OpenAIProvider", openai_factory)
 
     @pytest.fixture(autouse=True)
@@ -90,6 +92,33 @@ class TestSmoke:
 
         assert smoke.main([]) == 2
         assert "OPENAI_API_KEY" in capsys.readouterr().err
+
+    def test_missing_exa_key_exits_with_a_clear_error(
+        self, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        monkeypatch.setenv("OPENAI_API_KEY", "x")
+        monkeypatch.delenv("EXA_API_KEY", raising=False)
+        monkeypatch.setattr(smoke, "Settings", lambda: Settings(_env_file=None))
+
+        assert smoke.main(["--provider", "exa"]) == 2
+        assert "EXA_API_KEY" in capsys.readouterr().err
+
+    def test_provider_selection_reaches_collection(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        monkeypatch.setenv("OPENAI_API_KEY", "x")
+        monkeypatch.setattr(smoke, "write_run_artifacts", lambda *a, **k: tmp_path)
+        monkeypatch.setattr(smoke, "write_extraction_artifacts", lambda *a, **k: tmp_path)
+        self._patch_providers(
+            monkeypatch,
+            brave_responses=(json_response(brave_payload()),),
+            openai_responses=(json_response(openai_response(output=[])),),
+        )
+
+        smoke.main([])
+        smoke.main(["--provider", "exa"])
+
+        assert self.requested_providers == ["brave", "exa"]
 
     def test_successful_run_reports_both_stages_and_exits_zero(
         self,

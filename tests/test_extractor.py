@@ -1,4 +1,4 @@
-"""ShippingExtractor: registry enforcement, fallback substitution, date
+"""CandidateExtractor: registry enforcement, fallback substitution, date
 parsing, validation-as-schema-failure, and usage aggregation.
 
 Every test drives a mocked ``OpenAIProvider`` on ``httpx.MockTransport`` -
@@ -18,8 +18,8 @@ from daily_digest.config.schema import (
     StageModelConfig,
 )
 from daily_digest.extraction.extractor import (
+    CandidateExtractor,
     ExtractionAssemblyError,
-    ShippingExtractor,
     parse_possible_event_date,
 )
 from daily_digest.models.enums import CollectionMethod, IntelligenceDomain, SourceTier, SourceType
@@ -27,6 +27,7 @@ from daily_digest.providers.openai import OpenAIProvider
 from tests.factories_extraction import (
     make_corridors_config,
     make_event_types,
+    make_profile,
     make_search_query,
     make_search_result,
     make_sources_config,
@@ -44,9 +45,10 @@ def make_extractor(
     sources: SourcesConfig | None = None,
     pricing: StageModelConfig | None = None,
     prompts_dir: str = "prompts",
-) -> ShippingExtractor:
-    return ShippingExtractor(
+) -> CandidateExtractor:
+    return CandidateExtractor(
         provider,
+        profile=make_profile(),
         event_types=event_types or make_event_types(),
         corridors=corridors or make_corridors_config(),
         sources=sources or make_sources_config(),

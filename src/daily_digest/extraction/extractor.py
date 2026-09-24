@@ -1,7 +1,7 @@
 """Convert normalised search results into validated candidate events.
 
 Answers exactly one question per result: does this establish a concrete,
-relevant Shipping & Maritime development, and what is it? Never whether it is
+relevant development for this monitoring domain, and what is it? Never whether it is
 new, a duplicate, material enough to publish, or worth tracking - those are
 Milestone 4 questions this module cannot express (see ADR-0011). Nothing here
 imports :mod:`daily_digest.ledger`.
@@ -17,6 +17,7 @@ from pydantic import ValidationError
 from daily_digest.config.schema import (
     CorridorsConfig,
     EventTypesConfig,
+    MonitoringDomainConfig,
     SourcesConfig,
     StageModelConfig,
 )
@@ -59,18 +60,25 @@ def parse_possible_event_date(text: str | None) -> date | None:
         return None
 
 
-class ShippingExtractor:
+class CandidateExtractor:
     """Extracts candidates from search results using a configured model.
+
+    The same class for every monitoring domain. ``profile`` supplies what
+    differs - the prompt file, the priority geographies and which intelligence
+    domains' event types are offered - so Government & Regulation is never
+    asked to choose a shipping type, nor Shipping a regulatory one, and each
+    domain's own fallback type is the one substituted.
 
     One instance per run: loads the prompt and registries once, then handles
     many results. A failing result is recorded and the batch continues -
-    the same resilience policy ``ShippingCollector`` already uses for queries.
+    the same resilience policy ``Collector`` already uses for queries.
     """
 
     def __init__(
         self,
         provider: ModelProvider,
         *,
+        profile: MonitoringDomainConfig,
         event_types: EventTypesConfig,
         corridors: CorridorsConfig,
         sources: SourcesConfig,
@@ -78,14 +86,19 @@ class ShippingExtractor:
         pricing: StageModelConfig | None = None,
         stage: str = EXTRACTION_STAGE,
     ) -> None:
+        # event_types is the whole taxonomy, narrowed here to the profile's
+        # intelligence domains. sources is every configured source, not just
+        # this domain's, so a result from any known official domain gets its
+        # configured tier rather than "unclassified".
         self._provider = provider
-        self._event_types = event_types
+        self._event_types = event_types.for_domains(profile.intelligence_domains)
         self._corridors = corridors
         self._sources = sources
+        self._priority_geographies = profile.priority_geographies
         self._pricing = pricing
         self._stage = stage
-        self._instructions = load_instructions(prompts_dir)
-        self._json_schema = schema_for_event_types(tuple(event_types.ids()))
+        self._instructions = load_instructions(prompts_dir, profile.extraction_prompt)
+        self._json_schema = schema_for_event_types(tuple(self._event_types.ids()))
 
     def extract_one(
         self, result: SearchResult, *, query: SearchQuery | None = None
@@ -103,7 +116,11 @@ class ShippingExtractor:
                 decision that still cannot become a valid candidate.
         """
         input_text = build_input(
-            result, query=query, event_types=self._event_types, corridors=self._corridors
+            result,
+            query=query,
+            event_types=self._event_types,
+            corridors=self._corridors,
+            priority_geographies=self._priority_geographies,
         )
         request = ModelRequest(instructions=self._instructions, input=input_text)
         response = self._provider.generate(

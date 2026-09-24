@@ -20,12 +20,19 @@ paths:
 
 # Collection limits. Brief section 15 requires configuration to cap search
 # volume; these are those caps. Keep them small - every query costs money.
+# A run covers one monitoring domain, so the per-run cap is also the
+# per-domain cap. Shipping & Maritime issues 19 queries and Government &
+# Regulation 30: twenty mandatory-source sweeps, which are reserved and never
+# trimmed, plus ten themes.
 collection:
-  max_queries_per_run: 25
+  max_queries_per_run: 30
   max_results_per_query: 10
   freshness_days: 7
   request_timeout_seconds: 15.0
   max_retry_attempts: 3
+  # brave is the production search provider. exa is available for the
+  # Milestone 5.2 shadow evaluation and explicit --provider runs only.
+  search_provider: brave
 
 # Verification limits. These are per *candidate*, so the collection caps above
 # do not bound them - without a ceiling here a large candidate set multiplies

@@ -16,20 +16,20 @@ from daily_digest.extraction.evaluation import (
 )
 from daily_digest.extraction.extractor import (
     EXTRACTION_STAGE,
+    CandidateExtractor,
     ExtractionAssemblyError,
-    ShippingExtractor,
     parse_possible_event_date,
 )
 from daily_digest.extraction.schema import ExtractionOutcome, schema_for_event_types
 
 __all__ = [
     "EXTRACTION_STAGE",
+    "CandidateExtractor",
     "CaseOutcome",
     "EvaluationReport",
     "ExtractionAssemblyError",
     "ExtractionOutcome",
     "LabelledCase",
-    "ShippingExtractor",
     "load_cases",
     "parse_possible_event_date",
     "schema_for_event_types",

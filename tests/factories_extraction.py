@@ -10,6 +10,7 @@ from daily_digest.config.schema import (
     CarriersConfig,
     CorridorsConfig,
     EventTypesConfig,
+    MonitoringDomainConfig,
     SourcesConfig,
 )
 from daily_digest.models.enums import QueryKind
@@ -58,6 +59,18 @@ def make_event_types(*, extra: list[dict[str, Any]] | None = None) -> EventTypes
     return EventTypesConfig.model_validate({"event_types": event_types + (extra or [])})
 
 
+def make_profile(**overrides: Any) -> MonitoringDomainConfig:
+    """A Shipping-shaped monitoring-domain profile for extractor tests."""
+    fields: dict[str, Any] = {
+        "label": "Shipping & Maritime",
+        "intelligence_domains": ["OCEAN_CARRIERS", "FREIGHT_SHIPPING_MARKETS"],
+        "extraction_prompt": "shipping_extraction.md",
+        "priority_geographies": ["United Arab Emirates", "Jebel Ali"],
+    }
+    fields.update(overrides)
+    return MonitoringDomainConfig.model_validate(fields)
+
+
 def make_corridors_config(*names: str) -> CorridorsConfig:
     return CorridorsConfig.model_validate(
         {"corridors": [{"name": n, "terms": [n]} for n in (names or ("Gulf-North Europe",))]}
@@ -68,7 +81,13 @@ def make_sources_config(*domains: str) -> SourcesConfig:
     return SourcesConfig.model_validate(
         {
             "mandatory": [
-                {"name": d, "domain": d, "tier": "TIER_1", "source_type": "GOVERNMENT"}
+                {
+                    "name": d,
+                    "domain": d,
+                    "tier": "TIER_1",
+                    "source_type": "GOVERNMENT",
+                    "monitored_by": ["SHIPPING_MARITIME"],
+                }
                 for d in (domains or ("wam.ae",))
             ]
         }

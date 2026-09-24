@@ -10,11 +10,19 @@ from daily_digest.collection.artifacts import (
     write_raw_payload,
     write_run_artifacts,
 )
-from daily_digest.collection.queries import build_shipping_queries
-from daily_digest.collection.runner import ShippingCollector, research_run_for
+from daily_digest.collection.queries import (
+    QueryBudgetError,
+    build_configured_queries,
+    build_domain_queries,
+    build_shipping_queries,
+)
+from daily_digest.collection.runner import Collector, research_run_for
 
 __all__ = [
-    "ShippingCollector",
+    "Collector",
+    "QueryBudgetError",
+    "build_configured_queries",
+    "build_domain_queries",
     "build_shipping_queries",
     "research_run_for",
     "run_directory",

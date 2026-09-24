@@ -18,7 +18,7 @@ from daily_digest.config import (
     load_corridors_config,
     load_sources_config,
 )
-from daily_digest.models.enums import QueryKind
+from daily_digest.models.enums import MonitoringDomain, QueryKind
 from daily_digest.models.search import SearchQuery
 from tests.factories_search import (
     API_SECRET,
@@ -38,7 +38,7 @@ def real_queries(config_dir: Path) -> tuple[SearchQuery, ...]:
     return build_shipping_queries(
         carriers=load_carriers_config(config_dir),
         corridors=load_corridors_config(config_dir),
-        sources=load_sources_config(config_dir),
+        sources=load_sources_config(config_dir).for_domain(MonitoringDomain.SHIPPING_MARITIME),
     )
 
 
@@ -48,7 +48,9 @@ class TestQuerySelection:
     ) -> None:
         chosen = poc.select_poc_queries(real_queries)
 
-        assert [q.query_id for q in chosen] == list(poc.POC_QUERY_IDS)
+        assert [q.query_id for q in chosen] == list(
+            poc.POC_QUERY_IDS[MonitoringDomain.SHIPPING_MARITIME]
+        )
 
     def test_covers_one_carrier_one_theme_one_mandatory_source(
         self, real_queries: tuple[SearchQuery, ...]
@@ -88,7 +90,8 @@ class TestMain:
         def handler(request: httpx.Request) -> httpx.Response:
             return queue.pop(0) if len(queue) > 1 else queue[0]
 
-        def factory(api_key: object, **kwargs: object) -> BraveSearchProvider:
+        def factory(name: str, **kwargs: object) -> BraveSearchProvider:
+            self.requested_providers.append(name)
             return BraveSearchProvider(
                 API_SECRET,
                 client=httpx.Client(transport=httpx.MockTransport(handler)),
@@ -96,7 +99,8 @@ class TestMain:
                 sleep=lambda _s: None,
             )
 
-        monkeypatch.setattr(poc, "BraveSearchProvider", factory)
+        self.requested_providers: list[str] = []
+        monkeypatch.setattr(poc, "build_search_provider", factory)
 
     @pytest.fixture(autouse=True)
     def _in_repo_root(self, repo_root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -132,6 +136,40 @@ class TestMain:
         assert "=== MANDATORY SOURCE COVERAGE ===" in out
         assert "=== USAGE TELEMETRY ===" in out
         assert "provider      : brave" in out
+
+    def test_brave_is_the_default_provider(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        monkeypatch.setattr(poc, "write_run_artifacts", lambda *a, **k: tmp_path)
+        self._patch_provider(monkeypatch, json_response(brave_payload(brave_result())))
+
+        poc.main([])
+
+        assert self.requested_providers == ["brave"]
+
+    def test_provider_can_be_selected_explicitly(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        monkeypatch.setattr(poc, "write_run_artifacts", lambda *a, **k: tmp_path)
+        self._patch_provider(monkeypatch, json_response(brave_payload(brave_result())))
+
+        poc.main(["--provider", "exa"])
+
+        assert self.requested_providers == ["exa"]
+
+    def test_missing_exa_key_exits_with_a_clear_error(
+        self, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        monkeypatch.setenv("BRAVE_SEARCH_API_KEY", "x")
+        monkeypatch.delenv("EXA_API_KEY", raising=False)
+        monkeypatch.setattr(poc, "Settings", lambda: Settings(_env_file=None))
+
+        assert poc.main(["--provider", "exa"]) == 2
+        assert "EXA_API_KEY" in capsys.readouterr().err
+
+    def test_an_unknown_provider_is_refused_by_the_parser(self) -> None:
+        with pytest.raises(SystemExit):
+            poc.main(["--provider", "both"])
 
     def test_reports_coverage_for_every_mandatory_source(
         self, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path

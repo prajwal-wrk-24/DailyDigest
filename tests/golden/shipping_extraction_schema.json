@@ -1,0 +1,139 @@
+{
+  "$defs": {
+    "BusinessLine": {
+      "description": "DP World business relevance (brief section 5).",
+      "enum": [
+        "PORTS",
+        "PARKS_AND_ZONES",
+        "LOGISTICS",
+        "MARINE_SERVICES",
+        "CROSS_BUSINESS"
+      ],
+      "title": "BusinessLine",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A model's decision about one retrieved search result.\n\n``is_candidate=False`` is a complete, valid answer: the other fields are\nsimply absent. Nothing here asserts novelty, duplicate status or Story\nLedger fit - those are Milestone 4 questions this schema cannot express.",
+  "properties": {
+    "business_lines": {
+      "items": {
+        "$ref": "#/$defs/BusinessLine"
+      },
+      "title": "Business Lines",
+      "type": "array"
+    },
+    "corridors": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Corridors",
+      "type": "array"
+    },
+    "countries": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Countries",
+      "type": "array"
+    },
+    "entities": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Entities",
+      "type": "array"
+    },
+    "event_type": {
+      "anyOf": [
+        {
+          "enum": [
+            "ALLIANCE_CHANGE",
+            "BLANK_SAILING",
+            "CAPACITY_DEPLOYMENT",
+            "FLEET_DELIVERY",
+            "FLEET_ORDER",
+            "INSURANCE_CHANGE",
+            "OPERATING_RESTRICTION",
+            "OTHER_SHIPPING_EVENT",
+            "PORT_CALL_CHANGE",
+            "PORT_CONGESTION",
+            "ROUTE_DISRUPTION",
+            "SERVICE_LAUNCH",
+            "SERVICE_ROTATION_CHANGE",
+            "SERVICE_SUSPENSION",
+            "SURCHARGE_CHANGE",
+            "VESSEL_SHARING_AGREEMENT"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Event Type"
+    },
+    "headline": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Headline"
+    },
+    "is_candidate": {
+      "title": "Is Candidate",
+      "type": "boolean"
+    },
+    "possible_event_date": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Possible Event Date"
+    },
+    "reason_for_candidate": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Reason For Candidate"
+    },
+    "summary": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Summary"
+    }
+  },
+  "required": [
+    "is_candidate",
+    "headline",
+    "summary",
+    "possible_event_date",
+    "entities",
+    "countries",
+    "business_lines",
+    "event_type",
+    "corridors",
+    "reason_for_candidate"
+  ],
+  "title": "ExtractionOutcome",
+  "type": "object"
+}
