@@ -12,14 +12,17 @@ Decision history: `docs/decisions/`.
 ## Current state
 
 **Milestone 4 (Verification, Deduplication and Tracking Decisions) is complete, including
-the 4.1 closeout. Milestone 5 (Add Remaining Domains) has its first domain, Government &
-Regulation, closed, including the 5.1 retrieval correction.** It runs through the same
-pipeline as Shipping & Maritime. The two domains differ only in configuration, prompts and
-fixtures (ADR-0014, ADR-0015). Add one domain at a time; the next is not started. Accepted
+the 4.1 closeout. Milestone 5 (Add Remaining Domains) has two domains closed: Government &
+Regulation (including the 5.1 retrieval correction) and, in Milestone 5.3, Competitors &
+Infrastructure scoped to ports and terminals.** All three domains run through the same
+pipeline and differ only in configuration, prompts and fixtures (ADR-0014, ADR-0015,
+ADR-0017). Add one domain at a time; the next (Trade Corridors) is not started. Accepted
 baselines: `docs/evaluations/milestone_4_baseline.md` (Shipping verification),
 `docs/evaluations/milestone_5_government_regulation_extraction.md` and `..._verification.md`,
-and `docs/evaluations/milestone_5_1_freshness_fix_regression.md` (the Brave freshness
-correction and its two-domain live regression). The verifier prompt is shared, so compare
+`docs/evaluations/milestone_5_1_freshness_fix_regression.md` (the Brave freshness
+correction and its two-domain live regression), and
+`docs/evaluations/milestone_5_3_competitors_infrastructure_extraction.md` and
+`..._verification.md`. The verifier prompt is shared, so compare
 any verifier, prompt or materiality change against every domain's baseline, not just the
 domain you changed.
 
@@ -42,8 +45,9 @@ recommendation is more shadow data before any provider decision.
 
 What exists: packaging, configuration, logging, the `daily_digest.models` data
 contracts, the JSONL Story Ledger, collection (Brave), candidate extraction
-(`gpt-6-luna`) and verification (`gpt-6-sol`), for two monitoring domains: Shipping &
-Maritime and Government & Regulation. What does not exist, by design: digest generation,
+(`gpt-6-luna`) and verification (`gpt-6-sol`), for three monitoring domains: Shipping &
+Maritime, Government & Regulation, and Competitors & Infrastructure (ports and
+terminals). What does not exist, by design: digest generation,
 scheduled production runs, the remaining domains, an Anthropic provider - V1 serves both
 model stages from OpenAI (ADR-0013).
 
@@ -127,6 +131,13 @@ types, its extraction prompt and its fixtures. Never add a domain-specific colle
 extractor, verifier or pipeline. `tests/golden/` pins Shipping & Maritime's model inputs.
 If adding a domain moves them, that is a Shipping behaviour change needing its own
 justification and re-evaluation (ADR-0014).
+
+**Competitor identity is deterministic** (ADR-0017). `config/competitors.yaml` is the
+competitor analogue of `carriers.yaml`: name-and-alias queries, verified official domains
+(never added from memory), and `CompetitorsConfig.canonical_key`. The shortlist compares
+entities through that key, so a configured competitor's aliases are one entity. Never ask
+a model for a canonical identity, and never rewrite the model's entity strings. A shared
+operator or port is a reason to compare, never a match.
 
 **Event types are configuration, not an enum.** Models validate the shape; membership is
 checked against `config/event_types.yaml` at the boundary holding the registry. Each

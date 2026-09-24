@@ -16,9 +16,9 @@ Architecture and the phased plan are in [`docs/architecture.md`](docs/architectu
 
 | | |
 |---|---|
-| **Current milestone** | **5 - Add Remaining Domains: Government & Regulation closed, including the 5.1 Brave freshness correction; 5.2 Exa shadow evaluation recorded (Brave remains default)** |
-| **Next milestone** | 5 continued - the next single domain, after review |
-| **Quality baselines** | [`milestone_4_baseline.md`](docs/evaluations/milestone_4_baseline.md) (Shipping verification), [`milestone_5_government_regulation_extraction.md`](docs/evaluations/milestone_5_government_regulation_extraction.md), [`milestone_5_government_regulation_verification.md`](docs/evaluations/milestone_5_government_regulation_verification.md), [`milestone_5_1_freshness_fix_regression.md`](docs/evaluations/milestone_5_1_freshness_fix_regression.md), [`milestone_5_2_brave_vs_exa_shadow.md`](docs/evaluations/milestone_5_2_brave_vs_exa_shadow.md) |
+| **Current milestone** | **5 - Add Remaining Domains: Government & Regulation closed, including the 5.1 Brave freshness correction; 5.2 Exa shadow evaluation recorded (Brave remains default); 5.3 Competitors & Infrastructure (ports & terminals) added** |
+| **Next milestone** | 5 continued - the next single domain (Trade Corridors is next in the brief), after review |
+| **Quality baselines** | [`milestone_4_baseline.md`](docs/evaluations/milestone_4_baseline.md) (Shipping verification), [`milestone_5_government_regulation_extraction.md`](docs/evaluations/milestone_5_government_regulation_extraction.md), [`milestone_5_government_regulation_verification.md`](docs/evaluations/milestone_5_government_regulation_verification.md), [`milestone_5_1_freshness_fix_regression.md`](docs/evaluations/milestone_5_1_freshness_fix_regression.md), [`milestone_5_2_brave_vs_exa_shadow.md`](docs/evaluations/milestone_5_2_brave_vs_exa_shadow.md), [`milestone_5_3_competitors_infrastructure_extraction.md`](docs/evaluations/milestone_5_3_competitors_infrastructure_extraction.md), [`milestone_5_3_competitors_infrastructure_verification.md`](docs/evaluations/milestone_5_3_competitors_infrastructure_verification.md), [`milestone_5_3_competitors_infrastructure_retrieval.md`](docs/evaluations/milestone_5_3_competitors_infrastructure_retrieval.md) |
 
 The data contracts, the Story Ledger, Shipping & Maritime retrieval, candidate extraction
 and verification all exist. There is **no** digest functionality yet, and no scheduled
@@ -205,7 +205,7 @@ only to a scratch ledger named with `--apply-to`, refusing the canonical state d
 ## Layout
 
 ```text
-config/                 app, models, event_types, sources, carriers, corridors, materiality
+config/                 app, models, event_types, sources, carriers, competitors, corridors, materiality, monitoring_domains
 state/                  story_ledger.jsonl - canonical, version-controlled
 prompts/                Version-controlled model prompts
 evals/                  cases/ (labelled fixtures) and results/ (gitignored)

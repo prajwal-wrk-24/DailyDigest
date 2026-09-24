@@ -60,8 +60,9 @@ Source/Search -> Candidate Event -> Verification -> Story Ledger -> Digest
 config/
 ├── app.yaml                    Application behaviour, incl. collection caps
 ├── carriers.yaml               Ocean carriers monitored for GCC relevance
+├── competitors.yaml            Port/terminal competitors: aliases, verified domains, reasons
 ├── corridors.yaml              Trade corridors and their search vocabulary
-├── event_types.yaml            Business event taxonomy (Shipping & Maritime, Government & Regulation)
+├── event_types.yaml            Business event taxonomy (Shipping, Government & Regulation, Ports & Terminals)
 ├── materiality.yaml            Qualitative reportable/trackable guidance, per monitoring domain
 ├── models.yaml                 Per-stage provider/model assignment (extraction + verification pinned)
 ├── monitoring_domains.yaml     Per-domain profile: prompt, geographies, configured queries
@@ -73,6 +74,7 @@ state/
 prompts/
 ├── shipping_extraction.md                Shipping & Maritime extraction prompt
 ├── government_regulation_extraction.md   Government & Regulation extraction prompt
+├── competitors_infrastructure_extraction.md  Competitors & Infrastructure extraction prompt
 └── verification.md                       Verification prompt, shared by every domain
 
 evals/
@@ -817,33 +819,44 @@ canonical state directory outright.
 ## 10. Monitoring domains (Milestone 5)
 
 A **monitoring domain** is the unit one run is scoped to. Shipping & Maritime was the
-first, and Government & Regulation is the second. It is not an `IntelligenceDomain`,
-which classifies events. Shipping's candidates fall into `OCEAN_CARRIERS` and
-`FREIGHT_SHIPPING_MARKETS`, and Government & Regulation's into `GOVERNMENT_REGULATION`
-(ADR-0014).
+first, Government & Regulation the second, and Competitors & Infrastructure (ports and
+terminals, Milestone 5.3) the third. It is not an `IntelligenceDomain`, which classifies
+events. Shipping's candidates fall into `OCEAN_CARRIERS` and `FREIGHT_SHIPPING_MARKETS`,
+Government & Regulation's into `GOVERNMENT_REGULATION`, and Competitors &
+Infrastructure's into `PORTS_TERMINALS` (ADR-0014, ADR-0017).
 
 Every domain runs the **same** code: `Collector`, `CandidateExtractor`, the shortlist,
 `EvidenceGatherer`, `CandidateVerifier`, semantic validation and `plan_for`. What differs
 is configuration:
 
-| | Where | Shipping & Maritime | Government & Regulation |
-|---|---|---|---|
-| Profile | `monitoring_domains.yaml` | label, prompt, 6 geographies | label, prompt, GCC geographies (UAE first), sweep terms, 10 themes |
-| Queries | `collection/queries.py` | 19, built from carriers + corridors + fixed themes (unchanged) | 30: 20 mandatory sweeps, reserved, + 10 themes |
-| Mandatory sources | `sources.yaml` `monitored_by` | the 4 brief sources | the same 4 + 16 official GCC sources (9 UAE official in all) |
-| Event types | `event_types.yaml` | 16, fallback `OTHER_SHIPPING_EVENT` | 8, fallback `OTHER_REGULATORY_DEVELOPMENT` |
-| Extraction prompt | `prompts/` | `shipping_extraction.md` | `government_regulation_extraction.md` |
-| Verifier guidance | `materiality.yaml` | materiality lists | materiality lists + source hierarchy |
-| Fixtures | `evals/cases/` | `shipping_*` | `government_regulation_*` |
+| | Where | Shipping & Maritime | Government & Regulation | Competitors & Infrastructure |
+|---|---|---|---|---|
+| Profile | `monitoring_domains.yaml` | label, prompt, 6 geographies | label, prompt, GCC geographies (UAE first), sweep terms, 10 themes | label, prompt, GCC + Red Sea geographies, sweep terms, competitor terms, 8 themes |
+| Queries | `collection/queries.py` | 19, built from carriers + corridors + fixed themes (unchanged) | 30: 20 mandatory sweeps, reserved, + 10 themes | 26: 5 sweeps, reserved, + 13 competitor queries + 8 themes |
+| Mandatory sources | `sources.yaml` `monitored_by` | the 4 brief sources | the same 4 + 16 official GCC sources (9 UAE official in all) | the same 4 + the Saudi Ports Authority |
+| Named companies | | `carriers.yaml` | - | `competitors.yaml` (13) |
+| Event types | `event_types.yaml` | 16, fallback `OTHER_SHIPPING_EVENT` | 8, fallback `OTHER_REGULATORY_DEVELOPMENT` | 12, fallback `OTHER_PORT_TERMINAL_DEVELOPMENT` |
+| Extraction prompt | `prompts/` | `shipping_extraction.md` | `government_regulation_extraction.md` | `competitors_infrastructure_extraction.md` |
+| Verifier guidance | `materiality.yaml` | materiality lists | materiality lists + source hierarchy | materiality lists + source hierarchy |
+| Fixtures | `evals/cases/` | `shipping_*` | `government_regulation_*` | `competitors_infrastructure_*` |
 
 **Query budget.** A run covers one domain, so `max_queries_per_run` (30) is the domain
-cap. Configured domains issue their mandatory-source sweeps first and trim only the themes
-to fit. Sweeps that alone exceed the cap raise `QueryBudgetError`, and are never silently
+cap. Configured domains issue their mandatory-source sweeps first, then one
+name-and-alias query per configured competitor where the profile sets
+`competitor_query_terms`, then themes. The cap trims from the end. Sweeps that alone exceed the cap raise `QueryBudgetError`, and are never silently
 dropped.
 
-**Evidence.** The primary-source verification query targets a configured carrier's domain
-or, failing that, the domain of a configured source whose authority the candidate names
-(`MandatorySource.aliases`).
+**Evidence.** The primary-source verification query targets a configured carrier's
+domain, then a configured competitor's first official domain, and failing both the
+domain of a configured source whose authority the candidate names
+(`MandatorySource.aliases`). A page on a competitor's own domain is classified first-party
+(`TIER_1`, `COMPANY_NEWSROOM`).
+
+**Competitor identity is deterministic** (ADR-0017). The shortlist compares entities with
+an `entity_key`. The competitor-aware key maps a configured competitor's name and aliases
+to its canonical name ("AD Ports" = "Abu Dhabi Ports" = "AD Ports Group"), and casefolds
+everything else exactly as before. The model's entity strings are never rewritten.
+One shared operator or port is a reason to compare, never a match.
 
 **Shipping is pinned.** `tests/golden/` holds Shipping's query set, extraction input,
 structured-output schema and verifier input, captured from the Milestone 4.1 code. A test
@@ -858,6 +871,8 @@ python -m daily_digest.collection.poc          --domain GOVERNMENT_REGULATION
 python -m daily_digest.extraction.evaluate     --domain GOVERNMENT_REGULATION
 python -m daily_digest.verification.evaluate   --domain GOVERNMENT_REGULATION
 python -m daily_digest.verification.smoke      --domain GOVERNMENT_REGULATION
+python -m daily_digest.verification.smoke      --domain COMPETITORS_INFRASTRUCTURE
+python -m daily_digest.verification.shadow     --domain COMPETITORS_INFRASTRUCTURE --skip-official
 ```
 
 ---
