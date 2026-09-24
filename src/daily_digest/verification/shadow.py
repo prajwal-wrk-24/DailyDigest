@@ -99,9 +99,15 @@ ProviderName = Literal["brave", "exa"]
 PROVIDERS: Final[tuple[ProviderName, ...]] = ("brave", "exa")
 
 Suite = Literal[
-    "SHIPPING_MARITIME", "GOVERNMENT_REGULATION", "COMPETITORS_INFRASTRUCTURE", "OFFICIAL_SOURCES"
+    "SHIPPING_MARITIME",
+    "GOVERNMENT_REGULATION",
+    "COMPETITORS_INFRASTRUCTURE",
+    "TRADE_CORRIDORS",
+    "OFFICIAL_SOURCES",
 ]
-DiscoverySuite = Literal["SHIPPING_MARITIME", "GOVERNMENT_REGULATION", "COMPETITORS_INFRASTRUCTURE"]
+DiscoverySuite = Literal[
+    "SHIPPING_MARITIME", "GOVERNMENT_REGULATION", "COMPETITORS_INFRASTRUCTURE", "TRADE_CORRIDORS"
+]
 DISCOVERY_SUITES: Final[tuple[DiscoverySuite, ...]] = (
     "SHIPPING_MARITIME",
     "GOVERNMENT_REGULATION",
@@ -140,10 +146,21 @@ COMPETITORS_INFRASTRUCTURE_QUERY_IDS: Final = (
 """The Milestone 5.3 entity-heavy sub-test: six configured competitor
 queries, each a name-and-alias search."""
 
+TRADE_CORRIDORS_QUERY_IDS: Final = (
+    "corridor:middle-corridor",
+    "corridor:iraq-development-road",
+    "corridor:india-middle-east-europe-economic-corridor",
+    "theme:rail-sea-intermodal",
+    "theme:red-sea-land-bridge",
+)
+"""The Milestone 5.4 corridor sub-test: three name-and-alias corridor queries
+and two semantically broad themes, where a neural index might differ most."""
+
 QUERY_IDS: Final[dict[DiscoverySuite, tuple[str, ...]]] = {
     "SHIPPING_MARITIME": SHIPPING_QUERY_IDS,
     "GOVERNMENT_REGULATION": GOVERNMENT_REGULATION_QUERY_IDS,
     "COMPETITORS_INFRASTRUCTURE": COMPETITORS_INFRASTRUCTURE_QUERY_IDS,
+    "TRADE_CORRIDORS": TRADE_CORRIDORS_QUERY_IDS,
 }
 
 OFFICIAL_SOURCE_DOMAINS: Final = (
@@ -651,7 +668,7 @@ def run_shadow(
             extraction_model,
             profile=config.domains.get(domain),
             event_types=config.event_types,
-            corridors=config.corridors,
+            corridors=config.corridors.for_domain(domain),
             sources=config.sources,
             prompts_dir=config.prompts_dir,
             pricing=config.extraction_stage,
@@ -692,6 +709,7 @@ def run_shadow(
         sources=config.sources,
         config=config.verification,
         competitors=config.competitors,
+        corridors=config.corridors,
     )
     verifiers = {
         domain: CandidateVerifier(
@@ -793,6 +811,7 @@ def build_report(run: ShadowRun, *, first_party: frozenset[str]) -> dict[str, An
             report["suites"][suite] = per_provider
         if suite in discovery and per_provider:
             report["suites"][suite]["unique_findings"] = _unique(run, suite)
+            report["suites"][suite]["verdicts"] = _verdicts(run, suite)
 
     for provider in PROVIDERS:
         runs = [q for q in run.queries if q.provider == provider]
@@ -808,6 +827,25 @@ def build_report(run: ShadowRun, *, first_party: frozenset[str]) -> dict[str, An
             "sol": asdict(run.sol[provider]),
         }
     return report
+
+
+def _verdicts(run: ShadowRun, suite: Suite) -> list[dict[str, Any]]:
+    """Every verified candidate's verdict, rejected ones included, so a run's
+    within-run duplicates and rejections can be read back afterwards."""
+    return [
+        {
+            "provider": record.provider,
+            "headline": record.candidate.headline,
+            "event_type": record.candidate.event_type,
+            "url": str(record.candidate.sources[0].url) if record.candidate.sources else None,
+            "decision": record.verified.decision.value if record.verified else None,
+            "report_eligible": record.verified.report_eligible if record.verified else None,
+            "should_track": record.verified.should_track if record.verified else None,
+            "error": record.error,
+        }
+        for record in run.verifications
+        if record.suite == suite
+    ]
 
 
 def _unique(run: ShadowRun, suite: Suite) -> dict[str, Any]:

@@ -171,3 +171,64 @@ domains:
           (port OR terminal) (automation OR automated OR "remote-controlled
           cranes" OR electrification) (UAE OR "Saudi Arabia" OR Oman OR Qatar
           OR Bahrain OR Kuwait OR Gulf)
+
+  TRADE_CORRIDORS:
+    label: Trade Corridors
+    # Milestone 5.4 scope: overland and multimodal corridors that carry,
+    # enable or compete for GCC cargo flows (ADR-0018). The unit is the
+    # corridor-level development, not infrastructure in isolation: a carrier's
+    # service is Shipping's, a terminal's capacity is Competitors &
+    # Infrastructure's, a national customs rule is Government & Regulation's.
+    intelligence_domains: [TRADE_CORRIDORS]
+    extraction_prompt: trade_corridors_extraction.md
+    # The GCC first, then the geographies the configured corridors run
+    # through. Anything else qualifies only through a clear GCC link - that
+    # rule lives in the prompt, not in a longer list.
+    priority_geographies:
+      - United Arab Emirates
+      - Saudi Arabia
+      - Oman
+      - GCC
+      - Iraq
+      - Türkiye
+      - India
+      - Red Sea / Suez
+      - East Africa
+      - Central Asia and the South Caucasus
+    source_sweep_terms: >-
+      (freight OR rail OR corridor OR cargo OR logistics OR "border crossing")
+    # One query per corridor this domain monitors (config/corridors.yaml): its
+    # name and aliases ORed together, then these terms. It is not a corridor x
+    # event-type product.
+    corridor_query_terms: >-
+      (freight OR cargo OR rail OR logistics OR trade OR route)
+    thematic_queries:
+      - id: rail-sea-intermodal
+        text: >-
+          ("rail freight" OR intermodal OR "rail-sea" OR multimodal OR "dry
+          port") (port OR terminal) (UAE OR "Saudi Arabia" OR Oman OR GCC OR
+          Gulf)
+      - id: etihad-rail-freight
+        text: >-
+          "Etihad Rail" (freight OR cargo OR "freight service" OR terminal OR
+          port OR "first train")
+      - id: red-sea-land-bridge
+        text: >-
+          ("land bridge" OR landbridge OR overland OR "trucking corridor")
+          ("Red Sea" OR Suez) (Gulf OR Saudi OR UAE OR Jordan) (freight OR
+          cargo)
+      - id: border-crossing-freight
+        text: >-
+          ("border crossing" OR "land port" OR "transit corridor" OR "green
+          lane" OR "TIR") (freight OR trucks OR cargo) (UAE OR "Saudi Arabia"
+          OR Oman OR Iraq OR Jordan OR GCC)
+      - id: gulf-overland-corridors
+        text: >-
+          ("trade corridor" OR "transport corridor" OR "economic corridor")
+          (Gulf OR GCC OR UAE OR "Saudi Arabia" OR Iraq) (Europe OR Türkiye OR
+          Turkey OR India) (rail OR freight OR route)
+      - id: corridor-disruption
+        text: >-
+          ("rail freight" OR "border crossing" OR "trade corridor" OR "transit
+          route") (suspended OR closed OR halted OR disrupted OR reopened)
+          (Gulf OR Iraq OR Caspian OR Türkiye OR Jordan OR Saudi)

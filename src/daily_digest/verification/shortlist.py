@@ -19,7 +19,7 @@ from collections.abc import Callable, Iterable, Sequence
 from datetime import date
 from typing import Final
 
-from daily_digest.config.schema import CompetitorsConfig
+from daily_digest.config.schema import CompetitorsConfig, CorridorsConfig
 from daily_digest.models.events import CandidateEvent
 from daily_digest.models.story import StoryEvent
 from daily_digest.models.verification import HistoricalMatch, MatchReason
@@ -69,6 +69,16 @@ def competitor_entity_key(competitors: CompetitorsConfig | None) -> EntityKey:
     return competitors.canonical_key if competitors is not None else _casefold
 
 
+def corridor_key(corridors: CorridorsConfig | None) -> EntityKey:
+    """The corridor comparison key for a run.
+
+    With corridors configured, a corridor's name and aliases share one key
+    ("Middle Corridor" = "TITR"). Any other corridor string is compared
+    casefolded, exactly as before corridor aliases existed.
+    """
+    return corridors.canonical_key if corridors is not None else _casefold
+
+
 def _folded(values: Iterable[str], key: EntityKey = _casefold) -> set[str]:
     return {key(value) for value in values}
 
@@ -86,6 +96,7 @@ def _reasons_for(
     *,
     proximity_days: int,
     entity_key: EntityKey = _casefold,
+    corridor_key: EntityKey = _casefold,
 ) -> tuple[MatchReason, ...]:
     """Every structured signal linking this candidate to this story."""
     reasons: list[MatchReason] = []
@@ -94,7 +105,7 @@ def _reasons_for(
         reasons.append(MatchReason.SHARED_ENTITY)
     if candidate.event_type == story.event_type:
         reasons.append(MatchReason.SAME_EVENT_TYPE)
-    if _folded(candidate.corridors) & _folded(story.corridors):
+    if _folded(candidate.corridors, corridor_key) & _folded(story.corridors, corridor_key):
         reasons.append(MatchReason.SHARED_CORRIDOR)
     if _folded(candidate.countries) & _folded(story.geographies):
         reasons.append(MatchReason.SHARED_GEOGRAPHY)
@@ -116,6 +127,7 @@ def shortlist_stories(
     limit: int = DEFAULT_LIMIT,
     proximity_days: int = DEFAULT_PROXIMITY_DAYS,
     entity_key: EntityKey = _casefold,
+    corridor_key: EntityKey = _casefold,
 ) -> tuple[HistoricalMatch, ...]:
     """The stories worth comparing ``candidate`` against, best first.
 
@@ -135,6 +147,10 @@ def shortlist_stories(
     shared operator is still only a reason to compare, never a match: an
     operator's other terminals are exactly the stories the verifier must rule
     out.
+
+    ``corridor_key`` does the same for corridor names (:func:`corridor_key`).
+    One shared corridor is likewise only a reason to compare: a corridor's
+    other projects and services are what the verifier must rule out.
     """
     if limit <= 0:
         return ()
@@ -142,7 +158,11 @@ def shortlist_stories(
     scored: list[tuple[int, int, str, HistoricalMatch]] = []
     for story in stories:
         reasons = _reasons_for(
-            candidate, story, proximity_days=proximity_days, entity_key=entity_key
+            candidate,
+            story,
+            proximity_days=proximity_days,
+            entity_key=entity_key,
+            corridor_key=corridor_key,
         )
         if not reasons:
             continue

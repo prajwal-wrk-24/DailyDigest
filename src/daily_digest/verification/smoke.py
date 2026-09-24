@@ -194,7 +194,7 @@ def main(argv: list[str] | None = None) -> int:
                 extraction_model,
                 profile=profile,
                 event_types=event_types,
-                corridors=corridors,
+                corridors=corridors.for_domain(args.domain),
                 sources=sources,
                 prompts_dir=app_config.paths.prompts_dir,
                 pricing=extraction_stage,
@@ -224,6 +224,7 @@ def main(argv: list[str] | None = None) -> int:
             sources=sources,
             config=app_config.verification,
             competitors=competitors,
+            corridors=corridors,
         )
         packets = tuple(gatherer.gather(candidate, stories=stories) for candidate in candidates)
 

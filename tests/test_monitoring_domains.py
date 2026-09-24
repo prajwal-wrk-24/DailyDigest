@@ -452,7 +452,7 @@ class TestShippingInputsAreUnchanged:
             result,
             query=query,
             event_types=event_types,
-            corridors=load_corridors_config(config_dir),
+            corridors=load_corridors_config(config_dir).for_domain(SHIPPING),
             priority_geographies=profile.priority_geographies,
         )
         schema = json.dumps(schema_for_event_types(tuple(event_types.ids())), indent=2) + "\n"

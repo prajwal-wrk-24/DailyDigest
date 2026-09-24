@@ -637,6 +637,11 @@ class TestReport:
         # Same normalised URL, useful on both sides.
         assert shipping["unique_findings"]["found_by_both"] == 1
         assert shipping["unique_findings"]["only_exa"] == 0
+        # Every verified candidate's verdict is kept, not only the useful ones.
+        verdicts = shipping["verdicts"]
+        assert {v["provider"] for v in verdicts} <= {"brave", "exa"}
+        assert all({"headline", "decision", "report_eligible", "url"} <= set(v) for v in verdicts)
+        assert len(verdicts) == sum(1 for r in run.verifications if r.suite == "SHIPPING_MARITIME")
         assert report["usage"]["exa"]["provider_reported_search_cost_usd"] == 0.021
         assert report["usage"]["brave"]["provider_reported_search_cost_usd"] is None
         out = capsys.readouterr().out

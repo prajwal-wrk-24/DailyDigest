@@ -81,6 +81,39 @@ class CaseOutcome:
             raise ValueError("failure_stage must be None when a decision was produced")
 
 
+def case_rows(outcomes: tuple[CaseOutcome, ...]) -> list[dict[str, Any]]:
+    """Each case's expectation beside what extraction produced, for the results file.
+
+    Kept so a miss can be diagnosed from the run that produced it, rather than
+    from a second, differently sampled run.
+    """
+    rows: list[dict[str, Any]] = []
+    for outcome in outcomes:
+        case, decision = outcome.case, outcome.decision
+        candidate = decision.candidate if decision is not None else None
+        rows.append(
+            {
+                "case_id": case.case_id,
+                "category": case.category,
+                "expected_is_candidate": case.expected_is_candidate,
+                "expected_event_type": case.expected_event_type,
+                "expected_event_date": (
+                    case.expected_event_date.isoformat() if case.expected_event_date else None
+                ),
+                "is_candidate": decision.is_candidate if decision is not None else None,
+                "event_type": candidate.event_type if candidate is not None else None,
+                "event_date": (
+                    candidate.possible_event_date.isoformat()
+                    if candidate is not None and candidate.possible_event_date
+                    else None
+                ),
+                "corridors": list(candidate.corridors) if candidate is not None else [],
+                "error": outcome.error,
+            }
+        )
+    return rows
+
+
 def _rate_status(rate: float | None, *, gate: float) -> str:
     if rate is None:
         return "NOT_MEASURABLE"

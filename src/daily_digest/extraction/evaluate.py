@@ -35,7 +35,13 @@ from daily_digest.config import (
     load_monitoring_domains_config,
     load_sources_config,
 )
-from daily_digest.extraction.evaluation import CaseOutcome, LabelledCase, load_cases, score
+from daily_digest.extraction.evaluation import (
+    CaseOutcome,
+    LabelledCase,
+    case_rows,
+    load_cases,
+    score,
+)
 from daily_digest.extraction.extractor import (
     EXTRACTION_STAGE,
     CandidateExtractor,
@@ -59,6 +65,7 @@ DEFAULT_FIXTURES: dict[MonitoringDomain, Path] = {
     MonitoringDomain.GOVERNMENT_REGULATION: Path(
         "evals/cases/government_regulation_extraction_v1.jsonl"
     ),
+    MonitoringDomain.TRADE_CORRIDORS: Path("evals/cases/trade_corridors_extraction_v1.jsonl"),
 }
 
 
@@ -143,7 +150,7 @@ def main(argv: list[str] | None = None) -> int:
         provider,
         profile=profile,
         event_types=event_types,
-        corridors=corridors,
+        corridors=corridors.for_domain(args.domain),
         sources=sources,
         prompts_dir=app_config.paths.prompts_dir,
         pricing=stage,
@@ -257,6 +264,7 @@ def main(argv: list[str] | None = None) -> int:
         "average_latency_seconds": average_latency,
         "total_elapsed_seconds": run_elapsed,
     }
+    payload["cases"] = case_rows(tuple(outcomes))
     results_path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
     print(f"\nResults written to {results_path}")
 

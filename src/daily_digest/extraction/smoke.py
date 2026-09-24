@@ -155,7 +155,7 @@ def main(argv: list[str] | None = None) -> int:
             openai_provider,
             profile=domains.get(args.domain),
             event_types=event_types,
-            corridors=corridors,
+            corridors=corridors.for_domain(args.domain),
             sources=sources,
             prompts_dir=app_config.paths.prompts_dir,
             competitors=competitors,

@@ -61,7 +61,7 @@ config/
 ├── app.yaml                    Application behaviour, incl. collection caps
 ├── carriers.yaml               Ocean carriers monitored for GCC relevance
 ├── competitors.yaml            Port/terminal competitors: aliases, verified domains, reasons
-├── corridors.yaml              Trade corridors and their search vocabulary
+├── corridors.yaml              Corridor registry: Shipping lanes + Trade Corridors identities, scoped by monitored_by
 ├── event_types.yaml            Business event taxonomy (Shipping, Government & Regulation, Ports & Terminals)
 ├── materiality.yaml            Qualitative reportable/trackable guidance, per monitoring domain
 ├── models.yaml                 Per-stage provider/model assignment (extraction + verification pinned)
@@ -75,6 +75,7 @@ prompts/
 ├── shipping_extraction.md                Shipping & Maritime extraction prompt
 ├── government_regulation_extraction.md   Government & Regulation extraction prompt
 ├── competitors_infrastructure_extraction.md  Competitors & Infrastructure extraction prompt
+├── trade_corridors_extraction.md             Trade Corridors extraction prompt
 └── verification.md                       Verification prompt, shared by every domain
 
 evals/
@@ -191,7 +192,7 @@ From brief section 9. `app.yaml` and `models.yaml` exist today.
 | `event_types.yaml` | Business event taxonomy | **Milestone 1** |
 | `sources.yaml` | Mandatory sources checked every run | **Milestone 2** |
 | `carriers.yaml` | Ocean carriers relevant to GCC trade | **Milestone 2** |
-| `corridors.yaml` | Trade corridors | **Milestone 2** |
+| `corridors.yaml` | Corridor registry (Shipping lanes; Trade Corridors identities from Milestone 5.4) | **Milestone 2** |
 | `geographies.yaml` | Countries, markets, priority weighting | Milestone 3-5 |
 | `materiality.yaml` | Qualitative reportable/trackable guidance (no scores) | **Milestone 4 - exists** |
 | `competitors.yaml` | Regional competitors by business line | Milestone 5 |
@@ -484,7 +485,7 @@ The shipped configuration produces **19 queries**:
 |---|---|---|
 | `CARRIER` | 5 | one per carrier in `carriers.yaml`, Gulf-scoped |
 | `THEMATIC` | 7 | service/port-call change, alliances, surcharges, insurance and war risk, fleet/capacity, and two Jebel Ali / Gulf |
-| `CORRIDOR` | 3 | one per corridor in `corridors.yaml` |
+| `CORRIDOR` | 3 | one per Shipping-monitored corridor in `corridors.yaml` |
 | `MANDATORY_SOURCE` | 4 | `site:<domain>` sweep per source in `sources.yaml` |
 
 Carriers are deliberately **not** crossed with themes. That product would be 35 queries
@@ -819,31 +820,33 @@ canonical state directory outright.
 ## 10. Monitoring domains (Milestone 5)
 
 A **monitoring domain** is the unit one run is scoped to. Shipping & Maritime was the
-first, Government & Regulation the second, and Competitors & Infrastructure (ports and
-terminals, Milestone 5.3) the third. It is not an `IntelligenceDomain`, which classifies
-events. Shipping's candidates fall into `OCEAN_CARRIERS` and `FREIGHT_SHIPPING_MARKETS`,
-Government & Regulation's into `GOVERNMENT_REGULATION`, and Competitors &
-Infrastructure's into `PORTS_TERMINALS` (ADR-0014, ADR-0017).
+first, Government & Regulation the second, Competitors & Infrastructure (ports and
+terminals, Milestone 5.3) the third, and Trade Corridors (Milestone 5.4) the fourth. It
+is not an `IntelligenceDomain`, which classifies events. Shipping's candidates fall into
+`OCEAN_CARRIERS` and `FREIGHT_SHIPPING_MARKETS`, Government & Regulation's into
+`GOVERNMENT_REGULATION`, Competitors & Infrastructure's into `PORTS_TERMINALS`, and Trade
+Corridors' into `TRADE_CORRIDORS` (ADR-0014, ADR-0017, ADR-0018).
 
 Every domain runs the **same** code: `Collector`, `CandidateExtractor`, the shortlist,
 `EvidenceGatherer`, `CandidateVerifier`, semantic validation and `plan_for`. What differs
 is configuration:
 
-| | Where | Shipping & Maritime | Government & Regulation | Competitors & Infrastructure |
-|---|---|---|---|---|
-| Profile | `monitoring_domains.yaml` | label, prompt, 6 geographies | label, prompt, GCC geographies (UAE first), sweep terms, 10 themes | label, prompt, GCC + Red Sea geographies, sweep terms, competitor terms, 8 themes |
-| Queries | `collection/queries.py` | 19, built from carriers + corridors + fixed themes (unchanged) | 30: 20 mandatory sweeps, reserved, + 10 themes | 26: 5 sweeps, reserved, + 13 competitor queries + 8 themes |
-| Mandatory sources | `sources.yaml` `monitored_by` | the 4 brief sources | the same 4 + 16 official GCC sources (9 UAE official in all) | the same 4 + the Saudi Ports Authority |
-| Named companies | | `carriers.yaml` | - | `competitors.yaml` (13) |
-| Event types | `event_types.yaml` | 16, fallback `OTHER_SHIPPING_EVENT` | 8, fallback `OTHER_REGULATORY_DEVELOPMENT` | 12, fallback `OTHER_PORT_TERMINAL_DEVELOPMENT` |
-| Extraction prompt | `prompts/` | `shipping_extraction.md` | `government_regulation_extraction.md` | `competitors_infrastructure_extraction.md` |
-| Verifier guidance | `materiality.yaml` | materiality lists | materiality lists + source hierarchy | materiality lists + source hierarchy |
-| Fixtures | `evals/cases/` | `shipping_*` | `government_regulation_*` | `competitors_infrastructure_*` |
+| | Where | Shipping & Maritime | Government & Regulation | Competitors & Infrastructure | Trade Corridors |
+|---|---|---|---|---|---|
+| Profile | `monitoring_domains.yaml` | label, prompt, 6 geographies | label, prompt, GCC geographies (UAE first), sweep terms, 10 themes | label, prompt, GCC + Red Sea geographies, sweep terms, competitor terms, 8 themes | label, prompt, GCC + corridor geographies, sweep terms, corridor terms, 6 themes |
+| Queries | `collection/queries.py` | 19, built from carriers + corridors + fixed themes (unchanged) | 30: 20 mandatory sweeps, reserved, + 10 themes | 26: 5 sweeps, reserved, + 13 competitor queries + 8 themes | 22: 8 sweeps, reserved, + 8 corridor queries + 6 themes |
+| Mandatory sources | `sources.yaml` `monitored_by` | the 4 brief sources | the same 4 + 16 official GCC sources (9 UAE official in all) | the same 4 + the Saudi Ports Authority | the same 4 + Etihad Rail, Hafeet Rail, SAR, TITR association |
+| Named entities | | `carriers.yaml` | - | `competitors.yaml` (13) | `corridors.yaml` (8 monitored) |
+| Event types | `event_types.yaml` | 16, fallback `OTHER_SHIPPING_EVENT` | 8, fallback `OTHER_REGULATORY_DEVELOPMENT` | 12, fallback `OTHER_PORT_TERMINAL_DEVELOPMENT` | 8, fallback `OTHER_TRADE_CORRIDOR_DEVELOPMENT` |
+| Extraction prompt | `prompts/` | `shipping_extraction.md` | `government_regulation_extraction.md` | `competitors_infrastructure_extraction.md` | `trade_corridors_extraction.md` |
+| Verifier guidance | `materiality.yaml` | materiality lists | materiality lists + source hierarchy | materiality lists + source hierarchy | materiality lists + source hierarchy |
+| Fixtures | `evals/cases/` | `shipping_*` | `government_regulation_*` | `competitors_infrastructure_*` | `trade_corridors_*` |
 
 **Query budget.** A run covers one domain, so `max_queries_per_run` (30) is the domain
 cap. Configured domains issue their mandatory-source sweeps first, then one
 name-and-alias query per configured competitor where the profile sets
-`competitor_query_terms`, then themes. The cap trims from the end. Sweeps that alone exceed the cap raise `QueryBudgetError`, and are never silently
+`competitor_query_terms`, then one per monitored corridor where it sets
+`corridor_query_terms`, then themes. The cap trims from the end. Sweeps that alone exceed the cap raise `QueryBudgetError`, and are never silently
 dropped.
 
 **Evidence.** The primary-source verification query targets a configured carrier's
@@ -857,6 +860,26 @@ an `entity_key`. The competitor-aware key maps a configured competitor's name an
 to its canonical name ("AD Ports" = "Abu Dhabi Ports" = "AD Ports Group"), and casefolds
 everything else exactly as before. The model's entity strings are never rewritten.
 One shared operator or port is a reason to compare, never a match.
+
+**Corridors are one registry, scoped by domain** (ADR-0018). `corridors.yaml` holds
+Shipping's three maritime lanes, searched with their `terms`, and Trade Corridors' eight
+overland and multimodal corridors, which are identities with aliases. Each corridor's
+`monitored_by` decides which domains query it and list it in extraction context:
+`CorridorsConfig.for_domain`. No other domain's input moved. The shortlist's
+`corridor_key` resolves a corridor's aliases, including "Name (ACRONYM)", to one
+canonical name for `SHARED_CORRIDOR`. A shared corridor, like a shared operator, is a
+reason to compare, never a match.
+
+**Domain ownership follows the central development** (ADR-0018):
+- Shipping owns carrier services, port calls and maritime routing and disruption.
+- Competitors & Infrastructure owns a port or terminal's concessions, ownership, berths
+  and capacity.
+- Government & Regulation owns national customs, trade rules, trade agreements and
+  sanctions.
+- Trade Corridors owns multimodal, route-level connectivity: corridor agreements,
+  infrastructure milestones, service launches, capacity and transit time,
+  corridor-specific border and customs facilitation, land, rail and border disruption,
+  and route realignment.
 
 **Shipping is pinned.** `tests/golden/` holds Shipping's query set, extraction input,
 structured-output schema and verifier input, captured from the Milestone 4.1 code. A test
@@ -873,7 +896,13 @@ python -m daily_digest.verification.evaluate   --domain GOVERNMENT_REGULATION
 python -m daily_digest.verification.smoke      --domain GOVERNMENT_REGULATION
 python -m daily_digest.verification.smoke      --domain COMPETITORS_INFRASTRUCTURE
 python -m daily_digest.verification.shadow     --domain COMPETITORS_INFRASTRUCTURE --skip-official
+python -m daily_digest.verification.smoke      --domain TRADE_CORRIDORS
+python -m daily_digest.verification.shadow     --domain TRADE_CORRIDORS --skip-official
 ```
+
+The evaluate commands write each case's expectation and verdict to their results file,
+and the shadow report keeps every verified candidate's verdict. A miss can therefore be
+diagnosed from the run that produced it.
 
 ---
 

@@ -29,6 +29,7 @@ from typing import Final
 from daily_digest.config.schema import (
     CarriersConfig,
     CompetitorsConfig,
+    CorridorsConfig,
     SourcesConfig,
     VerificationConfig,
 )
@@ -39,7 +40,11 @@ from daily_digest.models.story import StoryEvent
 from daily_digest.models.verification import EvidencePacket
 from daily_digest.providers.base import SearchProvider, SearchRequest
 from daily_digest.providers.errors import ProviderError
-from daily_digest.verification.shortlist import competitor_entity_key, shortlist_stories
+from daily_digest.verification.shortlist import (
+    competitor_entity_key,
+    corridor_key,
+    shortlist_stories,
+)
 
 logger = get_logger(__name__)
 
@@ -143,12 +148,14 @@ class EvidenceGatherer:
         sources: SourcesConfig,
         config: VerificationConfig,
         competitors: CompetitorsConfig | None = None,
+        corridors: CorridorsConfig | None = None,
     ) -> None:
         self._provider = provider
         self._carriers = carriers
         self._sources = sources
         self._config = config
         self._competitors = competitors
+        self._corridors = corridors
 
     def gather(
         self, candidate: CandidateEvent, *, stories: Sequence[StoryEvent] = ()
@@ -184,6 +191,7 @@ class EvidenceGatherer:
                 stories,
                 limit=self._config.max_shortlist_stories,
                 entity_key=competitor_entity_key(self._competitors),
+                corridor_key=corridor_key(self._corridors),
             ),
             queries_issued=queries,
         )

@@ -14,15 +14,24 @@ Decision history: `docs/decisions/`.
 **Milestone 4 (Verification, Deduplication and Tracking Decisions) is complete, including
 the 4.1 closeout. Milestone 5 (Add Remaining Domains) has two domains closed: Government &
 Regulation (including the 5.1 retrieval correction) and, in Milestone 5.3, Competitors &
-Infrastructure scoped to ports and terminals.** All three domains run through the same
-pipeline and differ only in configuration, prompts and fixtures (ADR-0014, ADR-0015,
-ADR-0017). Add one domain at a time; the next (Trade Corridors) is not started. Accepted
+Infrastructure scoped to ports and terminals. Milestone 5.4 adds Trade Corridors. It is
+implemented and evaluated but not yet closed:** after its one calibration round,
+verification report eligibility is 89%, one case under the 90% gate. Every other
+extraction and verification gate passed. See
+`docs/evaluations/milestone_5_4_trade_corridors_verification.md`. An independent
+adjudication found both residual misses (tcv-12, tcv-18) to be genuinely ambiguous
+boundaries rather than fixture defects, so no fixture was changed and the milestone
+remains open. All four domains run through the same pipeline and differ only in
+configuration, prompts and fixtures (ADR-0014, ADR-0015, ADR-0017, ADR-0018). Add one
+domain at a time; the next (Economic Zones & Industrial Cities) is not started. Accepted
 baselines: `docs/evaluations/milestone_4_baseline.md` (Shipping verification),
 `docs/evaluations/milestone_5_government_regulation_extraction.md` and `..._verification.md`,
 `docs/evaluations/milestone_5_1_freshness_fix_regression.md` (the Brave freshness
 correction and its two-domain live regression), and
 `docs/evaluations/milestone_5_3_competitors_infrastructure_extraction.md` and
-`..._verification.md`. The verifier prompt is shared, so compare
+`..._verification.md`. The Trade Corridors baselines are
+`docs/evaluations/milestone_5_4_trade_corridors_extraction.md`, `..._verification.md` and
+`..._retrieval.md`. The verifier prompt is shared, so compare
 any verifier, prompt or materiality change against every domain's baseline, not just the
 domain you changed.
 
@@ -45,9 +54,9 @@ recommendation is more shadow data before any provider decision.
 
 What exists: packaging, configuration, logging, the `daily_digest.models` data
 contracts, the JSONL Story Ledger, collection (Brave), candidate extraction
-(`gpt-6-luna`) and verification (`gpt-6-sol`), for three monitoring domains: Shipping &
-Maritime, Government & Regulation, and Competitors & Infrastructure (ports and
-terminals). What does not exist, by design: digest generation,
+(`gpt-6-luna`) and verification (`gpt-6-sol`), for four monitoring domains: Shipping &
+Maritime, Government & Regulation, Competitors & Infrastructure (ports and terminals) and
+Trade Corridors. What does not exist, by design: digest generation,
 scheduled production runs, the remaining domains, an Anthropic provider - V1 serves both
 model stages from OpenAI (ADR-0013).
 
@@ -138,6 +147,20 @@ competitor analogue of `carriers.yaml`: name-and-alias queries, verified officia
 entities through that key, so a configured competitor's aliases are one entity. Never ask
 a model for a canonical identity, and never rewrite the model's entity strings. A shared
 operator or port is a reason to compare, never a match.
+
+**Corridors are one registry, scoped by domain** (ADR-0018). `config/corridors.yaml`
+serves Shipping's lane queries and Trade Corridors' corridor identities. Each corridor's
+`monitored_by` decides which domains see it. Pass `corridors.for_domain(domain)` to the
+extractor, never the whole registry, because another domain's extraction context would
+move. The Shipping golden input pins that line. Corridor identity is
+`CorridorsConfig.canonical_key`, applied through the shortlist's `corridor_key`. The model
+names corridors as the source does, and is never asked for a canonical corridor. A shared
+corridor, country or operator is a reason to compare, never a match. **Ownership follows
+the central development, not the companies involved:**
+- a carrier's service or routing is Shipping's;
+- a terminal's capacity or concession is Competitors & Infrastructure's;
+- a national customs rule is Government & Regulation's;
+- corridor-level connectivity is Trade Corridors'.
 
 **Event types are configuration, not an enum.** Models validate the shape; membership is
 checked against `config/event_types.yaml` at the boundary holding the registry. Each

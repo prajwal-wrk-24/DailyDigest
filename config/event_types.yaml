@@ -7,8 +7,9 @@
 # decisions, not event types.
 #
 # Scope: Shipping & Maritime (Milestones 1-4), Government & Regulation
-# (Milestone 5) and Competitors & Infrastructure's ports and terminals
-# (Milestone 5.3). Economic zones, logistics and the rest gain their types
+# (Milestone 5), Competitors & Infrastructure's ports and terminals
+# (Milestone 5.3) and Trade Corridors (Milestone 5.4). Economic zones,
+# logistics and the rest gain their types
 # when their domain enters Milestone 5. Each monitoring domain is offered only
 # the types of its own intelligence domains (config/monitoring_domains.yaml),
 # and has exactly one fallback among them.
@@ -20,8 +21,9 @@
 # distinguishing adjacent event types, so it is not duplicated in the prompt.
 # Keep it a sentence or two; it is a definition, not a policy.
 #
-# OTHER_SHIPPING_EVENT, OTHER_REGULATORY_DEVELOPMENT and
-# OTHER_PORT_TERMINAL_DEVELOPMENT are controlled fallbacks, and repeated use of
+# OTHER_SHIPPING_EVENT, OTHER_REGULATORY_DEVELOPMENT,
+# OTHER_PORT_TERMINAL_DEVELOPMENT and OTHER_TRADE_CORRIDOR_DEVELOPMENT are
+# controlled fallbacks, and repeated use of
 # any of them is a warning signal: if the same kind of development keeps
 # landing there, the taxonomy needs a new explicit type.
 
@@ -347,4 +349,104 @@ event_types:
     description: >-
       A concrete, relevant competitor or port-infrastructure development that
       does not fit any other configured Competitors & Infrastructure type.
+    is_fallback: true
+
+  # --- Trade Corridors (Milestone 5.4, ADR-0018) -----------------------------
+  #
+  # Typed by what changed for the movement of goods along a corridor, not by
+  # mode. Rail, road, sea-rail and border developments share these types, and
+  # the mode belongs in the headline. As with the other domains, the type
+  # fixes which date is the event date, and a corridor's later stages
+  # (construction, first commercial movement, capacity growth) are later
+  # developments, each an UPDATE milestone on the tracked story.
+  #
+  # Ownership follows the central development: a carrier's service or
+  # routing is Shipping's, a terminal's capacity or concession is Competitors
+  # & Infrastructure's, a national customs rule is Government & Regulation's.
+  #
+  # Precedence: a first commercial movement is CORRIDOR_SERVICE_LAUNCH, even
+  # when it marks a line's completion. A construction contract is a
+  # CORRIDOR_INFRASTRUCTURE_MILESTONE, never a CORRIDOR_AGREEMENT.
+
+  - id: CORRIDOR_AGREEMENT
+    label: Corridor Agreement
+    domain: TRADE_CORRIDORS
+    description: >-
+      Governments or companies sign, ratify or formally approve a specific
+      commitment to develop, finance or operate a corridor or a corridor
+      segment, such as an intergovernmental framework agreement, a corridor
+      operating company or joint venture, or a government decision launching
+      the programme. A construction or supply contract is
+      CORRIDOR_INFRASTRUCTURE_MILESTONE. The event date is the signing,
+      ratification or approval date.
+
+  - id: CORRIDOR_INFRASTRUCTURE_MILESTONE
+    label: Corridor Infrastructure Milestone
+    domain: TRADE_CORRIDORS
+    description: >-
+      A material step in building corridor infrastructure (a rail line, road
+      link, bridge, border facility or port-rail connection) before commercial
+      service: financing closed, the main design or construction contract
+      awarded, construction started, or a segment or missing link completed.
+      Routine progress updates are not milestones. The event date is the
+      milestone's date.
+
+  - id: CORRIDOR_SERVICE_LAUNCH
+    label: Corridor Service Launch
+    domain: TRADE_CORRIDORS
+    description: >-
+      A corridor, corridor segment or multimodal link begins commercial
+      freight operation: a new rail, road-rail or sea-rail freight service
+      launches, or the first commercial cargo moves. A maritime service run by
+      a carrier is a Shipping event. The event date is when the service began
+      or the first commercial movement took place, never an announced future
+      start.
+
+  - id: CORRIDOR_CAPACITY_CHANGE
+    label: Corridor Capacity Change
+    domain: TRADE_CORRIDORS
+    description: >-
+      An operating corridor or corridor service materially changes its
+      capacity, frequency, network reach (new nodes or connected terminals) or
+      transit time, in either direction, by decision rather than disruption.
+      The event date is when the change took effect, or the announcement date
+      if it has not yet.
+
+  - id: BORDER_CUSTOMS_FACILITATION
+    label: Border & Customs Facilitation
+    domain: TRADE_CORRIDORS
+    description: >-
+      A border crossing for freight opens, reopens with new capacity or is
+      upgraded, or a cross-border transit, customs or clearance arrangement
+      between corridor countries changes how goods move along a corridor. A
+      single country's customs rule for all imports is a Government &
+      Regulation event. The event date is when the arrangement took effect,
+      or its signing if not yet in effect.
+
+  - id: CORRIDOR_DISRUPTION
+    label: Corridor Disruption
+    domain: TRADE_CORRIDORS
+    description: >-
+      Movement along a land, rail or border corridor is suspended, closed,
+      blocked or severely restricted by an external event such as conflict,
+      a security incident, a political decision or damage. Maritime
+      disruption and carriers' responses to it are Shipping events. The event
+      date is when the disruption began.
+
+  - id: ROUTE_REALIGNMENT
+    label: Route Realignment
+    domain: TRADE_CORRIDORS
+    description: >-
+      Cargo flows shift from one corridor or route to another at corridor
+      level, such as a land bridge substituting for a constrained sea route,
+      or a corridor's planned alignment or gateway is changed. A carrier
+      rerouting its vessels is a Shipping event. The event date is when the
+      shift or change took effect or was decided.
+
+  - id: OTHER_TRADE_CORRIDOR_DEVELOPMENT
+    label: Other Trade Corridor Development
+    domain: TRADE_CORRIDORS
+    description: >-
+      A concrete, relevant corridor-level development that does not fit any
+      other configured Trade Corridors type.
     is_fallback: true

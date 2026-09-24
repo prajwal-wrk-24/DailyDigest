@@ -22,7 +22,7 @@ BRIEF_MANDATORY_DOMAINS = {"wam.ae", "mediaoffice.ae", "thenationalnews.com", "g
 
 class TestShippedSources:
     def test_real_file_loads(self, config_dir: Path) -> None:
-        assert len(load_sources_config(config_dir).mandatory) == 20
+        assert len(load_sources_config(config_dir).mandatory) == 24
 
     def test_covers_the_four_sources_the_brief_names(self, config_dir: Path) -> None:
         assert set(load_sources_config(config_dir).domains()) >= BRIEF_MANDATORY_DOMAINS
@@ -64,10 +64,18 @@ class TestShippedCarriersAndCorridors:
 
         assert "A.P. Moller-Maersk" in maersk.aliases
 
-    def test_corridors_load_with_terms(self, config_dir: Path) -> None:
-        corridors = load_corridors_config(config_dir).corridors
+    def test_shipping_lanes_load_with_terms(self, config_dir: Path) -> None:
+        corridors = (
+            load_corridors_config(config_dir)
+            .for_domain(MonitoringDomain.SHIPPING_MARITIME)
+            .corridors
+        )
 
-        assert len(corridors) == 3
+        assert [c.name for c in corridors] == [
+            "Gulf-North Europe",
+            "Gulf-Indian Subcontinent",
+            "Red Sea-Suez",
+        ]
         assert all(c.terms for c in corridors)
 
 
@@ -197,15 +205,26 @@ class TestCorridorsValidation:
 
     def test_corridor_without_terms_rejected(self) -> None:
         with pytest.raises(ValueError, match="terms"):
-            CorridorsConfig.model_validate({"corridors": [{"name": "X", "terms": []}]})
+            CorridorsConfig.model_validate(
+                {
+                    "corridors": [
+                        {
+                            "name": "X",
+                            "terms": [],
+                            "reason": "r",
+                            "monitored_by": ["SHIPPING_MARITIME"],
+                        }
+                    ]
+                }
+            )
 
     def test_duplicate_names_rejected(self) -> None:
         with pytest.raises(ValueError, match="duplicate corridor names"):
             CorridorsConfig.model_validate(
                 {
                     "corridors": [
-                        {"name": "X", "terms": ["a"]},
-                        {"name": "X", "terms": ["b"]},
+                        {"name": "X", "reason": "r", "monitored_by": ["TRADE_CORRIDORS"]},
+                        {"name": "X", "reason": "r", "monitored_by": ["TRADE_CORRIDORS"]},
                     ]
                 }
             )

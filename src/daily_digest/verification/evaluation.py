@@ -85,13 +85,23 @@ class VerificationCase:
         """Whether returning any date here would be an invented date."""
         return self.event_date_scored and self.expected_event_date is None
 
-    def packet(self, *, limit: int = 5, entity_key: EntityKey = str.casefold) -> EvidencePacket:
+    def packet(
+        self,
+        *,
+        limit: int = 5,
+        entity_key: EntityKey = str.casefold,
+        corridor_key: EntityKey = str.casefold,
+    ) -> EvidencePacket:
         """The evidence packet as the real pipeline would assemble it."""
         return EvidencePacket(
             candidate=self.candidate,
             verification_results=self.evidence,
             shortlist=shortlist_stories(
-                self.candidate, self.stories, limit=limit, entity_key=entity_key
+                self.candidate,
+                self.stories,
+                limit=limit,
+                entity_key=entity_key,
+                corridor_key=corridor_key,
             ),
             queries_issued=(),
         )
@@ -151,6 +161,50 @@ class CaseOutcome:
         """Whether the shortlist even contained the story we expected."""
         expected = self.case.expected_matched_story_id
         return expected is None or expected in self.shortlisted_ids
+
+
+def case_rows(outcomes: tuple[CaseOutcome, ...]) -> list[dict[str, Any]]:
+    """Each case's expectation beside the verdict, for the results file.
+
+    Kept so a miss can be diagnosed from the run that produced it, rather than
+    from a second, differently sampled run.
+    """
+    rows: list[dict[str, Any]] = []
+    for outcome in outcomes:
+        case, verdict = outcome.case, outcome.verified
+        expected_date = case.expected_event_date
+        rows.append(
+            {
+                "case_id": case.case_id,
+                "category": case.category,
+                "expected": {
+                    "decision": case.expected_decision.value,
+                    "matched_story_id": case.expected_matched_story_id,
+                    "event_date": expected_date.isoformat() if expected_date else None,
+                    "report_eligible": case.expected_report_eligible,
+                    "should_track": case.expected_should_track,
+                },
+                "verdict": None
+                if verdict is None
+                else {
+                    "decision": verdict.decision.value,
+                    "matched_story_id": verdict.canonical_event_id,
+                    "event_date": (
+                        verdict.confirmed_event_date.isoformat()
+                        if verdict.confirmed_event_date
+                        else None
+                    ),
+                    "report_eligible": verdict.report_eligible,
+                    "should_track": verdict.should_track,
+                    "reporting_rationale": verdict.reporting_rationale,
+                    "tracking_rationale": verdict.tracking_rationale,
+                    "evidence_conflicts": list(verdict.evidence_conflicts),
+                },
+                "shortlisted_ids": list(outcome.shortlisted_ids),
+                "error": outcome.error,
+            }
+        )
+    return rows
 
 
 def _rate_status(rate: float | None, *, gate: float) -> str:

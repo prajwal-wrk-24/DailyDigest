@@ -121,3 +121,42 @@ domains:
       - Established independent wire and business reporting, such as Reuters or Bloomberg.
       - Specialist port, terminal and maritime trade publications.
       - General media, which is for discovery and corroboration only. Where a secondary account conflicts with a first-party or official source, record the conflict and rely on the first-party or official source for what was announced.
+
+  TRADE_CORRIDORS:
+    normally_reportable:
+      - A corridor, corridor segment or multimodal link entering commercial operation.
+      - A major new intermodal freight service, such as rail-sea or port-to-inland rail, touching the GCC.
+      - A material new rail, road or sea-rail connection between GCC gateways and inland or cross-border markets.
+      - A significant capacity, frequency or network-reach expansion of an operating corridor.
+      - A major border-crossing or customs-facilitation change affecting corridor flows.
+      - A major route realignment, including a land bridge substituting for a constrained sea route.
+      - A corridor disruption with commercial consequences for GCC cargo flows.
+      - A material transit-time reduction on a corridor serving the GCC.
+      - Completion of a key missing link in a monitored corridor.
+      - A strategic corridor agreement entering implementation, with financing, an operating entity or a construction commitment.
+    normally_trackable:
+      - A corridor under phased construction, with further segments or service stages expected.
+      - A multi-country corridor programme such as IMEC, the Iraq Development Road or the Middle Corridor.
+      - A major rail project connecting trade gateways, such as the GCC Railway, Hafeet Rail or the Saudi Landbridge.
+      - A phased border or customs facilitation programme.
+      - A corridor project likely to bring several further milestones (financing, contracts, completion, first service).
+      - A corridor disruption whose duration or resolution remains open.
+    normally_below_threshold:
+      - A political statement or expression of support with no implementation step.
+      - A generic memorandum of understanding with no project, financing or operating commitment.
+      - A feasibility study with no committed next step.
+      - A ceremonial event, conference speech or visit with no new commitment.
+      - Routine construction progress with no material milestone.
+      - An isolated local transport project with no corridor consequence.
+      - Generic trade or freight statistics not tied to a structural change.
+      - Publication of a concept, map or vision document for a corridor.
+      - A port or terminal development on its own, such as a port opening or new berths, that adds no new corridor connection or service. It is a Competitors & Infrastructure development even when the port is a planned corridor node.
+      - A minor operational adjustment to an existing service.
+      - A one-off trial or demonstration movement with no continuing commercial service.
+    source_hierarchy:
+      - The governments, ministries or corridor authorities party to the development, or their official news agencies.
+      - The corridor or rail operator's own announcement. It establishes what the operator announced, not its wider commercial consequence.
+      - Established independent wire and business reporting, such as Reuters or Bloomberg.
+      - Specialist rail, logistics and trade publications.
+      - General media, which is for discovery and corroboration only. Where a secondary account conflicts with an official or operator source, record the conflict and rely on the official or operator source for what was announced.
+
