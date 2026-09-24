@@ -65,7 +65,11 @@ A pair is grouped only when all of the following hold:
 - no two-sided exclusive entity (each side names an operator or asset the other neither
   shares nor mentions);
 - no two-sided exclusive capitalised headline name;
-- shared identities plus shared distinctive words reach three.
+- shared identities plus shared distinctive words reach three. The words of a shared
+  identity's canonical name ("Ras Al Khaimah Economic Zone" for "RAKEZ") are that
+  identity spelled out, and never count as further shared words (a Milestone 5.5
+  tightening that fixed a false merge of one tenant's two projects in one zone; it can
+  only keep pairs apart, and the frozen fixture still scores 24/24).
 
 Grouping is complete-linkage: a candidate joins a group only if it matches every
 member, so nothing chains.

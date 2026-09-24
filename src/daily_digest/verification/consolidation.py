@@ -31,7 +31,8 @@ pair is grouped only when none of them fires:
 7. **Enough shared evidence**: shared identities plus the distinctive words
    both headlines and summaries use beyond those names must reach
    :data:`MIN_SHARED_EVIDENCE` - two further words with one shared identity,
-   one with two, none once operator, partner and asset all coincide.
+   one with two, none once operator, partner and asset all coincide. Words
+   of a shared identity's canonical name never count again as shared words.
 
 Grouping is complete-linkage: a candidate joins a group only if it passes every
 rule against *every* member, so A~B and B~C never chain A into C's group.
