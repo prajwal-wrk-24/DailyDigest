@@ -11,9 +11,9 @@ candidate, in descending order of value:
 
 1. **Corroboration** - the event itself, in independent coverage.
 2. **Primary source** - what the company or authority itself said, aimed at a
-   configured carrier's own domain or, failing that, the domain of a
-   configured mandatory source whose authority the candidate names (a
-   customs authority, a ministry). An announcement establishes what was
+   configured carrier's own domain, then a configured competitor's, and
+   failing both, the domain of a configured mandatory source whose authority
+   the candidate names (a customs authority, a ministry). An announcement establishes what was
    announced; broader commercial consequences still need (1).
 3. **Recency** - only when the existing evidence is thin, to find a later
    development that would make old coverage stale.
@@ -26,7 +26,12 @@ surfaced it.
 from collections.abc import Sequence
 from typing import Final
 
-from daily_digest.config.schema import CarriersConfig, SourcesConfig, VerificationConfig
+from daily_digest.config.schema import (
+    CarriersConfig,
+    CompetitorsConfig,
+    SourcesConfig,
+    VerificationConfig,
+)
 from daily_digest.logging_setup import get_logger
 from daily_digest.models.events import CandidateEvent
 from daily_digest.models.search import SearchResult
@@ -34,7 +39,7 @@ from daily_digest.models.story import StoryEvent
 from daily_digest.models.verification import EvidencePacket
 from daily_digest.providers.base import SearchProvider, SearchRequest
 from daily_digest.providers.errors import ProviderError
-from daily_digest.verification.shortlist import shortlist_stories
+from daily_digest.verification.shortlist import competitor_entity_key, shortlist_stories
 
 logger = get_logger(__name__)
 
@@ -59,17 +64,27 @@ def _keywords(headline: str) -> str:
 
 
 def _official_domain(
-    candidate: CandidateEvent, *, carriers: CarriersConfig, sources: SourcesConfig
+    candidate: CandidateEvent,
+    *,
+    carriers: CarriersConfig,
+    sources: SourcesConfig,
+    competitors: CompetitorsConfig | None = None,
 ) -> str | None:
     """The official domain of the first entity that names a configured party.
 
-    Carriers are checked before sources, entity by entity, so a shipping
-    candidate aims exactly where it did before sources were consulted.
+    Carriers are checked first, then competitors, then sources, entity by
+    entity. A shipping candidate therefore aims exactly where it did before
+    sources and competitors were consulted.
     """
     for entity in candidate.entities:
         carrier = carriers.find(entity)
         if carrier is not None and carrier.official_domain:
             return carrier.official_domain
+    if competitors is not None:
+        for entity in candidate.entities:
+            competitor = competitors.find(entity)
+            if competitor is not None:
+                return competitor.official_domains[0]
     for entity in candidate.entities:
         source = sources.find(entity)
         if source is not None:
@@ -82,6 +97,7 @@ def build_verification_queries(
     *,
     carriers: CarriersConfig,
     sources: SourcesConfig,
+    competitors: CompetitorsConfig | None = None,
     max_queries: int,
 ) -> tuple[str, ...]:
     """The searches to run for this candidate, most valuable first.
@@ -95,7 +111,9 @@ def build_verification_queries(
     keywords = _keywords(candidate.headline)
     queries: list[str] = [keywords]
 
-    official = _official_domain(candidate, carriers=carriers, sources=sources)
+    official = _official_domain(
+        candidate, carriers=carriers, sources=sources, competitors=competitors
+    )
     if official is not None:
         queries.append(f"site:{official} {keywords}")
 
@@ -124,11 +142,13 @@ class EvidenceGatherer:
         carriers: CarriersConfig,
         sources: SourcesConfig,
         config: VerificationConfig,
+        competitors: CompetitorsConfig | None = None,
     ) -> None:
         self._provider = provider
         self._carriers = carriers
         self._sources = sources
         self._config = config
+        self._competitors = competitors
 
     def gather(
         self, candidate: CandidateEvent, *, stories: Sequence[StoryEvent] = ()
@@ -138,6 +158,7 @@ class EvidenceGatherer:
             candidate,
             carriers=self._carriers,
             sources=self._sources,
+            competitors=self._competitors,
             max_queries=self._config.max_searches_per_candidate,
         )
 
@@ -159,7 +180,10 @@ class EvidenceGatherer:
             candidate=candidate,
             verification_results=tuple(results),
             shortlist=shortlist_stories(
-                candidate, stories, limit=self._config.max_shortlist_stories
+                candidate,
+                stories,
+                limit=self._config.max_shortlist_stories,
+                entity_key=competitor_entity_key(self._competitors),
             ),
             queries_issued=queries,
         )

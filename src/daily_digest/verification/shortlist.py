@@ -15,10 +15,11 @@ Takes stories rather than a ledger, so the selection logic is testable without
 any persistence at all.
 """
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from datetime import date
 from typing import Final
 
+from daily_digest.config.schema import CompetitorsConfig
 from daily_digest.models.events import CandidateEvent
 from daily_digest.models.story import StoryEvent
 from daily_digest.models.verification import HistoricalMatch, MatchReason
@@ -50,8 +51,26 @@ def _normalise(text: str) -> set[str]:
     return {word for word in cleaned.split() if len(word) > 2 and word not in _STOPWORDS}
 
 
-def _folded(values: Iterable[str]) -> set[str]:
-    return {value.casefold() for value in values}
+EntityKey = Callable[[str], str]
+"""Maps an entity name to the key two entities are compared by."""
+
+
+def _casefold(value: str) -> str:
+    return value.casefold()
+
+
+def competitor_entity_key(competitors: CompetitorsConfig | None) -> EntityKey:
+    """The entity comparison key for a run.
+
+    With competitors configured, a competitor's name and aliases share one key
+    ("AD Ports" = "Abu Dhabi Ports" = "AD Ports Group"). Any other entity is
+    compared casefolded, exactly as it was before competitors existed.
+    """
+    return competitors.canonical_key if competitors is not None else _casefold
+
+
+def _folded(values: Iterable[str], key: EntityKey = _casefold) -> set[str]:
+    return {key(value) for value in values}
 
 
 def _date_gap(left: date | None, right: date | None) -> int | None:
@@ -62,12 +81,16 @@ def _date_gap(left: date | None, right: date | None) -> int | None:
 
 
 def _reasons_for(
-    candidate: CandidateEvent, story: StoryEvent, *, proximity_days: int
+    candidate: CandidateEvent,
+    story: StoryEvent,
+    *,
+    proximity_days: int,
+    entity_key: EntityKey = _casefold,
 ) -> tuple[MatchReason, ...]:
     """Every structured signal linking this candidate to this story."""
     reasons: list[MatchReason] = []
 
-    if _folded(candidate.entities) & _folded(story.entities):
+    if _folded(candidate.entities, entity_key) & _folded(story.entities, entity_key):
         reasons.append(MatchReason.SHARED_ENTITY)
     if candidate.event_type == story.event_type:
         reasons.append(MatchReason.SAME_EVENT_TYPE)
@@ -92,6 +115,7 @@ def shortlist_stories(
     *,
     limit: int = DEFAULT_LIMIT,
     proximity_days: int = DEFAULT_PROXIMITY_DAYS,
+    entity_key: EntityKey = _casefold,
 ) -> tuple[HistoricalMatch, ...]:
     """The stories worth comparing ``candidate`` against, best first.
 
@@ -104,13 +128,22 @@ def shortlist_stories(
     Ranking is fully deterministic: more signals first, then closer dates
     (unknown last), then canonical id. The same ledger and candidate always
     produce the same shortlist in the same order.
+
+    ``entity_key`` decides when two entity names are the same entity. It
+    defaults to casefolding. :func:`competitor_entity_key` builds the competitor-aware
+    key, under which a configured competitor's aliases are one entity. One
+    shared operator is still only a reason to compare, never a match: an
+    operator's other terminals are exactly the stories the verifier must rule
+    out.
     """
     if limit <= 0:
         return ()
 
     scored: list[tuple[int, int, str, HistoricalMatch]] = []
     for story in stories:
-        reasons = _reasons_for(candidate, story, proximity_days=proximity_days)
+        reasons = _reasons_for(
+            candidate, story, proximity_days=proximity_days, entity_key=entity_key
+        )
         if not reasons:
             continue
         gap = _date_gap(candidate.possible_event_date, story.event_date)

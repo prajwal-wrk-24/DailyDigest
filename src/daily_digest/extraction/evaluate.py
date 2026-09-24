@@ -28,6 +28,7 @@ from pydantic import ValidationError
 from daily_digest.config import (
     Settings,
     load_app_config,
+    load_competitors_config,
     load_corridors_config,
     load_event_types_config,
     load_models_config,
@@ -52,6 +53,9 @@ from daily_digest.providers.openai import OpenAIProvider
 
 DEFAULT_FIXTURES: dict[MonitoringDomain, Path] = {
     MonitoringDomain.SHIPPING_MARITIME: Path("evals/cases/shipping_extraction_v1.jsonl"),
+    MonitoringDomain.COMPETITORS_INFRASTRUCTURE: Path(
+        "evals/cases/competitors_infrastructure_extraction_v1.jsonl"
+    ),
     MonitoringDomain.GOVERNMENT_REGULATION: Path(
         "evals/cases/government_regulation_extraction_v1.jsonl"
     ),
@@ -123,6 +127,7 @@ def main(argv: list[str] | None = None) -> int:
     event_types = load_event_types_config(settings.config_dir)
     corridors = load_corridors_config(settings.config_dir)
     sources = load_sources_config(settings.config_dir)
+    competitors = load_competitors_config(settings.config_dir)
     profile = load_monitoring_domains_config(settings.config_dir).get(args.domain)
     fixture: Path = args.fixture or DEFAULT_FIXTURES[args.domain]
     stage = load_models_config(settings.config_dir).stages[EXTRACTION_STAGE]
@@ -142,6 +147,7 @@ def main(argv: list[str] | None = None) -> int:
         sources=sources,
         prompts_dir=app_config.paths.prompts_dir,
         pricing=stage,
+        competitors=competitors,
     )
 
     cases = load_cases(fixture)

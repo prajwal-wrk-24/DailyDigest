@@ -8,8 +8,10 @@
 # monitored_by names the monitoring domains (config/monitoring_domains.yaml)
 # whose runs check a source. The four sources brief section 8 names are
 # checked by every domain. Government & Regulation adds a compact set of
-# official GCC sources, deepest for the UAE. The inclusion reason is given
-# above each one.
+# official GCC sources, deepest for the UAE. Competitors & Infrastructure adds
+# only the Saudi Ports Authority, which grants terminal concessions. Its
+# first-party competitor pages come from config/competitors.yaml, and trade
+# press is found by search. The inclusion reason is given above each source.
 #
 # Every domain below was verified before being added (Milestone 5, via a Brave
 # site: search confirming the domain serves the named authority). Never add a
@@ -32,14 +34,14 @@ mandatory:
     domain: wam.ae
     tier: TIER_1
     source_type: GOVERNMENT
-    monitored_by: [SHIPPING_MARITIME, GOVERNMENT_REGULATION]
+    monitored_by: [SHIPPING_MARITIME, GOVERNMENT_REGULATION, COMPETITORS_INFRASTRUCTURE]
     aliases: [WAM, Emirates News Agency]
 
   - name: Government of Dubai Media Office
     domain: mediaoffice.ae
     tier: TIER_1
     source_type: GOVERNMENT
-    monitored_by: [SHIPPING_MARITIME, GOVERNMENT_REGULATION]
+    monitored_by: [SHIPPING_MARITIME, GOVERNMENT_REGULATION, COMPETITORS_INFRASTRUCTURE]
     aliases: [Dubai Media Office]
 
   # Discovery and corroboration, not regulatory authority.
@@ -47,13 +49,13 @@ mandatory:
     domain: thenationalnews.com
     tier: TIER_2
     source_type: NEWS_MEDIA
-    monitored_by: [SHIPPING_MARITIME, GOVERNMENT_REGULATION]
+    monitored_by: [SHIPPING_MARITIME, GOVERNMENT_REGULATION, COMPETITORS_INFRASTRUCTURE]
 
   - name: Gulf News
     domain: gulfnews.com
     tier: TIER_2
     source_type: NEWS_MEDIA
-    monitored_by: [SHIPPING_MARITIME, GOVERNMENT_REGULATION]
+    monitored_by: [SHIPPING_MARITIME, GOVERNMENT_REGULATION, COMPETITORS_INFRASTRUCTURE]
 
   # --- UAE official sources (Government & Regulation) -----------------------
 
@@ -148,12 +150,13 @@ mandatory:
     monitored_by: [GOVERNMENT_REGULATION]
     aliases: [MISA, Ministry of Investment of Saudi Arabia]
 
-  # Saudi ports regulator.
+  # Saudi ports regulator, and the authority that grants Saudi terminal
+  # concessions (Competitors & Infrastructure).
   - name: Saudi Ports Authority
     domain: mawani.gov.sa
     tier: TIER_1
     source_type: GOVERNMENT
-    monitored_by: [GOVERNMENT_REGULATION]
+    monitored_by: [GOVERNMENT_REGULATION, COMPETITORS_INFRASTRUCTURE]
     aliases: [Mawani]
 
   # --- Oman (Government & Regulation) --------------------------------------

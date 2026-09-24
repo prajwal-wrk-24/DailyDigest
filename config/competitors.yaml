@@ -1,0 +1,132 @@
+# Port and terminal operators monitored as competitors (Milestone 5.3).
+#
+# A deliberate, compact competitor set, not a directory of the world's port
+# operators. Each entry says why it is here. Expand only on evidence that a
+# missing competitor caused a missed development.
+#
+# Competitors are to Competitors & Infrastructure what carriers are to Shipping
+# & Maritime (config/carriers.yaml):
+#
+# - one name-and-alias search query each, built in collection/queries.py;
+# - official_domains aim the primary-source verification query at the
+#   company's own site, and classify a retrieved page from them as first-party;
+# - name and aliases make entity comparison deterministic. "AD Ports", "Abu
+#   Dhabi Ports" and "AD Ports Group" compare equal in the verification
+#   shortlist. The model's own entity strings are never rewritten, and the
+#   model is never asked to decide a company's canonical identity.
+#
+# Aliases must be unambiguous: no alias may name two companies, and a bare word
+# another company could be called is never an alias. A company that is not
+# configured here can still be extracted from evidence; it is simply compared
+# by its casefolded name.
+#
+# Every official domain was verified before being added (Milestone 5.3, via a
+# Brave site: search confirming the domain serves the named company). Never add
+# a domain from memory.
+
+competitors:
+  # --- GCC-based operators ---------------------------------------------------
+
+  - name: AD Ports Group
+    aliases: [AD Ports, Abu Dhabi Ports, Abu Dhabi Ports Group]
+    official_domains: [adportsgroup.com, adports.ae]
+    headquarters: United Arab Emirates
+    reason: >-
+      The closest UAE competitor. It owns Khalifa Port and is expanding abroad
+      through concessions and acquisitions.
+
+  - name: Saudi Global Ports
+    aliases: [SGP, Saudi Global Ports Company]
+    official_domains: [saudiglobalports.com.sa]
+    headquarters: Saudi Arabia
+    reason: >-
+      Operates King Abdulaziz Port, Dammam. A partnership of the Public
+      Investment Fund and PSA International on the Gulf coast of Saudi Arabia.
+
+  - name: Red Sea Gateway Terminal
+    aliases: [RSGT]
+    official_domains: [rsgt.com]
+    headquarters: Saudi Arabia
+    reason: >-
+      Jeddah's container terminal operator on the Red Sea, with the Public
+      Investment Fund and COSCO Shipping Ports as shareholders.
+
+  - name: Asyad Group
+    aliases: [Asyad]
+    official_domains: [asyad.om]
+    headquarters: Oman
+    reason: >-
+      Oman's state integrated logistics group, behind the Omani ports that
+      compete for Gulf and Indian Ocean transhipment.
+
+  - name: QTerminals
+    official_domains: [qterminals.com]
+    headquarters: Qatar
+    reason: >-
+      Qatar's terminal operator, with its own overseas expansion.
+
+  - name: Gulftainer
+    official_domains: [gulftainer.com]
+    headquarters: United Arab Emirates
+    reason: >-
+      A Sharjah-based private operator, including Khorfakkan on the UAE east
+      coast, with terminals outside the UAE.
+
+  # --- Global operators with a GCC or corridor footprint ---------------------
+
+  - name: PSA International
+    aliases: [PSA]
+    official_domains: [globalpsa.com]
+    headquarters: Singapore
+    reason: >-
+      A global terminal operator and partner in Saudi Global Ports. It competes
+      for concessions across Asia, the Indian Subcontinent and the
+      Mediterranean.
+
+  - name: Hutchison Ports
+    aliases: [Hutchison Port Holdings, HPH]
+    official_domains: [hutchisonports.com]
+    headquarters: Hong Kong
+    reason: >-
+      A global operator with a GCC terminal at Sohar, Oman, and Red Sea and
+      Egyptian positions.
+
+  - name: ICTSI
+    aliases: [International Container Terminal Services, International Container Terminal Services Inc.]
+    official_domains: [ictsi.com]
+    headquarters: Philippines
+    reason: >-
+      Operates at Umm Qasr, Iraq, in the northern Gulf, and competes for
+      emerging-market concessions.
+
+  - name: APM Terminals
+    aliases: [APMT]
+    official_domains: [apmterminals.com]
+    headquarters: Netherlands
+    reason: >-
+      Maersk's terminal arm. It operates Khalifa Bin Salman Port, Bahrain, and
+      has terminals in the Indian Subcontinent and Red Sea.
+
+  - name: Terminal Investment Limited
+    aliases: [TiL, TiL Group]
+    official_domains: [tilgroup.com]
+    headquarters: Switzerland
+    reason: >-
+      MSC's terminal investor. Its acquisitions follow MSC's network, which
+      matters to Gulf transhipment.
+
+  - name: COSCO Shipping Ports
+    aliases: [COSCO Shipping Ports Limited, CSPL, CSP]
+    official_domains: [ports.coscoshipping.com]
+    headquarters: Hong Kong
+    reason: >-
+      Operates CSP Abu Dhabi Terminal at Khalifa Port and holds a stake in Red
+      Sea Gateway Terminal.
+
+  - name: China Merchants Port
+    aliases: [China Merchants Port Holdings, CMPort]
+    official_domains: [cmport.com.hk]
+    headquarters: Hong Kong
+    reason: >-
+      A Chinese state-linked operator with terminal stakes along the Red Sea and
+      Indian Ocean corridors that compete for Gulf-linked transhipment.

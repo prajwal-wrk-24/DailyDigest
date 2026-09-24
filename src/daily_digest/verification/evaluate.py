@@ -32,6 +32,7 @@ from pydantic import ValidationError
 from daily_digest.config import (
     Settings,
     load_app_config,
+    load_competitors_config,
     load_event_types_config,
     load_materiality_config,
     load_models_config,
@@ -53,6 +54,7 @@ from daily_digest.verification.evaluation import (
     score,
 )
 from daily_digest.verification.mutations import plan_for
+from daily_digest.verification.shortlist import EntityKey, competitor_entity_key
 from daily_digest.verification.verifier import (
     VERIFICATION_STAGE,
     CandidateVerifier,
@@ -63,6 +65,9 @@ DEFAULT_FIXTURES: dict[MonitoringDomain, Path] = {
     MonitoringDomain.SHIPPING_MARITIME: Path("evals/cases/shipping_verification_v2.jsonl"),
     MonitoringDomain.GOVERNMENT_REGULATION: Path(
         "evals/cases/government_regulation_verification_v1.jsonl"
+    ),
+    MonitoringDomain.COMPETITORS_INFRASTRUCTURE: Path(
+        "evals/cases/competitors_infrastructure_verification_v1.jsonl"
     ),
 }
 
@@ -76,10 +81,18 @@ GATES = (
 
 
 def _run_case(
-    verifier: CandidateVerifier, case: VerificationCase, *, shortlist_limit: int
+    verifier: CandidateVerifier,
+    case: VerificationCase,
+    *,
+    shortlist_limit: int,
+    entity_key: EntityKey = str.casefold,
 ) -> tuple[CaseOutcome, ProviderUsage | None]:
-    """Verify one frozen case, classifying any failure by its cause."""
-    packet = case.packet(limit=shortlist_limit)
+    """Verify one frozen case, classifying any failure by its cause.
+
+    ``entity_key`` is the same competitor-aware key the live pipeline
+    shortlists with, so a fixture's alias pairs are compared as in production.
+    """
+    packet = case.packet(limit=shortlist_limit, entity_key=entity_key)
     shortlisted = packet.shortlist_ids
     try:
         verified, usage = verifier.verify_one(packet)
@@ -167,6 +180,7 @@ def main(argv: list[str] | None = None) -> int:
 
     event_types = load_event_types_config(settings.config_dir)
     guidance = load_materiality_config(settings.config_dir).for_domain(args.domain)
+    entity_key = competitor_entity_key(load_competitors_config(settings.config_dir))
     profile = load_monitoring_domains_config(settings.config_dir).get(args.domain)
     fixture: Path = args.fixture or DEFAULT_FIXTURES[args.domain]
     stage = load_models_config(settings.config_dir).stages[VERIFICATION_STAGE]
@@ -200,7 +214,10 @@ def main(argv: list[str] | None = None) -> int:
     with provider:
         for case in cases:
             outcome, usage = _run_case(
-                verifier, case, shortlist_limit=app_config.verification.max_shortlist_stories
+                verifier,
+                case,
+                shortlist_limit=app_config.verification.max_shortlist_stories,
+                entity_key=entity_key,
             )
             outcomes.append(outcome)
             if usage is not None:

@@ -6,8 +6,9 @@
 # Lifecycle is likewise not encoded here - NEW and UPDATE are verification
 # decisions, not event types.
 #
-# Scope: Shipping & Maritime (Milestones 1-4) and Government & Regulation
-# (Milestone 5). Ports, economic zones, logistics and the rest gain their types
+# Scope: Shipping & Maritime (Milestones 1-4), Government & Regulation
+# (Milestone 5) and Competitors & Infrastructure's ports and terminals
+# (Milestone 5.3). Economic zones, logistics and the rest gain their types
 # when their domain enters Milestone 5. Each monitoring domain is offered only
 # the types of its own intelligence domains (config/monitoring_domains.yaml),
 # and has exactly one fallback among them.
@@ -19,9 +20,10 @@
 # distinguishing adjacent event types, so it is not duplicated in the prompt.
 # Keep it a sentence or two; it is a definition, not a policy.
 #
-# OTHER_SHIPPING_EVENT and OTHER_REGULATORY_DEVELOPMENT are controlled
-# fallbacks, and repeated use of either is a warning signal: if the same kind
-# of development keeps landing there, the taxonomy needs a new explicit type.
+# OTHER_SHIPPING_EVENT, OTHER_REGULATORY_DEVELOPMENT and
+# OTHER_PORT_TERMINAL_DEVELOPMENT are controlled fallbacks, and repeated use of
+# any of them is a warning signal: if the same kind of development keeps
+# landing there, the taxonomy needs a new explicit type.
 
 event_types:
   - id: SERVICE_LAUNCH
@@ -228,4 +230,121 @@ event_types:
     description: >-
       A concrete, relevant government or regulatory development that does
       not fit any other configured Government & Regulation type.
+    is_fallback: true
+
+  # --- Competitors & Infrastructure: ports and terminals (Milestone 5.3,
+  # ADR-0017) -----------------------------------------------------------------
+  #
+  # Typed by the kind of competitive or infrastructure development, not by
+  # asset subtype. Container, multipurpose, RoRo and bulk terminals share
+  # these types, and the asset belongs in the headline and entities. As with
+  # Government & Regulation, the type fixes which date is the event date. A
+  # project's later stages (construction milestone, operations start) are
+  # later developments, each an UPDATE milestone on the tracked story.
+  #
+  # Precedence: a concession type beats a project type (winning the concession
+  # to build a new terminal is CONCESSION_AWARDED). Buying or selling a stake
+  # is OWNERSHIP_TRANSACTION, never PARTNERSHIP_AGREEMENT.
+
+  - id: CONCESSION_TENDER
+    label: Concession Tender
+    domain: PORTS_TERMINALS
+    description: >-
+      A port authority or government launches a tender for a port or terminal
+      concession, shortlists bidders or names a preferred bidder, before any
+      award. The event date is the date of the step reported.
+
+  - id: CONCESSION_AWARDED
+    label: Concession Awarded
+    domain: PORTS_TERMINALS
+    description: >-
+      A port authority, government or port owner grants or signs a
+      concession, lease or long-term operating or management agreement for a
+      port or terminal, including one to build and operate a new terminal.
+      The event date is the award or signing date.
+
+  - id: CONCESSION_EXTENDED
+    label: Concession Extended
+    domain: PORTS_TERMINALS
+    description: >-
+      An existing concession is renewed, extended, re-awarded to its
+      incumbent operator or has its terms materially renegotiated. The event
+      date is the date of that step.
+
+  - id: CONCESSION_ENDED
+    label: Concession Ended
+    domain: PORTS_TERMINALS
+    description: >-
+      An operator loses a concession, or it is terminated, revoked, expires or
+      is taken back by the authority. The event date is when it ended or the
+      decision was taken.
+
+  - id: OWNERSHIP_TRANSACTION
+    label: Ownership Transaction
+    domain: PORTS_TERMINALS
+    description: >-
+      An operator or investor acquires, sells or changes its stake in a
+      terminal, a port or a port operator. This covers both acquisition and
+      divestment, at any stage: agreed, approved or completed. The event date
+      is the date of the stage reported.
+
+  - id: NEW_TERMINAL_PROJECT
+    label: New Terminal Project
+    domain: PORTS_TERMINALS
+    description: >-
+      A new port or terminal that does not yet exist is announced, committed
+      or given a final investment decision. The event date is the
+      announcement or commitment date, never a planned completion date.
+
+  - id: CAPACITY_EXPANSION
+    label: Capacity Expansion
+    domain: PORTS_TERMINALS
+    description: >-
+      An existing port or terminal is to be expanded, for example with new
+      berths, quay length, yard, dredging or a further phase, and the
+      expansion is announced or committed. A new terminal is
+      NEW_TERMINAL_PROJECT. The event date is the announcement or commitment
+      date.
+
+  - id: CONSTRUCTION_MILESTONE
+    label: Construction Milestone
+    domain: PORTS_TERMINALS
+    description: >-
+      A material step between commitment and operation of a port or terminal
+      project: financing closed, the main construction contract awarded,
+      construction started, or a major structure completed. Routine progress
+      updates are not milestones. The event date is the milestone's date.
+
+  - id: OPERATIONS_START
+    label: Operations Start
+    domain: PORTS_TERMINALS
+    description: >-
+      A new or expanded port, terminal or berth begins commercial operation
+      or handles its first commercial call. The event date is when
+      operations began.
+
+  - id: TERMINAL_AUTOMATION
+    label: Terminal Automation
+    domain: PORTS_TERMINALS
+    description: >-
+      An automation, electrification or operating-technology programme that
+      materially changes a terminal's capability, announced or brought into
+      use. Equipment delivered as part of building a terminal is a
+      CONSTRUCTION_MILESTONE.
+
+  - id: PARTNERSHIP_AGREEMENT
+    label: Partnership Agreement
+    domain: PORTS_TERMINALS
+    description: >-
+      A binding agreement between companies to jointly develop, invest in or
+      use a port or terminal, such as a joint venture or a carrier's
+      dedicated-terminal or berth commitment. A grant from an authority is a
+      concession type, and buying a stake is OWNERSHIP_TRANSACTION.
+
+  - id: OTHER_PORT_TERMINAL_DEVELOPMENT
+    label: Other Port & Terminal Development
+    domain: PORTS_TERMINALS
+    description: >-
+      A concrete, relevant competitor or port-infrastructure development that
+      does not fit any other configured Competitors & Infrastructure type.
     is_fallback: true

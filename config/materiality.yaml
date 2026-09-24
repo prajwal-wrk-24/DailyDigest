@@ -84,3 +84,40 @@ domains:
       - Established independent wire and business reporting, such as Reuters or Bloomberg.
       - Specialist trade, logistics, legal and business publications.
       - General media, which is for discovery and corroboration only. A media interpretation does not override official text; where they conflict, record the conflict and rely on the official text.
+
+  COMPETITORS_INFRASTRUCTURE:
+    normally_reportable:
+      - A major terminal or port concession awarded to, extended for, or lost by a competitor, in the GCC or in a strategically relevant market.
+      - A competitor acquiring or divesting a terminal, a port or a stake in a port operator.
+      - A material capacity expansion of a competing port or terminal.
+      - A new port or terminal project committed in the GCC, on the Red Sea, or by a configured competitor.
+      - A new or expanded competing terminal entering commercial operation.
+      - A competitor entering a new, strategically relevant market or corridor.
+      - A major change in the ownership or control of a competing port or terminal.
+      - A substantial automation or capability upgrade that materially changes a competing terminal's capacity or service offering.
+      - A binding agreement that commits a major carrier or investor to a competing terminal or port.
+    normally_trackable:
+      - A multi-year terminal or port project with further milestones expected.
+      - A terminal under construction.
+      - A concession tender or award process still under way.
+      - A phased expansion with later phases announced.
+      - An acquisition awaiting regulatory approval or completion.
+      - A major port infrastructure programme with several components.
+      - A competitor's entry into a new market that is likely to bring further milestones.
+    normally_below_threshold:
+      - Minor maintenance, repairs or routine dredging.
+      - Small equipment purchases or deliveries that do not change a terminal's capability.
+      - Routine construction progress with no material milestone.
+      - Executive appointments and other personnel news.
+      - Conference attendance, awards, rankings and sponsorships.
+      - Generic ESG, sustainability or community announcements with no operating consequence.
+      - Routine throughput or volume releases not tied to a structural change.
+      - A non-binding memorandum of understanding with no clear project, investment or operating commitment.
+      - Restatement of a previously announced project with no new milestone.
+      - Port developments with no plausible connection to the GCC, a configured competitor, a monitored corridor or DP World's business lines.
+    source_hierarchy:
+      - The granting port authority, regulator or government's own announcement, or the company's own stock-exchange filing.
+      - The company's own press release or newsroom. It establishes what the company announced, not its wider commercial consequence.
+      - Established independent wire and business reporting, such as Reuters or Bloomberg.
+      - Specialist port, terminal and maritime trade publications.
+      - General media, which is for discovery and corroboration only. Where a secondary account conflicts with a first-party or official source, record the conflict and rely on the first-party or official source for what was announced.

@@ -9,6 +9,7 @@ from daily_digest.config.errors import ConfigError
 from daily_digest.config.schema import (
     AppConfig,
     CarriersConfig,
+    CompetitorsConfig,
     CorridorsConfig,
     EventTypesConfig,
     MaterialityConfig,
@@ -22,6 +23,7 @@ MODELS_CONFIG_FILENAME = "models.yaml"
 EVENT_TYPES_CONFIG_FILENAME = "event_types.yaml"
 SOURCES_CONFIG_FILENAME = "sources.yaml"
 CARRIERS_CONFIG_FILENAME = "carriers.yaml"
+COMPETITORS_CONFIG_FILENAME = "competitors.yaml"
 CORRIDORS_CONFIG_FILENAME = "corridors.yaml"
 MATERIALITY_CONFIG_FILENAME = "materiality.yaml"
 MONITORING_DOMAINS_CONFIG_FILENAME = "monitoring_domains.yaml"
@@ -95,6 +97,12 @@ def load_carriers_config(config_dir: Path | str) -> CarriersConfig:
     """Load and validate ``<config_dir>/carriers.yaml``."""
     path = Path(config_dir) / CARRIERS_CONFIG_FILENAME
     return _validate(CarriersConfig, load_yaml(path), path)
+
+
+def load_competitors_config(config_dir: Path | str) -> CompetitorsConfig:
+    """Load and validate ``<config_dir>/competitors.yaml``."""
+    path = Path(config_dir) / COMPETITORS_CONFIG_FILENAME
+    return _validate(CompetitorsConfig, load_yaml(path), path)
 
 
 def load_corridors_config(config_dir: Path | str) -> CorridorsConfig:

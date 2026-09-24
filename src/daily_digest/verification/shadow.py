@@ -55,6 +55,7 @@ from pydantic import ValidationError
 from daily_digest.collection.queries import build_domain_queries
 from daily_digest.config import (
     CarriersConfig,
+    CompetitorsConfig,
     CorridorsConfig,
     EventTypesConfig,
     MaterialityConfig,
@@ -65,6 +66,7 @@ from daily_digest.config import (
     VerificationConfig,
     load_app_config,
     load_carriers_config,
+    load_competitors_config,
     load_corridors_config,
     load_event_types_config,
     load_materiality_config,
@@ -96,8 +98,15 @@ from daily_digest.verification.verifier import (
 ProviderName = Literal["brave", "exa"]
 PROVIDERS: Final[tuple[ProviderName, ...]] = ("brave", "exa")
 
-Suite = Literal["SHIPPING_MARITIME", "GOVERNMENT_REGULATION", "OFFICIAL_SOURCES"]
-DISCOVERY_SUITES: Final[tuple[Suite, ...]] = ("SHIPPING_MARITIME", "GOVERNMENT_REGULATION")
+Suite = Literal[
+    "SHIPPING_MARITIME", "GOVERNMENT_REGULATION", "COMPETITORS_INFRASTRUCTURE", "OFFICIAL_SOURCES"
+]
+DiscoverySuite = Literal["SHIPPING_MARITIME", "GOVERNMENT_REGULATION", "COMPETITORS_INFRASTRUCTURE"]
+DISCOVERY_SUITES: Final[tuple[DiscoverySuite, ...]] = (
+    "SHIPPING_MARITIME",
+    "GOVERNMENT_REGULATION",
+)
+"""The default suites: the Milestone 5.2 comparison, so it stays reproducible."""
 
 SHIPPING_QUERY_IDS: Final = (
     "theme:service-change",
@@ -119,6 +128,23 @@ GOVERNMENT_REGULATION_QUERY_IDS: Final = (
     "theme:sanctions",
     "theme:implementation-dates",
 )
+
+COMPETITORS_INFRASTRUCTURE_QUERY_IDS: Final = (
+    "competitor:ad-ports-group",
+    "competitor:psa-international",
+    "competitor:hutchison-ports",
+    "competitor:ictsi",
+    "competitor:apm-terminals",
+    "competitor:cosco-shipping-ports",
+)
+"""The Milestone 5.3 entity-heavy sub-test: six configured competitor
+queries, each a name-and-alias search."""
+
+QUERY_IDS: Final[dict[DiscoverySuite, tuple[str, ...]]] = {
+    "SHIPPING_MARITIME": SHIPPING_QUERY_IDS,
+    "GOVERNMENT_REGULATION": GOVERNMENT_REGULATION_QUERY_IDS,
+    "COMPETITORS_INFRASTRUCTURE": COMPETITORS_INFRASTRUCTURE_QUERY_IDS,
+}
 
 OFFICIAL_SOURCE_DOMAINS: Final = (
     "wam.ae",
@@ -196,6 +222,8 @@ def build_shadow_plan(
     freshness_days: int,
     max_results: int,
     include_official: bool = True,
+    competitors: CompetitorsConfig | None = None,
+    suites: Sequence[DiscoverySuite] = DISCOVERY_SUITES,
 ) -> tuple[ShadowQuery, ...]:
     """The controlled query subset, built from the configured query sets.
 
@@ -207,17 +235,20 @@ def build_shadow_plan(
         KeyError: a named query or source is no longer configured.
     """
     plan: list[ShadowQuery] = []
-    for domain, wanted in (
-        (MonitoringDomain.SHIPPING_MARITIME, SHIPPING_QUERY_IDS),
-        (MonitoringDomain.GOVERNMENT_REGULATION, GOVERNMENT_REGULATION_QUERY_IDS),
-    ):
+    for suite in suites:
+        domain = MonitoringDomain(suite)
         configured = {
             query.query_id: query
             for query in build_domain_queries(
-                domain, domains=domains, sources=sources, carriers=carriers, corridors=corridors
+                domain,
+                domains=domains,
+                sources=sources,
+                carriers=carriers,
+                corridors=corridors,
+                competitors=competitors,
             )
         }
-        for query_id in wanted:
+        for query_id in QUERY_IDS[suite]:
             text = configured[query_id].text
             request = SearchRequest(
                 query=text, max_results=max_results, freshness_days=freshness_days
@@ -363,17 +394,22 @@ def is_first_party(host: str, first_party_domains: Iterable[str]) -> bool:
     return any(host == domain or host.endswith(f".{domain}") for domain in first_party_domains)
 
 
-def first_party_domains(sources: SourcesConfig, carriers: CarriersConfig) -> frozenset[str]:
-    """Every configured official source domain and carrier newsroom domain,
-    excluding general media, which is configured as a source but is not
-    first-party for anything it reports."""
+def first_party_domains(
+    sources: SourcesConfig,
+    carriers: CarriersConfig,
+    competitors: CompetitorsConfig | None = None,
+) -> frozenset[str]:
+    """Every configured official source domain, carrier newsroom domain and
+    competitor domain, excluding general media, which is configured as a
+    source but is not first-party for anything it reports."""
     official = {
         source.domain for source in sources.mandatory if source.source_type.value != "NEWS_MEDIA"
     }
     newsrooms = {
         carrier.official_domain for carrier in carriers.carriers if carrier.official_domain
     }
-    return frozenset(official | newsrooms)
+    companies = competitors.official_domains() if competitors is not None else frozenset()
+    return frozenset(official | newsrooms | companies)
 
 
 def significant_words(text: str) -> frozenset[str]:
@@ -576,6 +612,7 @@ class ShadowConfig:
     prompts_dir: Path
     extraction_stage: StageModelConfig
     verification_stage: StageModelConfig
+    competitors: CompetitorsConfig | None = None
 
 
 def run_shadow(
@@ -618,6 +655,7 @@ def run_shadow(
             sources=config.sources,
             prompts_dir=config.prompts_dir,
             pricing=config.extraction_stage,
+            competitors=config.competitors,
         )
         for domain in MonitoringDomain
     }
@@ -649,7 +687,11 @@ def run_shadow(
 
     counting = _CountingSearch(evidence_search)
     gatherer = EvidenceGatherer(
-        counting, carriers=config.carriers, sources=config.sources, config=config.verification
+        counting,
+        carriers=config.carriers,
+        sources=config.sources,
+        config=config.verification,
+        competitors=config.competitors,
     )
     verifiers = {
         domain: CandidateVerifier(
@@ -662,7 +704,7 @@ def run_shadow(
         )
         for domain in MonitoringDomain
     }
-    for suite in DISCOVERY_SUITES:
+    for suite in _discovery_suites(query.suite for query in plan):
         domain = MonitoringDomain(suite)
         for provider in PROVIDERS:
             chosen = [
@@ -710,6 +752,15 @@ class _CountingSearch(SearchProvider):
         return self._inner.search(request, query_id=query_id)
 
 
+def _discovery_suites(suites: Iterable[Suite]) -> tuple[DiscoverySuite, ...]:
+    """The discovery suites present, in first-seen order."""
+    ordered: list[DiscoverySuite] = []
+    for suite in suites:
+        if suite != "OFFICIAL_SOURCES" and suite not in ordered:
+            ordered.append(suite)
+    return tuple(ordered)
+
+
 def build_report(run: ShadowRun, *, first_party: frozenset[str]) -> dict[str, Any]:
     """Provider-level metrics, per suite, plus provider-unique findings."""
     report: dict[str, Any] = {
@@ -719,7 +770,8 @@ def build_report(run: ShadowRun, *, first_party: frozenset[str]) -> dict[str, An
         "suites": {},
         "usage": {},
     }
-    for suite in (*DISCOVERY_SUITES, "OFFICIAL_SOURCES"):
+    discovery = _discovery_suites(q.query.suite for q in run.queries)
+    for suite in (*discovery, "OFFICIAL_SOURCES"):
         per_provider: dict[str, Any] = {}
         for provider in PROVIDERS:
             runs = [q for q in run.queries if q.provider == provider and q.query.suite == suite]
@@ -739,7 +791,7 @@ def build_report(run: ShadowRun, *, first_party: frozenset[str]) -> dict[str, An
             per_provider[provider] = entry
         if per_provider:
             report["suites"][suite] = per_provider
-        if suite in DISCOVERY_SUITES and per_provider:
+        if suite in discovery and per_provider:
             report["suites"][suite]["unique_findings"] = _unique(run, suite)
 
     for provider in PROVIDERS:
@@ -847,6 +899,13 @@ def main(argv: list[str] | None = None) -> int:
         help="candidates verified per provider per domain, first in query order (default 8)",
     )
     parser.add_argument("--skip-official", action="store_true", help="omit the official sub-test")
+    parser.add_argument(
+        "--domain",
+        action="append",
+        choices=sorted(QUERY_IDS),
+        dest="suites",
+        help="a discovery suite to compare (repeatable; default: the Milestone 5.2 two)",
+    )
     parser.add_argument("--results-dir", type=Path, default=Path("evals/results"))
     args = parser.parse_args(argv)
 
@@ -858,6 +917,7 @@ def main(argv: list[str] | None = None) -> int:
         domains=load_monitoring_domains_config(settings.config_dir),
         sources=load_sources_config(settings.config_dir),
         carriers=load_carriers_config(settings.config_dir),
+        competitors=load_competitors_config(settings.config_dir),
         corridors=load_corridors_config(settings.config_dir),
         event_types=load_event_types_config(settings.config_dir),
         materiality=load_materiality_config(settings.config_dir),
@@ -900,6 +960,8 @@ def main(argv: list[str] | None = None) -> int:
         freshness_days=freshness_days,
         max_results=app_config.collection.max_results_per_query,
         include_official=not args.skip_official,
+        competitors=config.competitors,
+        suites=tuple(args.suites or DISCOVERY_SUITES),
     )
     run = run_shadow(
         plan,
@@ -911,7 +973,10 @@ def main(argv: list[str] | None = None) -> int:
         config=config,
         max_verify=args.max_verify,
     )
-    report = build_report(run, first_party=first_party_domains(config.sources, config.carriers))
+    report = build_report(
+        run,
+        first_party=first_party_domains(config.sources, config.carriers, config.competitors),
+    )
     report["plan"] = [
         {
             "suite": q.suite,

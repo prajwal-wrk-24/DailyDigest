@@ -17,6 +17,7 @@ from daily_digest.config import (
     Settings,
     load_app_config,
     load_carriers_config,
+    load_competitors_config,
     load_corridors_config,
     load_event_types_config,
     load_materiality_config,
@@ -175,6 +176,26 @@ class TestPlan:
 
         assert "OFFICIAL_SOURCES" not in {q.suite for q in plan}
 
+    def test_the_competitor_sub_test_uses_configured_competitor_queries(
+        self, config_dir: Path
+    ) -> None:
+        plan = build_shadow_plan(
+            domains=load_monitoring_domains_config(config_dir),
+            sources=load_sources_config(config_dir),
+            carriers=load_carriers_config(config_dir),
+            corridors=load_corridors_config(config_dir),
+            freshness_days=7,
+            max_results=10,
+            include_official=False,
+            competitors=load_competitors_config(config_dir),
+            suites=("COMPETITORS_INFRASTRUCTURE",),
+        )
+
+        assert [q.query_id for q in plan] == list(shadow.COMPETITORS_INFRASTRUCTURE_QUERY_IDS)
+        assert all(q.domain is MonitoringDomain.COMPETITORS_INFRASTRUCTURE for q in plan)
+        assert plan[0].requests["brave"].query.startswith('("AD Ports Group" OR "AD Ports"')
+        assert plan[0].requests["brave"] == plan[0].requests["exa"]
+
 
 # --- deterministic helpers ----------------------------------------------------
 
@@ -200,6 +221,15 @@ class TestHelpers:
         assert {"zatca.gov.sa", "wam.ae", "maersk.com"} <= domains
         assert "gulfnews.com" not in domains
         assert "thenationalnews.com" not in domains
+
+    def test_competitor_domains_are_first_party_when_configured(self, config_dir: Path) -> None:
+        domains = first_party_domains(
+            load_sources_config(config_dir),
+            load_carriers_config(config_dir),
+            load_competitors_config(config_dir),
+        )
+
+        assert {"adportsgroup.com", "adports.ae", "rsgt.com", "maersk.com"} <= domains
 
     def test_headline_overlap(self) -> None:
         assert headline_overlap(
@@ -664,3 +694,32 @@ class TestMain:
         assert payload["freshness_days"] == 7
         assert len(payload["plan"]) == 13
         assert "Results written to" in capsys.readouterr().out
+
+    def test_domain_selects_the_competitor_suite(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        for name in ("BRAVE_SEARCH_API_KEY", "EXA_API_KEY", "OPENAI_API_KEY"):
+            monkeypatch.setenv(name, "x")
+        monkeypatch.setattr(shadow, "Settings", lambda: Settings(_env_file=None))
+        seen: dict[str, Any] = {}
+
+        def fake_run(plan: Any, **kwargs: Any) -> ShadowRun:
+            seen["plan"] = plan
+            seen["config"] = kwargs["config"]
+            return ShadowRun(window=kwargs["window"])
+
+        monkeypatch.setattr(shadow, "run_shadow", fake_run)
+
+        code = shadow.main(
+            [
+                "--skip-official",
+                "--domain",
+                "COMPETITORS_INFRASTRUCTURE",
+                "--results-dir",
+                str(tmp_path),
+            ]
+        )
+
+        assert code == 0
+        assert {q.suite for q in seen["plan"]} == {"COMPETITORS_INFRASTRUCTURE"}
+        assert seen["config"].competitors is not None

@@ -32,3 +32,4 @@ design lives in [`../architecture.md`](../architecture.md).
 | [0014](0014-monitoring-domains-share-one-pipeline.md) | Monitoring domains share one pipeline, configured per domain | Accepted |
 | [0015](0015-government-regulation-taxonomy-by-kind-of-action.md) | Government & Regulation events typed by the kind of government action | Accepted |
 | [0016](0016-exa-shadow-search-provider.md) | Exa as a second, shadow-only search provider | Accepted |
+| [0017](0017-competitors-infrastructure-ports-terminals.md) | Competitors & Infrastructure: ports and terminals typed by kind of development, deterministic competitor identity | Accepted |

@@ -103,3 +103,71 @@ domains:
           UAE ("Cabinet resolution" OR "federal decree-law" OR "Cabinet
           decision") (trade OR customs OR economy OR investment OR companies OR
           logistics)
+
+  COMPETITORS_INFRASTRUCTURE:
+    label: Competitors & Infrastructure
+    # Milestone 5.3 scope: ports, terminals and closely related competitor
+    # infrastructure. Economic zones, corridors, logistics, macroeconomics and
+    # geopolitics are later domains.
+    intelligence_domains: [PORTS_TERMINALS]
+    extraction_prompt: competitors_infrastructure_extraction.md
+    # The GCC first. Secondary geographies (Indian Subcontinent, East Africa,
+    # Eastern Mediterranean, Türkiye, Central Asia, Europe) qualify only
+    # through a configured competitor or a clear GCC corridor link. That rule
+    # lives in the prompt, not in a longer list.
+    priority_geographies:
+      - United Arab Emirates
+      - Saudi Arabia
+      - Oman
+      - Qatar
+      - Bahrain
+      - Kuwait
+      - GCC
+      - Red Sea
+    source_sweep_terms: >-
+      (port OR terminal OR concession OR "container terminal" OR berth OR
+      expansion)
+    # One query per configured competitor (config/competitors.yaml): its name
+    # and aliases ORed together, then these terms. It is not a competitor x
+    # event-type product.
+    competitor_query_terms: >-
+      (terminal OR port OR concession OR acquisition OR expansion OR
+      investment)
+    thematic_queries:
+      - id: concession-awards
+        text: >-
+          (concession OR "operating agreement" OR "terminal lease") (port OR
+          terminal) (awarded OR signs OR granted OR wins) (UAE OR "Saudi
+          Arabia" OR Oman OR Qatar OR Bahrain OR Kuwait OR GCC)
+      - id: new-terminal-projects
+        text: >-
+          ("new container terminal" OR "new terminal" OR "greenfield port" OR
+          "new port") (UAE OR "Saudi Arabia" OR Oman OR Qatar OR Bahrain OR
+          Kuwait)
+      - id: capacity-expansion
+        text: >-
+          (port OR terminal) ("capacity expansion" OR "expansion project" OR
+          "new berths" OR "phase 2") (UAE OR "Saudi Arabia" OR Oman OR Qatar
+          OR Bahrain OR Kuwait)
+      - id: terminal-acquisitions
+        text: >-
+          ("terminal operator" OR "port operator") (acquires OR acquisition OR
+          stake OR divests) (Gulf OR "Middle East" OR "Red Sea" OR India OR
+          Africa)
+      - id: red-sea-terminals
+        text: >-
+          "Red Sea" (port OR "container terminal") (concession OR investment
+          OR expansion OR operator) (Saudi OR Egypt OR Djibouti OR Jordan)
+      - id: saudi-port-concessions
+        text: >-
+          (Mawani OR "Saudi Ports Authority") (concession OR contract OR
+          terminal OR agreement)
+      - id: oman-ports
+        text: >-
+          Oman (Sohar OR Duqm OR Salalah) (port OR terminal) (concession OR
+          expansion OR investment OR operator)
+      - id: terminal-automation
+        text: >-
+          (port OR terminal) (automation OR automated OR "remote-controlled
+          cranes" OR electrification) (UAE OR "Saudi Arabia" OR Oman OR Qatar
+          OR Bahrain OR Kuwait OR Gulf)
