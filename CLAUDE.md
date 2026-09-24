@@ -31,6 +31,15 @@ Freshness is a retrieval filter on Brave's own page-age metadata, never evidence
 underlying event recency - it does not change what extraction or verification decide
 (`docs/architecture.md` §7.1a).
 
+**Milestone 5.2 added Exa as a second, shadow-only `SearchProvider`** (ADR-0016) and a
+manual Brave vs Exa comparison (`verification/shadow.py`). **Brave remains the production
+default** (`collection.search_provider: brave`). Exa is never blended, routed to or used
+as a fallback. `EXA_API_KEY` comes from the environment only. The baseline,
+`docs/evaluations/milestone_5_2_brave_vs_exa_shadow.md`, found the providers
+complementary on one run (outcome B, low confidence). Exa reaches current news-agency
+pages that Brave's `site:` sweeps miss, while general discovery was level. The
+recommendation is more shadow data before any provider decision.
+
 What exists: packaging, configuration, logging, the `daily_digest.models` data
 contracts, the JSONL Story Ledger, collection (Brave), candidate extraction
 (`gpt-6-luna`) and verification (`gpt-6-sol`), for two monitoring domains: Shipping &
