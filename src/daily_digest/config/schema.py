@@ -27,6 +27,7 @@ SearchProviderName = Literal["brave", "exa"]
 
 
 _BARE_DOMAIN = re.compile(r"[a-z0-9.-]+\.[a-z]{2,}")
+_PARENTHESISED = re.compile(r"(.+?)\s*\(([^()]+)\)")
 
 
 class _StrictModel(BaseModel):
@@ -595,8 +596,21 @@ class CorridorsConfig(_StrictModel):
         )
 
     def find(self, text: str) -> Corridor | None:
-        """The configured corridor this text names, by name or alias."""
-        return next((c for c in self.corridors if c.matches(text)), None)
+        """The configured corridor this text names, by name or alias.
+
+        Sources often write a corridor as "Name (ACRONYM)". When the whole
+        text names no corridor, the part before the parenthesis and the part
+        inside it are each tried, and a match counts only when every part
+        that names a corridor names the same one.
+        """
+        whole = next((c for c in self.corridors if c.matches(text)), None)
+        if whole is not None:
+            return whole
+        parts = _PARENTHESISED.fullmatch(text.strip())
+        if parts is None:
+            return None
+        found = {c.name: c for part in parts.groups() for c in self.corridors if c.matches(part)}
+        return next(iter(found.values())) if len(found) == 1 else None
 
     def canonical_key(self, text: str) -> str:
         """A deterministic comparison key for a corridor name.

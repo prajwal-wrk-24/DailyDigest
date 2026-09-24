@@ -125,6 +125,20 @@ class TestEvaluate:
         assert len(results) == 1
         payload = json.loads(results[0].read_text())
         assert payload["relevant_event_recall"]["passed"] is True
+        assert payload["cases"] == [
+            {
+                "case_id": "c1",
+                "category": "test",
+                "expected_is_candidate": True,
+                "expected_event_type": "SERVICE_LAUNCH",
+                "expected_event_date": None,
+                "is_candidate": True,
+                "event_type": "SERVICE_LAUNCH",
+                "event_date": None,
+                "corridors": [],
+                "error": None,
+            }
+        ]
 
     def test_gate_failure_exits_non_zero(
         self, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path

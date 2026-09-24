@@ -150,6 +150,7 @@ domains:
       - An isolated local transport project with no corridor consequence.
       - Generic trade or freight statistics not tied to a structural change.
       - Publication of a concept, map or vision document for a corridor.
+      - A port or terminal development on its own, such as a port opening or new berths, that adds no new corridor connection or service. It is a Competitors & Infrastructure development even when the port is a planned corridor node.
       - A minor operational adjustment to an existing service.
       - A one-off trial or demonstration movement with no continuing commercial service.
     source_hierarchy:

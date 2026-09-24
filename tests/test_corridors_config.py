@@ -99,6 +99,32 @@ class TestShippedCorridors:
         assert corridors.canonical_key(alias) == canonical.casefold()
         assert corridors.canonical_key(f"  {alias.upper()} ") == canonical.casefold()
 
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "Trans-Caspian International Transport Route (TITR)",
+            "Middle Corridor (TITR)",
+            "Trans-Caspian route (Middle Corridor)",
+            "Unconfigured wording (TITR)",
+        ],
+    )
+    def test_a_name_with_a_parenthesised_alias_resolves(
+        self, corridors: CorridorsConfig, text: str
+    ) -> None:
+        # Seen in the Milestone 5.4 extraction run: sources write "Name (ACRONYM)".
+        assert corridors.canonical_key(text) == "middle corridor"
+
+    def test_parentheses_naming_two_corridors_resolve_to_neither(
+        self, corridors: CorridorsConfig
+    ) -> None:
+        assert corridors.find("Middle Corridor (IMEC)") is None
+        assert corridors.canonical_key("Middle Corridor (IMEC)") == "middle corridor (imec)"
+
+    def test_parentheses_naming_no_corridor_are_just_casefolded(
+        self, corridors: CorridorsConfig
+    ) -> None:
+        assert corridors.find("Lobito Corridor (Angola)") is None
+
     def test_an_unconfigured_corridor_is_compared_by_its_own_name(
         self, corridors: CorridorsConfig
     ) -> None:

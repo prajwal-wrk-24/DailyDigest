@@ -155,6 +155,11 @@ class TestEvaluateCommand:
         results = list(tmp_path.glob("fixture_*.json"))
         payload = json.loads(results[0].read_text())
         assert payload["verification_decision_accuracy"]["passed"] is True
+        rows = payload["cases"]
+        assert len(rows) == payload["total_cases"]
+        for row in rows:
+            assert row["verdict"]["decision"] == row["expected"]["decision"]
+            assert set(row["verdict"]) >= {"reporting_rationale", "tracking_rationale"}
 
     def test_a_wrong_decision_fails_the_gate(
         self, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path

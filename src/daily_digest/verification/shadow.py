@@ -811,6 +811,7 @@ def build_report(run: ShadowRun, *, first_party: frozenset[str]) -> dict[str, An
             report["suites"][suite] = per_provider
         if suite in discovery and per_provider:
             report["suites"][suite]["unique_findings"] = _unique(run, suite)
+            report["suites"][suite]["verdicts"] = _verdicts(run, suite)
 
     for provider in PROVIDERS:
         runs = [q for q in run.queries if q.provider == provider]
@@ -826,6 +827,25 @@ def build_report(run: ShadowRun, *, first_party: frozenset[str]) -> dict[str, An
             "sol": asdict(run.sol[provider]),
         }
     return report
+
+
+def _verdicts(run: ShadowRun, suite: Suite) -> list[dict[str, Any]]:
+    """Every verified candidate's verdict, rejected ones included, so a run's
+    within-run duplicates and rejections can be read back afterwards."""
+    return [
+        {
+            "provider": record.provider,
+            "headline": record.candidate.headline,
+            "event_type": record.candidate.event_type,
+            "url": str(record.candidate.sources[0].url) if record.candidate.sources else None,
+            "decision": record.verified.decision.value if record.verified else None,
+            "report_eligible": record.verified.report_eligible if record.verified else None,
+            "should_track": record.verified.should_track if record.verified else None,
+            "error": record.error,
+        }
+        for record in run.verifications
+        if record.suite == suite
+    ]
 
 
 def _unique(run: ShadowRun, suite: Suite) -> dict[str, Any]:

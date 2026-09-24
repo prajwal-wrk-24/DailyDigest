@@ -51,6 +51,7 @@ from daily_digest.providers.openai import OpenAIProvider
 from daily_digest.verification.evaluation import (
     CaseOutcome,
     VerificationCase,
+    case_rows,
     load_verification_cases,
     score,
 )
@@ -365,6 +366,7 @@ def main(argv: list[str] | None = None) -> int:
         "total_elapsed_seconds": elapsed,
         "reasoning_effort": stage.reasoning_effort,
     }
+    payload["cases"] = case_rows(tuple(outcomes))
     results_path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
     print(f"Results written to {results_path}")
 
