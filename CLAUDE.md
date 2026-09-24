@@ -18,8 +18,10 @@ Infrastructure scoped to ports and terminals. Milestone 5.4 adds Trade Corridors
 implemented and evaluated but not yet closed:** after its one calibration round,
 verification report eligibility is 89%, one case under the 90% gate. Every other
 extraction and verification gate passed. See
-`docs/evaluations/milestone_5_4_trade_corridors_verification.md`. Closing it is a review
-decision. All four domains run through the same pipeline and differ only in
+`docs/evaluations/milestone_5_4_trade_corridors_verification.md`. An independent
+adjudication found both residual misses (tcv-12, tcv-18) to be genuinely ambiguous
+boundaries rather than fixture defects, so no fixture was changed and the milestone
+remains open. All four domains run through the same pipeline and differ only in
 configuration, prompts and fixtures (ADR-0014, ADR-0015, ADR-0017, ADR-0018). Add one
 domain at a time; the next (Economic Zones & Industrial Cities) is not started. Accepted
 baselines: `docs/evaluations/milestone_4_baseline.md` (Shipping verification),

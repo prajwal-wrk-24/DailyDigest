@@ -212,6 +212,121 @@ future within-run collapse before verification is recorded here:
 The one materiality change is inside the Trade Corridors section, which no other domain's
 verifier is given. No other domain's baseline needed re-running.
 
+## Independent adjudication of the residual report-eligibility misses
+
+After the calibration round, the two remaining report-eligibility disagreements were
+adjudicated once, independently of the gate. Each was judged only on the frozen material
+the verifier received in run 2:
+- the candidate and its evidence;
+- the 8-story ledger;
+- the Trade Corridors materiality guidance and source hierarchy as of `6d2a27c`;
+- the shared prompt's definitions of NEW, MONITOR and `report_eligible`.
+
+The allowed outcomes were a label correction or a minimum evidence correction, and only
+for an objective defect. Strengthening evidence because the verifier was cautious was
+ruled out, and so were new rules and changes to guidance, the hierarchy, the prompt or
+the gate.
+
+### tcv-12: Habur crossing closure (label NEW, report true, track true)
+
+1. **Development evaluated.** Turkish authorities suspended truck transit through the
+   Habur crossing to Iraq on 16 September 2026, with no reopening date.
+2. **Direct support:**
+   - Example Wire (17 Sep) gives the date, the acting authority, the reason, the queues,
+     the absence of a reopening date, and says Habur carries most of Türkiye's road
+     freight to Iraq.
+   - Example Iraq Business (18 Sep) independently confirms the closure date and that
+     deliveries from Türkiye stopped.
+3. **Highest-quality source.** Example Wire, a wire report of an official action, which
+   is level 3 in the hierarchy. There is no official or operator source.
+4. **Is it established?** Yes. The closure is a past event, reported specifically and
+   consistently by two independent outlets. Both were published within two days of the
+   event and describe it, not merely mention it.
+5. **Materially significant?** Partly:
+   - The guidance's reportable line is "a corridor disruption with commercial
+     consequences for GCC cargo flows".
+   - The commercial consequence the evidence establishes is to Türkiye–Iraq road freight.
+   - The only GCC link is prospective: importers "were considering routing cargo through
+     Gulf ports".
+   - Habur is not a configured corridor, and the candidate names none.
+   - The trackable line ("a corridor disruption whose duration or resolution remains
+     open") plainly applies.
+6. **Does the guidance support `report_eligible = true`?** Not unambiguously. Both
+   answers can be argued from the same line. The reading turns on whether a
+   non-GCC crossing closure with a possible Gulf-port diversion is a consequence "for GCC
+   cargo flows".
+7. (NEW vs MONITOR applies to tcv-18 only.) Both runs agreed on NEW and on tracking. Only
+   report eligibility disagreed, and across three verifier runs it came out false, true,
+   false.
+8. **Classification: genuinely ambiguous boundary.**
+   - There is no fixture-label defect: the label is a defensible reading.
+   - There is no construction defect: nothing intended for the scenario is missing or
+     misstated. The GCC link was written as prospective and is represented as written.
+   - There is no clear verifier error: the verifier's answer is also a defensible
+     reading, and its run-to-run instability reflects the boundary.
+   - **No change.**
+
+### tcv-18: Iraqi grain imports moved overland (label NEW, report true, track true)
+
+1. **Development evaluated.** Iraq's Ministry of Trade decided to route state grain
+   imports overland from Mersin through Türkiye instead of by sea to Umm Qasr, from 1
+   September 2026. About 40% of its import volume is expected to shift, and the
+   arrangement will be reviewed in December.
+2. **Direct support.** One item: Example Iraq Business (2 Sep), attributing the decision
+   on the record to the Ministry of Trade.
+3. **Highest-quality source.** A specialist business and trade publication (level 4)
+   relaying a ministry statement (level 1). The ministry's own statement is not in the
+   evidence.
+4. **Is it established?** The decision is established as an on-record ministry statement,
+   reported specifically. This is unlike tcv-17's anonymous, unconfirmed talks. The
+   realignment itself is not established:
+   - the wording is prospective ("would move", "expected to shift");
+   - nothing confirms that cargo actually moved after 1 September;
+   - there is no second source.
+5. **Materially significant?** If established, yes. "A major route realignment" is on
+   the reportable list, and moving about 40% of a state import stream away from a Gulf
+   seaport is major. Its GCC relevance is indirect, through Gulf shipping disruption and
+   a Gulf gateway losing cargo.
+6. **Does the guidance support `report_eligible = true`?** Only if the decision counts as
+   the development. The event type allows that: its date is when the change "took effect
+   or was decided".
+7. **NEW or MONITOR?** Both are consistent with the current definitions:
+   - NEW is "a current, sufficiently supported development". An on-record ministry
+     decision, reported with specific terms, can meet that.
+   - MONITOR is for "unconfirmed developments". Rule 8 prefers MONITOR "where evidence is
+     credible but insufficient".
+   - A single level-4 relay of a forward-looking decision, with its implementation
+     unconfirmed, is fairly read either way. The source hierarchy says what outranks
+     what; it does not settle whether one specialist report is sufficient.
+8. **Classification: genuinely ambiguous boundary.**
+   - There is no fixture-label defect: NEW is a defensible reading of an on-record
+     decision.
+   - There is no construction defect: the single-source design was deliberate and is
+     represented as intended, and no official source was dropped.
+   - There is no clear verifier error: its MONITOR follows rule 8 on a reasonable view of
+     sufficiency.
+   - **No change.**
+
+### Outcome
+
+Neither disagreement is a fixture or evidence defect. No fixture was changed, so no
+fixture-correction rerun was due. The final gates are those of run 2:
+
+| Gate | Result | Passed |
+|---|---|---|
+| Schema reliability | 100% (18/18) | yes |
+| Decision accuracy | 94% (17/18) | yes |
+| Historical match | 100% (18/18), 0 false positives | yes |
+| Event-date accuracy | 93% (13/14) | yes |
+| Invented dates | 0 | yes |
+| Report eligibility | **89% (16/18)** | **no** |
+| Tracking | 100% (18/18) | yes |
+
+**Milestone 5.4 stays implemented but not closed.** Both residual cases sit on the same
+boundary: how much single- or secondary-only evidence, or an indirect GCC consequence, is
+enough for reporting. Settling that would be a guidance decision, to be made and
+re-evaluated across every domain as a change of its own. It is not a fixture correction.
+
 ## Known limitations
 
 - **The report-eligibility gate is not met** (89%). Both residual misses are cases where
