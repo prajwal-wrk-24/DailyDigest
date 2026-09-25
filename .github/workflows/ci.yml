@@ -3,7 +3,8 @@
 # This is repository engineering infrastructure, NOT a production intelligence run.
 # It must stay deterministic and free of external API cost: no Brave, OpenAI or
 # Anthropic calls, no credentials, no digest generation, no commits, no schedule.
-# Scheduled production workflows belong to Milestone 10.
+# Scheduled workflows belong to Milestone 9 (Scheduled Shadow Operation) and
+# Milestone 10 (V1 Production); see ADR-0023.
 
 name: CI
 

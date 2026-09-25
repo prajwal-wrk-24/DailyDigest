@@ -78,6 +78,7 @@ DEFAULT_FIXTURES: dict[MonitoringDomain, Path] = {
         "evals/cases/economic_zones_verification_v1.jsonl"
     ),
     MonitoringDomain.LOGISTICS: Path("evals/cases/logistics_verification_v3.jsonl"),
+    MonitoringDomain.MACROECONOMICS_TRADE: Path("evals/cases/macro_trade_verification_v2.jsonl"),
 }
 
 GATES = (

@@ -80,8 +80,8 @@ class MonitoringDomain(StrEnum):
     are classified into one or more intelligence domains through their event
     types. Shipping & Maritime spans two (``OCEAN_CARRIERS`` and
     ``FREIGHT_SHIPPING_MARKETS``); Government & Regulation, Competitors &
-    Infrastructure, Trade Corridors, Economic Zones & Industrial Cities and
-    Logistics each map to exactly one.
+    Infrastructure, Trade Corridors, Economic Zones & Industrial Cities,
+    Logistics and Macroeconomic & Trade Releases each map to exactly one.
 
     An enum rather than configuration because code branches on it: how a
     domain's query set is constructed. Everything else about a domain lives in
@@ -94,6 +94,33 @@ class MonitoringDomain(StrEnum):
     TRADE_CORRIDORS = "TRADE_CORRIDORS"
     ECONOMIC_ZONES_INDUSTRIAL_CITIES = "ECONOMIC_ZONES_INDUSTRIAL_CITIES"
     LOGISTICS = "LOGISTICS"
+    MACROECONOMICS_TRADE = "MACROECONOMICS_TRADE"
+
+
+class ReleaseKind(StrEnum):
+    """The stage of an indicator release (Milestone 5.7, ADR-0024).
+
+    One tracked release story is one indicator, geography and reference
+    period, and these are the stages that can attach to it. Code branches on
+    them - an expectation is compared with an outturn, never the reverse - so
+    they are an enum. Each ``MACROECONOMICS_TRADE`` event type names exactly
+    one of them in ``config/event_types.yaml``.
+    """
+
+    FORECAST = "FORECAST"
+    """A configured institution's projection for a period whose figure is not
+    yet published. A revised forecast is another FORECAST."""
+
+    ESTIMATE = "ESTIMATE"
+    """A flash, preliminary or provisional figure for a period that has ended,
+    published as subject to replacement."""
+
+    ACTUAL = "ACTUAL"
+    """The official figure for the period."""
+
+    REVISION = "REVISION"
+    """A later release that explicitly revises a previously published figure
+    (an estimate or an actual) for the same period."""
 
 
 class BusinessLine(StrEnum):
@@ -245,3 +272,6 @@ class QueryKind(StrEnum):
 
     ZONE = "ZONE"
     """Activity at one configured economic zone, searched by name and aliases."""
+
+    INDICATOR = "INDICATOR"
+    """Releases of one configured economic indicator, by name and aliases."""

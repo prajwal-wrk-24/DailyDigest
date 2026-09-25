@@ -38,6 +38,15 @@ pair is grouped only when none of them fires:
    of a shared identity's canonical name, and the zone-investment vocabulary
    ("plant", "build", "lease"), never count as shared words.
 
+**Indicator releases (Milestone 5.7, ADR-0024) replace rules 3-7 with their
+configured identity.** Two release candidates are one development only when
+they report the same indicator, reference period, stage (rule 1) and issuer,
+with no conflicting dates (rule 2) - an official release and its wire and
+newspaper coverage. Different issuers' forecasts of one period stay apart:
+each is attributed. Entities and headline words decide nothing here, because
+outlets name a statistics office in a dozen ways while the release identity
+is exact.
+
 Grouping is complete-linkage: a candidate joins a group only if it passes every
 rule against *every* member, so A~B and B~C never chain A into C's group.
 
@@ -281,9 +290,38 @@ class _Comparison:
     reasons: tuple[str, ...] = ()
 
 
+def _compare_releases(left: CandidateEvent, right: CandidateEvent) -> _Comparison:
+    """The release rules: same indicator, period, stage and issuer, and no
+    conflicting dates. A release and a non-release are never one development."""
+    apart = _Comparison(same=False, type_only=False)
+    if left.release is None or right.release is None:
+        return apart
+    if (
+        left.release.identity != right.release.identity
+        or left.release.issuer_id != right.release.issuer_id
+    ):
+        return apart
+    gap = date_gap(left.possible_event_date, right.possible_event_date)
+    if gap is not None and gap > DATE_TOLERANCE_DAYS:
+        return apart
+    reasons = [
+        f"same release: {left.release.identity.key}",
+        f"same issuer: {left.release.issuer_id}",
+    ]
+    if gap is not None:
+        reasons.append(f"event dates {gap} day(s) apart")
+    if left.event_type != right.event_type:
+        return _Comparison(same=False, type_only=True, reasons=tuple(reasons))
+    return _Comparison(
+        same=True, type_only=False, reasons=(f"same event type: {left.event_type}", *reasons)
+    )
+
+
 def _compare(a: _Profile, b: _Profile) -> _Comparison:
     """Apply the module's rules to one pair. See the module docstring."""
     left, right = a.candidate, b.candidate
+    if left.release is not None or right.release is not None:
+        return _compare_releases(left, right)
     apart = _Comparison(same=False, type_only=False)
 
     gap = date_gap(left.possible_event_date, right.possible_event_date)

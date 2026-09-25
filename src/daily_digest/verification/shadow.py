@@ -307,7 +307,7 @@ def build_shadow_plan(
             )
             plan.append(
                 ShadowQuery(
-                    suite=domain.value,
+                    suite=suite,
                     domain=domain,
                     query_id=query_id,
                     requests={"brave": request, "exa": request},

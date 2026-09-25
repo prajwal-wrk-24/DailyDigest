@@ -30,6 +30,7 @@ from daily_digest.config import (
     load_app_config,
     load_competitors_config,
     load_corridors_config,
+    load_economic_indicators_config,
     load_economic_zones_config,
     load_event_types_config,
     load_models_config,
@@ -71,6 +72,7 @@ DEFAULT_FIXTURES: dict[MonitoringDomain, Path] = {
         "evals/cases/economic_zones_extraction_v1.jsonl"
     ),
     MonitoringDomain.LOGISTICS: Path("evals/cases/logistics_extraction_v1.jsonl"),
+    MonitoringDomain.MACROECONOMICS_TRADE: Path("evals/cases/macro_trade_extraction_v1.jsonl"),
 }
 
 
@@ -162,6 +164,7 @@ def main(argv: list[str] | None = None) -> int:
         pricing=stage,
         competitors=competitors,
         zones=zones,
+        indicators=profile.indicators_for(load_economic_indicators_config(settings.config_dir)),
     )
 
     cases = load_cases(fixture)
@@ -247,6 +250,18 @@ def main(argv: list[str] | None = None) -> int:
         f"[gate >= 85%: {gate_status(report.event_type_accuracy, gate=0.85)}]"
     )
     print(f"Invented dates (should be 0) : {report.invented_dates}")
+    for name, (rate, gate) in report.release_gates().items():
+        label = name.replace("_", " ").capitalize()
+        print(
+            f"{label:29}: {fmt_rate(rate)} (of {report.release_checkable})  "
+            f"[gate >= {gate:.0%}: {gate_status(rate, gate=gate)}]"
+        )
+    if report.release_checkable:
+        print(
+            f"Issuer accuracy (reported)   : {fmt_rate(report.issuer_accuracy)} "
+            f"({report.issuer_correct}/{report.issuer_checkable})"
+        )
+        print(f"Invented previous values     : {report.invented_previous}  [gate = 0]")
 
     print("\n=== USAGE ===")
     print(f"Total input tokens   : {total_input_tokens}")
@@ -279,6 +294,7 @@ def main(argv: list[str] | None = None) -> int:
         gate_ok(report.recall, gate=0.90)
         and gate_ok(report.precision, gate=0.80)
         and gate_ok(report.event_type_accuracy, gate=0.85)
+        and report.release_gates_passed()
     )
     return 0 if gates_passed else 1
 

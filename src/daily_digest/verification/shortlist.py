@@ -1,7 +1,8 @@
 """Choose the few prior stories a candidate is worth compared against.
 
 Pure Python over structured fields: entity, event type, corridor, geography,
-date proximity and a simple normalised title overlap. No embeddings, no vector
+date proximity, a simple normalised title overlap and, for an indicator
+release, its indicator and reference period. No embeddings, no vector
 store, no model - a model deciding which stories to compare against would be
 the same unbounded search the brief rules out, and would make the choice
 uninspectable (brief section 12).
@@ -145,7 +146,24 @@ def _reasons_for(
     ):
         reasons.append(MatchReason.TITLE_OVERLAP)
 
+    if candidate.release is not None and candidate.release.identity == story.release_identity:
+        reasons.append(MatchReason.SAME_RELEASE)
+
     return tuple(reasons)
+
+
+def _other_release(candidate: CandidateEvent, story: StoryEvent) -> bool:
+    """Whether both are indicator releases of a different indicator or period.
+
+    Such a story is never offered: an indicator and reference period is the
+    story's whole identity (ADR-0024), so the next quarter's GDP, or an annual
+    forecast beside a quarterly figure, is never the same development, however
+    many other signals the two share."""
+    return (
+        candidate.release is not None
+        and story.release_identity is not None
+        and candidate.release.identity != story.release_identity
+    )
 
 
 def shortlist_stories(
@@ -165,8 +183,8 @@ def shortlist_stories(
     a normal, informative answer, and forcing a comparison because some story
     shares a carrier is exactly what produces false matches.
 
-    Ranking is fully deterministic: more signals first, then closer dates
-    (unknown last), then canonical id. The same ledger and candidate always
+    Ranking is fully deterministic: the same release first, then more signals,
+    then closer dates (unknown last), then canonical id. The same ledger and candidate always
     produce the same shortlist in the same order.
 
     ``entity_key`` decides when two entity names are the same entity. It
@@ -179,12 +197,19 @@ def shortlist_stories(
     ``corridor_key`` does the same for corridor names (:func:`corridor_key`).
     One shared corridor is likewise only a reason to compare: a corridor's
     other projects and services are what the verifier must rule out.
+
+    An indicator release (Milestone 5.7) is the one exception to "compare, never
+    match" on identity: a story of the same indicator and reference period is
+    ranked first (``SAME_RELEASE``), and a release story of any other indicator
+    or period is never offered at all.
     """
     if limit <= 0:
         return ()
 
-    scored: list[tuple[int, int, str, HistoricalMatch]] = []
+    scored: list[tuple[int, int, int, str, HistoricalMatch]] = []
     for story in stories:
+        if _other_release(candidate, story):
+            continue
         reasons = _reasons_for(
             candidate,
             story,
@@ -197,6 +222,7 @@ def shortlist_stories(
         gap = date_gap(candidate.possible_event_date, story.event_date)
         scored.append(
             (
+                0 if MatchReason.SAME_RELEASE in reasons else 1,
                 -len(reasons),
                 gap if gap is not None else 10**6,
                 story.event_id,
@@ -204,5 +230,5 @@ def shortlist_stories(
             )
         )
 
-    scored.sort(key=lambda row: (row[0], row[1], row[2]))
-    return tuple(row[3] for row in scored[:limit])
+    scored.sort(key=lambda row: (row[0], row[1], row[2], row[3]))
+    return tuple(row[4] for row in scored[:limit])

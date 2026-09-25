@@ -38,3 +38,5 @@ design lives in [`../architecture.md`](../architecture.md).
 | [0020](0020-economic-zones-zone-registry.md) | Economic Zones & Industrial Cities: a zone registry folded into the shared entity key, reserved place names, ownership by central development | Accepted |
 | [0021](0021-logistics-one-competitor-registry.md) | Logistics: one competitor registry scoped by domain, brand-division identity, ownership by central development, Marine Services excluded | Accepted |
 | [0022](0022-known-name-alias-display-form.md) | Known "Name (Alias)" display forms resolve only when both parts name the same registry entry | Accepted |
+| [0023](0023-v1-scope-freeze-after-macro-trade-releases.md) | V1 scope freezes after the Macroeconomic & Trade Release Tracker; digests are next | Accepted |
+| [0024](0024-macro-trade-release-tracker.md) | Macroeconomic & Trade Releases: one story per indicator and reference period, typed release facts, a curated registry | Accepted |

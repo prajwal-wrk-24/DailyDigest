@@ -36,6 +36,10 @@ class MatchReason(StrEnum):
     DATE_PROXIMITY = "DATE_PROXIMITY"
     TITLE_OVERLAP = "TITLE_OVERLAP"
 
+    SAME_RELEASE = "SAME_RELEASE"
+    """The same configured indicator and reference period (Milestone 5.7,
+    ADR-0024) - the one story an indicator release can belong to."""
+
 
 class HistoricalMatch(DomainModel):
     """One prior story worth comparing a candidate against."""
@@ -69,6 +73,17 @@ class EvidencePacket(DomainModel):
     def shortlist_ids(self) -> tuple[str, ...]:
         """The only story ids the verifier may legitimately match against."""
         return tuple(match.event_id for match in self.shortlist)
+
+    @property
+    def release_story_ids(self) -> tuple[str, ...] | None:
+        """For a release candidate, the shortlisted stories of its own
+        indicator and reference period - the only ones it may match. ``None``
+        for any other candidate, whose matching has no such rule."""
+        if self.candidate.release is None:
+            return None
+        return tuple(
+            match.event_id for match in self.shortlist if MatchReason.SAME_RELEASE in match.reasons
+        )
 
 
 class GroupMember(DomainModel):

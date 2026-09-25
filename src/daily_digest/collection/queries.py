@@ -10,8 +10,9 @@ Shipping & Maritime's set is built here from carriers, corridors and fixed
 themes (Milestone 2). Every other monitoring domain's set is configuration
 only (``config/monitoring_domains.yaml``, plus ``config/competitors.yaml`` for
 a domain that searches by competitor, ``config/corridors.yaml`` for one that
-searches by corridor name and ``config/economic_zones.yaml`` for one that
-searches by zone): see :func:`build_configured_queries`.
+searches by corridor name, ``config/economic_zones.yaml`` for one that
+searches by zone and ``config/economic_indicators.yaml`` for one that tracks
+indicator releases): see :func:`build_configured_queries`.
 """
 
 import re
@@ -21,6 +22,7 @@ from daily_digest.config.schema import (
     CarriersConfig,
     CompetitorsConfig,
     CorridorsConfig,
+    EconomicIndicatorsConfig,
     EconomicZonesConfig,
     MonitoringDomainConfig,
     MonitoringDomainsConfig,
@@ -168,6 +170,7 @@ def build_configured_queries(
     competitors: CompetitorsConfig | None = None,
     corridors: CorridorsConfig | None = None,
     zones: EconomicZonesConfig | None = None,
+    indicators: EconomicIndicatorsConfig | None = None,
     max_queries: int | None = None,
 ) -> tuple[SearchQuery, ...]:
     """Build a configuration-only query set for one monitoring domain.
@@ -176,8 +179,9 @@ def build_configured_queries(
     competitor queries, one per configured competitor, only when the profile
     sets ``competitor_query_terms``; then corridor queries, one per corridor,
     only when it sets ``corridor_query_terms``; then zone queries, one per
-    configured economic zone, only when it sets ``zone_query_terms``.
-    Thematic queries come last.
+    configured economic zone, only when it sets ``zone_query_terms``; then
+    indicator queries, each configured economic indicator's own query, only
+    when it sets ``tracks_indicator_releases``. Thematic queries come last.
     The cap trims from the end, so a mandatory source is never dropped
     because the discretionary budget ran out.
 
@@ -192,6 +196,8 @@ def build_configured_queries(
             ``corridor_query_terms``.
         zones: the configured economic zones. Ignored by a profile without
             ``zone_query_terms``.
+        indicators: the configured economic indicators. Ignored by a profile
+            without ``tracks_indicator_releases``.
         max_queries: the run cap from ``CollectionConfig``.
 
     Raises:
@@ -240,6 +246,17 @@ def build_configured_queries(
             )
             for zone in zones.zones
         ]
+    by_indicator: list[SearchQuery] = []
+    if profile.tracks_indicator_releases and indicators is not None:
+        by_indicator = [
+            SearchQuery(
+                query_id=f"indicator:{indicator.id}",
+                text=indicator.query,
+                kind=QueryKind.INDICATOR,
+                subject=indicator.name,
+            )
+            for indicator in indicators.indicators
+        ]
     themes = [
         SearchQuery(
             query_id=f"theme:{theme.id}",
@@ -256,11 +273,11 @@ def build_configured_queries(
                 f"{len(sweeps)} mandatory-source sweeps exceed the run cap of {max_queries}; "
                 "raise collection.max_queries_per_run or check fewer sources"
             )
-        discretionary = [*by_competitor, *by_corridor, *by_zone, *themes][
+        discretionary = [*by_competitor, *by_corridor, *by_zone, *by_indicator, *themes][
             : max_queries - len(sweeps)
         ]
         return (*sweeps, *discretionary)
-    return (*sweeps, *by_competitor, *by_corridor, *by_zone, *themes)
+    return (*sweeps, *by_competitor, *by_corridor, *by_zone, *by_indicator, *themes)
 
 
 def build_domain_queries(
@@ -272,6 +289,7 @@ def build_domain_queries(
     corridors: CorridorsConfig,
     competitors: CompetitorsConfig | None = None,
     zones: EconomicZonesConfig | None = None,
+    indicators: EconomicIndicatorsConfig | None = None,
     max_queries: int | None = None,
 ) -> tuple[SearchQuery, ...]:
     """The full query set for one monitoring domain's run.
@@ -302,5 +320,6 @@ def build_domain_queries(
         competitors=domain_competitors,
         corridors=domain_corridors,
         zones=zones,
+        indicators=indicators,
         max_queries=max_queries,
     )

@@ -11,6 +11,7 @@ from daily_digest.config.schema import (
     CarriersConfig,
     CompetitorsConfig,
     CorridorsConfig,
+    EconomicIndicatorsConfig,
     EconomicZonesConfig,
     EntityAliasesConfig,
     EventTypesConfig,
@@ -28,6 +29,7 @@ CARRIERS_CONFIG_FILENAME = "carriers.yaml"
 COMPETITORS_CONFIG_FILENAME = "competitors.yaml"
 CORRIDORS_CONFIG_FILENAME = "corridors.yaml"
 ECONOMIC_ZONES_CONFIG_FILENAME = "economic_zones.yaml"
+ECONOMIC_INDICATORS_CONFIG_FILENAME = "economic_indicators.yaml"
 ENTITY_ALIASES_CONFIG_FILENAME = "entity_aliases.yaml"
 MATERIALITY_CONFIG_FILENAME = "materiality.yaml"
 MONITORING_DOMAINS_CONFIG_FILENAME = "monitoring_domains.yaml"
@@ -119,6 +121,12 @@ def load_economic_zones_config(config_dir: Path | str) -> EconomicZonesConfig:
     """Load and validate ``<config_dir>/economic_zones.yaml``."""
     path = Path(config_dir) / ECONOMIC_ZONES_CONFIG_FILENAME
     return _validate(EconomicZonesConfig, load_yaml(path), path)
+
+
+def load_economic_indicators_config(config_dir: Path | str) -> EconomicIndicatorsConfig:
+    """Load and validate ``<config_dir>/economic_indicators.yaml``."""
+    path = Path(config_dir) / ECONOMIC_INDICATORS_CONFIG_FILENAME
+    return _validate(EconomicIndicatorsConfig, load_yaml(path), path)
 
 
 def load_entity_aliases_config(config_dir: Path | str) -> EntityAliasesConfig:

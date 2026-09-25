@@ -6,15 +6,23 @@ verbatim, so a published story can be traced back to what was retrieved.
 """
 
 from datetime import date
+from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 
-from pydantic import Field, HttpUrl, model_validator
+from pydantic import (
+    Field,
+    HttpUrl,
+    SerializerFunctionWrapHandler,
+    model_serializer,
+    model_validator,
+)
 
 from daily_digest.models.common import (
     DomainModel,
     DPWorldRelevance,
     EventTypeId,
     UtcDatetime,
+    omit_when_absent,
 )
 from daily_digest.models.enums import (
     BusinessLine,
@@ -25,6 +33,7 @@ from daily_digest.models.enums import (
     VerificationDecision,
 )
 from daily_digest.models.identifiers import CandidateId, StoryEventId
+from daily_digest.models.release import IndicatorRelease
 
 
 class Source(DomainModel):
@@ -96,6 +105,16 @@ class CandidateEvent(DomainModel):
 
     reason_for_candidate: str = Field(min_length=1)
     collection_method: CollectionMethod
+
+    release: IndicatorRelease | None = None
+    """The indicator release this candidate reports - Macroeconomic & Trade
+    Releases only (Milestone 5.7, ADR-0024). Assembled by the extractor from
+    configured ids; absent for every other domain, and then omitted from the
+    serialised record, so no other domain's output changes."""
+
+    @model_serializer(mode="wrap")
+    def _omit_absent_release(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        return omit_when_absent(handler(self), self, "release")
 
 
 class VerifiedEvent(DomainModel):

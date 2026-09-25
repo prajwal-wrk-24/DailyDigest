@@ -116,6 +116,9 @@ def _milestone(event: VerifiedEvent, *, recorded_at: datetime) -> StoryMilestone
         description=event.new_state or event.candidate.headline,
         decision=event.decision,
         source_urls=tuple(str(source.url) for source in event.candidate.sources),
+        # A release stage keeps its own facts, so a forecast, the official
+        # figure and a later revision all stay on record (ADR-0024).
+        release=event.candidate.release,
     )
 
 
@@ -143,6 +146,7 @@ def _create(plan: LedgerMutationPlan, event: VerifiedEvent, ledger: StoryLedger)
         current_summary=candidate.summary,
         dpworld_relevance=event.dpworld_relevance,
         sources=candidate.sources,
+        release_identity=candidate.release.identity if candidate.release is not None else None,
     )
     created = ledger.create_story(story)
     ledger.append_milestone(created.event_id, _milestone(event, recorded_at=recorded_at))

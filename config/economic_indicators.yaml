@@ -1,0 +1,502 @@
+# Economic indicators monitored by the Macroeconomic & Trade Release Tracker
+# (Milestone 5.7, ADR-0024).
+#
+# Metadata about WHAT to monitor - never a store of values. There are no
+# series, no history, no targets and no API endpoints here: V1 tracks release
+# announcements, and the announcement is the intelligence event. Structured
+# economic data is deferred to V2 (ADR-0023).
+#
+# One release story is one indicator for one reference period ("UAE GDP |
+# 2026"). Each indicator has exactly one geography, so the indicator id fixes
+# the geography. A forecast, estimate, actual and revision of the same period
+# are milestones on that story; the next period is a new story.
+#
+# Selection (verified in September 2026): an indicator is here only when it is
+# (1) published on a regular schedule, (2) strategically relevant to DP World
+# GCC - activity, trade, prices, investment - (3) announced through official
+# releases or reliable news, and (4) discoverable through the search layer.
+# Two candidates were dropped on those grounds: Dubai's non-oil trade (no
+# recurring standalone release; the UAE-wide figure is announced instead) and
+# Qatar CPI (published, but surfaced only by data aggregators, not by release
+# coverage). Kuwait GDP is kept for the priority geography, but its CSB
+# releases are thinly covered; IMF and World Bank forecasts reach it.
+#
+# issuers: the curated source universe. An official statistics office,
+# central bank or ministry; a supranational forecaster (IMF, World Bank,
+# UNCTAD); or a survey's named compiler (S&P Global, the Qatar Financial
+# Centre for its PMI). A commercial bank's or consultancy's forecast is never
+# an issuer, so it is never a tracked expectation. Every domain was verified
+# with a Brave site: search before being added; never add one from memory.
+#
+# measures: the comparable figures a release states. The id fixes basis and
+# unit together, so real and nominal, total and non-oil, and year-on-year and
+# month-on-month figures are never compared. The unit is the one values are
+# recorded in.
+#
+# periods: the granularities an indicator's releases use - year, fiscal_year,
+# half, nine_months, quarter, month (see daily_digest.models.release).
+#
+# query: the one search the indicator issues, plain keywords written by a
+# person. Quoted names ORed together return almost nothing from Brave, because
+# sources write "the UAE's GDP" rather than "UAE GDP" (checked live).
+#
+# release_kinds: the stages an indicator's releases reach. A PMI is published
+# once; only GDP-like indicators carry forecasts from configured institutions.
+
+issuers:
+  # --- Official statistics offices --------------------------------------------
+  - id: fcsc
+    name: Federal Competitiveness and Statistics Centre
+    aliases: [FCSC, UAE Federal Competitiveness and Statistics Centre]
+    official_domains: [fcsc.gov.ae]
+    issuer_type: statistics_office
+    tier: TIER_1
+    source_type: GOVERNMENT
+    reason: The UAE's federal statistics authority; publishes UAE GDP.
+
+  - id: dsc
+    name: Dubai Statistics Center
+    aliases: [DSC]
+    official_domains: [dsc.gov.ae]
+    issuer_type: statistics_office
+    tier: TIER_1
+    source_type: GOVERNMENT
+    reason: Dubai's statistics authority; Dubai GDP (announced via the Dubai Media Office).
+
+  - id: scad
+    name: Statistics Centre - Abu Dhabi
+    aliases: [SCAD, Statistics Centre Abu Dhabi, Statistics Centre – Abu Dhabi]
+    official_domains: [scad.gov.ae]
+    issuer_type: statistics_office
+    tier: TIER_1
+    source_type: GOVERNMENT
+    reason: Abu Dhabi's statistics authority; Abu Dhabi GDP and non-oil foreign trade.
+
+  - id: gastat
+    name: General Authority for Statistics
+    aliases: [GASTAT, Saudi General Authority for Statistics]
+    official_domains: [stats.gov.sa]
+    issuer_type: statistics_office
+    tier: TIER_1
+    source_type: GOVERNMENT
+    reason: Saudi Arabia's statistics authority; GDP flash and final estimates, CPI, trade, industrial production, FDI.
+
+  - id: ncsi
+    name: National Centre for Statistics and Information
+    aliases: [NCSI, Oman National Centre for Statistics and Information]
+    official_domains: [ncsi.gov.om]
+    issuer_type: statistics_office
+    tier: TIER_1
+    source_type: GOVERNMENT
+    reason: Oman's statistics authority; quarterly GDP.
+
+  - id: npc
+    name: National Planning Council
+    aliases: [NPC, Qatar National Planning Council]
+    official_domains: [npc.qa]
+    issuer_type: statistics_office
+    tier: TIER_1
+    source_type: GOVERNMENT
+    reason: Qatar's statistics authority (National Statistics Center); quarterly GDP.
+
+  - id: iga
+    name: Information & eGovernment Authority
+    aliases: [iGA, Bahrain Information and eGovernment Authority]
+    official_domains: [iga.gov.bh]
+    issuer_type: statistics_office
+    tier: TIER_1
+    source_type: GOVERNMENT
+    reason: Bahrain's statistics authority; quarterly and annual national accounts.
+
+  - id: csb-kuwait
+    name: Central Statistical Bureau
+    aliases: [CSB, Kuwait Central Statistical Bureau]
+    official_domains: [csb.gov.kw]
+    issuer_type: statistics_office
+    tier: TIER_1
+    source_type: GOVERNMENT
+    reason: Kuwait's statistics authority; quarterly GDP.
+
+  - id: gccstat
+    name: GCC Statistical Center
+    aliases: [GCC-Stat, GCCStat]
+    official_domains: [gccstat.org]
+    issuer_type: statistics_office
+    tier: TIER_1
+    source_type: GOVERNMENT
+    reason: The GCC's joint statistics body; regional GDP and growth projections.
+
+  # --- Central banks, ministries and government ------------------------------
+  - id: cbuae
+    name: Central Bank of the UAE
+    aliases: [CBUAE, UAE Central Bank, Central Bank of the United Arab Emirates]
+    official_domains: [centralbank.ae]
+    issuer_type: central_bank
+    tier: TIER_1
+    source_type: GOVERNMENT
+    reason: Publishes UAE GDP forecasts in its Quarterly Economic Review.
+
+  - id: uae-government
+    name: UAE Government
+    aliases: [UAE Cabinet]
+    official_domains: [uaecabinet.ae]
+    issuer_type: ministry
+    tier: TIER_1
+    source_type: GOVERNMENT
+    reason: UAE non-oil foreign trade results are announced by the Prime Minister and Cabinet.
+
+  - id: uae-moi
+    name: UAE Ministry of Investment
+    aliases: [Ministry of Investment of the UAE]
+    official_domains: [invest.gov.ae]
+    issuer_type: investment_agency
+    tier: TIER_1
+    source_type: GOVERNMENT
+    reason: Publishes the UAE's annual FDI figures alongside UNCTAD's report.
+
+  - id: saudi-mof
+    name: Saudi Ministry of Finance
+    aliases: [Ministry of Finance of Saudi Arabia]
+    official_domains: [mof.gov.sa]
+    issuer_type: ministry
+    tier: TIER_1
+    source_type: GOVERNMENT
+    reason: Publishes the Kingdom's real GDP forecasts in the pre-budget and budget statements.
+
+  # --- Supranational forecasters ---------------------------------------------
+  - id: imf
+    name: International Monetary Fund
+    aliases: [IMF]
+    official_domains: [imf.org]
+    issuer_type: supranational
+    tier: TIER_1
+    source_type: GOVERNMENT
+    reason: World Economic Outlook, Regional Economic Outlook and Article IV growth forecasts for the GCC.
+
+  - id: world-bank
+    name: World Bank
+    aliases: [World Bank Group]
+    official_domains: [worldbank.org]
+    issuer_type: supranational
+    tier: TIER_1
+    source_type: GOVERNMENT
+    reason: Gulf Economic Update and Global Economic Prospects growth forecasts for the GCC.
+
+  - id: unctad
+    name: UNCTAD
+    aliases: [UN Trade and Development, United Nations Conference on Trade and Development]
+    official_domains: [unctad.org]
+    issuer_type: supranational
+    tier: TIER_1
+    source_type: GOVERNMENT
+    reason: The World Investment Report is the recurring annual FDI inflow release.
+
+  # --- Survey compilers (PMIs) -----------------------------------------------
+  - id: sp-global
+    name: S&P Global
+    aliases: [S&P Global Market Intelligence]
+    official_domains: [pmi.spglobal.com]
+    issuer_type: survey_compiler
+    tier: TIER_1
+    source_type: MARKET_DATA
+    reason: Compiles and publishes the UAE, Dubai and Riyad Bank Saudi Arabia PMIs.
+
+  - id: qfc
+    name: Qatar Financial Centre
+    aliases: [QFC]
+    official_domains: [qfc.qa]
+    issuer_type: survey_compiler
+    tier: TIER_1
+    source_type: MARKET_DATA
+    reason: Publishes the Qatar Financial Centre PMI, compiled by S&P Global.
+
+indicators:
+  # --- Regional ---------------------------------------------------------------
+  - id: gcc-gdp
+    name: GCC GDP
+    aliases: [GCC economic growth, Gulf Cooperation Council GDP]
+    query: GCC GDP growth forecast
+    geography: GCC
+    geography_level: regional
+    periods: [year, quarter]
+    measures:
+      - {id: real-growth-yoy-pct, label: "Real GDP growth, year on year", unit: percent}
+      - {id: non-oil-real-growth-yoy-pct, label: "Non-oil real GDP growth, year on year", unit: percent}
+    issuers: [gccstat, imf, world-bank]
+    release_kinds: [FORECAST, ESTIMATE, ACTUAL, REVISION]
+    reason: The regional growth picture, forecast by the IMF and World Bank and published by GCC-Stat.
+
+  # --- United Arab Emirates ---------------------------------------------------
+  - id: uae-gdp
+    name: UAE GDP
+    aliases: [UAE non-oil GDP, UAE economic growth]
+    query: UAE GDP growth
+    geography: United Arab Emirates
+    geography_level: country
+    periods: [year, half, nine_months, quarter]
+    measures:
+      - {id: real-growth-yoy-pct, label: "Real GDP growth, year on year", unit: percent}
+      - {id: non-oil-real-growth-yoy-pct, label: "Non-oil real GDP growth, year on year", unit: percent}
+      - {id: real-gdp-aed-bn, label: "Real GDP at constant prices", unit: AED billion}
+    issuers: [fcsc, cbuae, imf, world-bank]
+    release_kinds: [FORECAST, ESTIMATE, ACTUAL, REVISION]
+    reason: DP World's home economy; FCSC outturns and CBUAE, IMF and World Bank forecasts.
+
+  - id: uae-non-oil-trade
+    name: UAE non-oil foreign trade
+    aliases: [UAE non-oil trade, UAE non-oil exports]
+    query: UAE non-oil foreign trade
+    geography: United Arab Emirates
+    geography_level: country
+    periods: [year, half, nine_months, quarter]
+    measures:
+      - {id: value-aed-bn, label: "Non-oil foreign trade value", unit: AED billion}
+      - {id: growth-yoy-pct, label: "Non-oil foreign trade growth, year on year", unit: percent}
+      - {id: non-oil-exports-aed-bn, label: "Non-oil exports value", unit: AED billion}
+    issuers: [uae-government, fcsc]
+    release_kinds: [ACTUAL, REVISION]
+    reason: The trade volume flowing through UAE ports and zones, announced half-yearly and annually.
+
+  - id: uae-pmi
+    name: UAE PMI
+    aliases: [S&P Global UAE PMI, UAE Purchasing Managers' Index]
+    query: UAE PMI non-oil private sector
+    geography: United Arab Emirates
+    geography_level: country
+    periods: [month]
+    measures:
+      - {id: headline-index, label: "Headline PMI, non-oil private sector", unit: index points}
+    issuers: [sp-global]
+    release_kinds: [ACTUAL]
+    reason: The earliest monthly read of UAE non-oil business activity.
+
+  - id: uae-fdi
+    name: UAE FDI inflows
+    aliases: [UAE foreign direct investment]
+    query: UAE FDI inflows
+    geography: United Arab Emirates
+    geography_level: country
+    periods: [year]
+    measures:
+      - {id: inflows-usd-bn, label: "FDI inflows", unit: USD billion}
+      - {id: inflows-aed-bn, label: "FDI inflows", unit: AED billion}
+      - {id: growth-yoy-pct, label: "FDI inflow growth, year on year", unit: percent}
+    issuers: [unctad, uae-moi]
+    release_kinds: [ACTUAL, REVISION]
+    reason: Aggregate investment inflows, released annually with UNCTAD's World Investment Report.
+
+  # --- Dubai ------------------------------------------------------------------
+  - id: dubai-gdp
+    name: Dubai GDP
+    aliases: [Dubai economic growth]
+    query: Dubai GDP growth quarter
+    geography: Dubai
+    geography_level: emirate
+    periods: [year, half, nine_months, quarter]
+    measures:
+      - {id: real-growth-yoy-pct, label: "Real GDP growth, year on year", unit: percent}
+      - {id: real-gdp-aed-bn, label: "Real GDP at constant prices", unit: AED billion}
+    issuers: [dsc]
+    release_kinds: [ESTIMATE, ACTUAL, REVISION]
+    reason: The emirate DP World is headquartered in; quarterly and cumulative releases.
+
+  - id: dubai-pmi
+    name: Dubai PMI
+    aliases: [S&P Global Dubai PMI]
+    query: Dubai PMI non-oil private sector
+    geography: Dubai
+    geography_level: emirate
+    periods: [month]
+    measures:
+      - {id: headline-index, label: "Headline PMI, non-oil private sector", unit: index points}
+    issuers: [sp-global]
+    release_kinds: [ACTUAL]
+    reason: Monthly non-oil activity for Dubai, released with the UAE PMI.
+
+  # --- Abu Dhabi --------------------------------------------------------------
+  - id: abu-dhabi-gdp
+    name: Abu Dhabi GDP
+    aliases: [Abu Dhabi non-oil GDP]
+    query: Abu Dhabi GDP growth non-oil
+    geography: Abu Dhabi
+    geography_level: emirate
+    periods: [year, half, nine_months, quarter]
+    measures:
+      - {id: real-growth-yoy-pct, label: "Real GDP growth, year on year", unit: percent}
+      - {id: non-oil-real-growth-yoy-pct, label: "Non-oil real GDP growth, year on year", unit: percent}
+      - {id: real-gdp-aed-bn, label: "Real GDP at constant prices", unit: AED billion}
+    issuers: [scad]
+    release_kinds: [ESTIMATE, ACTUAL, REVISION]
+    reason: The UAE's largest emirate economy and home of its main competitor ports and zones.
+
+  - id: abu-dhabi-non-oil-trade
+    name: Abu Dhabi non-oil foreign trade
+    aliases: [Abu Dhabi non-oil trade]
+    query: Abu Dhabi non-oil foreign trade
+    geography: Abu Dhabi
+    geography_level: emirate
+    periods: [year, half, nine_months, quarter, month]
+    measures:
+      - {id: value-aed-bn, label: "Non-oil foreign trade value", unit: AED billion}
+      - {id: growth-yoy-pct, label: "Non-oil foreign trade growth, year on year", unit: percent}
+    issuers: [scad]
+    release_kinds: [ACTUAL, REVISION]
+    reason: Trade through Abu Dhabi's ports and zones, published monthly by SCAD.
+
+  # --- Saudi Arabia -----------------------------------------------------------
+  - id: saudi-gdp
+    name: Saudi GDP
+    aliases: [Saudi Arabia GDP, Saudi non-oil GDP]
+    query: Saudi GDP growth GASTAT
+    geography: Saudi Arabia
+    geography_level: country
+    periods: [year, quarter]
+    measures:
+      - {id: real-growth-yoy-pct, label: "Real GDP growth, year on year", unit: percent}
+      - {id: non-oil-real-growth-yoy-pct, label: "Non-oil activities real growth, year on year", unit: percent}
+      - {id: oil-real-growth-yoy-pct, label: "Oil activities real growth, year on year", unit: percent}
+    issuers: [gastat, saudi-mof, imf, world-bank]
+    release_kinds: [FORECAST, ESTIMATE, ACTUAL, REVISION]
+    reason: The GCC's largest economy; GASTAT flash and final estimates and MoF, IMF and World Bank forecasts.
+
+  - id: saudi-cpi
+    name: Saudi inflation
+    aliases: [Saudi CPI, Saudi consumer price index]
+    query: Saudi inflation GASTAT
+    geography: Saudi Arabia
+    geography_level: country
+    periods: [month, year]
+    measures:
+      - {id: inflation-yoy-pct, label: "CPI inflation, year on year", unit: percent}
+      - {id: inflation-mom-pct, label: "CPI inflation, month on month", unit: percent}
+    issuers: [gastat]
+    release_kinds: [ACTUAL, REVISION]
+    reason: Monthly price pressure in the GCC's largest consumer market.
+
+  - id: saudi-merchandise-trade
+    name: Saudi merchandise exports
+    aliases: [Saudi non-oil exports, Saudi international trade in goods]
+    query: Saudi non-oil exports GASTAT
+    geography: Saudi Arabia
+    geography_level: country
+    periods: [month, quarter, year]
+    measures:
+      - {id: non-oil-exports-sar-bn, label: "Non-oil exports including re-exports", unit: SAR billion}
+      - {id: non-oil-exports-growth-yoy-pct, label: "Non-oil exports including re-exports, growth year on year", unit: percent}
+      - {id: merchandise-exports-growth-yoy-pct, label: "Total merchandise exports, growth year on year", unit: percent}
+      - {id: imports-growth-yoy-pct, label: "Merchandise imports, growth year on year", unit: percent}
+    issuers: [gastat]
+    release_kinds: [ACTUAL, REVISION]
+    reason: Saudi trade flows competing with and feeding GCC ports, published monthly by GASTAT.
+
+  - id: saudi-industrial-production
+    name: Saudi industrial production
+    aliases: [Saudi Industrial Production Index]
+    query: Saudi industrial production index GASTAT
+    geography: Saudi Arabia
+    geography_level: country
+    periods: [month, year]
+    measures:
+      - {id: growth-yoy-pct, label: "Industrial Production Index, change year on year", unit: percent}
+      - {id: growth-mom-pct, label: "Industrial Production Index, change month on month", unit: percent}
+    issuers: [gastat]
+    release_kinds: [ESTIMATE, ACTUAL, REVISION]
+    reason: Monthly industrial output, the base for Saudi industrial-city and export demand.
+
+  - id: saudi-pmi
+    name: Saudi PMI
+    aliases: [Riyad Bank Saudi Arabia PMI, Saudi Arabia PMI]
+    query: Riyad Bank Saudi Arabia PMI
+    geography: Saudi Arabia
+    geography_level: country
+    periods: [month]
+    measures:
+      - {id: headline-index, label: "Headline PMI, non-oil private sector", unit: index points}
+    issuers: [sp-global]
+    release_kinds: [ACTUAL]
+    reason: The earliest monthly read of Saudi non-oil business activity.
+
+  - id: saudi-fdi
+    name: Saudi FDI inflows
+    aliases: [Saudi foreign direct investment]
+    query: Saudi FDI inflows
+    geography: Saudi Arabia
+    geography_level: country
+    periods: [quarter, year]
+    measures:
+      - {id: inflows-sar-bn, label: "FDI inflows", unit: SAR billion}
+      - {id: net-inflows-sar-bn, label: "Net FDI inflows", unit: SAR billion}
+      - {id: inflows-usd-bn, label: "FDI inflows", unit: USD billion}
+    issuers: [gastat, unctad]
+    release_kinds: [ESTIMATE, ACTUAL, REVISION]
+    reason: Quarterly investment inflows under Vision 2030, published by GASTAT.
+
+  # --- Oman, Qatar, Bahrain, Kuwait -------------------------------------------
+  - id: oman-gdp
+    name: Oman GDP
+    aliases: [Oman non-oil GDP]
+    query: Oman GDP growth NCSI
+    geography: Oman
+    geography_level: country
+    periods: [year, quarter]
+    measures:
+      - {id: real-growth-yoy-pct, label: "Real GDP growth, year on year", unit: percent}
+      - {id: non-oil-real-growth-yoy-pct, label: "Non-oil real GDP growth, year on year", unit: percent}
+    issuers: [ncsi, imf, world-bank]
+    release_kinds: [FORECAST, ESTIMATE, ACTUAL, REVISION]
+    reason: A competing and complementary port and zone economy; NCSI quarterly releases.
+
+  - id: qatar-gdp
+    name: Qatar GDP
+    aliases: [Qatar non-hydrocarbon GDP]
+    query: Qatar GDP growth National Planning Council
+    geography: Qatar
+    geography_level: country
+    periods: [year, quarter]
+    measures:
+      - {id: real-growth-yoy-pct, label: "Real GDP growth, year on year", unit: percent}
+      - {id: non-oil-real-growth-yoy-pct, label: "Non-hydrocarbon real GDP growth, year on year", unit: percent}
+    issuers: [npc, imf, world-bank]
+    release_kinds: [FORECAST, ESTIMATE, ACTUAL, REVISION]
+    reason: The GCC's LNG economy; NPC quarterly releases.
+
+  - id: qatar-pmi
+    name: Qatar PMI
+    aliases: [Qatar Financial Centre PMI, QFC PMI]
+    query: Qatar Financial Centre PMI
+    geography: Qatar
+    geography_level: country
+    periods: [month]
+    measures:
+      - {id: headline-index, label: "Headline PMI, non-energy private sector", unit: index points}
+    issuers: [qfc]
+    release_kinds: [ACTUAL]
+    reason: Monthly non-energy activity for Qatar.
+
+  - id: bahrain-gdp
+    name: Bahrain GDP
+    aliases: [Bahrain non-oil GDP]
+    query: Bahrain GDP growth
+    geography: Bahrain
+    geography_level: country
+    periods: [year, quarter]
+    measures:
+      - {id: real-growth-yoy-pct, label: "Real GDP growth, year on year", unit: percent}
+      - {id: non-oil-real-growth-yoy-pct, label: "Non-oil real GDP growth, year on year", unit: percent}
+    issuers: [iga, imf, world-bank]
+    release_kinds: [FORECAST, ESTIMATE, ACTUAL, REVISION]
+    reason: Priority GCC market; iGA quarterly and preliminary annual national accounts.
+
+  - id: kuwait-gdp
+    name: Kuwait GDP
+    aliases: [Kuwait non-oil GDP]
+    query: Kuwait GDP growth
+    geography: Kuwait
+    geography_level: country
+    periods: [year, quarter]
+    measures:
+      - {id: real-growth-yoy-pct, label: "Real GDP growth, year on year", unit: percent}
+      - {id: non-oil-real-growth-yoy-pct, label: "Non-oil real GDP growth, year on year", unit: percent}
+    issuers: [csb-kuwait, imf, world-bank]
+    release_kinds: [FORECAST, ESTIMATE, ACTUAL, REVISION]
+    reason: Priority GCC market; CSB releases are thinly covered, IMF and World Bank forecasts are not.

@@ -9,11 +9,14 @@
 # Scope: Shipping & Maritime (Milestones 1-4), Government & Regulation
 # (Milestone 5), Competitors & Infrastructure's ports and terminals
 # (Milestone 5.3), Trade Corridors (Milestone 5.4), Economic Zones &
-# Industrial Cities (Milestone 5.5) and Logistics (Milestone 5.6). The rest
-# gain their types when their domain enters Milestone 5. Marine Services is out
-# of scope and has no types. Each monitoring domain is offered only
-# the types of its own intelligence domains (config/monitoring_domains.yaml),
-# and has exactly one fallback among them.
+# Industrial Cities (Milestone 5.5), Logistics (Milestone 5.6) and
+# Macroeconomic & Trade Releases (Milestone 5.7). V1 adds no further domains
+# (ADR-0023); Marine Services, Geopolitics & Security and Freight & Shipping
+# Markets as a separate domain have no types of their own. Each monitoring
+# domain is offered only the types of its own intelligence domains
+# (config/monitoring_domains.yaml). Every domain but Macroeconomic & Trade
+# Releases has exactly one fallback among them; its four types are the four
+# release stages (release_kind), a closed set with nothing to fall back to.
 #
 # IDs are stable and machine-readable; stored history refers to them. Labels
 # are display text and may be changed freely. ``description`` is a short,
@@ -650,3 +653,53 @@ event_types:
       A concrete, relevant logistics development that does not fit any other
       configured Logistics type.
     is_fallback: true
+
+  # --- Macroeconomic & Trade Releases (Milestone 5.7, ADR-0024) --------------
+  # One type per release stage. A tracked release story is one configured
+  # indicator for one reference period; these stages attach to it as
+  # milestones. The type is the stage of the figure the result reports - not
+  # its size, direction or significance. The event date is the date the issuer
+  # published it, never the reference period.
+
+  - id: INDICATOR_FORECAST
+    label: Indicator Forecast
+    domain: MACROECONOMICS_TRADE
+    release_kind: FORECAST
+    description: >-
+      A configured institution's projection of a configured indicator for a
+      reference period whose figure has not yet been published, including a
+      revised forecast replacing its own earlier one. Not a flash or
+      preliminary figure for a period that has ended, which is
+      INDICATOR_ESTIMATE. The event date is the date the forecast was
+      published.
+
+  - id: INDICATOR_ESTIMATE
+    label: Indicator Estimate
+    domain: MACROECONOMICS_TRADE
+    release_kind: ESTIMATE
+    description: >-
+      A flash, advance, preliminary or provisional official figure for a
+      reference period that has ended, published as subject to replacement by
+      a later release. The event date is the publication date of the estimate.
+
+  - id: INDICATOR_ACTUAL
+    label: Indicator Actual
+    domain: MACROECONOMICS_TRADE
+    release_kind: ACTUAL
+    description: >-
+      The issuer's official figure for a reference period that has ended,
+      published without being called flash, preliminary or provisional -
+      including the final figure that replaces an earlier estimate, and every
+      monthly PMI. A figure for a new period is always a new release, never a
+      revision. The event date is the publication date of the release.
+
+  - id: INDICATOR_REVISION
+    label: Indicator Revision
+    domain: MACROECONOMICS_TRADE
+    release_kind: REVISION
+    description: >-
+      A later release by the issuer that explicitly revises a figure it had
+      already published for the same reference period, stating the revised
+      value. A revised forecast is INDICATOR_FORECAST, and a final figure that
+      replaces a flash estimate is INDICATOR_ACTUAL. The event date is the
+      publication date of the revision.

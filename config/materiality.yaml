@@ -244,3 +244,36 @@ domains:
       - Established independent wire and business reporting, such as Reuters or Bloomberg.
       - Specialist logistics and supply-chain trade publications.
       - General media, which is for discovery and corroboration only. Where a secondary account conflicts with a first-party source, record the conflict and rely on the first-party source for what was announced.
+
+  MACROECONOMICS_TRADE:
+    # A release tracker, not a significance filter (Milestone 5.7, ADR-0024).
+    # The curated indicator registry is the relevance threshold: a genuinely
+    # new, verified release of a configured indicator by a configured issuer
+    # is reportable and worth tracking however small the change in the number.
+    # Never reject or downgrade a release because the figure moved little or
+    # met expectations - how prominent it is belongs to the Daily and Weekly
+    # Digest. One tracked story is one indicator (which fixes the geography)
+    # for one reference period.
+    normally_reportable:
+      - A new official release of a configured indicator - GDP, non-oil GDP, trade, PMI, CPI, industrial production or FDI - for a reference period whose figure had not been published before, whatever the size of the change.
+      - A flash, preliminary or provisional estimate of a configured indicator for a period that has ended.
+      - A new or revised forecast of a configured indicator by a configured institution (the issuing statistics office, central bank or ministry, the IMF, the World Bank or GCC-Stat) for a defined reference period.
+      - An official revision of a previously published figure of a configured indicator, stating the revised value.
+    normally_trackable:
+      - Every genuinely new release of a configured indicator by a configured issuer, as one story for its indicator and reference period - later forecasts, estimates, the official figure and revisions for that period attach to it, and the official figure is often published months after the first forecast.
+      - A forecast, estimate, official figure or revision for an indicator and reference period that already has a tracked story is an UPDATE to that story, whichever configured institution issued it - another institution's forecast for the same period included - and never a new story.
+      - A figure for a different reference period of the same indicator is a different story - the next quarter, month or year, or a quarterly figure where the story is annual.
+    normally_below_threshold:
+      - Economic commentary, analyst or economist opinion, and market outlook pieces with no new release or forecast of a configured indicator.
+      - Forecasts by commercial banks, consultancies, rating agencies or other institutions that are not configured issuers for the indicator.
+      - An article repeating or recapping figures that were already released, with no new release, revision or forecast - this is STALE, or DUPLICATE where the release is already tracked.
+      - A second outlet's coverage of a release already tracked with the same figures - DUPLICATE, however prominent the outlet.
+      - Corporate earnings, stock-market or interest-rate commentary, and speeches repeating existing data.
+      - Indicators not in the configured registry, and geographies a configured indicator does not cover.
+      - Economic, tax, customs, trade or investment policy changes - they belong to Government & Regulation even when they cite economic figures.
+      - A previous period's figure quoted only for comparison inside a new release - it is part of the new release, never a release of its own.
+    source_hierarchy:
+      - The issuer's own release - the statistics office, central bank, ministry, IMF, World Bank, GCC-Stat or, for a PMI, its named compiler - establishes the figure, its reference period and its stage.
+      - An official news agency (WAM, the Dubai Media Office, the Saudi Press Agency) relaying the issuer's release.
+      - Established independent wire and business reporting, such as Reuters or Bloomberg, attributing the figure to the issuer.
+      - General and regional media, for discovery and corroboration only. Where a secondary account's figure, period or stage conflicts with the issuer's release, record the conflict and rely on the issuer.

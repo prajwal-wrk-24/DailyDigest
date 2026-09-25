@@ -40,6 +40,13 @@ A pair of CREATEs collides when all of these hold:
 Consolidation's headline-name rule is deliberately absent: a copy that never
 names the node ("the UAE's East Coast maritime gateway") is what it misses.
 
+**Two indicator-release CREATEs (Milestone 5.7, ADR-0024) collide exactly when
+they share an indicator and reference period**, whatever their stage, issuer
+or dates: that pair is one release story by definition, so opening both would
+split its history. Two releases of different indicators or periods never
+collide - a statistics office publishing CPI, trade and industrial output in
+one week is three stories, and refusing the batch for it would be wrong.
+
 UPDATE plans are not examined. Two real milestones may update one story in
 one run.
 """
@@ -107,6 +114,13 @@ def _collision_reasons(
     left, right = a.candidate, b.candidate
     if left.intelligence_domain != right.intelligence_domain:
         return None
+    if left.release is not None and right.release is not None:
+        if left.release.identity != right.release.identity:
+            return None
+        return (
+            f"same intelligence domain: {left.intelligence_domain}",
+            f"same release: {left.release.identity.key}",
+        )
 
     gap = date_gap(
         a_event.confirmed_event_date or left.possible_event_date,

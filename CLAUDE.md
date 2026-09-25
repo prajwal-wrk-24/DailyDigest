@@ -11,6 +11,17 @@ Decision history: `docs/decisions/`.
 
 ## Current state
 
+**V1 domain scope is frozen (ADR-0023). Milestone 5.7, the Macroeconomic & Trade Release
+Tracker, is the last domain milestone. The next milestone is M6, the Daily Executive
+Digest**, then M7 Weekly Executive Digest, M8 End-to-End Digest Evaluation, M9 Scheduled
+Shadow Operation and M10 V1 Production.
+- Do not start another domain.
+- Do not start structured market data (time series, economic-data APIs, freight indices).
+- Do not start any other V2 / Later Backlog item (`docs/BUILD_BRIEF.md` section 18)
+  without a new ADR.
+- Earlier documents use the brief's original milestone numbers; ADR-0023 maps them.
+- Trade Corridors' deferred closure does not block V1 development.
+
 **Milestone 4 (Verification, Deduplication and Tracking Decisions) is complete, including
 the 4.1 closeout. Milestone 5 (Add Remaining Domains) has two domains closed: Government &
 Regulation (including the 5.1 retrieval correction) and, in Milestone 5.3, Competitors &
@@ -64,8 +75,7 @@ it has no domain, types or queries, and the Logistics extractor must reject it.
   ledger unchanged.
 
 It can close. Baselines: `docs/evaluations/milestone_5_6_logistics_extraction.md`,
-`..._verification.md` and `..._retrieval.md`. The next domain (Macroeconomics & Trade in
-the brief) is not started.
+`..._verification.md` and `..._retrieval.md`.
 
 **Milestone 5.6.1 (Known Name (Alias) Normalization) is complete.** It is a cross-domain
 identity fix, not a domain (ADR-0022, `docs/evaluations/milestone_5_6_1_name_alias_normalization.md`).
@@ -105,14 +115,41 @@ complementary on one run (outcome B, low confidence). Exa reaches current news-a
 pages that Brave's `site:` sweeps miss, while general discovery was level. The
 recommendation is more shadow data before any provider decision.
 
+**Milestone 5.7 adds the Macroeconomic & Trade Release Tracker** (ADR-0024).
+- **Scope.** It tracks releases of a curated registry, `config/economic_indicators.yaml`:
+  18 issuers and 20 indicator families across the GCC, six countries, Dubai and Abu
+  Dhabi. The release announcement is the event; no structured data is ingested.
+- **Extraction** passed every gate after its one calibration round: 30 cases, schema
+  30/30, recall and precision 22/22, stage, indicator, period and issuer 22/22, and 0
+  invented dates or previous values. The first run failed 9/30 on schema: the prompt did
+  not ask for `reason_for_candidate`.
+- **Routing** passed 18/18.
+- **Verification** v1 scored 20/20 on decisions and every accuracy gate, but had one
+  invented-date failure. It was a label defect: the evidence stated the date.
+  `macro_trade_verification_v2.jsonl` keeps every v1 input, corrects that label, and
+  passes every gate at 20/20.
+- **Lifecycle:** `macro_trade_release_lifecycle_v1` passed 7/7 live.
+- **Smoke:** the live smoke run was clean and left the canonical ledger unchanged.
+- **Status:** it can close.
+- **Baselines:** `docs/evaluations/milestone_5_7_macro_trade_extraction.md`,
+  `..._verification.md` and `..._retrieval.md`.
+
 What exists: packaging, configuration, logging, the `daily_digest.models` data
 contracts, the JSONL Story Ledger, collection (Brave), candidate extraction
-(`gpt-6-luna`) and verification (`gpt-6-sol`), for six monitoring domains: Shipping &
-Maritime, Government & Regulation, Competitors & Infrastructure (ports and terminals),
-Trade Corridors, Economic Zones & Industrial Cities and Logistics. What does not exist, by
-design: digest generation, scheduled production runs, the remaining domains (Marine
-Services is out of scope), an Anthropic provider - V1 serves both model stages from
-OpenAI (ADR-0013).
+(`gpt-6-luna`) and verification (`gpt-6-sol`), for the seven V1 monitoring domains:
+- Shipping & Maritime;
+- Government & Regulation;
+- Competitors & Infrastructure (ports and terminals);
+- Trade Corridors;
+- Economic Zones & Industrial Cities;
+- Logistics;
+- Macroeconomic & Trade Releases.
+
+What does not exist, by design:
+- yet (M6-M10): digest generation and scheduled runs;
+- not in V1: structured market data, Geopolitics & Security, Marine Services and further
+  domains;
+- an Anthropic provider - V1 serves both model stages from OpenAI (ADR-0013).
 
 **The test suite makes no external API calls** and must stay that way.
 
@@ -267,6 +304,33 @@ Only for exactly one terminal parenthetical are both parts matched, and both mus
 the same entry. Never resolve on one part. Never infer an acronym or parse descriptive
 text ("formerly", "subsidiary of", a country). Never add a second, registry-specific
 parenthesis rule.
+
+**A release story is one indicator for one reference period** (ADR-0024).
+- **Identity.** `ReleaseIdentity` (indicator + period, e.g. `uae-gdp|2026`,
+  `saudi-cpi|2026-08`) identifies the story. The indicator fixes the geography.
+- **Stages are milestones.** Forecast, estimate, official figure and revision each
+  attach to the story with their own `IndicatorRelease` facts. A revised forecast is a
+  FORECAST. The next period is a new story.
+- **Periods keep their granularity.** Never link an annual forecast to a quarterly figure.
+- **Release identity is a match, not a hint.** The shortlist never offers another
+  period's release story. Validation refuses a second story beside a same-identity one.
+  Consolidation groups coverage by identity, stage and issuer; the preflight collides on
+  identity.
+- **Comparability.** Figures use configured measure ids, which fix basis and unit.
+  Compare only equal ids (`ledger/releases.py`), with exact relations only: no tolerance
+  band, averaging, score or judgement of the economy.
+- **Previous values.** Keep one only where the source states it. Never reconstruct a
+  series, and never open a story for a period quoted for comparison.
+- **Registry.** Issuers are curated: official offices, IMF, World Bank, UNCTAD, GCC-Stat,
+  and a PMI's compiler. Never add a commercial forecaster. Verify every domain before
+  adding it.
+- **Isolation.** Only a profile with `tracks_indicator_releases` receives the registry
+  (`MonitoringDomainConfig.indicators_for`), so no other domain's inputs move. Issuers are
+  never mandatory sources.
+- **Materiality.** A genuine new release of a configured indicator is reportable and
+  trackable however small the move. Never calibrate towards rejecting small moves.
+- **No structured data.** Never add time series, economic-data APIs or a separate macro
+  ledger in V1.
 
 **Within-run duplicates are collapsed deterministically and conservatively** (ADR-0019).
 URL dedup uses `canonical_url`, a comparison key only; never rewrite the original URL.

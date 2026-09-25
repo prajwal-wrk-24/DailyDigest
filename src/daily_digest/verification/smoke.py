@@ -38,6 +38,7 @@ from daily_digest.config import (
     load_carriers_config,
     load_competitors_config,
     load_corridors_config,
+    load_economic_indicators_config,
     load_economic_zones_config,
     load_entity_aliases_config,
     load_event_types_config,
@@ -52,6 +53,7 @@ from daily_digest.ledger.store import StoryLedger, default_ledger_path
 from daily_digest.logging_setup import configure_logging
 from daily_digest.models.enums import MonitoringDomain
 from daily_digest.models.extraction import ExtractionRunResult
+from daily_digest.models.release import IndicatorRelease
 from daily_digest.models.search import CollectionResult
 from daily_digest.models.verification import (
     CandidateGroup,
@@ -78,6 +80,21 @@ from daily_digest.verification.evidence import EvidenceGatherer, build_verificat
 from daily_digest.verification.mutations import apply_plans
 from daily_digest.verification.preflight import CreateCollisionError, find_create_collisions
 from daily_digest.verification.verifier import VERIFICATION_STAGE, CandidateVerifier
+
+
+def _release_text(release: IndicatorRelease) -> str:
+    """One line for a candidate's release facts: identity, stage, issuer, figures."""
+    figures = []
+    for figure in release.figures:
+        text = f"{figure.measure}={figure.value:g}"
+        if figure.previous_value is not None:
+            period = f" for {figure.previous_period}" if figure.previous_period else ""
+            text += f" (previous {figure.previous_value:g}{period})"
+        figures.append(text)
+    return (
+        f"{release.identity.key} {release.kind} by {release.issuer_id} | "
+        f"{'; '.join(figures) or 'no figures'}"
+    )
 
 
 def _report_consolidation(result: ConsolidationResult, *, verifying: int) -> None:
@@ -234,6 +251,7 @@ def main(argv: list[str] | None = None) -> int:
     guidance = load_materiality_config(settings.config_dir).for_domain(args.domain)
     domains = load_monitoring_domains_config(settings.config_dir)
     profile = domains.get(args.domain)
+    indicators = profile.indicators_for(load_economic_indicators_config(settings.config_dir))
     models = load_models_config(settings.config_dir)
     extraction_stage = models.stages[EXTRACTION_STAGE]
     verification_stage = models.stages[VERIFICATION_STAGE]
@@ -274,6 +292,7 @@ def main(argv: list[str] | None = None) -> int:
             corridors=corridors,
             competitors=competitors,
             zones=zones,
+            indicators=indicators,
             max_queries=app_config.collection.max_queries_per_run,
         ),
         args.domain,
@@ -298,6 +317,7 @@ def main(argv: list[str] | None = None) -> int:
                 pricing=extraction_stage,
                 competitors=competitors,
                 zones=zones,
+                indicators=indicators,
             ).extract_all(collection.results, queries=collection.queries)
 
         print(
@@ -307,6 +327,8 @@ def main(argv: list[str] | None = None) -> int:
         )
         for candidate in extraction.candidates:
             print(f"  [{candidate.event_type}] {candidate.headline}")
+            if candidate.release is not None:
+                print(f"      release: {_release_text(candidate.release)}")
 
         if not extraction.candidates:
             print("\nNo candidates were extracted; nothing to verify.")
@@ -345,6 +367,7 @@ def main(argv: list[str] | None = None) -> int:
             corridors=corridors,
             zones=zones,
             aliases=aliases,
+            indicators=indicators,
         )
         packets = tuple(gatherer.gather(group.representative, stories=stories) for group in groups)
 
@@ -426,6 +449,7 @@ def main(argv: list[str] | None = None) -> int:
                 sources=sources,
                 competitors=competitors,
                 zones=zones,
+                indicators=indicators,
                 max_queries=app_config.verification.max_searches_per_candidate,
             )
         )
