@@ -5,16 +5,20 @@ MONITOR describes how established a development is, not whether executives shoul
 about it. A credible, strategically material developing signal may now be
 report-eligible, and it appears in the Daily Digest's Watchlist.
 
-**Status: not every gate passes.** After the one permitted calibration round:
-- Shipping & Maritime fails its decision gate (89%, 25/28) and its invented-date gate
-  (1).
-- The focused MONITOR fixture fails its tracking gate (89%, 17/19).
+**Status: the final frozen rerun is incomplete.** The final semantic correction (commit
+`72d6155`, below) was frozen and then run once. Partway through, the OpenAI account's
+credit balance ran out (HTTP 429, `insufficient_quota` / `credit_balance_exhausted`).
+- **8 of 176 cases have no verdict:** 4 in Shipping and 4 in the focused fixture.
+- **Every scored verdict passes its gate.** Five fixtures pass completely: Government,
+  Competitors, Trade Corridors, Economic Zones and Macro, and Logistics v5 passes too.
+  Among scored cases: Shipping's decision accuracy is 24/24 with 0 invented dates;
+  focused tracking is 21/21; weak rumour → MONITOR is 0 of 4; and established future
+  action → MONITOR is 0 of 4.
+- **Gates that cannot yet be settled:** the Shipping and focused gates, until the 8
+  cases are verified on the same frozen commit.
 
-Every other domain, the release lifecycle, the weak-rumour gate (0 of 4) and every
-Daily Digest gate pass. The Shipping regression was caused by the calibration's own
-wording; a precise fix is proposed at the end. **A second calibration round is outside
-the one-round rule, so it is left for a decision.** Raw output is in the gitignored
-`evals/results/`.
+**M6 cannot formally close until then.** The history of runs 1 and 2 is kept below.
+Raw output is in the gitignored `evals/results/`.
 
 ## Semantics
 
@@ -28,11 +32,12 @@ supported to report".
 | | Meaning | `report_eligible` | `should_track` |
 |---|---|---|---|
 | NEW / UPDATE | An established development | either (unchanged) | either (unchanged) |
-| MONITOR | A credible developing signal, not yet established | either; true when material and already concrete | either; **must be true if report-eligible** |
+| MONITOR | A credible developing signal, not yet established | either; true when material and already concrete | either; **must be true if report-eligible** (amended: always true, below) |
 | DUPLICATE / STALE / REJECT | Nothing new, or not credible | always false (unchanged) | always false (unchanged) |
 
 New deterministic rules:
-- **Tracking invariant.** A report-eligible MONITOR must be tracked.
+- **Tracking invariant.** A report-eligible MONITOR must be tracked. The final correction
+  below amends this: every MONITOR must be tracked.
 - **Material-change invariant.** A MONITOR matched to a supplied story must carry
   `material_change`.
 - **Extension, not duplication.** A MONITOR matched to a tracked story extends that story
@@ -335,6 +340,86 @@ M6 closes only if all of these hold:
 - the Daily Digest gates still pass;
 - a live reportable MONITOR still reaches the Watchlist;
 - the canonical ledger is unchanged, and the deterministic suite is green.
+
+### The final rerun (commit `72d6155`; incomplete)
+
+**How the fixtures were run.** All nine ran in parallel at 12:49-12:55 UTC. Midway the
+OpenAI credit balance ran out, so 11 cases, all near the end of Shipping and the focused
+fixture, got a 429.
+
+**Completing the run.** Those 11 exact fixture lines, on the same commit, were then
+verified on their own, one call each. Nothing was tuned: the prompt, labels and code
+are as frozen. 3 of the 11 were answered (vcase-25, vcase-28 and mon-18), all
+correctly. The other 8 still got a 429. The account has no credits, so they cannot run
+until it is topped up.
+
+`OpenAIProvider` maps every 429 to `ProviderRateLimitError` and retries it, so an
+exhausted balance first looked like a transient rate limit. It is not fixed here: this
+change touches no provider behaviour.
+
+| Fixture | Scored | Decision | Match | Date | Report | Track | Invented | Gates |
+|---|---|---|---|---|---|---|---|---|
+| shipping v3 | **24/28** | 24/24 | 24/24 | 8/8 | 23/24 | 23/24 | 0 | **undetermined**: vcase-22, -23, -24, -27 unscored |
+| government v2 | 14/14 | 13/14 | 14/14 | 10/11 | 13/14 | 13/14 | 0 | pass |
+| competitors v2 | 16/16 | 16/16 | 16/16 | 14/14 | 16/16 | 16/16 | 0 | pass |
+| trade corridors v1 | 18/18 | 17/18 | 18/18 | 14/14 | 17/18 | 18/18 | 0 | pass |
+| economic zones v1 | 18/18 | 17/18 | 18/18 | 13/14 | 17/18 | 17/18 | 0 | pass |
+| logistics v5 | 20/20 | 20/20 | 20/20 | 14/14 | 19/20 | 20/20 | 0 | pass |
+| macro v2 | 20/20 | 20/20 | 20/20 | 18/19 | 20/20 | 20/20 | 0 | pass |
+| release lifecycle | 7/7 | 7/7 | 7/7 | 7/7 | 7/7 | 7/7 | not measurable (as at M5.7) | pass |
+| **focused v2** | **21/25** | 21/21 | 21/21 | 7/7 | 21/21 | 21/21 | 0 | **undetermined**: mon-14, -16, -22, -23 unscored |
+
+There were 0 false-positive matches, 0 schema failures and 0 semantic failures. The
+harness recorded 158 model calls: 689,390 input and 76,458 output tokens.
+
+**What the remaining cases must do for each gate to pass** (at least 90% of all cases):
+- **Shipping:**
+  - decisions: at least 2 of the 4 correct;
+  - report eligibility and tracking: at least 3 of 4 each;
+  - dates: at most 1 miss among the 3 dated cases (vcase-22, -24, -27);
+  - invented dates: none from vcase-23.
+- **Focused:** at least 2 of the 4 correct on decision, report eligibility and tracking.
+- **Established future action → MONITOR:** mon-22 and mon-23 must not be MONITOR.
+
+**What the scored cases show:**
+- **Established future actions:**
+  - vcase-01, Hapag-Lloyd's service from 1 June, is NEW with 2026-06-01.
+  - vcase-17, CMA CGM's capacity from May, is NEW with a null date. The invented date is
+    gone.
+  - All four scored focused state-D cases (mon-20, -21, -24, -25) are NEW, each with its
+    labelled date.
+- **Genuinely tentative activity stays MONITOR:** vcase-05 (a carrier "weighing" a
+  service) and mon-19 (a carrier "considering" a call), both not reportable and
+  tracked.
+- **All four states are shown:**
+  - A: mon-01 to mon-06, MONITOR, reportable, tracked;
+  - B: mon-07, mon-08 and mon-19, MONITOR, not reportable, tracked (mon-08 is now
+    MONITOR, where both earlier runs answered REJECT);
+  - C: mon-09 to mon-13, REJECT;
+  - D: as above.
+- **MONITOR across every scored case:** decision 26/26, tracking 26/26, report
+  eligibility 24/26. The two report misses are vcase-10 (reportable against a
+  not-reportable label) and lgv-20 (not reportable against label A).
+- **The tracking invariant** was never violated and needed no repair.
+- **Confirmed events left as MONITOR:** only tcv-18, the known M5.4 boundary case.
+- **Other misses** repeat run 2 or are within the gates:
+  - grv-11 and ezv-17: first-party contradiction answered REJECT;
+  - vcase-07: a NEW judged not worth tracking;
+  - mtv-10: a STALE with a null date.
+
+**Live Watchlist end to end, rerun on the frozen commit**
+(`monitor_watchlist_e2e_final.json`):
+- **Day 1:**
+  - mon-05 is MONITOR, reportable and tracked, and goes to the Watchlist as "Maersk
+    reportedly in talks…".
+  - mon-07 is MONITOR, not reportable, and now **tracked**. It opens a MONITORING story
+    and is excluded from the digest.
+  - mon-09 is REJECT.
+- **Day 4:** mon-14 is UPDATE, matched to the Day-1 story, and goes to Updates. That
+  story's milestones read `MONITOR, UPDATE`.
+
+The Daily Digest fixture's frozen verdicts already track every MONITOR, and no reporting
+code changed, so its accepted run stands.
 
 ## Lifecycle and the Watchlist end to end
 

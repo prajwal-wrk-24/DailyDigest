@@ -383,13 +383,11 @@ editorial call. The aggregate gate still passes, narrowly: 90.5% against 90%.
 
 Every Daily Digest gate passes, on v1's first run and on v2 with the reachable Watchlist.
 
-**M6 cannot formally close yet.** The shared verification correction (ADR-0026) still
-fails two verification gates after its one calibration round:
-- Shipping's decision accuracy, at 89%, and one invented date;
-- the focused MONITOR fixture's tracking accuracy, at 89%.
-
-A precise prompt fix is proposed there. Applying it is a second calibration round and
-needs a decision.
+**M6 cannot formally close yet.** The final frozen correction to the shared MONITOR
+semantics (ADR-0026, commit `72d6155`) was run once. Every scored verdict passes. But the
+OpenAI credit balance ran out, so 8 cases are unscored: 4 in Shipping and 4 in the
+focused fixture. See
+[`milestone_6_monitor_semantics.md`](milestone_6_monitor_semantics.md).
 
 Recorded limitations:
 - verification does not move story status, so a confirmed or collapsed developing story
