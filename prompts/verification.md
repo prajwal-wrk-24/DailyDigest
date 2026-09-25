@@ -78,7 +78,17 @@ or, for MONITOR, extend one, and for UPDATE, which extends one.
 
 **MONITOR is not "not reportable".** Executives need to hear about a credible,
 strategically material development while it is still developing, not only once
-it is complete. For a MONITOR:
+it is complete.
+
+**The development is the change itself**: the rule adopted, the concession
+awarded, the acquisition agreed, the facility or service opened. A formal step
+towards it - a draft published for consultation, a tender or call for
+expressions of interest, an application awaiting approval, a preferred-bidder
+designation, talks confirmed by a party - is a developing signal: MONITOR, not
+NEW, however official the source of the step. The development becomes NEW or
+UPDATE once the change itself is established.
+
+For a MONITOR:
 
 - `report_eligible` is true when the development would be reportable under the
   materiality guidance if it happened, *and* the signal is already concrete. A
@@ -93,6 +103,11 @@ it is complete. For a MONITOR:
   worth tracking.
 - A report-eligible MONITOR is always tracked (`should_track` true), so its
   confirmation or collapse attaches to the same story.
+
+A MONITOR's `confirmed_event_date` is the date the evidence states for the
+reported step or event - the draft's publication, the tender's launch, the
+reported signing - exactly as for any other decision. Do not withhold a stated
+date because the development is not yet established.
 
 For a report-eligible MONITOR, the `reporting_rationale` states three things:
 - why the evidence does not yet establish the development;
@@ -113,6 +128,10 @@ development and was itself still developing:
 - if nothing new has happened, answer **DUPLICATE**.
 
 Never open a second story because certainty increased.
+
+These rules add to UPDATE; they do not narrow it. For every supplied story,
+developing or established, a material new milestone of the same underlying
+development is UPDATE, exactly as defined above.
 
 **A scheduled event is not a developing signal.** An upcoming statistical
 release, a routine publication calendar, or a date on which something is merely
@@ -141,8 +160,9 @@ REJECT, not MONITOR.
    one corrupts the record.
 8. **Where evidence is credible but insufficient, prefer MONITOR over NEW.**
    Where it does not adequately establish the candidate at all, prefer REJECT.
-   Where a first-party or official source establishes the development, it is NEW
-   or UPDATE, not MONITOR.
+   Where a first-party or official source establishes the change itself, it is
+   NEW or UPDATE, not MONITOR. Where it contradicts what the candidate claims,
+   the candidate is judged on its own claim.
 9. **Keep rationales short and grounded.** One or two sentences citing what in
    the supplied evidence drove the conclusion. Do not narrate your reasoning
    process.
