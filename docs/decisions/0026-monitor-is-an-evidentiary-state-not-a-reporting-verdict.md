@@ -4,6 +4,8 @@
 - **Date:** 2026-09-25
 - **Milestone:** 6 (a correction to the shared verification contract, made before M6 closed)
 - **Amends:** ADR-0013's decision-to-eligibility table; ADR-0025's recorded Watchlist limitation
+- **Amended:** 2026-09-25, before M6 closed (see "Amendment: established is not the same
+  as happened; every MONITOR is tracked")
 
 ## Context
 
@@ -70,9 +72,10 @@ developing signals are followed and reported.
 **Two deterministic invariants** (`verification/validation.py`, fail and repair once,
 never coerce):
 
-1. **A report-eligible MONITOR is tracked** (`should_track` true). A signal reported to
-   executives must be followed until it is confirmed or ends, so the outcome attaches to
-   the same story rather than arriving later as an unrelated NEW.
+1. **Every MONITOR is tracked** (`should_track` true), whether or not it is
+   report-eligible (as amended; originally only a report-eligible MONITOR). A developing
+   signal is followed until it is confirmed or ends, so the outcome attaches to the same
+   story rather than arriving later as an unrelated NEW.
 2. **A MONITOR matched to a supplied story must carry `material_change`.** Repeated
    coverage of the same signal is DUPLICATE.
 
@@ -126,6 +129,62 @@ A report-eligible MONITOR is presented as developing, unconfirmed intelligence:
   why the evidence is not yet sufficient, why the signal matters now, and what would
   settle it. It must not predict the outcome.
 
+## Amendment: established is not the same as happened; every MONITOR is tracked
+
+The first calibration of this change wrote "the development is the change itself: … the
+facility or service opened". Sol read it as "not yet happened means not yet
+established". It then answered MONITOR for a carrier's own announcement of a new service
+with a start date, and for a committed capacity deployment. For the second, it also
+dated the announcement, which invented a date. The regression was in shared semantics,
+so the correction is shared too. There is no domain exception.
+
+**The rules. Future sessions must not regress to "MONITOR = never report" or to "a
+future implementation date = MONITOR".**
+
+1. **MONITOR means the underlying development is still unestablished**, not merely that
+   its implementation lies in the future. It is proposed, under discussion, tendered,
+   awaiting a decisive step, or reported but unconfirmed. A formal step towards a
+   decision is MONITOR: a draft, a tender, a shortlist, an application, a preferred
+   bidder, or confirmed talks.
+2. **A future action that is formally decided, signed, awarded, adopted or officially
+   announced is established.** Classify it under the normal NEW and UPDATE rules, and
+   respect each domain's event-stage taxonomy. For example, a regulation adopted today
+   that applies next quarter is REGULATION_ADOPTED, dated at adoption, and its entry
+   into force is a later REGULATION_EFFECTIVE milestone. A signed acquisition awaiting
+   closing is established, and completion is a later milestone. An official forecast
+   released today is an established INDICATOR_FORECAST, even though it concerns a future
+   period. A scheduled statistical release is not a development at all.
+3. **Every MONITOR is tracked.** This is deterministic: validation refuses
+   `MONITOR` with `should_track=false`. A signal too weak or immaterial to be worth
+   following is not a MONITOR; it is REJECT.
+4. **Reporting eligibility stays independent.** Only a strategically material MONITOR
+   that needs early executive awareness is report-eligible and reaches the Daily
+   Digest's Watchlist. The rest are tracked internally and not reported.
+5. **Weak speculation stays REJECT.** Importance does not make it MONITOR: an important
+   topic does not raise weak evidence to a developing signal.
+
+| State | Decision | `report_eligible` | `should_track` | Daily Digest |
+|---|---|---|---|---|
+| A. Early executive warning: credible, developing, strategically material | MONITOR | true | true | Watchlist |
+| B. Internal developing signal: credible, developing, worth following, not yet executive material | MONITOR | false | true | excluded, still tracked |
+| C. Weak speculation | REJECT | false | false | excluded |
+| D. Established future action: announced today, taking effect later | NEW or UPDATE | per materiality | per materiality | New Developments or Updates |
+
+**Status transitions remain a design constraint for M7.** Verification still does not
+move `StoryStatus`. A developing story that is later confirmed or collapses keeps
+`MONITORING` until a deterministic transition rule is decided. Until one is implemented:
+- M7, and any other consumer, must not read `StoryStatus.MONITORING` as "still
+  unresolved";
+- weekly reporting takes lifecycle context from the latest verified milestone, its
+  decision, and the story's history, which are authoritative;
+- status is never inferred from prose.
+
+Whether a small status-transition milestone should come before M7 is decided
+separately.
+
+The frozen correction, its adjudications and the final rerun are recorded in
+`docs/evaluations/milestone_6_monitor_semantics.md`.
+
 ## Alternatives considered
 
 - **MONITOR ⇒ report_eligible.** Rejected: a credible but minor or very early signal
@@ -140,3 +199,8 @@ A report-eligible MONITOR is presented as developing, unconfirmed intelligence:
   developing story into UPDATE (the same misreading) or DUPLICATE (losing the progress).
 - **Automatic status promotion or closure in this change.** Deferred, as recorded above:
   it needs its own rule and evaluation, not a side effect of a semantic correction.
+- **A Shipping-only rule that an announced future service is NEW.** Rejected. The
+  confusion between "established" and "happened" is shared. A domain branch would leave
+  the same misreading in place for awards, adoptions, investments and acquisitions.
+- **Allow an untracked MONITOR.** Rejected by product decision. A signal not worth
+  following is not a developing signal; it is REJECT.

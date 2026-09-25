@@ -33,7 +33,8 @@ from tests.factories_search import json_response
 from tests.factories_verification import verification_outcome
 
 CASES = Path(__file__).resolve().parent.parent / "evals" / "cases"
-FOCUSED = CASES / "monitor_semantics_v1.jsonl"
+FOCUSED = CASES / "monitor_semantics_v2.jsonl"
+FOCUSED_V1 = CASES / "monitor_semantics_v1.jsonl"
 
 RELABELLED = {
     ("shipping_verification_v2", "shipping_verification_v3"): {"vcase-21-monitor-pending-approval"},
@@ -46,6 +47,15 @@ RELABELLED = {
     ): {"civ-06-monitor-concession-tender", "civ-14-first-party-conflicts-with-secondary"},
     ("logistics_verification_v3", "logistics_verification_v4"): {
         "lgv-20-monitor-acquisition-talks"
+    },
+}
+
+
+# Every MONITOR is tracked (ADR-0026 amendment): the one existing label that
+# said otherwise changes its tracking only, frozen before the final rerun.
+RETRACKED = {
+    ("logistics_verification_v4", "logistics_verification_v5"): {
+        "lgv-15-reportable-not-trackable-contract"
     },
 }
 
@@ -72,21 +82,53 @@ class TestAdjudicatedRelabelling:
             assert after["expected"]["decision"] == "MONITOR"
             assert after["expected"]["should_track"] is True
 
+    @pytest.mark.parametrize(("pair", "changed"), list(RETRACKED.items()))
+    def test_only_tracking_of_an_untracked_monitor_changes(
+        self, pair: tuple[str, str], changed: set[str]
+    ) -> None:
+        old, new = (_rows(name) for name in pair)
+        assert [r["id"] for r in old] == [r["id"] for r in new]
+        for before, after in zip(old, new, strict=True):
+            if before["id"] not in changed:
+                assert before == after
+                continue
+            assert {k: v for k, v in before.items() if k != "expected"} == {
+                k: v for k, v in after.items() if k != "expected"
+            }
+            assert before["expected"]["decision"] == "MONITOR"
+            assert before["expected"]["should_track"] is False
+            assert before["expected"] | {"should_track": True} == after["expected"]
+
     def test_the_harness_runs_the_adjudicated_versions(self) -> None:
         names = {path.name for path in evaluate.DEFAULT_FIXTURES.values()}
-        assert {f"{new}.jsonl" for _, new in RELABELLED} <= names
+        versions = {new for _, new in RELABELLED} | {new for _, new in RETRACKED}
+        latest = versions - {old for old, _ in RETRACKED}
+        assert {f"{name}.jsonl" for name in latest} <= names
 
-    def test_every_report_eligible_monitor_in_every_fixture_is_tracked(self) -> None:
-        for path in evaluate.DEFAULT_FIXTURES.values():
+    def test_every_monitor_in_every_fixture_is_tracked(self) -> None:
+        for path in (*evaluate.DEFAULT_FIXTURES.values(), FOCUSED):
             for case in load_verification_cases(path):
-                if (
-                    case.expected_decision is VerificationDecision.MONITOR
-                    and case.expected_report_eligible
-                ):
+                if case.expected_decision is VerificationDecision.MONITOR:
                     assert case.expected_should_track, case.case_id
 
 
 class TestFocusedFixture:
+    def test_v2_keeps_every_v1_case_unchanged(self) -> None:
+        v1 = FOCUSED_V1.read_text().splitlines()
+        assert FOCUSED.read_text().splitlines()[: len(v1)] == v1
+
+    def test_established_future_actions_are_new_whatever_the_domain(self) -> None:
+        # State D: decided and announced today, taking effect later.
+        future = [c for c in load_verification_cases(FOCUSED) if c.is_established_future_action]
+        assert {c.domain for c in future} == set(MonitoringDomain) - {
+            MonitoringDomain.MACROECONOMICS_TRADE  # the macro fixture's forecasts cover it
+        }
+        for case in future:
+            assert case.expected_decision is VerificationDecision.NEW
+            assert case.expected_report_eligible and case.expected_should_track
+            assert case.expected_event_date is not None
+            assert not case.stories
+
     def test_it_spans_every_v1_domain(self) -> None:
         cases = load_verification_cases(FOCUSED)
         assert {case.domain for case in cases} == set(MonitoringDomain)
@@ -144,14 +186,20 @@ class TestMonitorScoring:
                     should_track=True,
                 ),
                 self._outcome("mon-18-ci-first-party-award", decision=VerificationDecision.MONITOR),
+                self._outcome(
+                    "mon-20-sh-announced-future-service", decision=VerificationDecision.MONITOR
+                ),
+                self._outcome("mon-22-ci-awarded-later-operations"),
             )
         )
         assert (report.monitor_expected, report.monitor_decision_correct) == (2, 2)
         assert report.monitor_report_eligible_correct == 1
         assert report.monitor_tracking_correct == 2
         assert (report.weak_rumour_total, report.weak_rumour_as_monitor) == (1, 1)
-        assert (report.confirmed_total, report.confirmed_left_monitor) == (1, 1)
+        assert (report.confirmed_total, report.confirmed_left_monitor) == (3, 2)
+        assert (report.future_action_total, report.future_action_as_monitor) == (2, 1)
         assert report.as_dict()["monitor"]["weak_rumours_as_monitor"] == 1
+        assert report.as_dict()["monitor"]["established_future_actions_as_monitor"] == 1
 
 
 class TestCrossDomainCommand:
@@ -167,7 +215,8 @@ class TestCrossDomainCommand:
 
         rows = [json.loads(line) for line in FOCUSED.read_text().splitlines()]
         fixture = tmp_path / "focused.jsonl"
-        chosen = [rows[0], rows[8]]  # a Government signal, a Competitors rumour
+        # a Government signal, a Competitors rumour, an announced Shipping service
+        chosen = [rows[0], rows[8], rows[19]]
         fixture.write_text("".join(json.dumps(r) + "\n" for r in chosen))
         bodies: list[dict[str, object]] = []
         replies = [
@@ -176,6 +225,9 @@ class TestCrossDomainCommand:
             ),
             verification_outcome(
                 decision="MONITOR", confirmed_event_date=None, report_eligible=False
+            ),
+            verification_outcome(
+                decision="NEW", confirmed_event_date="2026-11-02", report_eligible=True
             ),
         ]
 
@@ -201,4 +253,5 @@ class TestCrossDomainCommand:
         assert "Materiality guidance (Government & Regulation)" in str(bodies[0]["input"])
         assert "Materiality guidance (Competitors & Infrastructure)" in str(bodies[1]["input"])
         assert "Weak rumour -> MONITOR       : 1 (of 1)  [gate = 0: FAIL]" in out
+        assert "Future action -> MONITOR     : 0 (of 1)  [gate = 0: PASS]" in out
         assert code == 1

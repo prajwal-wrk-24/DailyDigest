@@ -86,6 +86,11 @@ class VerificationCase:
         """A trap: too weak to be even a developing signal. Its category says so."""
         return self.category.startswith("weak_rumour")
 
+    @property
+    def is_established_future_action(self) -> bool:
+        """A trap: decided and announced, but taking effect later. Its category says so."""
+        return self.category.startswith("established_future_action")
+
     def __post_init__(self) -> None:
         if self.expected_event_date is not None and not self.event_date_scored:
             raise ValueError(f"{self.case_id}: a labelled event date is always scored")
@@ -278,6 +283,11 @@ class VerificationReport:
     """Scored cases labelled NEW or UPDATE."""
     confirmed_left_monitor: int = 0
     """Established developments answered MONITOR."""
+    future_action_total: int = 0
+    future_action_as_monitor: int = 0
+    """Established developments with a future effect answered MONITOR. Gated at
+    zero wherever a fixture labels any: a future start date does not make a
+    decided action unestablished."""
 
     @property
     def successful_responses(self) -> int:
@@ -361,6 +371,8 @@ class VerificationReport:
                 "weak_rumours_as_monitor": self.weak_rumour_as_monitor,
                 "confirmed_cases": self.confirmed_total,
                 "confirmed_left_monitor": self.confirmed_left_monitor,
+                "established_future_actions": self.future_action_total,
+                "established_future_actions_as_monitor": self.future_action_as_monitor,
             },
         }
         counts = {
@@ -408,6 +420,8 @@ def score(outcomes: tuple[CaseOutcome, ...]) -> VerificationReport:
             "weak_rumour_as_monitor",
             "confirmed_total",
             "confirmed_left_monitor",
+            "future_action_total",
+            "future_action_as_monitor",
         ),
         0,
     )
@@ -475,6 +489,9 @@ def score(outcomes: tuple[CaseOutcome, ...]) -> VerificationReport:
         if case.expected_decision in confirmed:
             monitor["confirmed_total"] += 1
             monitor["confirmed_left_monitor"] += is_monitor
+        if case.is_established_future_action:
+            monitor["future_action_total"] += 1
+            monitor["future_action_as_monitor"] += is_monitor
 
     return VerificationReport(
         total_cases=len(outcomes),

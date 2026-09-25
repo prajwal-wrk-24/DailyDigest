@@ -123,17 +123,19 @@ def semantic_conflicts(
 def _monitor_conflicts(outcome: VerificationOutcome) -> list[str]:
     """The two rules a developing signal must keep (ADR-0026).
 
-    A report-eligible MONITOR is tracked: executives are told about a
-    development still in progress, so its confirmation or collapse must attach
-    to the same story rather than arrive later as an unrelated NEW. And a
-    MONITOR on a story already tracked must add something material; repeated
-    coverage of the same signal is DUPLICATE.
+    Every MONITOR is tracked, whether or not it is report-eligible: a credible
+    developing signal is a developing story, followed until it is confirmed or
+    ends, so the outcome attaches to the same story rather than arriving later
+    as an unrelated NEW. A signal too weak or immaterial to follow is not a
+    MONITOR; it is REJECT. And a MONITOR on a story already tracked must add
+    something material; repeated coverage of the same signal is DUPLICATE.
     """
     conflicts: list[str] = []
-    if outcome.report_eligible and not outcome.should_track:
+    if not outcome.should_track:
         conflicts.append(
-            "A report-eligible MONITOR must be tracked, so should_track must be true: a "
-            "developing signal reported now must be followed until it is confirmed or ends."
+            "Every MONITOR must be tracked, so should_track must be true: a credible "
+            "developing signal is followed until it is confirmed or ends. A signal too "
+            "weak or immaterial to follow is REJECT, not MONITOR."
         )
     if outcome.matched_story_id is not None and not outcome.material_change:
         conflicts.append(

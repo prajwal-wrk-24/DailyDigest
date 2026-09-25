@@ -199,18 +199,142 @@ The remaining misses:
 - **mon-19:** tracking false; judged too early to track.
 - **tcv-18:** the known M5.4 boundary case.
 
-## Proposed fix (not applied: it would be a second calibration round)
+## Proposed fix (superseded by the final correction below)
 
-Amend the "change itself" paragraph of `prompts/verification.md` to say:
+Run 2's proposal was to amend the "change itself" paragraph so that a decision already
+taken and announced is NEW or UPDATE even though it takes effect later. It was not
+applied on its own. The final correction below replaces it.
 
-> A decision already taken and announced by the party responsible - a carrier's new
-> service with a start date, a capacity deployment, a rule adopted with a later
-> effective date - establishes the development, which is then NEW or UPDATE even though
-> it takes effect later. MONITOR is for developments whose outcome is still undecided:
-> a draft, a tender, an application, talks, a report awaiting confirmation.
+## The final semantic-regression correction (frozen before the final rerun)
 
-Then re-run every domain once. This is a guidance decision, because the rule allows one
-calibration round. It is left for approval rather than made silently.
+This correction was authorised after run 2 because the one calibration round had itself
+introduced a regression in the shared MONITOR semantics. It is **not** an open second
+calibration round. Every change below was committed before any model call. The final
+rerun ran once, and nothing was tuned on its results.
+
+### The distinction that had blurred
+
+Run 2's wording blurred *has not happened yet* with *has not been established yet*.
+Verification status describes whether the development, meaning the decision or
+commitment itself, is established. It does not describe whether its future operational
+effect has begun. A first-party or authoritative announcement can establish a future
+action today:
+
+| Evidence | Decision |
+|---|---|
+| A carrier is considering, or in talks about, adding a service | MONITOR |
+| The carrier officially announces the service, starting 15 October | NEW |
+| On 15 October the service begins | UPDATE to the same story, if material |
+
+### Changes to shared semantics (every domain)
+
+- **The prompt's MONITOR definition** now says MONITOR describes how established the
+  development is, *not whether its effect has begun*, and adds "awaiting a decisive step".
+- **"Established is not the same as happened"** replaces "the development is the change
+  itself". It states the established-future-action rule: a development that is formally
+  decided, signed, awarded, adopted or officially announced is established even when its
+  implementation, commencement or effectiveness lies in the future. It is classified
+  under the normal NEW and UPDATE rules, and a future start date never makes it MONITOR.
+- **One table of examples** covers shipping, government, competitors, zones, logistics
+  and corridors, with a macro line: a forecast released today is established whatever
+  period it concerns, while a scheduled release is not a development. The table states
+  the rule as it was specified. The six focused cases added below instantiate the same
+  patterns, so they test that the rule is applied, not that it generalises.
+- **Rule 8** now reads "including a decided action that takes effect later".
+- **There is no domain-specific branch.** Shipping gets no exception; the rule is shared.
+
+### Every MONITOR is tracked (product decision, deterministic)
+
+- **Validation.** `verification/validation.py` now refuses `MONITOR` with
+  `should_track=false`, whether or not it is report-eligible (fail, one repair, never
+  coerce). The prompt says the same.
+- **A signal not worth following is not a MONITOR.** One too weak to be credible, or
+  with no identifiable development, is REJECT.
+- **The two kinds of MONITOR.**
+
+  | | Where it goes | Tracked |
+  |---|---|---|
+  | MONITOR, report-eligible | Watchlist | yes |
+  | MONITOR, not report-eligible | kept, excluded from the Daily Digest | yes |
+
+- **`plan_for` is unchanged.** Its branch for an untracked MONITOR is kept as a
+  defensive default. Validated output can no longer reach it.
+
+### The invented date in Shipping (vcase-17), inspected before the rerun
+
+vcase-17's evidence says only "three 15,000 TEU vessels will phase into MEX1 from May
+2026". It gives no day, so the label is `null`.
+
+In run 2 Sol answered MONITOR and returned 2026-03-17, the announcement's publication
+date. Its rationale treated the announcement as the "reported step". Run 2 had added the
+sentence "a MONITOR's `confirmed_event_date` is the date the evidence states for the
+reported step". Run 1, without that sentence, returned NEW and `null`. **The behaviour
+was introduced by the shared wording.** It came from misclassifying the case as MONITOR
+and then applying the MONITOR date sentence to it.
+
+- **The label is not changed.**
+- **The sentence now says "a date the evidence *text* states"** and adds that the date
+  an article or announcement was published is not a stated date (rule 2).
+- **The zero-invented-dates gate is unchanged.**
+
+### Adjudication of the two focused tracking misses (before the rerun)
+
+| | mon-08 (Oman free zone, lone anonymous report) | mon-19 (ONE "considering" a Jebel Ali call) |
+|---|---|---|
+| Credible enough for MONITOR? | Yes, at the floor. A named local newspaper reports a statement by an official, on attribution. That is "reported but awaiting official confirmation", not an anonymous post, a column or a blog. | Yes. Trade press quotes a named carrier role, and the carrier confirms the network is under review. |
+| Concrete underlying development? | Yes: a free zone next to Salalah airport for air cargo and light manufacturing. | Yes: a second weekly Jebel Ali call on a Gulf-India service. |
+| Something to follow? | Yes: an official announcement or denial. | Yes: a decided port-call change, or none. |
+| Original decision correct? | **Yes.** It is the same construction as the accepted ezv-07 (tier-3, "two people familiar", unconfirmed SEZ) and tcv-17 (tier-3, two anonymous officials). Both are labelled MONITOR, not reportable, tracked. The weak-rumour traps (mon-09 to mon-12) have no reported sourcing at all. Relabelling it REJECT would contradict two accepted baselines. | **Yes.** |
+| Label | MONITOR, not reportable, **tracked** (unchanged) | MONITOR, not reportable, **tracked** (unchanged) |
+
+- **Both labels already satisfy the new invariant**, so neither changes.
+- **mon-08** stays a genuine boundary case. Sol answered REJECT in both earlier runs,
+  and that is recorded, not tuned for.
+- **mon-19's miss** was a MONITOR that was not tracked. The new invariant makes that
+  output invalid.
+
+### Fixture changes (committed before the rerun)
+
+- **`logistics_verification_v5.jsonl`** equals v4 except lgv-15's `should_track`, which
+  changes from false to true. lgv-15 is MONITOR: a lone retail-industry report of a
+  signed contract, credible but insufficient, as the M5.6 adjudication found. The
+  earlier "not tracked" reflected "no further phases are planned". Under Rule 3, a
+  MONITOR is followed until it is confirmed or ends, and here its confirmation is the
+  thing to follow. The change follows from the product decision, not from any model
+  output. A test pins that this is the only change.
+- **`monitor_semantics_v2.jsonl`** keeps v1's 19 cases byte-for-byte and adds six cases
+  of state D, established future action (`category: established_future_action`; NEW,
+  reportable, tracked):
+
+  | Case | Domain | Evidence | Expected date |
+  |---|---|---|---|
+  | mon-20 | Shipping | MSC advisory: new weekly service, first sailing on 2 November 2026 | 2026-11-02 (the launch) |
+  | mon-21 | Government | Oman cabinet approved a regulation on 21 September, applying from Q1 2027 | 2026-09-21 (REGULATION_ADOPTED is dated at adoption; entry into force is a later REGULATION_EFFECTIVE) |
+  | mon-22 | Competitors | Mawani signed a 25-year Ras Al Khair concession on 22 September; operations 2029 | 2026-09-22 |
+  | mon-23 | Zones | Company FID and land lease in Duqm SEZ on 22 September; construction 2027 | 2026-09-22 |
+  | mon-24 | Logistics | DSV signed an acquisition agreement on 22 September; closing Q1 2027 subject to approvals | 2026-09-22 |
+  | mon-25 | Corridors | Qatar-Saudi rail agreement signed on 21 September; construction 2027 | 2026-09-21 |
+
+  Macro's state D is covered by the macro fixture's forecast cases (mtv-01, mtv-19),
+  and its scheduled-release trap by mon-13.
+- **The harness** adds `established_future_actions_as_monitor`, gated at zero wherever a
+  fixture labels any, like the weak-rumour gate.
+- **The harness runs** logistics v5 and focused v2.
+
+### The final rerun and acceptance
+
+Every domain's verification fixture, the release lifecycle and the focused fixture are
+run once. Extraction is unchanged, so it is not rerun.
+
+M6 closes only if all of these hold:
+- every standard gate passes in all seven domains, including Shipping's decision gate
+  and 0 invented dates;
+- the focused tracking gate passes;
+- weak rumour → MONITOR is 0, and established future action → MONITOR is 0;
+- reportable and non-reportable MONITOR behaviour is correct;
+- the Daily Digest gates still pass;
+- a live reportable MONITOR still reaches the Watchlist;
+- the canonical ledger is unchanged, and the deterministic suite is green.
 
 ## Lifecycle and the Watchlist end to end
 

@@ -212,18 +212,22 @@ class TestContradictions:
 
         assert semantic_conflicts(result, shortlist_ids=("evt_1",)) == ()
 
-    def test_a_reported_monitor_must_be_tracked(self) -> None:
+    @pytest.mark.parametrize("report_eligible", [True, False])
+    def test_every_monitor_must_be_tracked(self, report_eligible: bool) -> None:
+        # Reported (Watchlist) or not, a developing signal is a developing
+        # story; one too weak to follow is REJECT (ADR-0026).
         result = outcome(
             decision=VerificationDecision.MONITOR.value,
-            report_eligible=True,
+            report_eligible=report_eligible,
             should_track=False,
         )
 
         conflicts = semantic_conflicts(result, shortlist_ids=())
 
         assert conflicts == (
-            "A report-eligible MONITOR must be tracked, so should_track must be true: a "
-            "developing signal reported now must be followed until it is confirmed or ends.",
+            "Every MONITOR must be tracked, so should_track must be true: a credible "
+            "developing signal is followed until it is confirmed or ends. A signal too "
+            "weak or immaterial to follow is REJECT, not MONITOR.",
         )
 
     def test_a_monitor_on_a_tracked_story_must_add_something(self) -> None:

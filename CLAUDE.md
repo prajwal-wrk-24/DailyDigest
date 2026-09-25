@@ -447,27 +447,32 @@ graph. Rules:
   development reads as established.
 
 **MONITOR is an evidentiary state, not a reporting verdict** (ADR-0026). Never revert to
-"MONITOR = never report".
+"MONITOR = never report", and never to "a future implementation date = MONITOR".
 - **Two orthogonal questions.** The decision says how established a development is;
   `report_eligible` says whether executives should know now.
 - **What MONITOR is.** A credible developing signal: proposed, in talks, tendered,
   reported but awaiting confirmation, or unfolding.
-- **The change versus steps towards it.** A formal step towards a change (draft, tender,
-  filing, preferred bidder, confirmed talks) is MONITOR; the change itself, once
-  established, is NEW or UPDATE.
+- **Established is not the same as happened.** A development formally decided, signed,
+  awarded, adopted or officially announced is established even if it takes effect later.
+  It is NEW or UPDATE under the normal rules and the domain's event-stage taxonomy. A
+  formal step towards a decision (draft, tender, shortlist, filing, preferred bidder,
+  confirmed talks) is MONITOR. The rule is shared; never add a domain exception.
 - **What stays REJECT.** Weak rumour, uncorroborated speculation, commentary and scheduled
   future events. Never promote them to MONITOR to fill the Watchlist.
-- **Invariants** (`verification/validation.py`). A report-eligible MONITOR is tracked. A
-  MONITOR matched to a story carries `material_change`, and extends that story
-  (`plan_for` → UPDATE plan); it never opens a second one. DUPLICATE, STALE and REJECT are
-  never report-eligible.
-- **Limitation.** Verification does not move story status: a confirmed or collapsed
-  developing story stays MONITORING until a status rule is decided.
+- **Invariants** (`verification/validation.py`).
+  - **Every MONITOR is tracked**, report-eligible (Watchlist) or not (kept internally). A
+    signal not worth following is REJECT.
+  - A MONITOR matched to a story carries `material_change` and extends that story
+    (`plan_for` → UPDATE plan). It never opens a second one.
+  - DUPLICATE, STALE and REJECT are never report-eligible.
+- **Limitation, and an M7 constraint.** Verification does not move story status: a
+  confirmed or collapsed developing story stays MONITORING. Never read `MONITORING` as
+  "unresolved". Take lifecycle context from the latest verified milestone and the
+  story's history, and never infer status from prose.
 - **Baselines.** `docs/evaluations/milestone_6_monitor_semantics.md` (the current domain
-  verification fixtures are shipping v3, government v2, competitors v2, logistics v4, and
-  the cross-domain `monitor_semantics_v1`). Shipping's decision gate and the focused
-  fixture's tracking gate still fail after the one calibration round; a proposed prompt
-  fix awaits a decision.
+  verification fixtures are shipping v3, government v2, competitors v2, logistics v5, and
+  the cross-domain `monitor_semantics_v2`, which includes established-future-action
+  cases gated at zero MONITOR). The final frozen rerun's outcome is recorded there.
 
 ## Logging
 

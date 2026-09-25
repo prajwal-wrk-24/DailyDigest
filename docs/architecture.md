@@ -849,7 +849,7 @@ The rules, which match the verifier prompt one for one:
 |---|---|---|---|---|
 | `NEW` | either | either | must be null | CREATE (ACTIVE) only if tracked |
 | `UPDATE` | either | either | required; `material_change` true | UPDATE |
-| `MONITOR` | either (ADR-0026) | either; **true if report-eligible** | optional; if given, `material_change` true | CREATE (MONITORING) if tracked and unmatched; UPDATE of the matched story if tracked and matched |
+| `MONITOR` | either (ADR-0026) | **always true** | optional; if given, `material_change` true | CREATE (MONITORING) if unmatched; UPDATE of the matched story if matched |
 | `DUPLICATE` | false | false | required | none |
 | `STALE` | false | false | optional - names the old story if it is tracked | none |
 | `REJECT` | false | false | - | none |
@@ -862,22 +862,33 @@ stands).
 ### 9.5a MONITOR is an evidentiary state, not a reporting verdict (ADR-0026)
 
 Verification status and reporting eligibility are orthogonal.
-- MONITOR is a credible developing signal whose outcome is not yet sufficiently
-  established: proposed, under negotiation, tendered, reported but awaiting
-  confirmation, or still unfolding.
-- A formal step towards a change is a developing signal (MONITOR); the change itself,
-  once established, is NEW or UPDATE. Formal steps include a published draft, a tender, a
-  filing, a preferred-bidder designation, or talks confirmed by a party.
+- MONITOR is a credible developing signal whose underlying development is not yet
+  established: proposed, under negotiation, tendered, awaiting a decisive step, reported
+  but awaiting confirmation, or still unfolding.
+- **Established is not the same as happened.** A development formally decided, signed,
+  awarded, adopted or officially announced is established even when its implementation,
+  commencement or effectiveness lies in the future. It is NEW or UPDATE under the normal
+  rules and each domain's event-stage taxonomy, never MONITOR because of a future date.
+  A formal step towards a decision is MONITOR. Formal steps include a published draft, a
+  tender, a shortlist, a filing, a preferred-bidder designation, or talks confirmed by a
+  party.
+- **Every MONITOR is tracked** (validation refuses an untracked one). A signal not worth
+  following is REJECT.
 - A MONITOR is report-eligible when the development would be reportable if it happened
   and the signal is already concrete. It is then presented as developing intelligence
-  (the Daily Digest Watchlist) and must be tracked.
+  (the Daily Digest Watchlist). A non-reportable MONITOR is tracked but not reported.
 - Weak rumour, uncorroborated speculation, commentary and scheduled future events stay
   REJECT.
 - A tracked developing story is confirmed (UPDATE), progresses (MONITOR matched to it),
   collapses (UPDATE) or repeats (DUPLICATE), always on the same story.
 
-**Limitation.** Verification does not move story status, so a confirmed or collapsed
-developing story stays MONITORING. A status rule is proposed for M7 or M8.
+**Limitation, and a design constraint on M7.** Verification does not move story status,
+so a confirmed or collapsed developing story stays MONITORING.
+- Until a deterministic transition rule exists, no consumer may read
+  `StoryStatus.MONITORING` as "unresolved".
+- Weekly reporting takes lifecycle context from the latest verified milestone, its
+  decision and the story's history.
+- Whether a small status-transition milestone comes before M7 is decided separately.
 
 Baselines: [`evaluations/milestone_6_monitor_semantics.md`](evaluations/milestone_6_monitor_semantics.md).
 

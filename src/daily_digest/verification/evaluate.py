@@ -4,7 +4,7 @@ Live: calls the real configured verification model against every case in the
 domain's fixture (``DEFAULT_FIXTURES``). The verifier is the same for every
 domain; only the materiality guidance it is handed differs. A fixture whose
 cases name their own ``domain`` - the cross-domain MONITOR fixture
-(``evals/cases/monitor_semantics_v1.jsonl``, ADR-0026) - is verified with each
+(``evals/cases/monitor_semantics_v2.jsonl``, ADR-0026) - is verified with each
 case's own domain guidance. Not part of the automated test
 suite - the scoring logic in ``verification/evaluation.py`` is unit-tested
 directly; this command is the thing a person runs deliberately.
@@ -78,7 +78,7 @@ DEFAULT_FIXTURES: dict[MonitoringDomain, Path] = {
     MonitoringDomain.ECONOMIC_ZONES_INDUSTRIAL_CITIES: Path(
         "evals/cases/economic_zones_verification_v1.jsonl"
     ),
-    MonitoringDomain.LOGISTICS: Path("evals/cases/logistics_verification_v4.jsonl"),
+    MonitoringDomain.LOGISTICS: Path("evals/cases/logistics_verification_v5.jsonl"),
     MonitoringDomain.MACROECONOMICS_TRADE: Path("evals/cases/macro_trade_verification_v2.jsonl"),
 }
 
@@ -338,6 +338,15 @@ def main(argv: list[str] | None = None) -> int:
         f"Confirmed left as MONITOR    : {report.confirmed_left_monitor} "
         f"(of {report.confirmed_total})"
     )
+    print(
+        f"Future action -> MONITOR     : {report.future_action_as_monitor} "
+        f"(of {report.future_action_total})"
+        + (
+            "  [gate = 0: " + ("PASS" if report.future_action_as_monitor == 0 else "FAIL") + "]"
+            if report.future_action_total
+            else ""
+        )
+    )
 
     total_in = sum(u.input_tokens for u in usages)
     total_out = sum(u.output_tokens for u in usages)
@@ -419,6 +428,7 @@ def main(argv: list[str] | None = None) -> int:
         report.schema_reliability == 1.0
         and report.invented_dates_status == "PASS"
         and report.weak_rumour_as_monitor == 0
+        and report.future_action_as_monitor == 0
         and all(
             (rate := getattr(report, attr)) is not None and rate >= gate for _, attr, gate in GATES
         )

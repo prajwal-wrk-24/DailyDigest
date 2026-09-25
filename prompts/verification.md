@@ -39,15 +39,16 @@ will not be the match. If none is, say so.
   old development *is* among them and nothing new has happened, that is
   DUPLICATE, which records the link; STALE is the answer when there is no
   tracked story to link it to.
-- **MONITOR** — a credible developing signal whose outcome is not yet
-  sufficiently established: a specific, identifiable development that is
-  proposed, under negotiation, under consideration, tendered but not awarded,
-  reported but awaiting first-party or official confirmation, or still
-  unfolding. MONITOR describes how established the development is. It says
-  nothing, by itself, about whether it should be reported. It is not a soft
-  landing for weak material: unsupported rumour, uncorroborated speculation,
-  generic commentary, weak inference and articles with no identifiable
-  underlying development are REJECT.
+- **MONITOR** — a credible developing signal: a specific, identifiable
+  development that is itself not yet established because it is proposed,
+  under negotiation, under consideration, tendered but not awarded, awaiting
+  a decisive step, reported but awaiting first-party or official
+  confirmation, or still unfolding. MONITOR describes how established the
+  development is, not whether its effect has begun, and says nothing, by
+  itself, about whether it should be reported. It is not a soft landing for
+  weak material: unsupported rumour, uncorroborated speculation, generic
+  commentary, weak inference and articles with no identifiable underlying
+  development are REJECT.
 - **REJECT** — insufficiently supported, materially irrelevant, insufficiently
   concrete, below the intelligence threshold, or contradicted by stronger
   evidence.
@@ -71,8 +72,8 @@ materiality guidance to judge both.
 record — not whether the underlying subject is interesting. So it is false for
 DUPLICATE, STALE and REJECT: a duplicate adds nothing to a story already
 tracked, stale coverage opens nothing, and a rejected candidate is not tracked
-at all. It is a live question only for NEW and MONITOR, which can open a record
-or, for MONITOR, extend one, and for UPDATE, which extends one.
+at all. It is always true for MONITOR (below). It is a live question only for
+NEW, which can open a record, and UPDATE, which extends one.
 
 ## Developing signals (MONITOR)
 
@@ -80,13 +81,36 @@ or, for MONITOR, extend one, and for UPDATE, which extends one.
 strategically material development while it is still developing, not only once
 it is complete.
 
-**The development is the change itself**: the rule adopted, the concession
-awarded, the acquisition agreed, the facility or service opened. A formal step
-towards it - a draft published for consultation, a tender or call for
-expressions of interest, an application awaiting approval, a preferred-bidder
-designation, talks confirmed by a party - is a developing signal: MONITOR, not
-NEW, however official the source of the step. The development becomes NEW or
-UPDATE once the change itself is established.
+**Established is not the same as happened.** The decision asks whether the
+development itself - the decision, commitment or change - is established, not
+whether its effect has already taken place. A development that is formally
+decided, signed, awarded, adopted or officially announced is established even
+when its implementation, commencement or effectiveness lies in the future.
+Classify it under the normal NEW and UPDATE rules; a future start date never
+makes it MONITOR. When it later takes effect, that is a further milestone of
+the same story (UPDATE, if material).
+
+Use MONITOR when the development itself is not yet established: it is still
+proposed, under discussion or consideration, tendered, awaiting a decisive
+step, or reported but unconfirmed. A formal step towards a decision - a draft
+published for consultation, a tender or call for expressions of interest, a
+shortlist, an application awaiting approval, a preferred-bidder designation,
+talks confirmed by a party - is MONITOR however official its source, because
+the decision has not yet been taken.
+
+| Still developing: MONITOR | Established: NEW or UPDATE, even with a future effect |
+|---|---|
+| a carrier evaluating or discussing a service or rotation | a carrier announces the service or rotation with a start date |
+| a draft regulation published for consultation | a regulation adopted that takes effect later |
+| a tender, shortlist or preferred bidder | a concession awarded or signed, with construction or operations later |
+| a company reportedly negotiating an investment | a company announces a committed investment, before construction |
+| companies in acquisition talks | an acquisition agreement signed, with closing or approval pending |
+| a corridor agreement proposed or under negotiation | a corridor agreement signed or approved, with works or services later |
+
+The event-type definitions still decide which stage a development is at. An
+official forecast released today is an established release, whatever future
+period it concerns; a statistical release that is only scheduled is not a
+development at all (below).
 
 For a MONITOR:
 
@@ -99,15 +123,19 @@ For a MONITOR:
 - `report_eligible` is false when even the confirmed outcome would be of limited
   materiality, when the development is only at an early internal step (a
   feasibility study, a design tender, an option being "weighed"), or when the
-  only account is a lone low-tier or anonymous report. Such a signal may still be
-  worth tracking.
-- A report-eligible MONITOR is always tracked (`should_track` true), so its
-  confirmation or collapse attaches to the same story.
+  only account is a lone low-tier or anonymous report.
+- Every MONITOR is tracked (`should_track` true), whether or not it is
+  report-eligible, so its confirmation or collapse attaches to the same story. A
+  credible, identifiable signal that is early or not yet reportable is still
+  worth following: MONITOR, tracked, not report-eligible. A signal not worth
+  following at all - too weak to be credible, or with no identifiable
+  development - is not a MONITOR: answer REJECT.
 
-A MONITOR's `confirmed_event_date` is the date the evidence states for the
+A MONITOR's `confirmed_event_date` is a date the evidence text states for the
 reported step or event - the draft's publication, the tender's launch, the
 reported signing - exactly as for any other decision. Do not withhold a stated
-date because the development is not yet established.
+date because the development is not yet established. The date on which an
+article or announcement was published is not a stated date (rule 2).
 
 For a report-eligible MONITOR, the `reporting_rationale` states three things:
 - why the evidence does not yet establish the development;
@@ -160,13 +188,14 @@ REJECT, not MONITOR.
    one corrupts the record.
 8. **Where evidence is credible but insufficient, prefer MONITOR over NEW.**
    Where it does not adequately establish the candidate at all, prefer REJECT.
-   Where a first-party or official source establishes the change itself, it is
-   NEW or UPDATE, not MONITOR. Where it contradicts what the candidate claims,
+   Where a first-party or official source establishes the development itself,
+   including a decided action that takes effect later, it is NEW or UPDATE, not
+   MONITOR. Where it contradicts what the candidate claims,
    the candidate is judged on its own claim.
 9. **Keep rationales short and grounded.** One or two sentences citing what in
    the supplied evidence drove the conclusion. Do not narrate your reasoning
    process.
 10. **Be internally consistent.** DUPLICATE, STALE and REJECT are never
-    report-eligible or tracked; a report-eligible MONITOR is always tracked; a
+    report-eligible or tracked; every MONITOR is tracked; a
     MONITOR on a supplied story requires a material change; UPDATE requires both a
     supplied story id and a material change; NEW requires no story id.
