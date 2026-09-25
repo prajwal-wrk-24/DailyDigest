@@ -8,11 +8,13 @@
 #
 # The split is by value, not by preference: Luna handles high-volume
 # extraction, Sol the lower-volume, higher-consequence verification decision,
-# which is why only verification sets reasoning_effort. Stages whose provider
+# which is why extraction sets no reasoning_effort. Stages whose provider
 # has no such concept simply omit it.
 #
-# The writer stages remain PLACEHOLDERS, validated as non-empty strings only -
-# nothing constructs a client from an unpinned value.
+# daily_writer (Milestone 6, ADR-0025) is Sol as well: the Daily Digest is a
+# synthesis task, one call per digest, where quality matters more than volume.
+# weekly_writer remains a PLACEHOLDER until Milestone 7, validated as a
+# non-empty string only - nothing constructs a client from an unpinned value.
 #
 # Pricing fields are absent throughout: these models' per-token rates are not
 # published anywhere this project can verify, so estimated cost reports zero
@@ -31,8 +33,9 @@ stages:
     reasoning_effort: high
 
   daily_writer:
-    provider: anthropic
-    model: placeholder-daily-writer-model
+    provider: openai
+    model: gpt-6-sol
+    reasoning_effort: high
 
   weekly_writer:
     provider: anthropic

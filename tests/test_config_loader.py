@@ -32,19 +32,35 @@ def test_real_models_config_loads(config_dir: Path) -> None:
         "daily_writer",
         "weekly_writer",
     }
-    # V1 serves both model stages from OpenAI (ADR-0013); the writer stages
-    # stay unpinned placeholders until their own milestones.
+    # V1 serves every pinned stage from OpenAI (ADR-0013). The Daily Digest
+    # writer is Sol (ADR-0025); the weekly writer stays an unpinned
+    # placeholder until Milestone 7.
     assert config.stages["candidate_extraction"].provider == "openai"
     assert config.stages["verification"].provider == "openai"
+    assert config.stages["daily_writer"].provider == "openai"
+    assert config.stages["daily_writer"].model == config.stages["verification"].model
+    assert config.stages["weekly_writer"].model.startswith("placeholder")
     assert all(stage.model for stage in config.stages.values())
 
 
-def test_only_verification_configures_reasoning_effort(config_dir: Path) -> None:
-    # The split is by value: the higher-consequence stage reasons harder.
+def test_only_the_extraction_stage_skips_reasoning_effort(config_dir: Path) -> None:
+    # The split is by value: extraction is high-volume; verification and the
+    # one-call-a-day digest writer are where reasoning pays.
     stages = load_models_config(config_dir).stages
 
     assert stages["verification"].reasoning_effort == "high"
+    assert stages["daily_writer"].reasoning_effort == "high"
     assert stages["candidate_extraction"].reasoning_effort is None
+
+
+def test_real_reporting_config_loads(config_dir: Path) -> None:
+    reporting = load_app_config(config_dir).reporting
+
+    assert reporting.timezone == "Asia/Dubai"
+    assert reporting.daily.max_body_items == 12
+    assert reporting.daily.max_watchlist_items == 3
+    assert reporting.daily.max_summary_bullets == 5
+    assert reporting.daily.max_sources_per_item == 2
 
 
 def test_accepts_str_and_path_config_dir(config_dir: Path) -> None:

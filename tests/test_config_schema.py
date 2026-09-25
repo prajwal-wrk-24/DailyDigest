@@ -24,6 +24,24 @@ class TestAppConfig:
         with pytest.raises(ValidationError):
             AppConfig.model_validate({"environment": "staging"})
 
+    def test_reporting_defaults(self) -> None:
+        reporting = AppConfig.model_validate({"environment": "ci"}).reporting
+
+        assert reporting.timezone == "Asia/Dubai"
+        assert reporting.daily.max_body_items == 12
+
+    def test_reporting_rejects_an_unknown_timezone(self) -> None:
+        with pytest.raises(ValidationError, match="unknown timezone"):
+            AppConfig.model_validate(
+                {"environment": "ci", "reporting": {"timezone": "Gulf/Nowhere"}}
+            )
+
+    def test_reporting_rejects_an_unknown_limit(self) -> None:
+        with pytest.raises(ValidationError, match="max_items"):
+            AppConfig.model_validate(
+                {"environment": "ci", "reporting": {"daily": {"max_items": 3}}}
+            )
+
     def test_unknown_key_rejected(self) -> None:
         # A typo must fail rather than silently fall back to a default.
         with pytest.raises(ValidationError, match="loging"):

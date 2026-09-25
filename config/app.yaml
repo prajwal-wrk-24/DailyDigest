@@ -45,3 +45,25 @@ verification:
   # The verifier compares against at most this many prior stories. The whole
   # Story Ledger is never sent to a model.
   max_shortlist_stories: 5
+
+# Daily Executive Digest (Milestone 6, ADR-0025). The reporting layer turns
+# already verified developments into a report; it never searches. These caps
+# bound what the writer may produce, and validation refuses a draft that
+# breaks any of them - they are never silently trimmed.
+reporting:
+  # The operational timezone for the reporting window and the digest date.
+  timezone: Asia/Dubai
+  daily:
+    max_body_items: 12
+    max_watchlist_items: 3
+    max_summary_bullets: 5
+    max_sources_per_item: 2
+    # What the writer is offered, per entry: approved sources, strongest first,
+    # and bounded earlier story history (the original milestone plus the most
+    # recent ones before today's).
+    max_sources_offered: 4
+    max_prior_milestones: 3
+    max_headline_words: 20
+    max_development_words: 110
+    max_why_it_matters_words: 50
+    max_summary_bullet_words: 50
