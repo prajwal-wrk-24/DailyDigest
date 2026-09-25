@@ -1,6 +1,6 @@
 # ADR-0020: Economic Zones & Industrial Cities - a zone registry folded into the shared entity key, reserved place names, ownership by central development
 
-- **Status:** Accepted
+- **Status:** Accepted (amended by ADR-0022)
 - **Date:** 2026-09-24
 - **Milestone:** 5.5
 
@@ -198,3 +198,10 @@ Later stages may be extracted as `ZONE_INFRASTRUCTURE_MILESTONE` or
 - writing new entity strings onto the story at UPDATE, which is unverified identity
   accumulating in canonical state;
 - a tenant database.
+
+## Amendment: known "Name (Alias)" forms (M5.6.1)
+
+ADR-0022 lets a zone or known entity written "Name (Alias)" resolve, but only when both
+parts are already configured names of the same entry. This is consistent with the
+rejection above: nothing is inferred from the parenthesis. "Full Name (ABBR)" resolves
+only when ABBR is already listed, and an ambiguous or reserved name never resolves.

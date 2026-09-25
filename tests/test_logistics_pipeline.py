@@ -283,8 +283,10 @@ class TestLogisticsCompetitors:
         # the M5.6 smoke run found one development reported under both names.
         for name in ("GWC", "GWC Group", "Gulf Warehousing Company Q.P.S.C."):
             assert competitors.canonical_key(name) == "gulf warehousing company", name
-        # Matching stays exact: a combined "Name (Alias)" string is not parsed.
-        assert competitors.find("Gulf Warehousing Company (GWC Group)") is None
+        # The combined form resolves because both parts are GWC's (ADR-0022).
+        assert competitors.canonical_key("Gulf Warehousing Company (GWC Group)") == (
+            "gulf warehousing company"
+        )
 
     @pytest.mark.parametrize(
         ("name", "separate_from"),

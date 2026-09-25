@@ -1,6 +1,6 @@
 # ADR-0018: Trade Corridors - one corridor registry scoped by domain, deterministic corridor identity, ownership by central development
 
-- **Status:** Accepted
+- **Status:** Accepted (amended by ADR-0022)
 - **Date:** 2026-09-24
 - **Milestone:** 5.4
 
@@ -49,6 +49,7 @@ real extraction entry point and checks the corridor line it sends.
 **Corridor identity is deterministic, resolved at comparison time.**
 - `CorridorsConfig.canonical_key` maps a name or alias to the casefolded canonical name.
   "Name (ACRONYM)" resolves when every part that names a corridor names the same one.
+  *Superseded by ADR-0022: both parts must name the same corridor.*
   Anything else is casefolded, exactly as before.
 - `shortlist_stories` takes a `corridor_key` alongside the `entity_key` from ADR-0017,
   and `EvidenceGatherer` builds it from the configured corridors.
@@ -142,3 +143,11 @@ shortlist asks.
 **Tightening the Competitors & Infrastructure prompt to exclude rail services.**
 Deferred. It is a Competitors behaviour change that needs its own evaluation against its
 baseline.
+
+## Amendment: "Name (ACRONYM)" (M5.6.1)
+
+ADR-0022 replaced the corridor-specific "Name (ACRONYM)" split with the rule every
+identity registry shares. "Name (ACRONYM)" now resolves only when **both** parts name the
+same corridor. Before, one known part was enough, so "Unconfigured wording (TITR)"
+resolved to the Middle Corridor. It no longer does. Every form seen in real runs still
+resolves, and no fixture input moved.

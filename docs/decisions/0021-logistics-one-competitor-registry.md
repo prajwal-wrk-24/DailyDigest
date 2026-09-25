@@ -1,6 +1,6 @@
 # ADR-0021: Logistics - one competitor registry scoped by domain, brand-division identity, ownership by central development, Marine Services excluded
 
-- **Status:** Accepted
+- **Status:** Accepted (amended by ADR-0022)
 - **Date:** 2026-09-24
 - **Milestone:** 5.6
 
@@ -137,7 +137,8 @@ Costs:
   - the copy got no primary-source evidence query and was judged NEW where its twin was
     STALE;
   - listing GWC's own group names fixed the common form;
-  - the combined form is a cross-domain question left for a decision.
+  - the combined form is a cross-domain question left for a decision. *Decided in
+    ADR-0022 (M5.6.1): it resolves because both parts are GWC's names.*
 
 ## Alternatives considered
 

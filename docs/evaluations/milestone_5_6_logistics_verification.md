@@ -314,7 +314,8 @@ DEFERRED** at its 89% report-eligibility result.
   compared as a new name. In run 1 of the smoke this caused one wrong NEW (and would have
   caused a CREATE). A general fix, such as a prompt rule to name each entity once or
   deterministic splitting of parenthesised names, touches every domain and ADR-0020. It is
-  left for a decision.
+  left for a decision. *Resolved in M5.6.1 (ADR-0022): the form resolves when both parts
+  name the same entry. See `milestone_5_6_1_name_alias_normalization.md`.*
 - **Overlap with Economic Zones.** EZ's unchanged `TENANT_INVESTMENT` still names "a
   logistics or distribution centre in a zone". A provider's zone facility can therefore be
   seen by both domains. The shared ledger resolves the second sighting (lgv-13), but only

@@ -949,13 +949,24 @@ then zones, then known aliases. Matching is exact; `ambiguous_names` ("SABIC") n
 resolve. This is what keeps a tenant project one story when a later stage names the
 company differently: stages are UPDATE milestones, not new event types.
 
+**A known "Name (Alias)" form resolves only when both parts name the same entry**
+(ADR-0022, M5.6.1). One resolver in `config/schema.py` backs every registry's `find()`:
+sources, carriers, competitors, zones, entity aliases and corridors. The whole text is
+matched exactly first. Only if that fails, and the text is exactly one name followed by
+one terminal parenthetical, are the two parts matched, each exactly, and the text
+resolves only when both name the same entry. "Gulf Warehousing Company (GWC Group)"
+resolves. "International Logistics Company (ILC)", "GWC (UAE)" and "Company A (NewCo)" do
+not. A parenthesis never teaches an alias, and no acronym, prefix or similarity is tried.
+The shortlist, consolidation, the preflight and the evidence query all see it through
+`find()`.
+
 **Corridors are one registry, scoped by domain** (ADR-0018). `corridors.yaml` holds
 Shipping's three maritime lanes, searched with their `terms`, and Trade Corridors' eight
 overland and multimodal corridors, which are identities with aliases. Each corridor's
 `monitored_by` decides which domains query it and list it in extraction context:
 `CorridorsConfig.for_domain`. No other domain's input moved. The shortlist's
-`corridor_key` resolves a corridor's aliases, including "Name (ACRONYM)", to one
-canonical name for `SHARED_CORRIDOR`. A shared corridor, like a shared operator, is a
+`corridor_key` resolves a corridor's aliases, including "Name (ACRONYM)" when both parts
+name it (ADR-0022), to one canonical name for `SHARED_CORRIDOR`. A shared corridor, like a shared operator, is a
 reason to compare, never a match.
 
 **Domain ownership follows the central development** (ADR-0018):

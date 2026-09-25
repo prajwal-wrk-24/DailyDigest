@@ -67,6 +67,13 @@ It can close. Baselines: `docs/evaluations/milestone_5_6_logistics_extraction.md
 `..._verification.md` and `..._retrieval.md`. The next domain (Macroeconomics & Trade in
 the brief) is not started.
 
+**Milestone 5.6.1 (Known Name (Alias) Normalization) is complete.** It is a cross-domain
+identity fix, not a domain (ADR-0022, `docs/evaluations/milestone_5_6_1_name_alias_normalization.md`).
+One resolver in `config/schema.py` backs every registry's `find()`. "A (B)" resolves only
+when A and B each match exactly and match the same entry. It replaced the corridor-only
+split, which had matched on one part. A before/after snapshot of every fixture's keys,
+shortlists and queries (543 items) was identical.
+
 **Milestone 5.4.1 (Within-Run Duplicate Protection) is complete. It is a cross-domain
 correctness milestone, not a domain, and leaves M5.4's deferred status unchanged** (ADR-0019,
 `docs/evaluations/milestone_5_4_1_within_run_dedup.md`).
@@ -253,6 +260,13 @@ same two key builders (`aliases=`). Every group needs `https://` evidence. Never
 `ambiguous_names` entry ("SABIC") as an alias. Never infer aliases from text or take them
 from a model. Matching is exact casefold, never by prefix or initials. A tenant project is
 one story: later stages are UPDATE milestones on it, with no per-stage event types.
+
+**"Name (Alias)" is normalization, never discovery** (ADR-0022). Every registry's `find()`
+goes through `_resolve` in `config/schema.py`. The whole text is matched exactly first.
+Only for exactly one terminal parenthetical are both parts matched, and both must name
+the same entry. Never resolve on one part. Never infer an acronym or parse descriptive
+text ("formerly", "subsidiary of", a country). Never add a second, registry-specific
+parenthesis rule.
 
 **Within-run duplicates are collapsed deterministically and conservatively** (ADR-0019).
 URL dedup uses `canonical_url`, a comparison key only; never rewrite the original URL.
