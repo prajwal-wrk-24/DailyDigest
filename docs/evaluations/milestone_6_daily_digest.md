@@ -236,7 +236,42 @@ M8 review of how "why it matters" should refer to DP World's own footprint.
 
 ## Integration smoke
 
-Recorded in the following commit, once the live smoke run completes.
+One small live run through the real pipeline (2026-09-25, 08:15-08:19 UTC), to prove the
+path `real verified run → assembler → Sol writer → validated draft → Markdown`. It did
+not attempt a broad crawl; M8 does that.
+
+**The intelligence pipeline.** This was `python -m daily_digest.verification.smoke
+--domain MACROECONOMICS_TRADE --max-candidates 4 --apply-to <scratch ledger>`:
+- Brave returned 60 results, 52 of them unique.
+- Luna extracted 4 candidates, which consolidated into 3 developments.
+- Sol verified the 3:
+  - **STALE:** a recycled CBUAE 2026 forecast.
+  - **NEW, report-eligible, tracked:** GASTAT's Saudi merchandise trade for July 2026.
+  - **MONITOR, not report-eligible, tracked:** Oman's Q2 2026 GDP, where the issuer's page
+    did not verify the figure.
+- The plans were applied to a scratch ledger only; the canonical ledger was untouched.
+
+**The reporting pipeline.** This was `python -m daily_digest.reporting.daily --run-dir
+runs/<run> --ledger-dir <scratch> --window-end 2026-09-25T13:00:00+04:00`.
+- **Assembly:** of 3 verified developments, the STALE one was excluded as
+  `DECISION_NOT_REPORTABLE` and the MONITOR one as `NOT_REPORT_ELIGIBLE`. One entry was
+  offered, linked by provenance to the story its CREATE plan opened, and routed to Macro &
+  Trade Pulse.
+- **Writer:** one call, 2,537 input and 763 output tokens (480 reasoning), 14.9 s, valid
+  on the first attempt.
+- **Output:** a one-item digest of 144 words, headed "Saudi Arabia records $3.8bn
+  merchandise trade surplus in July 2026", attributed "according to figures attributed to
+  GASTAT". Every number in it passed the grounding check.
+- **Artefacts:** `digests/daily/2026-09-25/dig_…/` (gitignored).
+
+**Observation for M8.** The verifier recorded a source conflict: the surplus was reported
+as SAR 14.36bn and as SAR 14bn, with dollar headlines of $3.8bn and $3.7bn. The item states
+$3.8bn and hedges the attribution, but does not mention the conflict. The prompt tells the
+writer not to assert disputed facts as settled; how conflicts should surface in prose is
+recorded for M8's end-to-end review.
+
+The release carried no structured figures, because extraction stated none. So no figure
+lines were rendered, which is correct: nothing is reconstructed.
 
 ## Regression
 
