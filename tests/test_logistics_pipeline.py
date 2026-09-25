@@ -1325,17 +1325,20 @@ class TestExistingDomainsUnchanged:
 # --- frozen fixtures ------------------------------------------------------------
 
 EXTRACTION_FIXTURE = "evals/cases/logistics_extraction_v1.jsonl"
-VERIFICATION_FIXTURE = "evals/cases/logistics_verification_v2.jsonl"
+VERIFICATION_FIXTURE = "evals/cases/logistics_verification_v3.jsonl"
 FIRST_RUN_VERIFICATION_FIXTURE = "evals/cases/logistics_verification_v1.jsonl"
-CALIBRATED_CASES = (
+REJECTED_V2_FIXTURE = "evals/cases/logistics_verification_v2.jsonl"
+ADJUDICATED_CASES = (
     "lgv-15-reportable-not-trackable-contract",
     "lgv-16-trackable-phased-campus",
     "lgv-17-first-party-conflicts-with-secondary",
     "lgv-19-same-customer-new-contract",
 )
-"""The four v1 cases the one calibration round corrected (fixture defects:
-a lone general-media source, and a candidate whose central claim was false).
-Their labels did not change."""
+"""The four v1 misses adjudicated at the M5.6 closeout. Each was a fixture-label
+defect under the policy that existed before the run: lone secondary reports are
+credible but insufficient (MONITOR), and a claim contradicted by the company's
+own announcement is REJECT. v3 corrects only their labels and keeps every v1
+input; v2's post-run evidence strengthening was rejected."""
 ROUTING_FIXTURE = "evals/cases/logistics_routing_v1.jsonl"
 
 
@@ -1518,24 +1521,47 @@ class TestVerificationFixture:
             "renewal_vs_new_contract",
         ):
             assert required in categories, required
-        assert any(c.expected_report_eligible and not c.expected_should_track for c in cases)
+        # lgv-15 was meant to be reportable and not trackable; its lone
+        # secondary report makes it MONITOR, so no case covers that pair now.
         assert any(not c.expected_report_eligible and c.expected_should_track for c in cases)
 
 
-class TestCalibration:
-    def test_v2_differs_from_the_first_run_only_in_the_corrected_inputs(
-        self, repo_root: Path
-    ) -> None:
-        def rows(name: str) -> list[dict[str, Any]]:
-            text = (repo_root / name).read_text(encoding="utf-8")
-            return [json.loads(line) for line in text.splitlines() if line.strip()]
+class TestAdjudication:
+    @staticmethod
+    def _rows(repo_root: Path, name: str) -> list[dict[str, Any]]:
+        text = (repo_root / name).read_text(encoding="utf-8")
+        return [json.loads(line) for line in text.splitlines() if line.strip()]
 
-        first, calibrated = rows(FIRST_RUN_VERIFICATION_FIXTURE), rows(VERIFICATION_FIXTURE)
+    def test_v3_keeps_every_v1_input_and_changes_only_four_labels(self, repo_root: Path) -> None:
+        first = self._rows(repo_root, FIRST_RUN_VERIFICATION_FIXTURE)
+        final = self._rows(repo_root, VERIFICATION_FIXTURE)
 
-        assert [r["id"] for r in first] == [r["id"] for r in calibrated]
-        assert [r["expected"] for r in first] == [r["expected"] for r in calibrated]
-        changed = tuple(a["id"] for a, b in zip(first, calibrated, strict=True) if a != b)
-        assert changed == CALIBRATED_CASES
+        def inputs(row: dict[str, Any]) -> dict[str, Any]:
+            return {k: v for k, v in row.items() if k != "expected"}
+
+        assert [inputs(r) for r in first] == [inputs(r) for r in final]
+        changed = tuple(a["id"] for a, b in zip(first, final, strict=True) if a != b)
+        assert changed == ADJUDICATED_CASES
+
+    def test_the_corrected_labels_follow_the_pre_existing_policy(self, repo_root: Path) -> None:
+        final = {r["id"]: r["expected"] for r in self._rows(repo_root, VERIFICATION_FIXTURE)}
+
+        for case_id in (ADJUDICATED_CASES[0], ADJUDICATED_CASES[1], ADJUDICATED_CASES[3]):
+            assert final[case_id]["decision"] == "MONITOR", case_id
+            assert final[case_id]["report_eligible"] is False, case_id
+        rejected = final[ADJUDICATED_CASES[2]]
+        assert rejected["decision"] == "REJECT"
+        assert rejected["event_date"] is None
+        assert rejected["should_track"] is False
+
+    def test_the_rejected_v2_is_kept_only_as_a_record(self, repo_root: Path) -> None:
+        # v2 strengthened evidence after the first run; it is never a default.
+        v2 = self._rows(repo_root, REJECTED_V2_FIXTURE)
+
+        assert [r["expected"] for r in v2] == [
+            r["expected"] for r in self._rows(repo_root, FIRST_RUN_VERIFICATION_FIXTURE)
+        ]
+        assert "v2" not in VERIFICATION_FIXTURE
 
 
 class TestRoutingFixture:
