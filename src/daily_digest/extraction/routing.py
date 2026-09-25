@@ -30,6 +30,7 @@ from daily_digest.config import (
     load_app_config,
     load_competitors_config,
     load_corridors_config,
+    load_economic_indicators_config,
     load_economic_zones_config,
     load_event_types_config,
     load_models_config,
@@ -167,6 +168,7 @@ def main(argv: list[str] | None = None) -> int:
     sources = load_sources_config(settings.config_dir)
     competitors = load_competitors_config(settings.config_dir)
     zones = load_economic_zones_config(settings.config_dir)
+    indicators = load_economic_indicators_config(settings.config_dir)
     stage = load_models_config(settings.config_dir).stages[EXTRACTION_STAGE]
 
     try:
@@ -189,6 +191,7 @@ def main(argv: list[str] | None = None) -> int:
                 pricing=stage,
                 competitors=competitors,
                 zones=zones,
+                indicators=domains.get(domain).indicators_for(indicators),
             )
         return extractors[domain]
 

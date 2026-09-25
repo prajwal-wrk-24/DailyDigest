@@ -19,6 +19,10 @@ candidate, in descending order of value:
 3. **Recency** - only when the existing evidence is thin, to find a later
    development that would make old coverage stale.
 
+For an indicator release (Milestone 5.7) the primary source is the configured
+issuer's own domain, and the recency query names the indicator and its
+reference period, not the company-style event type.
+
 Verification searches are not freshness-limited: confirming an event often
 means finding the *original* announcement, which predates the coverage that
 surfaced it.
@@ -31,6 +35,7 @@ from daily_digest.config.schema import (
     CarriersConfig,
     CompetitorsConfig,
     CorridorsConfig,
+    EconomicIndicatorsConfig,
     EconomicZonesConfig,
     EntityAliasesConfig,
     SourcesConfig,
@@ -114,18 +119,31 @@ def build_verification_queries(
     sources: SourcesConfig,
     competitors: CompetitorsConfig | None = None,
     zones: EconomicZonesConfig | None = None,
+    indicators: EconomicIndicatorsConfig | None = None,
     max_queries: int,
 ) -> tuple[str, ...]:
     """The searches to run for this candidate, most valuable first.
 
     Deterministic: the same candidate and configuration always produce the
     same queries, so a verification run can be reproduced from its artefacts.
+    ``indicators`` changes nothing for a candidate that is not an indicator
+    release.
     """
     if max_queries <= 0:
         return ()
 
     keywords = _keywords(candidate.headline)
     queries: list[str] = [keywords]
+
+    release = candidate.release if indicators is not None else None
+    if release is not None and indicators is not None:
+        issuer = indicators.issuer(release.issuer_id)
+        indicator = indicators.get(release.indicator_id)
+        if issuer is not None:
+            queries.append(f"site:{issuer.official_domains[0]} {keywords}")
+        if len(candidate.sources) <= THIN_EVIDENCE_SOURCES and indicator is not None:
+            queries.append(f"{indicator.name} {release.reference_period} latest")
+        return tuple(list(dict.fromkeys(queries))[:max_queries])
 
     official = _official_domain(
         candidate, carriers=carriers, sources=sources, competitors=competitors, zones=zones
@@ -162,6 +180,7 @@ class EvidenceGatherer:
         corridors: CorridorsConfig | None = None,
         zones: EconomicZonesConfig | None = None,
         aliases: EntityAliasesConfig | None = None,
+        indicators: EconomicIndicatorsConfig | None = None,
     ) -> None:
         self._provider = provider
         self._carriers = carriers
@@ -171,6 +190,7 @@ class EvidenceGatherer:
         self._corridors = corridors
         self._zones = zones
         self._aliases = aliases
+        self._indicators = indicators
 
     def gather(
         self, candidate: CandidateEvent, *, stories: Sequence[StoryEvent] = ()
@@ -182,6 +202,7 @@ class EvidenceGatherer:
             sources=self._sources,
             competitors=self._competitors,
             zones=self._zones,
+            indicators=self._indicators,
             max_queries=self._config.max_searches_per_candidate,
         )
 

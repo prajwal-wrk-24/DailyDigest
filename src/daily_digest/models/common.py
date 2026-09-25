@@ -1,7 +1,7 @@
 """Shared building blocks for the domain contracts."""
 
 from datetime import UTC, datetime
-from typing import Annotated, Final
+from typing import Annotated, Any, Final
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
 
@@ -51,3 +51,16 @@ class DPWorldRelevance(DomainModel):
 
     level: RelevanceLevel
     rationale: str = Field(min_length=1)
+
+
+def omit_when_absent(data: dict[str, Any], model: object, name: str) -> dict[str, Any]:
+    """Drop an optional field from a serialised record when it is unset.
+
+    Used for the release fields only Macroeconomic & Trade Releases records
+    carry (Milestone 5.7, ADR-0024): omitting them when absent keeps every
+    other domain's ledger lines and run artefacts byte-identical to what they
+    were before the fields existed.
+    """
+    if getattr(model, name) is None:
+        data.pop(name, None)
+    return data

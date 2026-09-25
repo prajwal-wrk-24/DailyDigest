@@ -20,7 +20,8 @@ milestone and digest history.
 from pathlib import Path
 
 from daily_digest.config.schema import EventTypesConfig, MaterialityGuidance
-from daily_digest.models.story import StoryEvent
+from daily_digest.models.release import IndicatorRelease
+from daily_digest.models.story import StoryEvent, StoryMilestone
 from daily_digest.models.verification import EvidencePacket, HistoricalMatch
 
 PROMPT_FILENAME = "verification.md"
@@ -35,11 +36,48 @@ def _format_date(value: object) -> str:
     return value.isoformat() if hasattr(value, "isoformat") else "unknown"
 
 
+def _figures(release: IndicatorRelease) -> str:
+    """A release's figures on one line, previous values only where stated."""
+    parts = []
+    for figure in release.figures:
+        text = f"{figure.measure} = {figure.value:g}"
+        if figure.previous_value is not None:
+            period = f" for {figure.previous_period}" if figure.previous_period else ""
+            text += f" (previous {figure.previous_value:g}{period})"
+        parts.append(text)
+    return "; ".join(parts) or "none stated"
+
+
+def _release_line(release: IndicatorRelease) -> str:
+    return (
+        f"{release.indicator_id} | reference period {release.reference_period} | "
+        f"stage {release.kind} | issuer {release.issuer_id} | figures: {_figures(release)}"
+    )
+
+
+def _milestone_line(milestone: StoryMilestone) -> str:
+    text = f"{_format_date(milestone.occurred_on)}: {milestone.description}"
+    if milestone.release is not None:
+        text += (
+            f" [{milestone.release.kind} by {milestone.release.issuer_id}: "
+            f"{_figures(milestone.release)}]"
+        )
+    return text
+
+
 def _story_summary(match: HistoricalMatch) -> str:
     story: StoryEvent = match.story
     reasons = ", ".join(reason.value for reason in match.reasons)
-    milestones = "; ".join(
-        f"{_format_date(m.occurred_on)}: {m.description}" for m in story.milestones[-3:]
+    milestones = "; ".join(_milestone_line(m) for m in story.milestones[-3:])
+    # Only a release story gets the line, so every other story's summary is
+    # exactly what it was before release stories existed (Milestone 5.7).
+    release = (
+        [
+            f"  release: {story.release_identity.indicator_id} | "
+            f"reference period {story.release_identity.reference_period}"
+        ]
+        if story.release_identity is not None
+        else []
     )
     return "\n".join(
         [
@@ -50,6 +88,7 @@ def _story_summary(match: HistoricalMatch) -> str:
             f"  status: {story.current_status}",
             f"  entities: {', '.join(story.entities) or 'none recorded'}",
             f"  corridors: {', '.join(story.corridors) or 'none recorded'}",
+            *release,
             f"  current_summary: {story.current_summary}",
             f"  recent_milestones: {milestones or 'none recorded'}",
             f"  shortlisted_because: {reasons}",
@@ -128,6 +167,12 @@ def build_input(
             f"\n## Source hierarchy ({domain_label}), most authoritative first\n\n{ranked}\n"
         )
 
+    release_line = (
+        f"Indicator release: {_release_line(candidate.release)}\n"
+        if candidate.release is not None
+        else ""
+    )
+
     return (
         "## Candidate under verification\n\n"
         f"Headline: {candidate.headline}\n"
@@ -138,6 +183,7 @@ def build_input(
         f"Entities: {', '.join(candidate.entities) or 'none identified'}\n"
         f"Countries: {', '.join(candidate.countries) or 'none identified'}\n"
         f"Corridors: {', '.join(candidate.corridors) or 'none identified'}\n"
+        f"{release_line}"
         f"Why it was extracted: {candidate.reason_for_candidate}\n\n"
         "## Sources the candidate came from\n\n"
         f"{candidate_sources}\n\n"

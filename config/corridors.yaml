@@ -11,8 +11,9 @@
 # Corridors existed, so no other domain's queries or model inputs move.
 # Economic Zones & Industrial Cities (Milestone 5.5) sees the same three lanes
 # as Government & Regulation and Competitors & Infrastructure; it has no
-# corridor queries of its own. Logistics (Milestone 5.6) sees the same three
-# lanes as extraction context, and has no corridor queries either. The
+# corridor queries of its own. Logistics (Milestone 5.6) and Macroeconomic &
+# Trade Releases (Milestone 5.7) see the same three lanes as extraction
+# context, and have no corridor queries either. The
 # Trade Corridors set is compact and deliberate: a corridor is here because
 # it carries, enables or competes for GCC cargo flows, not because it exists.
 #
@@ -37,6 +38,7 @@ corridors:
         COMPETITORS_INFRASTRUCTURE,
         ECONOMIC_ZONES_INDUSTRIAL_CITIES,
         LOGISTICS,
+        MACROECONOMICS_TRADE,
       ]
 
   - name: Gulf-Indian Subcontinent
@@ -50,6 +52,7 @@ corridors:
         COMPETITORS_INFRASTRUCTURE,
         ECONOMIC_ZONES_INDUSTRIAL_CITIES,
         LOGISTICS,
+        MACROECONOMICS_TRADE,
       ]
 
   - name: Red Sea-Suez
@@ -63,6 +66,7 @@ corridors:
         COMPETITORS_INFRASTRUCTURE,
         ECONOMIC_ZONES_INDUSTRIAL_CITIES,
         LOGISTICS,
+        MACROECONOMICS_TRADE,
       ]
 
   # --- Trade Corridors (Milestone 5.4) ---------------------------------------

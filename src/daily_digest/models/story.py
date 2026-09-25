@@ -11,10 +11,17 @@ history is through a ledger operation that also writes.
 """
 
 from datetime import date
+from typing import Any
 
-from pydantic import Field, model_validator
+from pydantic import Field, SerializerFunctionWrapHandler, model_serializer, model_validator
 
-from daily_digest.models.common import DomainModel, DPWorldRelevance, EventTypeId, UtcDatetime
+from daily_digest.models.common import (
+    DomainModel,
+    DPWorldRelevance,
+    EventTypeId,
+    UtcDatetime,
+    omit_when_absent,
+)
 from daily_digest.models.enums import (
     BusinessLine,
     DigestType,
@@ -24,6 +31,7 @@ from daily_digest.models.enums import (
 )
 from daily_digest.models.events import Source
 from daily_digest.models.identifiers import DigestId, MilestoneId, StoryEventId
+from daily_digest.models.release import IndicatorRelease, ReleaseIdentity
 
 
 class StoryMilestone(DomainModel):
@@ -55,6 +63,15 @@ class StoryMilestone(DomainModel):
 
     source_urls: tuple[str, ...] = ()
     """Sources evidencing this specific milestone, drawn from the story's sources."""
+
+    release: IndicatorRelease | None = None
+    """For a release story, this stage's facts: its kind, issuer and figures
+    (ADR-0024). Each stage keeps its own, so an initial figure and its later
+    revision both stay on record - nothing is overwritten."""
+
+    @model_serializer(mode="wrap")
+    def _omit_absent_release(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        return omit_when_absent(handler(self), self, "release")
 
 
 class DigestAppearance(DomainModel):
@@ -110,8 +127,32 @@ class StoryEvent(DomainModel):
     sources: tuple[Source, ...] = ()
     digest_appearances: tuple[DigestAppearance, ...] = ()
 
+    release_identity: ReleaseIdentity | None = None
+    """For a release story, the indicator and reference period it is about
+    (ADR-0024). Set when the story is created and never changed: a later
+    period of the same indicator is a different story."""
+
+    @model_serializer(mode="wrap")
+    def _omit_absent_release(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        return omit_when_absent(handler(self), self, "release_identity")
+
     @model_validator(mode="after")
     def _update_not_before_first_seen(self) -> "StoryEvent":
         if self.last_material_update < self.first_seen:
             raise ValueError("last_material_update cannot precede first_seen")
+        return self
+
+    @model_validator(mode="after")
+    def _releases_belong_to_this_story(self) -> "StoryEvent":
+        # One indicator and reference period is one story (ADR-0024). The
+        # ledger re-validates every write, so a stage of another period can
+        # never be appended here, even by mistake.
+        for milestone in self.milestones:
+            if milestone.release is not None and (
+                milestone.release.identity != self.release_identity
+            ):
+                raise ValueError(
+                    f"milestone {milestone.milestone_id} is a release of "
+                    f"{milestone.release.identity.key}, not of this story's release"
+                )
         return self

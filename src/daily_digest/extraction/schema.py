@@ -87,3 +87,78 @@ def schema_for_event_types(event_type_ids: tuple[str, ...]) -> dict[str, Any]:
         if branch.get("type") == "string":
             branch["enum"] = sorted(event_type_ids)
     return schema
+
+
+class FigureOutcome(DomainModel):
+    """One headline figure the result states, as the model reads it."""
+
+    measure: str
+    """One of the chosen indicator's configured measure ids. The allowed
+    values are injected per call; membership in the indicator is re-checked
+    by application code."""
+
+    value: float
+    """In the measure's configured unit."""
+
+    previous_value: float | None
+    """The previous comparable value, only where the result itself states it."""
+
+    previous_period: str | None
+    """The period ``previous_value`` refers to, in the reference-period format,
+    only where the result states it."""
+
+
+class ReleaseOutcome(DomainModel):
+    """Which configured release this result reports (Milestone 5.7)."""
+
+    indicator: str
+    """A configured indicator id (injected per call)."""
+
+    issuer: str
+    """A configured issuer id (injected per call): who published the figures."""
+
+    reference_period: str
+    """The period the figures measure - never the publication date."""
+
+    figures: tuple[FigureOutcome, ...]
+
+
+class ReleaseExtractionOutcome(ExtractionOutcome):
+    """``ExtractionOutcome`` plus the release facts, for Macroeconomic & Trade
+    Releases only.
+
+    A subclass rather than a new field on ``ExtractionOutcome``, so every other
+    domain's structured-output schema - Shipping's is pinned in
+    ``tests/golden/`` - stays exactly as it was. The release stage is not asked
+    for: it is the chosen event type's configured ``release_kind``.
+    """
+
+    release: ReleaseOutcome | None
+    """Present exactly when ``is_candidate`` is true."""
+
+
+def schema_for_release(
+    event_type_ids: tuple[str, ...],
+    *,
+    indicator_ids: tuple[str, ...],
+    issuer_ids: tuple[str, ...],
+    measure_ids: tuple[str, ...],
+) -> dict[str, Any]:
+    """``ReleaseExtractionOutcome``'s JSON schema with every id constrained.
+
+    The event type, indicator, issuer and measure vocabularies are all
+    configuration, so each is patched to exactly the configured values, the
+    same way :func:`schema_for_event_types` patches ``event_type``.
+    """
+    if not (event_type_ids and indicator_ids and issuer_ids and measure_ids):
+        raise ValueError("every release vocabulary must be non-empty")
+
+    schema = ReleaseExtractionOutcome.model_json_schema()
+    for branch in schema["properties"]["event_type"]["anyOf"]:
+        if branch.get("type") == "string":
+            branch["enum"] = sorted(event_type_ids)
+    definitions = schema["$defs"]
+    definitions["ReleaseOutcome"]["properties"]["indicator"]["enum"] = sorted(indicator_ids)
+    definitions["ReleaseOutcome"]["properties"]["issuer"]["enum"] = sorted(issuer_ids)
+    definitions["FigureOutcome"]["properties"]["measure"]["enum"] = sorted(measure_ids)
+    return schema

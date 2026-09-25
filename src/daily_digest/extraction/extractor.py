@@ -18,6 +18,7 @@ from daily_digest.collection.dedup import deduplicate_results
 from daily_digest.config.schema import (
     CompetitorsConfig,
     CorridorsConfig,
+    EconomicIndicatorsConfig,
     EconomicZonesConfig,
     EventTypesConfig,
     MonitoringDomainConfig,
@@ -26,13 +27,26 @@ from daily_digest.config.schema import (
 )
 from daily_digest.extraction.context import build_input, load_instructions
 from daily_digest.extraction.cost import estimate_cost_usd
-from daily_digest.extraction.schema import ExtractionOutcome, schema_for_event_types
+from daily_digest.extraction.schema import (
+    ExtractionOutcome,
+    ReleaseExtractionOutcome,
+    ReleaseOutcome,
+    schema_for_event_types,
+    schema_for_release,
+)
 from daily_digest.logging_setup import get_logger
 from daily_digest.models.enums import CollectionMethod, SourceTier, SourceType
 from daily_digest.models.events import CandidateEvent, Source
 from daily_digest.models.extraction import ExtractionDecision, ExtractionError, ExtractionRunResult
 from daily_digest.models.identifiers import new_candidate_id, new_research_run_id
 from daily_digest.models.operations import ProviderUsage
+from daily_digest.models.release import (
+    IndicatorFigure,
+    IndicatorRelease,
+    earlier_comparable,
+    period_granularity,
+    valid_reference_period,
+)
 from daily_digest.models.search import SearchQuery, SearchResult
 from daily_digest.providers.errors import ProviderError
 from daily_digest.providers.model import ModelProvider, ModelRequest
@@ -90,7 +104,13 @@ class CandidateExtractor:
         stage: str = EXTRACTION_STAGE,
         competitors: CompetitorsConfig | None = None,
         zones: EconomicZonesConfig | None = None,
+        indicators: EconomicIndicatorsConfig | None = None,
     ) -> None:
+        # indicators is given for Macroeconomic & Trade Releases only: it
+        # switches on the release schema, context and assembly, and classifies
+        # a configured issuer's own pages. Every other domain passes None and
+        # sees exactly what it saw before (Milestone 5.7).
+        #
         # event_types is the whole taxonomy, narrowed here to the profile's
         # intelligence domains. sources is every configured source, not just
         # this domain's, so a result from any known official domain gets its
@@ -108,7 +128,17 @@ class CandidateExtractor:
         self._pricing = pricing
         self._stage = stage
         self._instructions = load_instructions(prompts_dir, profile.extraction_prompt)
+        self._indicators = indicators
+        self._outcome_model: type[ExtractionOutcome] = ExtractionOutcome
         self._json_schema = schema_for_event_types(tuple(self._event_types.ids()))
+        if indicators is not None:
+            self._outcome_model = ReleaseExtractionOutcome
+            self._json_schema = schema_for_release(
+                tuple(self._event_types.ids()),
+                indicator_ids=tuple(i.id for i in indicators.indicators),
+                issuer_ids=tuple(i.id for i in indicators.issuers),
+                measure_ids=indicators.measure_ids(),
+            )
 
     def extract_one(
         self, result: SearchResult, *, query: SearchQuery | None = None
@@ -131,11 +161,12 @@ class CandidateExtractor:
             event_types=self._event_types,
             corridors=self._corridors,
             priority_geographies=self._priority_geographies,
+            indicators=self._indicators,
         )
         request = ModelRequest(instructions=self._instructions, input=input_text)
         response = self._provider.generate(
             request,
-            response_model=ExtractionOutcome,
+            response_model=self._outcome_model,
             call_id=result.query_id,
             json_schema=self._json_schema,
         )
@@ -299,6 +330,9 @@ class CandidateExtractor:
                     return configured.tier, configured.source_type
             if host in self._competitor_domains or host in self._zone_domains:
                 return SourceTier.TIER_1, SourceType.COMPANY_NEWSROOM
+            issuer = self._indicators.classify(host) if self._indicators is not None else None
+            if issuer is not None:
+                return issuer.tier, issuer.source_type
         return SourceTier.TIER_3, SourceType.OTHER
 
     def _assemble_candidate(
@@ -327,6 +361,10 @@ class CandidateExtractor:
             retrieved_at=result.retrieved_at,
         )
 
+        release = None
+        if self._indicators is not None:
+            release = self._assemble_release(outcome, event_type_id)
+
         candidate = CandidateEvent(
             candidate_id=new_candidate_id(),
             headline=outcome.headline or "",
@@ -342,5 +380,78 @@ class CandidateExtractor:
             sources=(source,),
             reason_for_candidate=outcome.reason_for_candidate or "",
             collection_method=CollectionMethod.SEARCH,
+            release=release,
         )
         return candidate, used_fallback
+
+    def _assemble_release(self, outcome: ExtractionOutcome, event_type_id: str) -> IndicatorRelease:
+        """Resolve the model's release reading against the registry.
+
+        Every id must be configured and belong together: the issuer and
+        measures to the indicator, the stage (the event type's configured
+        release kind) to the indicator's stages, the reference period to its
+        granularities. A mismatch is a model error, reported per result -
+        never quietly corrected. A stated previous period that is malformed
+        or not an earlier period of the same granularity is unknown, exactly
+        as an unparseable date is; the stated value is kept.
+
+        Raises:
+            ExtractionAssemblyError: the release facts are missing or do not
+                fit the registry.
+        """
+        assert self._indicators is not None
+        reading = outcome.release if isinstance(outcome, ReleaseExtractionOutcome) else None
+        if reading is None:
+            raise ExtractionAssemblyError("a release candidate needs its release facts")
+        kind = self._event_types.get(event_type_id)
+        if kind is None or kind.release_kind is None:
+            raise ExtractionAssemblyError(f"event type {event_type_id!r} names no release stage")
+        indicator = self._indicators.get(reading.indicator)
+        if indicator is None:
+            raise ExtractionAssemblyError(f"indicator {reading.indicator!r} is not configured")
+        problems = self._release_problems(reading, indicator.id)
+        if kind.release_kind not in indicator.release_kinds:
+            problems.append(f"{indicator.id} has no {kind.release_kind} stage")
+        if problems:
+            raise ExtractionAssemblyError("; ".join(problems))
+        figures = tuple(
+            IndicatorFigure(
+                measure=figure.measure,
+                value=figure.value,
+                previous_value=figure.previous_value,
+                previous_period=(
+                    figure.previous_period
+                    if figure.previous_period is not None
+                    and earlier_comparable(figure.previous_period, reading.reference_period)
+                    else None
+                ),
+            )
+            for figure in reading.figures
+        )
+        return IndicatorRelease(
+            indicator_id=indicator.id,
+            reference_period=reading.reference_period,
+            kind=kind.release_kind,
+            issuer_id=reading.issuer,
+            figures=figures,
+        )
+
+    def _release_problems(self, reading: ReleaseOutcome, indicator_id: str) -> list[str]:
+        """Every way the reading does not fit its indicator's configuration."""
+        assert self._indicators is not None
+        indicator = self._indicators.get(indicator_id)
+        assert indicator is not None
+        problems: list[str] = []
+        if reading.issuer not in indicator.issuers:
+            problems.append(f"issuer {reading.issuer!r} is not configured for {indicator.id}")
+        period = reading.reference_period
+        if not valid_reference_period(period):
+            problems.append(f"reference period {period!r} is not valid")
+        elif period_granularity(period) not in indicator.periods:
+            problems.append(f"{indicator.id} is not published by {period_granularity(period)}")
+        problems += [
+            f"measure {figure.measure!r} is not configured for {indicator.id}"
+            for figure in reading.figures
+            if indicator.measure(figure.measure) is None
+        ]
+        return problems

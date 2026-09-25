@@ -54,7 +54,7 @@ class TestShippedTaxonomy:
     def test_real_file_loads(self, config_dir: Path) -> None:
         config = load_event_types_config(config_dir)
 
-        assert len(config.event_types) == 60
+        assert len(config.event_types) == 64
 
     def test_shipping_taxonomy_is_unchanged_by_milestone_5(self, config_dir: Path) -> None:
         shipping = load_event_types_config(config_dir).for_domains(SHIPPING_DOMAINS)
@@ -88,6 +88,7 @@ class TestShippedTaxonomy:
             IntelligenceDomain.TRADE_CORRIDORS,
             IntelligenceDomain.ECONOMIC_ZONES_INDUSTRIAL_CITIES,
             IntelligenceDomain.LOGISTICS,
+            IntelligenceDomain.MACROECONOMICS_TRADE,
         }
 
     def test_no_lifecycle_or_format_types_leaked_in(self, config_dir: Path) -> None:
@@ -121,7 +122,11 @@ class TestShippedTaxonomy:
 
         for domain in MonitoringDomain:
             subset = event_types.for_domains(domains.get(domain).intelligence_domains)
-            assert sum(1 for d in subset.event_types if d.is_fallback) == 1, domain
+            fallbacks = sum(1 for d in subset.event_types if d.is_fallback)
+            # Macroeconomic & Trade Releases' four types are the four closed
+            # release stages, with nothing to fall back to (ADR-0024).
+            expected = 0 if domain is MonitoringDomain.MACROECONOMICS_TRADE else 1
+            assert fallbacks == expected, domain
 
     def test_every_shipped_type_has_a_description(self, config_dir: Path) -> None:
         # Milestone 3.1: descriptions are what let extraction distinguish

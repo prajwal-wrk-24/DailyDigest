@@ -26,6 +26,7 @@ from daily_digest.config import (
     load_carriers_config,
     load_competitors_config,
     load_corridors_config,
+    load_economic_indicators_config,
     load_economic_zones_config,
     load_monitoring_domains_config,
     load_sources_config,
@@ -79,6 +80,14 @@ POC_QUERY_IDS: dict[MonitoringDomain, tuple[str, ...]] = {
         "theme:contract-logistics",
         "theme:distribution-centre",
     ),
+    MonitoringDomain.MACROECONOMICS_TRADE: (
+        "indicator:uae-gdp",
+        "indicator:uae-pmi",
+        "indicator:saudi-cpi",
+        "indicator:saudi-merchandise-trade",
+        "indicator:oman-gdp",
+        "theme:imf-gcc-forecast",
+    ),
 }
 """The demonstration queries per domain: each kind the domain issues, kept tiny."""
 
@@ -106,6 +115,10 @@ _FALLBACK_KINDS: dict[MonitoringDomain, tuple[QueryKind, ...]] = {
     ),
     MonitoringDomain.LOGISTICS: (
         QueryKind.COMPETITOR,
+        QueryKind.THEMATIC,
+    ),
+    MonitoringDomain.MACROECONOMICS_TRADE: (
+        QueryKind.INDICATOR,
         QueryKind.THEMATIC,
     ),
 }
@@ -215,6 +228,7 @@ def main(argv: list[str] | None = None) -> int:
             corridors=corridors,
             competitors=competitors,
             zones=zones,
+            indicators=load_economic_indicators_config(settings.config_dir),
             max_queries=collection.max_queries_per_run,
         ),
         args.domain,

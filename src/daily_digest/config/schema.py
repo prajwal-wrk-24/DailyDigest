@@ -15,9 +15,11 @@ from daily_digest.models.common import EventTypeId
 from daily_digest.models.enums import (
     IntelligenceDomain,
     MonitoringDomain,
+    ReleaseKind,
     SourceTier,
     SourceType,
 )
+from daily_digest.models.release import PeriodGranularity, Slug
 
 LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
 LogFormat = Literal["text", "json"]
@@ -212,6 +214,11 @@ class EventTypeDefinition(_StrictModel):
     so renaming or reorganising the taxonomy never breaks the fallback path.
     """
 
+    release_kind: ReleaseKind | None = None
+    """The release stage this type names - Macroeconomic & Trade Releases
+    types only (Milestone 5.7, ADR-0024). The model chooses the event type;
+    the stage is read from here, so it is never asked for twice."""
+
 
 class EventTypesConfig(_StrictModel):
     """Root schema for ``config/event_types.yaml``, and the runtime registry.
@@ -243,6 +250,19 @@ class EventTypesConfig(_StrictModel):
         repeated = sorted({str(d) for d in fallback_domains if fallback_domains.count(d) > 1})
         if repeated:
             raise ValueError(f"more than one fallback event type for: {', '.join(repeated)}")
+        release = IntelligenceDomain.MACROECONOMICS_TRADE
+        misplaced = sorted(
+            d.id for d in value if (d.release_kind is not None) != (d.domain is release)
+        )
+        if misplaced:
+            raise ValueError(
+                "release_kind is required on every MACROECONOMICS_TRADE type and "
+                f"allowed on no other: {', '.join(misplaced)}"
+            )
+        kinds = [d.release_kind for d in value if d.release_kind is not None]
+        doubled = sorted({str(k) for k in kinds if kinds.count(k) > 1})
+        if doubled:
+            raise ValueError(f"more than one event type for release kind: {', '.join(doubled)}")
         return value
 
     def for_domains(self, domains: Iterable[IntelligenceDomain]) -> "EventTypesConfig":
@@ -269,6 +289,10 @@ class EventTypesConfig(_StrictModel):
     def get(self, event_type: str) -> EventTypeDefinition | None:
         """The definition for ``event_type``, or ``None`` if unconfigured."""
         return next((d for d in self.event_types if d.id == event_type), None)
+
+    def for_release_kind(self, kind: ReleaseKind) -> EventTypeDefinition | None:
+        """The event type that names ``kind``, if one is configured."""
+        return next((d for d in self.event_types if d.release_kind is kind), None)
 
     def fallback(self) -> EventTypeDefinition | None:
         """The configured fallback type, or ``None`` if the taxonomy has none.
@@ -900,6 +924,171 @@ class CorridorsConfig(_StrictModel):
         return (corridor.name if corridor is not None else text).casefold()
 
 
+GeographyLevel = Literal["regional", "country", "emirate"]
+IssuerType = Literal[
+    "statistics_office",
+    "central_bank",
+    "ministry",
+    "investment_agency",
+    "supranational",
+    "survey_compiler",
+]
+
+
+class ReleaseIssuer(_StrictModel):
+    """An institution whose releases or forecasts of an indicator count
+    (Milestone 5.7, ADR-0024).
+
+    The source universe is curated: an official statistics office, central
+    bank or ministry; a supranational forecaster; or, for a survey such as a
+    PMI, its named compiler. A commercial bank's or consultancy's forecast is
+    never an issuer.
+    """
+
+    id: Slug
+    name: str = Field(min_length=1)
+    aliases: tuple[str, ...] = ()
+    """Other names sources use, for the extraction context. Never used to
+    resolve entity strings: the model names the issuer by id."""
+
+    official_domains: tuple[str, ...] = Field(min_length=1)
+    """The issuer's own domains, verified before being added - never a guess.
+    The first is the primary-source verification target; all of them classify
+    a retrieved page as the issuer's own."""
+
+    issuer_type: IssuerType
+    tier: SourceTier
+    source_type: SourceType
+    reason: str = Field(min_length=1)
+
+    @field_validator("official_domains")
+    @classmethod
+    def _bare_domains(cls, value: tuple[str, ...]) -> tuple[str, ...]:
+        for domain in value:
+            if not _BARE_DOMAIN.fullmatch(domain):
+                raise ValueError(f"official_domains must be bare domains, got {domain!r}")
+        return value
+
+    def names(self) -> tuple[str, ...]:
+        """The name followed by every alias."""
+        return (self.name, *self.aliases)
+
+
+class IndicatorMeasure(_StrictModel):
+    """One comparable figure an indicator's releases state.
+
+    The id fixes basis and unit together ("real-growth-yoy-pct",
+    "non-oil-real-growth-yoy-pct"): two figures are comparable exactly when
+    their measure ids are equal, so real and nominal, total and non-oil, and
+    year-on-year and quarter-on-quarter figures are never compared."""
+
+    id: Slug
+    label: str = Field(min_length=1)
+    unit: str = Field(min_length=1)
+
+
+class EconomicIndicator(_StrictModel):
+    """One indicator family monitored for one geography (Milestone 5.7).
+
+    Metadata about what to monitor, never a store of values: no series, no
+    history, no targets.
+    """
+
+    id: Slug
+    name: str = Field(min_length=1)
+    """The display name shown to the models, e.g. "UAE GDP"."""
+
+    aliases: tuple[str, ...] = ()
+    """Other names sources use for it, shown to the extraction model."""
+
+    query: str = Field(min_length=1)
+    """The one search this indicator issues, written by a person. Plain
+    keywords: quoted names ORed together match almost nothing, because
+    sources write "the UAE's GDP", not "UAE GDP"."""
+
+    geography: str = Field(min_length=1)
+    geography_level: GeographyLevel
+    periods: tuple[PeriodGranularity, ...] = Field(min_length=1)
+    """The period granularities its releases use. A release for any other
+    granularity is not this indicator's."""
+
+    measures: tuple[IndicatorMeasure, ...] = Field(min_length=1)
+    issuers: tuple[Slug, ...] = Field(min_length=1)
+    """The configured issuers whose releases or forecasts of this indicator
+    count, by id."""
+
+    release_kinds: tuple[ReleaseKind, ...] = Field(min_length=1)
+    """The stages this indicator's releases can reach. A PMI, for instance, is
+    published once and never forecast by a configured institution."""
+
+    reason: str = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _unique_measures(self) -> "EconomicIndicator":
+        ids = [measure.id for measure in self.measures]
+        if len(set(ids)) != len(ids):
+            raise ValueError(f"indicator {self.id!r} repeats a measure id")
+        return self
+
+    def names(self) -> tuple[str, ...]:
+        """The name followed by every alias."""
+        return (self.name, *self.aliases)
+
+    def measure(self, measure_id: str) -> IndicatorMeasure | None:
+        """The configured measure with this id, if the indicator has it."""
+        return next((m for m in self.measures if m.id == measure_id), None)
+
+
+class EconomicIndicatorsConfig(_StrictModel):
+    """Root schema for ``config/economic_indicators.yaml`` (Milestone 5.7)."""
+
+    issuers: tuple[ReleaseIssuer, ...] = Field(min_length=1)
+    indicators: tuple[EconomicIndicator, ...] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _consistent(self) -> "EconomicIndicatorsConfig":
+        for label, ids in (
+            ("issuer", [issuer.id for issuer in self.issuers]),
+            ("indicator", [indicator.id for indicator in self.indicators]),
+        ):
+            repeated = sorted({i for i in ids if ids.count(i) > 1})
+            if repeated:
+                raise ValueError(f"duplicate {label} ids: {', '.join(repeated)}")
+        known = {issuer.id for issuer in self.issuers}
+        unknown = sorted({i for indicator in self.indicators for i in indicator.issuers} - known)
+        if unknown:
+            raise ValueError(f"indicators name unconfigured issuers: {', '.join(unknown)}")
+        owners: dict[str, str] = {}
+        clashes: set[str] = set()
+        for indicator in self.indicators:
+            for name in indicator.names():
+                folded = name.casefold()
+                if folded in owners and owners[folded] != indicator.id:
+                    clashes.add(name)
+                owners.setdefault(folded, indicator.id)
+        if clashes:
+            raise ValueError(
+                f"indicator names or aliases are not unique: {', '.join(sorted(clashes))}"
+            )
+        return self
+
+    def get(self, indicator_id: str) -> EconomicIndicator | None:
+        """The configured indicator with this id."""
+        return next((i for i in self.indicators if i.id == indicator_id), None)
+
+    def issuer(self, issuer_id: str) -> ReleaseIssuer | None:
+        """The configured issuer with this id."""
+        return next((i for i in self.issuers if i.id == issuer_id), None)
+
+    def measure_ids(self) -> tuple[str, ...]:
+        """Every configured measure id, each once, sorted."""
+        return tuple(sorted({m.id for i in self.indicators for m in i.measures}))
+
+    def classify(self, host: str) -> ReleaseIssuer | None:
+        """The issuer whose own domain ``host`` is, if any."""
+        return next((i for i in self.issuers if host in i.official_domains), None)
+
+
 class ThematicQuery(_StrictModel):
     """One configured thematic search for a monitoring domain."""
 
@@ -943,6 +1132,21 @@ class MonitoringDomainConfig(_StrictModel):
     """Terms appended to one name-and-alias query per configured economic zone
     (``config/economic_zones.yaml``). Absent for every domain that does not
     search by zone."""
+
+    tracks_indicator_releases: bool = False
+    """Whether this domain tracks the configured economic indicators
+    (``config/economic_indicators.yaml``, Milestone 5.7): each indicator's own
+    query, and release facts in extraction. False for every other domain,
+    which then sees exactly what it saw before the registry existed."""
+
+    def indicators_for(
+        self, indicators: EconomicIndicatorsConfig
+    ) -> EconomicIndicatorsConfig | None:
+        """The indicator registry if this domain tracks releases, else ``None``.
+
+        What every entry point passes on, so no other domain's extraction,
+        classification or evidence is touched by the registry."""
+        return indicators if self.tracks_indicator_releases else None
 
     thematic_queries: tuple[ThematicQuery, ...] = ()
 

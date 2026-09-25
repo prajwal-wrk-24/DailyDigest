@@ -289,6 +289,7 @@ class TestQueryKindsExecuted:
         assert {q.kind for q in result.queries} == set(QueryKind) - {
             QueryKind.COMPETITOR,
             QueryKind.ZONE,
+            QueryKind.INDICATOR,
         }
 
 

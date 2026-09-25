@@ -19,7 +19,12 @@
 # from config/economic_zones.yaml, one name-and-alias query each. Logistics
 # (Milestone 5.6) also checks only the four shared sources: logistics
 # providers' own newsrooms come from config/competitors.yaml (first-party),
-# and trade press is found by search - no publication list. The inclusion
+# and trade press is found by search - no publication list. Macroeconomic &
+# Trade Releases (Milestone 5.7) checks the four shared sources and the Saudi
+# Press Agency, which carries GASTAT's releases; statistics offices and
+# forecasters are issuers in config/economic_indicators.yaml, reached by one
+# query per indicator, and are deliberately not mandatory sources here, so no
+# other domain's classification or evidence queries move. The inclusion
 # reason is given above each source.
 #
 # Every domain below was verified before being added (Milestone 5, via a Brave
@@ -51,6 +56,7 @@ mandatory:
         TRADE_CORRIDORS,
         ECONOMIC_ZONES_INDUSTRIAL_CITIES,
         LOGISTICS,
+        MACROECONOMICS_TRADE,
       ]
     aliases: [WAM, Emirates News Agency]
 
@@ -66,6 +72,7 @@ mandatory:
         TRADE_CORRIDORS,
         ECONOMIC_ZONES_INDUSTRIAL_CITIES,
         LOGISTICS,
+        MACROECONOMICS_TRADE,
       ]
     aliases: [Dubai Media Office]
 
@@ -82,6 +89,7 @@ mandatory:
         TRADE_CORRIDORS,
         ECONOMIC_ZONES_INDUSTRIAL_CITIES,
         LOGISTICS,
+        MACROECONOMICS_TRADE,
       ]
 
   - name: Gulf News
@@ -96,6 +104,7 @@ mandatory:
         TRADE_CORRIDORS,
         ECONOMIC_ZONES_INDUSTRIAL_CITIES,
         LOGISTICS,
+        MACROECONOMICS_TRADE,
       ]
 
   # --- UAE official sources (Government & Regulation) -----------------------
@@ -172,7 +181,7 @@ mandatory:
     domain: spa.gov.sa
     tier: TIER_1
     source_type: GOVERNMENT
-    monitored_by: [GOVERNMENT_REGULATION]
+    monitored_by: [GOVERNMENT_REGULATION, MACROECONOMICS_TRADE]
     aliases: [SPA]
 
   # Customs, tariffs and tax.

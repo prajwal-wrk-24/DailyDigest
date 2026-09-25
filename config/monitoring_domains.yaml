@@ -387,3 +387,43 @@ domains:
           (warehouse OR logistics OR fulfilment) (automation OR robotics OR
           automated OR "autonomous") (UAE OR "Saudi Arabia" OR Qatar OR GCC OR
           Gulf)
+
+  MACROECONOMICS_TRADE:
+    label: Macroeconomic & Trade Releases
+    # Milestone 5.7 scope (ADR-0024): a release tracker for a curated set of
+    # indicators (config/economic_indicators.yaml) - forecasts, estimates,
+    # official figures and revisions of GDP, non-oil activity, trade, PMI,
+    # inflation, industrial production and FDI. The release announcement is
+    # the intelligence event; there is no structured data ingestion
+    # (ADR-0023). Not economic commentary, analyst opinion or unconfigured
+    # forecasters. Ownership follows the central development: an economic,
+    # tax, customs, trade or FDI policy is Government & Regulation's; a
+    # tenant's investment Economic Zones'; a logistics contract Logistics';
+    # corridor connectivity Trade Corridors'. This domain owns the statistical
+    # release itself.
+    intelligence_domains: [MACROECONOMICS_TRADE]
+    extraction_prompt: macroeconomics_trade_extraction.md
+    # The regional, country and emirate levels the registry covers.
+    priority_geographies:
+      - GCC
+      - United Arab Emirates
+      - Dubai
+      - Abu Dhabi
+      - Saudi Arabia
+      - Oman
+      - Qatar
+      - Bahrain
+      - Kuwait
+    source_sweep_terms: >-
+      (GDP OR inflation OR "non-oil" OR PMI OR "foreign trade" OR exports)
+    # Tracks config/economic_indicators.yaml: one query per indicator, written
+    # there by a person (never indicator x geography x release kind), and
+    # release facts (indicator, period, issuer, figures) in extraction.
+    tracks_indicator_releases: true
+    thematic_queries:
+      - id: imf-gcc-forecast
+        text: IMF growth forecast Gulf Saudi UAE
+      - id: world-bank-gcc-forecast
+        text: World Bank Gulf Economic Update growth forecast GCC
+      - id: gcc-stat-gdp
+        text: GCC Statistical Center GDP growth

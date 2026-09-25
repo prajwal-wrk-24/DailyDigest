@@ -64,13 +64,21 @@ verifier prompt states the same rule; this is where it is enforced.
 
 
 def semantic_conflicts(
-    outcome: VerificationOutcome, *, shortlist_ids: tuple[str, ...]
+    outcome: VerificationOutcome,
+    *,
+    shortlist_ids: tuple[str, ...],
+    release_story_ids: tuple[str, ...] | None = None,
 ) -> tuple[str, ...]:
     """Every application rule this answer breaks, in stable order.
 
     Empty means the answer is coherent. Each entry is a short sentence naming
     the rule, written to be usable both as a diagnostic in the run artefacts
     and verbatim as the correction handed back on the single repair attempt.
+
+    ``release_story_ids`` is given only for an indicator release: the
+    shortlisted stories of its own indicator and reference period (Milestone
+    5.7, ADR-0024). A release may match only one of those, and may not open a
+    second story beside one.
     """
     conflicts: list[str] = []
     decision = outcome.decision
@@ -102,8 +110,39 @@ def semantic_conflicts(
         conflicts.append(f"{decision} cannot be tracked, so should_track must be false.")
     if not 0.0 <= outcome.confidence <= 1.0:
         conflicts.append(f"confidence must be between 0.0 and 1.0, but was {outcome.confidence}.")
+    if release_story_ids is not None:
+        conflicts += _release_conflicts(outcome, release_story_ids)
 
     return tuple(conflicts)
+
+
+def _release_conflicts(
+    outcome: VerificationOutcome, release_story_ids: tuple[str, ...]
+) -> list[str]:
+    """The identity rules of an indicator release story (ADR-0024).
+
+    One indicator and reference period is one story, so a release can belong
+    only to that story, and a second story for it can never be opened.
+    """
+    conflicts: list[str] = []
+    matched = outcome.matched_story_id
+    if matched is not None and matched not in release_story_ids:
+        conflicts.append(
+            f"matched_story_id {matched!r} is not a story of this release's indicator and "
+            "reference period; an indicator release belongs only to the story of its own "
+            "indicator and period."
+        )
+    opens_story = outcome.decision is VerificationDecision.NEW or (
+        outcome.decision is VerificationDecision.MONITOR and outcome.should_track
+    )
+    if release_story_ids and opens_story:
+        conflicts.append(
+            f"story {release_story_ids[0]!r} already tracks this indicator and reference "
+            "period, so this release cannot open another story: a new forecast, estimate, "
+            "official figure or revision for it is an UPDATE to that story, the same figures "
+            "again are DUPLICATE, and old figures are STALE."
+        )
+    return conflicts
 
 
 def repair_instruction(conflicts: tuple[str, ...]) -> str:

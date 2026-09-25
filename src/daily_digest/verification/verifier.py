@@ -122,7 +122,11 @@ class CandidateVerifier:
         call_id = packet.candidate.candidate_id
 
         outcome, usage = self._call(base_input, json_schema=json_schema, call_id=call_id)
-        conflicts = semantic_conflicts(outcome, shortlist_ids=packet.shortlist_ids)
+        conflicts = semantic_conflicts(
+            outcome,
+            shortlist_ids=packet.shortlist_ids,
+            release_story_ids=packet.release_story_ids,
+        )
 
         if conflicts:
             # One bounded repair attempt over the same evidence. Not a retry
@@ -139,7 +143,11 @@ class CandidateVerifier:
                 repaired_input, json_schema=json_schema, call_id=call_id
             )
             usage = _combine(usage, repair_usage)
-            conflicts = semantic_conflicts(outcome, shortlist_ids=packet.shortlist_ids)
+            conflicts = semantic_conflicts(
+                outcome,
+                shortlist_ids=packet.shortlist_ids,
+                release_story_ids=packet.release_story_ids,
+            )
             if conflicts:
                 raise SemanticValidationError(conflicts)
 

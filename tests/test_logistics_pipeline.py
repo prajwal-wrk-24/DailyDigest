@@ -1214,7 +1214,10 @@ class TestLifecycles:
 
 # --- the other domains did not move --------------------------------------------
 
-EXISTING_DOMAINS = [d for d in MonitoringDomain if d is not LOG]
+# The domains that existed before Logistics (Milestone 5.6 pins them).
+EXISTING_DOMAINS = [
+    d for d in MonitoringDomain if d not in (LOG, MonitoringDomain.MACROECONOMICS_TRADE)
+]
 EXISTING_VERIFICATION_FIXTURES = (
     "evals/cases/shipping_verification_v2.jsonl",
     "evals/cases/government_regulation_verification_v1.jsonl",
