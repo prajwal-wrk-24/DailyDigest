@@ -4,11 +4,12 @@ Companion to the specification in [`BUILD_BRIEF.md`](BUILD_BRIEF.md). This docum
 records what exists today, what the end state looks like, and the conventions that get
 us from one to the other.
 
-**Current milestone: 5 - Add Remaining Domains, one at a time. Government & Regulation is the
-first, run through the same pipeline as Shipping & Maritime (section 10, ADR-0014, ADR-0015).
-Baselines: [`evaluations/milestone_4_baseline.md`](evaluations/milestone_4_baseline.md) (Shipping
-verification), [`milestone_5_government_regulation_extraction.md`](evaluations/milestone_5_government_regulation_extraction.md)
-and [`milestone_5_government_regulation_verification.md`](evaluations/milestone_5_government_regulation_verification.md).**
+**Current state: Milestone 5.7 (Macroeconomic & Trade Release Tracker) is complete, and V1
+domain scope is frozen (ADR-0023).** V1 monitors seven domains through one shared pipeline
+(section 10). **The next milestone is M6, the Daily Executive Digest**, then M7 Weekly
+Executive Digest, M8 End-to-End Digest Evaluation, M9 Scheduled Shadow Operation and M10 V1
+Production (section 12). Structured market data and further domains are in the V2 / Later
+Backlog (`BUILD_BRIEF.md` section 18). Baselines are listed in the README.
 
 ---
 
@@ -62,9 +63,10 @@ config/
 ├── carriers.yaml               Ocean carriers monitored for GCC relevance
 ├── competitors.yaml            Competitors (port operators, logistics providers): aliases, cited evidence, verified domains, reasons, scoped by monitored_by
 ├── corridors.yaml              Corridor registry: Shipping lanes + Trade Corridors identities, scoped by monitored_by
+├── economic_indicators.yaml    Macro & trade release registry: issuers (verified domains), indicators, measures, periods, stages
 ├── economic_zones.yaml         Zones, industrial cities, zone authorities: aliases, reserved names, verified domains
 ├── entity_aliases.yaml         Companies known under several names: exact aliases, cited evidence, ambiguous names
-├── event_types.yaml            Business event taxonomy (Shipping, Government & Regulation, Ports & Terminals, Trade Corridors, Economic Zones, Logistics)
+├── event_types.yaml            Business event taxonomy (Shipping, Government & Regulation, Ports & Terminals, Trade Corridors, Economic Zones, Logistics, Macro & Trade release stages)
 ├── materiality.yaml            Qualitative reportable/trackable guidance, per monitoring domain
 ├── models.yaml                 Per-stage provider/model assignment (extraction + verification pinned)
 ├── monitoring_domains.yaml     Per-domain profile: prompt, geographies, configured queries
@@ -80,6 +82,7 @@ prompts/
 ├── trade_corridors_extraction.md             Trade Corridors extraction prompt
 ├── economic_zones_industrial_cities_extraction.md  Economic Zones & Industrial Cities extraction prompt
 ├── logistics_extraction.md                   Logistics extraction prompt
+├── macroeconomics_trade_extraction.md        Macroeconomic & Trade Releases extraction prompt
 └── verification.md                       Verification prompt, shared by every domain
 
 evals/
@@ -101,6 +104,7 @@ src/daily_digest/
 │   ├── common.py               Base model, UtcDatetime, DPWorldRelevance
 │   ├── events.py               Source, CandidateEvent, VerifiedEvent
 │   ├── story.py                StoryEvent, StoryMilestone, DigestAppearance
+│   ├── release.py              IndicatorRelease, ReleaseIdentity, reference periods (M5.7)
 │   ├── operations.py           ResearchRun, SourceCoverage, MarketObservation,
 │   │                           DigestRecord, ProviderUsage
 │   ├── search.py                SearchQuery, SearchResult, CollectionResult
@@ -108,7 +112,8 @@ src/daily_digest/
 │   └── verification.py         EvidencePacket, HistoricalMatch, LedgerMutationPlan, …
 ├── ledger/
 │   ├── errors.py                LedgerError and subclasses
-│   └── store.py                 StoryLedger - JSONL persistence and queries
+│   ├── store.py                 StoryLedger - JSONL persistence and queries
+│   └── releases.py              Release story history: expectations, outturns, comparisons (M5.7)
 ├── providers/
 │   ├── base.py                  SearchProvider interface, request/response
 │   ├── brave.py                  Brave Search adapter (production default)
@@ -153,8 +158,9 @@ tests/                          Test suite for the above
 .github/workflows/ci.yml        Lint, format, types, tests
 ```
 
-No reporting, market-data or orchestration code exists yet, and no Anthropic provider -
-V1 serves both model stages from OpenAI (ADR-0013). Collection, extraction and
+No reporting or orchestration code exists yet (Milestones 6-10), and no Anthropic
+provider - V1 serves both model stages from OpenAI (ADR-0013). There is no market-data
+code, and there will be none in V1 (ADR-0023). Collection, extraction and
 verification reach the network only when run deliberately; the test suite never does.
 
 ---
@@ -181,9 +187,9 @@ From brief section 10. Each package arrives with its first real implementation.
 | `providers/` | Search and model provider interfaces and adapters | **Milestone 2 - search; Milestone 3 - models (OpenAI)** |
 | `extraction/` | Candidate event extraction from retrieved sources | **Milestone 3 - exists** |
 | `verification/` | Verification, deduplication, lifecycle decisions | **Milestone 4 - exists** |
-| `reporting/` | Daily and weekly digest generation | Milestone 6-7 |
-| `market_data/` | Structured numeric indicator observations | Milestone 8 |
-| `orchestration/` | Run sequencing, budgets, failure handling | Milestone 6+ |
+| `reporting/` | Daily and weekly digest generation | **Milestone 6-7 - next** |
+| `market_data/` | Structured numeric indicator observations | V2 / Later Backlog (ADR-0023); V1 tracks releases in the ledger (ADR-0024) |
+| `orchestration/` | Run sequencing, budgets, failure handling | Milestone 6-10 (scheduling from M9) |
 
 Top-level directories `prompts/`, `evals/`, `state/`, `runs/` and `digests/` follow the
 same rule. The last three are runtime artefacts and are gitignored.
@@ -200,12 +206,12 @@ From brief section 9. `app.yaml` and `models.yaml` exist today.
 | `sources.yaml` | Mandatory sources checked every run | **Milestone 2** |
 | `carriers.yaml` | Ocean carriers relevant to GCC trade | **Milestone 2** |
 | `corridors.yaml` | Corridor registry (Shipping lanes; Trade Corridors identities from Milestone 5.4) | **Milestone 2** |
-| `geographies.yaml` | Countries, markets, priority weighting | Milestone 3-5 |
+| `geographies.yaml` | Countries, markets, priority weighting | Not needed so far: each domain profile carries its own geography list |
 | `materiality.yaml` | Qualitative reportable/trackable guidance (no scores) | **Milestone 4 - exists** |
 | `competitors.yaml` | Port and terminal competitors (ADR-0017); logistics providers, scoped by `monitored_by` (ADR-0021) | **Milestone 5.3**, extended in **5.6** |
 | `economic_zones.yaml` | Zones, industrial cities and zone authorities (ADR-0020) | **Milestone 5.5** |
-| `economic_indicators.yaml` | Macro indicator definitions | Milestone 8 |
-| `freight_indices.yaml` | Freight-rate index definitions | Milestone 8 |
+| `economic_indicators.yaml` | Macro & trade release registry: issuers, indicators, measures (ADR-0024) - metadata, never values | **Milestone 5.7** |
+| `freight_indices.yaml` | Freight-rate index definitions | V2 / Later Backlog (ADR-0023) |
 
 Initial content stays small and deliberate; configuration expands after testing.
 
@@ -378,6 +384,11 @@ among them. Types
 describe the underlying business event - not the article format, not its materiality,
 and not its lifecycle.
 
+Macroeconomic & Trade Releases (Milestone 5.7) is the exception to "exactly one fallback".
+Its four types are the four release stages. Each names a `ReleaseKind` through
+`EventTypeDefinition.release_kind`, allowed only on that domain's types, and there is no
+fallback because the stages are a closed set (ADR-0024).
+
 ### 6.6 Ledger operations
 
 Mutation happens only through explicit operations; there is no public way to write the
@@ -403,6 +414,31 @@ it then refuses to load. An invalid write raises `InvalidStoryError` and leaves 
 stored story untouched.
 
 Persistence, determinism and atomic writes: see ADR-0005.
+
+### 6.7 Release stories (Milestone 5.7)
+
+A Macroeconomic & Trade Releases story is **one indicator for one reference period**. The
+indicator is a `config/economic_indicators.yaml` entry and fixes the geography. Examples:
+"UAE GDP | 2026", "Saudi CPI | 2026-08" (ADR-0024).
+
+| Contract | Field | Holds |
+|---|---|---|
+| `CandidateEvent` | `release: IndicatorRelease \| None` | The release the candidate reports: indicator, reference period, stage (`ReleaseKind`), issuer and figures, assembled by the extractor from configured ids |
+| `StoryMilestone` | `release: IndicatorRelease \| None` | That stage's own facts, so a forecast, the official figure and its revision all stay on record |
+| `StoryEvent` | `release_identity: ReleaseIdentity \| None` | Indicator + reference period, set at creation and never changed |
+
+- **Absent fields are omitted.** All three are omitted from serialised records when
+  absent, so no other domain's ledger lines or artefacts changed.
+- **A story refuses another period's milestone.** `StoryEvent` validates that every
+  milestone's release has the story's identity, and the ledger re-validates every write.
+- **Figures are typed.** An `IndicatorFigure` is a configured measure (the id fixes basis
+  and unit), a value, and a previous comparable value and period only where the source
+  stated them.
+- **Periods keep their granularity.** A reference period is `2026`, `2025/26`,
+  `2026-H1`, `2026-9M`, `2026-Q2` or `2026-08`, and two periods are one only when equal.
+- **Comparisons are derived, never stored.** `daily_digest.ledger.releases.release_history`
+  reads a story back as expectations, outturns and exact per-measure comparisons (section
+  10).
 
 ---
 
@@ -877,35 +913,38 @@ Each run writes `consolidation.jsonl` (members, queries, URLs, reasons, verdict,
 A **monitoring domain** is the unit one run is scoped to. Shipping & Maritime was the
 first, Government & Regulation the second, Competitors & Infrastructure (ports and
 terminals, Milestone 5.3) the third, Trade Corridors (Milestone 5.4) the fourth,
-Economic Zones & Industrial Cities (Milestone 5.5) the fifth, and Logistics (Milestone
-5.6) the sixth. Marine Services, in the brief's list, is out of scope. It is not an
+Economic Zones & Industrial Cities (Milestone 5.5) the fifth, Logistics (Milestone 5.6)
+the sixth, and Macroeconomic & Trade Releases (Milestone 5.7) the seventh and last for V1
+(ADR-0023). Marine Services, in the brief's list, is out of scope. It is not an
 `IntelligenceDomain`, which classifies events. Shipping's candidates fall into
 `OCEAN_CARRIERS` and `FREIGHT_SHIPPING_MARKETS`, Government & Regulation's into
 `GOVERNMENT_REGULATION`, Competitors & Infrastructure's into `PORTS_TERMINALS`, Trade
 Corridors' into `TRADE_CORRIDORS`, Economic Zones' into
-`ECONOMIC_ZONES_INDUSTRIAL_CITIES`, and Logistics' into `LOGISTICS` (ADR-0014, ADR-0017,
-ADR-0018, ADR-0020, ADR-0021).
+`ECONOMIC_ZONES_INDUSTRIAL_CITIES`, Logistics' into `LOGISTICS`, and Macroeconomic & Trade
+Releases' into `MACROECONOMICS_TRADE` (ADR-0014, ADR-0017, ADR-0018, ADR-0020, ADR-0021,
+ADR-0024).
 
 Every domain runs the **same** code: `Collector`, `CandidateExtractor`, the shortlist,
 `EvidenceGatherer`, `CandidateVerifier`, semantic validation and `plan_for`. What differs
 is configuration:
 
-| | Where | Shipping & Maritime | Government & Regulation | Competitors & Infrastructure | Trade Corridors | Economic Zones & Industrial Cities | Logistics |
-|---|---|---|---|---|---|---|---|
-| Profile | `monitoring_domains.yaml` | label, prompt, 6 geographies | label, prompt, GCC geographies (UAE first), sweep terms, 10 themes | label, prompt, GCC + Red Sea geographies, sweep terms, competitor terms, 8 themes | label, prompt, GCC + corridor geographies, sweep terms, corridor terms, 6 themes | label, prompt, GCC geographies, sweep terms, zone terms, 6 themes | label, prompt, GCC geographies, sweep terms, geography-scoped competitor terms, 10 themes |
-| Queries | `collection/queries.py` | 19, built from carriers + corridors + fixed themes (unchanged) | 30: 20 mandatory sweeps, reserved, + 10 themes | 26: 5 sweeps, reserved, + 13 competitor queries + 8 themes | 22: 8 sweeps, reserved, + 8 corridor queries + 6 themes | 30: 4 sweeps, reserved, + 20 zone queries + 6 themes | 23: 4 sweeps, reserved, + 9 competitor queries + 10 themes |
-| Mandatory sources | `sources.yaml` `monitored_by` | the 4 brief sources | the same 4 + 16 official GCC sources (9 UAE official in all) | the same 4 + the Saudi Ports Authority | the same 4 + Etihad Rail, Hafeet Rail, SAR, TITR association | the same 4 (zone pages come from zone queries) | the same 4 (provider pages come from competitor queries) |
-| Named entities | | `carriers.yaml` | - | `competitors.yaml` (13) | `corridors.yaml` (8 monitored) | `economic_zones.yaml` (20) | `competitors.yaml` `monitored_by: LOGISTICS` (9: 7 providers + AD Ports Group, Asyad Group) |
-| Event types | `event_types.yaml` | 16, fallback `OTHER_SHIPPING_EVENT` | 8, fallback `OTHER_REGULATORY_DEVELOPMENT` | 12, fallback `OTHER_PORT_TERMINAL_DEVELOPMENT` | 8, fallback `OTHER_TRADE_CORRIDOR_DEVELOPMENT` | 8, fallback `OTHER_ZONE_DEVELOPMENT` | 8, fallback `OTHER_LOGISTICS_DEVELOPMENT` |
-| Extraction prompt | `prompts/` | `shipping_extraction.md` | `government_regulation_extraction.md` | `competitors_infrastructure_extraction.md` | `trade_corridors_extraction.md` | `economic_zones_industrial_cities_extraction.md` | `logistics_extraction.md` |
-| Verifier guidance | `materiality.yaml` | materiality lists | materiality lists + source hierarchy | materiality lists + source hierarchy | materiality lists + source hierarchy | materiality lists + source hierarchy | materiality lists + source hierarchy |
-| Fixtures | `evals/cases/` | `shipping_*` | `government_regulation_*` | `competitors_infrastructure_*` | `trade_corridors_*` | `economic_zones_*` (incl. a cross-domain routing fixture) | `logistics_*` (routing fixture incl. an unowned Marine Services case) |
+| | Where | Shipping & Maritime | Government & Regulation | Competitors & Infrastructure | Trade Corridors | Economic Zones & Industrial Cities | Logistics | Macroeconomic & Trade Releases |
+|---|---|---|---|---|---|---|---|---|
+| Profile | `monitoring_domains.yaml` | label, prompt, 6 geographies | label, prompt, GCC geographies (UAE first), sweep terms, 10 themes | label, prompt, GCC + Red Sea geographies, sweep terms, competitor terms, 8 themes | label, prompt, GCC + corridor geographies, sweep terms, corridor terms, 6 themes | label, prompt, GCC geographies, sweep terms, zone terms, 6 themes | label, prompt, GCC geographies, sweep terms, geography-scoped competitor terms, 10 themes | label, prompt, GCC + country + emirate geographies, sweep terms, `tracks_indicator_releases`, 3 themes |
+| Queries | `collection/queries.py` | 19, built from carriers + corridors + fixed themes (unchanged) | 30: 20 mandatory sweeps, reserved, + 10 themes | 26: 5 sweeps, reserved, + 13 competitor queries + 8 themes | 22: 8 sweeps, reserved, + 8 corridor queries + 6 themes | 30: 4 sweeps, reserved, + 20 zone queries + 6 themes | 23: 4 sweeps, reserved, + 9 competitor queries + 10 themes | 28: 5 sweeps, reserved, + 20 indicator queries (one each, plain keywords) + 3 themes |
+| Mandatory sources | `sources.yaml` `monitored_by` | the 4 brief sources | the same 4 + 16 official GCC sources (9 UAE official in all) | the same 4 + the Saudi Ports Authority | the same 4 + Etihad Rail, Hafeet Rail, SAR, TITR association | the same 4 (zone pages come from zone queries) | the same 4 (provider pages come from competitor queries) | the same 4 + the Saudi Press Agency (issuers live in `economic_indicators.yaml`) |
+| Named entities | | `carriers.yaml` | - | `competitors.yaml` (13) | `corridors.yaml` (8 monitored) | `economic_zones.yaml` (20) | `competitors.yaml` `monitored_by: LOGISTICS` (9: 7 providers + AD Ports Group, Asyad Group) | `economic_indicators.yaml`: 18 issuers, 20 indicators (identity by id, not by name) |
+| Event types | `event_types.yaml` | 16, fallback `OTHER_SHIPPING_EVENT` | 8, fallback `OTHER_REGULATORY_DEVELOPMENT` | 12, fallback `OTHER_PORT_TERMINAL_DEVELOPMENT` | 8, fallback `OTHER_TRADE_CORRIDOR_DEVELOPMENT` | 8, fallback `OTHER_ZONE_DEVELOPMENT` | 8, fallback `OTHER_LOGISTICS_DEVELOPMENT` | 4 release stages (`release_kind`), no fallback |
+| Extraction prompt | `prompts/` | `shipping_extraction.md` | `government_regulation_extraction.md` | `competitors_infrastructure_extraction.md` | `trade_corridors_extraction.md` | `economic_zones_industrial_cities_extraction.md` | `logistics_extraction.md` | `macroeconomics_trade_extraction.md` |
+| Verifier guidance | `materiality.yaml` | materiality lists | materiality lists + source hierarchy | materiality lists + source hierarchy | materiality lists + source hierarchy | materiality lists + source hierarchy | materiality lists + source hierarchy | registry-as-threshold materiality + source hierarchy |
+| Fixtures | `evals/cases/` | `shipping_*` | `government_regulation_*` | `competitors_infrastructure_*` | `trade_corridors_*` | `economic_zones_*` (incl. a cross-domain routing fixture) | `logistics_*` (routing fixture incl. an unowned Marine Services case) | `macro_trade_*` (extraction, routing, verification v1/v2, release lifecycle) |
 
 **Query budget.** A run covers one domain, so `max_queries_per_run` (30) is the domain
 cap. Configured domains issue their mandatory-source sweeps first, then one
 name-and-alias query per configured competitor where the profile sets
 `competitor_query_terms`, then one per monitored corridor where it sets
-`corridor_query_terms`, then one per configured zone where it sets `zone_query_terms`,
+`corridor_query_terms`, then one per configured zone where it sets `zone_query_terms`, then each configured
+economic indicator's own plain-keyword query where it sets `tracks_indicator_releases`,
 then themes. The cap trims from the end. Sweeps that alone exceed the cap raise `QueryBudgetError`, and are never silently
 dropped.
 
@@ -914,7 +953,12 @@ domain, then a configured competitor's first official domain, then a configured 
 zone's, and failing all three the domain of a configured source whose authority the
 candidate names (`MandatorySource.aliases`). A page on a competitor's or zone's own domain
 is classified first-party (`TIER_1`, `COMPANY_NEWSROOM`) unless it is a configured
-mandatory source, which keeps its own classification.
+mandatory source, which keeps its own classification. For an indicator release, the
+primary-source query targets the configured issuer's first domain instead, and the
+recency query names the indicator and its reference period. An issuer's own page takes
+the issuer's configured tier and type. This happens only in a Macroeconomic & Trade
+Releases run, the one domain whose entry points pass the indicator registry
+(`MonitoringDomainConfig.indicators_for`).
 
 **Competitor identity is deterministic** (ADR-0017). The shortlist compares entities with
 an `entity_key`. The competitor-aware key maps a configured competitor's name and aliases
@@ -969,6 +1013,22 @@ overland and multimodal corridors, which are identities with aliases. Each corri
 name it (ADR-0022), to one canonical name for `SHARED_CORRIDOR`. A shared corridor, like a shared operator, is a
 reason to compare, never a match.
 
+**Release identity is deterministic and exact** (ADR-0024). An indicator release belongs
+to exactly one story: its indicator and reference period (section 6.7).
+- **Shortlist:** a story with the same identity is ranked first (`SAME_RELEASE`). A
+  release story of any other indicator or period is never offered.
+- **Validation:** a release may match only a same-identity story, and may not open a
+  second one beside it (NEW, or a tracked MONITOR).
+- **Consolidation:** one release's coverage by several outlets is one development when
+  indicator, period, stage and issuer match. Entity names and headline words decide
+  nothing for releases, so an official release, a wire and a newspaper naming the
+  statistics office differently still group.
+- **CREATE preflight:** collides on identity alone, and different releases never collide.
+
+This is the one place a shared identity is a match rather than a reason to compare,
+because the identity is exact configuration, not a name. A release candidate is still
+compared with non-release stories as before.
+
 **Domain ownership follows the central development** (ADR-0018):
 - Shipping owns carrier services, port calls and maritime routing and disruption.
 - Competitors & Infrastructure owns a port or terminal's concessions, ownership, berths
@@ -996,6 +1056,13 @@ reason to compare, never a match.
   Infrastructure's. Marine services (towage, pilotage, ship agency, bunkering and the
   rest) belong to no domain. The Logistics extractor must reject them, and the routing
   fixture marks such a case `owner: null`.
+- Macroeconomic & Trade Releases owns the statistical release itself: a configured
+  indicator's forecast, estimate, official figure or revision by a configured issuer
+  (ADR-0024). An economic, tax, customs, trade or FDI policy stays Government &
+  Regulation's even when it quotes figures. A tenant's investment stays Economic Zones',
+  a logistics facility or contract Logistics', and corridor connectivity or traffic Trade
+  Corridors'. The national or regional trade-volume or FDI release is this domain's.
+  `macro_trade_routing_v1` checks each boundary.
 
 **Shipping is pinned.** `tests/golden/` holds Shipping's query set, extraction input,
 structured-output schema and verifier input, captured from the Milestone 4.1 code. A test
@@ -1020,7 +1087,17 @@ python -m daily_digest.verification.smoke      --domain LOGISTICS
 python -m daily_digest.verification.shadow     --domain LOGISTICS --skip-official
 python -m daily_digest.extraction.routing
 python -m daily_digest.extraction.routing      --fixture evals/cases/logistics_routing_v1.jsonl
+python -m daily_digest.extraction.evaluate     --domain MACROECONOMICS_TRADE
+python -m daily_digest.verification.evaluate   --domain MACROECONOMICS_TRADE
+python -m daily_digest.verification.evaluate   --domain MACROECONOMICS_TRADE --fixture evals/cases/macro_trade_release_lifecycle_v1.jsonl
+python -m daily_digest.verification.smoke      --domain MACROECONOMICS_TRADE
+python -m daily_digest.extraction.routing      --fixture evals/cases/macro_trade_routing_v1.jsonl
 ```
+
+The Macroeconomic & Trade Releases extraction evaluation adds four gates, fixed before its
+first run: release-stage, indicator and reference-period accuracy (each at least 90%),
+and zero invented previous values. It also reports issuer accuracy. Fixtures without
+release labels report none of these.
 
 The evaluate commands write each case's expectation and verdict to their results file,
 and the shadow report keeps every verified candidate's verdict. A miss can therefore be
@@ -1033,3 +1110,32 @@ diagnosed from the run that produced it.
 `ruff check` (lint), `ruff format --check` (formatting), `mypy` in strict mode (static
 types), and `pytest` with coverage. CI runs exactly these four on pull requests and on
 pushes to `main`, with no credentials and no external calls.
+
+---
+
+## 12. V1 roadmap and scope (ADR-0023)
+
+V1 domain scope froze after Milestone 5.7. The seven V1 domains are those in section 10.
+The remaining V1 milestones build and prove the product:
+
+```text
+M5.7  Macroeconomic & Trade Release Tracker   (complete)
+      ↓
+V1 DOMAIN FREEZE
+      ↓
+M6    Daily Executive Digest                  (next)
+      ↓
+M7    Weekly Executive Digest
+      ↓
+M8    End-to-End Digest Evaluation
+      ↓
+M9    Scheduled Shadow Operation
+      ↓
+M10   V1 Production
+```
+
+Structured market data (the brief's original Milestone 8), freight indices, dedicated
+Geopolitics & Security, Marine Services, direct source/RSS monitoring, provider blending,
+further domains, semantic matching, a database, historical analytics and dashboards are
+in the V2 / Later Backlog (`BUILD_BRIEF.md` section 18). Earlier documents use the
+brief's original milestone numbers; ADR-0023 maps them.

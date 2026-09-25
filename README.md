@@ -2,12 +2,24 @@
 
 Strategic intelligence monitoring for **DP World GCC**.
 
-The system monitors the external environment across ports and terminals, economic
-zones, logistics, marine services, ocean shipping, trade corridors, government policy,
-macroeconomics, freight markets and commercially relevant geopolitics. It distinguishes
-genuinely new developments from updates to known developments, rejects recycled
-coverage, maintains persistent event history, and produces separate **Daily** and
-**Weekly** Strategic Intelligence Digests.
+**V1** is a strategic intelligence system for DP World GCC. It detects, verifies and
+tracks material developments across seven domains:
+- Shipping & Maritime;
+- Government & Regulation;
+- Competitors & Infrastructure;
+- Trade Corridors;
+- Economic Zones & Industrial Cities;
+- Logistics;
+- key Macroeconomic & Trade releases.
+
+It then produces **Daily** and **Weekly** executive intelligence. It distinguishes
+genuinely new developments from updates to known ones, rejects recycled coverage and
+maintains persistent event history.
+
+V1 scope is frozen (ADR-0023). Structured market data, dedicated geopolitical
+monitoring, Marine Services and further domains are in the
+[V2 / Later Backlog](docs/BUILD_BRIEF.md#18-v2--later-backlog). The digests are the
+next milestones, and V1 is not in production until Milestone 10.
 
 The authoritative specification is [`docs/BUILD_BRIEF.md`](docs/BUILD_BRIEF.md).
 Architecture and the phased plan are in [`docs/architecture.md`](docs/architecture.md).
@@ -16,12 +28,12 @@ Architecture and the phased plan are in [`docs/architecture.md`](docs/architectu
 
 | | |
 |---|---|
-| **Current milestone** | **5 - Add Remaining Domains: Government & Regulation closed, including the 5.1 Brave freshness correction; 5.2 Exa shadow evaluation recorded (Brave remains default); 5.3 Competitors & Infrastructure (ports & terminals) added; 5.4 Trade Corridors implemented and evaluated, not yet closed (verification report eligibility 89% vs a 90% gate); 5.4.1 within-run duplicate protection (cross-domain, ADR-0019) complete; 5.5 Economic Zones & Industrial Cities complete (ADR-0020); 5.6 Logistics complete - extraction and routing passed first time; verification passes on the adjudicated fixture v3 (first run 16/20, four fixture-label defects corrected, v2 rejected); Marine Services out of scope (ADR-0021); 5.6.1 known "Name (Alias)" normalization (cross-domain, ADR-0022) complete** |
-| **Next milestone** | Review 5.4 closure separately; then the next single domain (Macroeconomics & Trade is next in the brief) |
-| **Quality baselines** | [`milestone_4_baseline.md`](docs/evaluations/milestone_4_baseline.md) (Shipping verification), [`milestone_5_government_regulation_extraction.md`](docs/evaluations/milestone_5_government_regulation_extraction.md), [`milestone_5_government_regulation_verification.md`](docs/evaluations/milestone_5_government_regulation_verification.md), [`milestone_5_1_freshness_fix_regression.md`](docs/evaluations/milestone_5_1_freshness_fix_regression.md), [`milestone_5_2_brave_vs_exa_shadow.md`](docs/evaluations/milestone_5_2_brave_vs_exa_shadow.md), [`milestone_5_3_competitors_infrastructure_extraction.md`](docs/evaluations/milestone_5_3_competitors_infrastructure_extraction.md), [`milestone_5_3_competitors_infrastructure_verification.md`](docs/evaluations/milestone_5_3_competitors_infrastructure_verification.md), [`milestone_5_3_competitors_infrastructure_retrieval.md`](docs/evaluations/milestone_5_3_competitors_infrastructure_retrieval.md), [`milestone_5_4_trade_corridors_extraction.md`](docs/evaluations/milestone_5_4_trade_corridors_extraction.md), [`milestone_5_4_trade_corridors_verification.md`](docs/evaluations/milestone_5_4_trade_corridors_verification.md), [`milestone_5_4_trade_corridors_retrieval.md`](docs/evaluations/milestone_5_4_trade_corridors_retrieval.md), [`milestone_5_4_1_within_run_dedup.md`](docs/evaluations/milestone_5_4_1_within_run_dedup.md), [`milestone_5_5_economic_zones_extraction.md`](docs/evaluations/milestone_5_5_economic_zones_extraction.md), [`milestone_5_5_economic_zones_verification.md`](docs/evaluations/milestone_5_5_economic_zones_verification.md), [`milestone_5_5_economic_zones_retrieval.md`](docs/evaluations/milestone_5_5_economic_zones_retrieval.md), [`milestone_5_6_logistics_extraction.md`](docs/evaluations/milestone_5_6_logistics_extraction.md), [`milestone_5_6_logistics_verification.md`](docs/evaluations/milestone_5_6_logistics_verification.md), [`milestone_5_6_logistics_retrieval.md`](docs/evaluations/milestone_5_6_logistics_retrieval.md), [`milestone_5_6_1_name_alias_normalization.md`](docs/evaluations/milestone_5_6_1_name_alias_normalization.md) |
+| **Current milestone** | **5.7 - Macroeconomic & Trade Release Tracker, complete (ADR-0024); V1 domain scope frozen (ADR-0023).** Milestone 5 delivered, one domain at a time: Government & Regulation (5, 5.1), Competitors & Infrastructure - ports & terminals (5.3), Trade Corridors (5.4, implemented; closure deferred at 89% vs a 90% report-eligibility gate), Economic Zones & Industrial Cities (5.5), Logistics without Marine Services (5.6) and the Macroeconomic & Trade Release Tracker (5.7). Cross-domain milestones 5.2 (Exa shadow, Brave remains default), 5.4.1 (within-run duplicate protection) and 5.6.1 (name alias normalization) ran alongside. |
+| **Next milestone** | **M6 Daily Executive Digest**, then M7 Weekly Executive Digest, M8 End-to-End Digest Evaluation, M9 Scheduled Shadow Operation and M10 V1 Production. No further domain is added to V1. |
+| **Quality baselines** | [`milestone_4_baseline.md`](docs/evaluations/milestone_4_baseline.md) (Shipping verification), [`milestone_5_government_regulation_extraction.md`](docs/evaluations/milestone_5_government_regulation_extraction.md), [`milestone_5_government_regulation_verification.md`](docs/evaluations/milestone_5_government_regulation_verification.md), [`milestone_5_1_freshness_fix_regression.md`](docs/evaluations/milestone_5_1_freshness_fix_regression.md), [`milestone_5_2_brave_vs_exa_shadow.md`](docs/evaluations/milestone_5_2_brave_vs_exa_shadow.md), [`milestone_5_3_competitors_infrastructure_extraction.md`](docs/evaluations/milestone_5_3_competitors_infrastructure_extraction.md), [`milestone_5_3_competitors_infrastructure_verification.md`](docs/evaluations/milestone_5_3_competitors_infrastructure_verification.md), [`milestone_5_3_competitors_infrastructure_retrieval.md`](docs/evaluations/milestone_5_3_competitors_infrastructure_retrieval.md), [`milestone_5_4_trade_corridors_extraction.md`](docs/evaluations/milestone_5_4_trade_corridors_extraction.md), [`milestone_5_4_trade_corridors_verification.md`](docs/evaluations/milestone_5_4_trade_corridors_verification.md), [`milestone_5_4_trade_corridors_retrieval.md`](docs/evaluations/milestone_5_4_trade_corridors_retrieval.md), [`milestone_5_4_1_within_run_dedup.md`](docs/evaluations/milestone_5_4_1_within_run_dedup.md), [`milestone_5_5_economic_zones_extraction.md`](docs/evaluations/milestone_5_5_economic_zones_extraction.md), [`milestone_5_5_economic_zones_verification.md`](docs/evaluations/milestone_5_5_economic_zones_verification.md), [`milestone_5_5_economic_zones_retrieval.md`](docs/evaluations/milestone_5_5_economic_zones_retrieval.md), [`milestone_5_6_logistics_extraction.md`](docs/evaluations/milestone_5_6_logistics_extraction.md), [`milestone_5_6_logistics_verification.md`](docs/evaluations/milestone_5_6_logistics_verification.md), [`milestone_5_6_logistics_retrieval.md`](docs/evaluations/milestone_5_6_logistics_retrieval.md), [`milestone_5_6_1_name_alias_normalization.md`](docs/evaluations/milestone_5_6_1_name_alias_normalization.md), [`milestone_5_7_macro_trade_extraction.md`](docs/evaluations/milestone_5_7_macro_trade_extraction.md), [`milestone_5_7_macro_trade_verification.md`](docs/evaluations/milestone_5_7_macro_trade_verification.md), [`milestone_5_7_macro_trade_retrieval.md`](docs/evaluations/milestone_5_7_macro_trade_retrieval.md) |
 
-The data contracts, the Story Ledger, Shipping & Maritime retrieval, candidate extraction
-and verification all exist. There is **no** digest functionality yet, and no scheduled
+The data contracts, the Story Ledger, retrieval, candidate extraction and verification all
+exist for the seven V1 domains. There is **no** digest functionality yet, and no scheduled
 production run. The test suite makes **no external API calls**; collection, extraction and
 verification reach the network only when run deliberately.
 
@@ -205,7 +217,7 @@ only to a scratch ledger named with `--apply-to`, refusing the canonical state d
 ## Layout
 
 ```text
-config/                 app, models, event_types, sources, carriers, competitors, corridors, economic_zones, entity_aliases, materiality, monitoring_domains
+config/                 app, models, event_types, sources, carriers, competitors, corridors, economic_zones, economic_indicators, entity_aliases, materiality, monitoring_domains
 state/                  story_ledger.jsonl - canonical, version-controlled
 prompts/                Version-controlled model prompts
 evals/                  cases/ (labelled fixtures) and results/ (gitignored)

@@ -1,5 +1,22 @@
 # ClaudeDailyDigest V2
 
+> **V1 scope and roadmap (ADR-0023, 25 September 2026).** V1 scope froze after
+> Milestone 5.7, the Macroeconomic & Trade Release Tracker. V1 has seven intelligence
+> domains: Shipping & Maritime, Government & Regulation, Competitors & Infrastructure,
+> Trade Corridors, Economic Zones & Industrial Cities, Logistics, and Macroeconomic &
+> Trade Releases. The roadmap after M5.7 is **M6 Daily Executive Digest → M7 Weekly
+> Executive Digest → M8 End-to-End Digest Evaluation → M9 Scheduled Shadow Operation →
+> M10 V1 Production** (section 12). Structured market data, Geopolitics & Security,
+> Marine Services and the other deferred items are in the **V2 / Later Backlog**
+> (section 18). They are recorded there and are not V1 work.
+>
+> This brief is titled "ClaudeDailyDigest V2" because it is the second generation of the
+> product. Inside this repository, "V1" means the first release of this build, and "V2"
+> means the later-enhancement backlog.
+>
+> Where a section below still describes the original plan, the note in that section says
+> what changed. The original text is kept so the history of the decision stays readable.
+
 ## 1. Project Context
 
 This is a new repository.
@@ -46,6 +63,27 @@ The system should monitor and maintain intelligence across:
 The system must distinguish genuinely new developments from updates to known developments and reject recycled or duplicate coverage.
 
 It must maintain persistent event history and generate separate Daily and Weekly Strategic Intelligence Digests.
+
+### V1 product definition (ADR-0023)
+
+A strategic intelligence system for DP World GCC that detects, verifies and tracks
+material developments across Shipping & Maritime, Government & Regulation, Competitors &
+Infrastructure, Trade Corridors, Economic Zones & Industrial Cities, Logistics, and key
+Macroeconomic & Trade releases. It then produces Daily and Weekly executive
+intelligence.
+
+The list above is the long-term scope. For V1:
+- ports and terminals are Competitors & Infrastructure;
+- macroeconomic and trade indicators are tracked as **release announcements**, not
+  structured data (ADR-0024);
+- marine services, freight markets as structured data, and dedicated geopolitical
+  monitoring are deferred to the V2 / Later Backlog (section 18).
+
+Geopolitical developments reach V1 through the domain that owns their commercial
+consequence: route disruption to Shipping or Trade Corridors, sanctions to Government &
+Regulation.
+
+V1 is not production-ready until Milestone 10 (V1 Production) is complete.
 
 ---
 
@@ -201,6 +239,14 @@ Implement the following high-level domains.
 9. Freight & Shipping Markets
 10. Geopolitics & Security
 
+**V1 (ADR-0023):**
+- V1 monitors seven domains. Ports & Terminals is Competitors & Infrastructure.
+- Ocean Carriers and Freight & Shipping Markets are Shipping & Maritime's two
+  intelligence domains.
+- Macroeconomics & Trade is the Macroeconomic & Trade Release Tracker (ADR-0024).
+- Marine Services (ADR-0021) and Geopolitics & Security are deferred to the V2 / Later
+  Backlog.
+
 Every candidate must also identify DP World business relevance:
 
 * Ports
@@ -345,6 +391,12 @@ Monitor:
 
 ## Macroeconomics
 
+**V1 (Milestone 5.7, ADR-0024):** tracked as release announcements of a curated indicator
+registry (`config/economic_indicators.yaml`). One story is one indicator (which fixes the
+geography) for one reference period. Forecasts, estimates, official figures and revisions
+attach to it as milestones. Previous comparable values are kept only where a release
+states them. No time series is ingested.
+
 Track major releases including:
 
 * GDP
@@ -359,6 +411,9 @@ Track major releases including:
 ## Freight Markets
 
 Maintain structured history for selected freight-rate and shipping-market indicators.
+
+**Deferred to the V2 / Later Backlog (ADR-0023).** V1 covers shipping-market developments
+only as Shipping & Maritime extracts them.
 
 ---
 
@@ -411,6 +466,13 @@ config/
 Keep the initial content small and deliberate.
 
 Configuration will be expanded after testing.
+
+**As built:**
+- `economic_indicators.yaml` exists from Milestone 5.7 as the release tracker's indicator
+  and issuer registry. It holds metadata, not values.
+- `freight_indices.yaml` belongs to structured market data and is deferred (section 18).
+- `geographies.yaml` has not been needed. Each monitoring domain's profile carries its
+  own short geography list.
 
 ---
 
@@ -484,6 +546,9 @@ ClaudeDailyDigest/
 ```
 
 Adjust only where there is a clear technical reason.
+
+**V1 note (ADR-0023):** `market_data/`, `state/market_data/`, `freight_indices.yaml` and
+a geopolitical prompt belong to deferred scope. They are not created in V1.
 
 ---
 
@@ -824,9 +889,18 @@ Do not create separate application frameworks per domain.
 
 Commit each meaningful addition.
 
+**As delivered, and V1 domain freeze (ADR-0023).** Milestone 5 added, one at a time:
+Government & Regulation (M5, M5.1), Competitors & Infrastructure scoped to ports and
+terminals (M5.3), Trade Corridors (M5.4; closure deferred on one gate), Economic Zones &
+Industrial Cities (M5.5), Logistics without Marine Services (M5.6, ADR-0021) and the
+Macroeconomic & Trade Release Tracker (M5.7, ADR-0024). Cross-domain milestones M5.2
+(Exa shadow provider), M5.4.1 (within-run duplicate protection) and M5.6.1 (name alias
+normalization) ran alongside. **Domain expansion stops here for V1.** Geopolitics &
+Security and Marine Services are in the V2 / Later Backlog (section 18).
+
 ---
 
-## Milestone 6 - Daily Digest
+## Milestone 6 - Daily Executive Digest
 
 ### Objective
 
@@ -862,6 +936,11 @@ Each reportable story contains:
 * relevance to DP World GCC
 * sources
 
+In V1, **Market Pulse** draws on tracked Macroeconomic & Trade releases (ADR-0024) and
+shipping-market developments. There is no structured market data in V1. A release story's
+history already gives expectation, outturn, revision and any stated previous value
+(`daily_digest.ledger.releases`).
+
 ### Acceptance criteria
 
 A stored set of VerifiedEvents consistently generates a useful executive report.
@@ -870,7 +949,7 @@ Commit.
 
 ---
 
-## Milestone 7 - Weekly Digest
+## Milestone 7 - Weekly Executive Digest
 
 ### Objective
 
@@ -910,35 +989,12 @@ Commit.
 
 ---
 
-## Milestone 8 - Structured Market Data
+## Milestone 8 - End-to-End Digest Evaluation
 
-Move recurring numeric indicators out of general research.
+*Originally Milestone 9, "Full Evaluation Run" (renumbered by ADR-0023).*
 
-Store observations for:
-
-* freight-rate indices
-* GDP
-* PMI
-* trade
-* FDI
-* selected shipping-market indicators
-
-Store:
-
-* observation date
-* current value
-* previous value
-* relevant movement
-* source
-* retrieval date
-
-Models interpret stored observations rather than repeatedly searching historical numbers.
-
-Commit.
-
----
-
-## Milestone 9 - Full Evaluation Run
+Evaluate the whole path end to end, from search to the Daily and Weekly Digests, across
+all seven V1 domains.
 
 Before automation, create a broader evaluation suite.
 
@@ -962,7 +1018,9 @@ Fix major gaps before scheduling production.
 
 ---
 
-## Milestone 10 - GitHub Actions Shadow Run
+## Milestone 9 - Scheduled Shadow Operation
+
+*Originally Milestone 10, "GitHub Actions Shadow Run" (renumbered by ADR-0023).*
 
 Automate the Daily Digest.
 
@@ -987,7 +1045,9 @@ At least one Weekly Digest should also complete successfully.
 
 ---
 
-## Milestone 11 - Production
+## Milestone 10 - V1 Production
+
+*Originally Milestone 11, "Production" (renumbered by ADR-0023).*
 
 Only after shadow testing:
 
@@ -999,24 +1059,6 @@ Only after shadow testing:
 * retain run histories
 
 Do not publish a normal digest when a critical verification stage failed.
-
----
-
-## Milestone 12 - Scale Only From Evidence
-
-Possible future additions:
-
-* direct RSS/newsroom polling
-* Exa monitoring
-* semantic event matching
-* targeted autonomous research for difficult events
-* SQL/PostgreSQL storage
-* intelligence search/query interface
-* competitor timelines
-* corridor dashboards
-* quarterly intelligence synthesis
-
-Only add these where evaluation or operating evidence indicates a real benefit.
 
 ---
 
@@ -1128,6 +1170,9 @@ Never commit actual values.
 
 V2 is ready for normal use when it can:
 
+(In this repository's terms, that is the V1 release at Milestone 10, ADR-0023.)
+
+
 * collect relevant information consistently
 * prove mandatory-source coverage
 * distinguish article date from event date
@@ -1141,3 +1186,80 @@ V2 is ready for normal use when it can:
 * recover cleanly from external API errors
 * change model/search providers through configuration
 * demonstrate acceptable results through historical and live evaluations
+
+---
+
+# 18. V2 / Later Backlog
+
+Deferred from V1 by ADR-0023 (25 September 2026). These ideas are kept on record here
+so they are not lost, and so that they do not creep back into V1. None of them is to be
+started before V1 Production (Milestone 10) unless a later ADR says so, and each should
+come back only when evaluation or operating evidence shows a real benefit.
+
+* **Structured economic time series** - recurring indicator ingestion, economic-data
+  APIs (FRED, IMF, World Bank, central banks), CSV series, historical backfills,
+  charting. V1 tracks release announcements instead (ADR-0024), and this can augment
+  them later without changing the release-story concept.
+* **Freight indices and market-data feeds** - freight-rate indices and shipping-market
+  indicators as stored observations.
+* **Dedicated Geopolitics & Security monitoring** - a domain of its own. In V1,
+  geopolitical developments reach the digests through the domain that owns their
+  commercial consequence.
+* **Marine Services**, if reconsidered - towage, pilotage, ship agency, bunkering,
+  vessel repair, offshore support, dredging and harbour craft (ADR-0021).
+* **Direct official-source monitoring and RSS** - polling newsrooms and statistics
+  release calendars directly, rather than through a search provider.
+* **Provider blending and routing** - deeper Brave and Exa combination. Exa stays
+  shadow-only in V1 (ADR-0016).
+* **Broader domain expansion** beyond the seven V1 domains.
+* **Richer historical analytics** - competitor timelines, corridor dashboards,
+  quarterly synthesis.
+* **Semantic or embedding-based matching**, if later justified. V1 identity is
+  deterministic.
+* **A persistent database** (SQL/PostgreSQL) if scale requires it. V1 keeps the JSONL
+  Story Ledger (ADR-0005).
+* **Dashboards and query interfaces.**
+
+The original milestone text for the two deferred milestones is kept below.
+
+### Originally Milestone 8 - Structured Market Data (deferred)
+
+Move recurring numeric indicators out of general research.
+
+Store observations for:
+
+* freight-rate indices
+* GDP
+* PMI
+* trade
+* FDI
+* selected shipping-market indicators
+
+Store:
+
+* observation date
+* current value
+* previous value
+* relevant movement
+* source
+* retrieval date
+
+Models interpret stored observations rather than repeatedly searching historical numbers.
+
+Commit.
+
+### Originally Milestone 12 - Scale Only From Evidence (deferred)
+
+Possible future additions:
+
+* direct RSS/newsroom polling
+* Exa monitoring
+* semantic event matching
+* targeted autonomous research for difficult events
+* SQL/PostgreSQL storage
+* intelligence search/query interface
+* competitor timelines
+* corridor dashboards
+* quarterly intelligence synthesis
+
+Only add these where evaluation or operating evidence indicates a real benefit.

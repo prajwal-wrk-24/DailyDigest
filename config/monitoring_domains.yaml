@@ -107,8 +107,8 @@ domains:
   COMPETITORS_INFRASTRUCTURE:
     label: Competitors & Infrastructure
     # Milestone 5.3 scope: ports, terminals and closely related competitor
-    # infrastructure. Economic zones, corridors, logistics, macroeconomics and
-    # geopolitics are later domains.
+    # infrastructure. Economic zones, corridors, logistics and macroeconomics
+    # are other domains; geopolitics is deferred beyond V1 (ADR-0023).
     intelligence_domains: [PORTS_TERMINALS]
     extraction_prompt: competitors_infrastructure_extraction.md
     # The GCC first. Secondary geographies (Indian Subcontinent, East Africa,

@@ -49,10 +49,12 @@ class SourceCoverage(DomainModel):
 
 
 class MarketObservation(DomainModel):
-    """One reading of a recurring numeric indicator (brief section 12, M8).
+    """One reading of a recurring numeric indicator (the brief's original M8).
 
     Stored so models interpret a known series instead of re-searching
-    historical numbers on every run.
+    historical numbers on every run. Structured market data is deferred to the
+    V2 / Later Backlog (ADR-0023): nothing populates this in V1, where macro
+    and trade figures are tracked as release stories instead (ADR-0024).
     """
 
     indicator: str = Field(min_length=1)
