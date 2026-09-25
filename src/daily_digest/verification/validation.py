@@ -28,14 +28,16 @@ _NOT_REPORTABLE: frozenset[VerificationDecision] = frozenset(
     {
         VerificationDecision.DUPLICATE,
         VerificationDecision.STALE,
-        VerificationDecision.MONITOR,
         VerificationDecision.REJECT,
     }
 )
 """Decisions that cannot be report-eligible.
 
-DUPLICATE and STALE because nothing new happened; MONITOR because it is by
-definition not yet ready to publish; REJECT because it failed outright.
+DUPLICATE and STALE because nothing new happened; REJECT because it failed
+outright. MONITOR is deliberately absent (ADR-0026): it describes how
+established a development is, not whether executives should hear about it.
+A credible, strategically material developing signal may be report-eligible
+and appears in the Daily Digest's Watchlist as developing intelligence.
 """
 
 _REQUIRES_MATCH: frozenset[VerificationDecision] = frozenset(
@@ -108,12 +110,40 @@ def semantic_conflicts(
         conflicts.append(f"{decision} cannot be report_eligible, but report_eligible was true.")
     if decision in _NEVER_TRACKED and outcome.should_track:
         conflicts.append(f"{decision} cannot be tracked, so should_track must be false.")
+    if decision is VerificationDecision.MONITOR:
+        conflicts += _monitor_conflicts(outcome)
     if not 0.0 <= outcome.confidence <= 1.0:
         conflicts.append(f"confidence must be between 0.0 and 1.0, but was {outcome.confidence}.")
     if release_story_ids is not None:
         conflicts += _release_conflicts(outcome, release_story_ids)
 
     return tuple(conflicts)
+
+
+def _monitor_conflicts(outcome: VerificationOutcome) -> list[str]:
+    """The two rules a developing signal must keep (ADR-0026).
+
+    Every MONITOR is tracked, whether or not it is report-eligible: a credible
+    developing signal is a developing story, followed until it is confirmed or
+    ends, so the outcome attaches to the same story rather than arriving later
+    as an unrelated NEW. A signal too weak or immaterial to follow is not a
+    MONITOR; it is REJECT. And a MONITOR on a story already tracked must add
+    something material; repeated coverage of the same signal is DUPLICATE.
+    """
+    conflicts: list[str] = []
+    if not outcome.should_track:
+        conflicts.append(
+            "Every MONITOR must be tracked, so should_track must be true: a credible "
+            "developing signal is followed until it is confirmed or ends. A signal too "
+            "weak or immaterial to follow is REJECT, not MONITOR."
+        )
+    if outcome.matched_story_id is not None and not outcome.material_change:
+        conflicts.append(
+            "A MONITOR on a supplied story must add a material new development, so "
+            "material_change must be true. Coverage that repeats what is already known is "
+            "DUPLICATE."
+        )
+    return conflicts
 
 
 def _release_conflicts(
@@ -133,7 +163,9 @@ def _release_conflicts(
             "indicator and period."
         )
     opens_story = outcome.decision is VerificationDecision.NEW or (
-        outcome.decision is VerificationDecision.MONITOR and outcome.should_track
+        outcome.decision is VerificationDecision.MONITOR
+        and outcome.should_track
+        and matched is None
     )
     if release_story_ids and opens_story:
         conflicts.append(

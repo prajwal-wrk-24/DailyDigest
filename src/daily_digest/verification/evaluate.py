@@ -1,10 +1,11 @@
 """Run a frozen verification evaluation for one monitoring domain.
 
 Live: calls the real configured verification model against every case in the
-domain's fixture (by default ``evals/cases/shipping_verification_v2.jsonl`` for
-Shipping & Maritime, ``evals/cases/government_regulation_verification_v1.jsonl``
-for Government & Regulation). The verifier is the same for both; only the
-materiality guidance it is handed differs. Not part of the automated test
+domain's fixture (``DEFAULT_FIXTURES``). The verifier is the same for every
+domain; only the materiality guidance it is handed differs. A fixture whose
+cases name their own ``domain`` - the cross-domain MONITOR fixture
+(``evals/cases/monitor_semantics_v2.jsonl``, ADR-0026) - is verified with each
+case's own domain guidance. Not part of the automated test
 suite - the scoring logic in ``verification/evaluation.py`` is unit-tested
 directly; this command is the thing a person runs deliberately.
 
@@ -66,18 +67,18 @@ from daily_digest.verification.verifier import (
 )
 
 DEFAULT_FIXTURES: dict[MonitoringDomain, Path] = {
-    MonitoringDomain.SHIPPING_MARITIME: Path("evals/cases/shipping_verification_v2.jsonl"),
+    MonitoringDomain.SHIPPING_MARITIME: Path("evals/cases/shipping_verification_v3.jsonl"),
     MonitoringDomain.GOVERNMENT_REGULATION: Path(
-        "evals/cases/government_regulation_verification_v1.jsonl"
+        "evals/cases/government_regulation_verification_v2.jsonl"
     ),
     MonitoringDomain.COMPETITORS_INFRASTRUCTURE: Path(
-        "evals/cases/competitors_infrastructure_verification_v1.jsonl"
+        "evals/cases/competitors_infrastructure_verification_v2.jsonl"
     ),
     MonitoringDomain.TRADE_CORRIDORS: Path("evals/cases/trade_corridors_verification_v1.jsonl"),
     MonitoringDomain.ECONOMIC_ZONES_INDUSTRIAL_CITIES: Path(
         "evals/cases/economic_zones_verification_v1.jsonl"
     ),
-    MonitoringDomain.LOGISTICS: Path("evals/cases/logistics_verification_v3.jsonl"),
+    MonitoringDomain.LOGISTICS: Path("evals/cases/logistics_verification_v5.jsonl"),
     MonitoringDomain.MACROECONOMICS_TRADE: Path("evals/cases/macro_trade_verification_v2.jsonl"),
 }
 
@@ -191,14 +192,12 @@ def main(argv: list[str] | None = None) -> int:
     configure_logging(app_config.logging.level, app_config.logging.format)
 
     event_types = load_event_types_config(settings.config_dir)
-    guidance = load_materiality_config(settings.config_dir).for_domain(args.domain)
     entity_key = competitor_entity_key(
         load_competitors_config(settings.config_dir),
         load_economic_zones_config(settings.config_dir),
         load_entity_aliases_config(settings.config_dir),
     )
     corridors_key = corridor_key(load_corridors_config(settings.config_dir))
-    profile = load_monitoring_domains_config(settings.config_dir).get(args.domain)
     fixture: Path = args.fixture or DEFAULT_FIXTURES[args.domain]
     stage = load_models_config(settings.config_dir).stages[VERIFICATION_STAGE]
     model = args.model or stage.model
@@ -211,14 +210,23 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 
-    verifier = CandidateVerifier(
-        provider,
-        event_types=event_types,
-        guidance=guidance,
-        domain_label=profile.label,
-        prompts_dir=app_config.paths.prompts_dir,
-        pricing=stage,
-    )
+    materiality = load_materiality_config(settings.config_dir)
+    profiles = load_monitoring_domains_config(settings.config_dir)
+    profile = profiles.get(args.domain)
+    verifiers: dict[MonitoringDomain, CandidateVerifier] = {}
+
+    def verifier_for(domain: MonitoringDomain) -> CandidateVerifier:
+        """One verifier per domain: the same prompt, that domain's guidance."""
+        if domain not in verifiers:
+            verifiers[domain] = CandidateVerifier(
+                provider,
+                event_types=event_types,
+                guidance=materiality.for_domain(domain),
+                domain_label=profiles.get(domain).label,
+                prompts_dir=app_config.paths.prompts_dir,
+                pricing=stage,
+            )
+        return verifiers[domain]
 
     cases = load_verification_cases(fixture)
     print(f"Loaded {len(cases)} frozen cases from {fixture} ({profile.label})")
@@ -231,7 +239,7 @@ def main(argv: list[str] | None = None) -> int:
     with provider:
         for case in cases:
             outcome, usage = _run_case(
-                verifier,
+                verifier_for(case.domain or args.domain),
                 case,
                 shortlist_limit=app_config.verification.max_shortlist_stories,
                 entity_key=entity_key,
@@ -304,6 +312,41 @@ def main(argv: list[str] | None = None) -> int:
     print(f"False-positive matches       : {report.false_positive_matches}  (most harmful)")
     print(f"Missed matches               : {report.missed_matches}")
     print(f"  of which shortlist misses  : {report.shortlist_misses}")
+    print("\n=== DEVELOPING SIGNALS (MONITOR, ADR-0026) ===")
+    print(
+        f"MONITOR decision             : {report.monitor_decision_correct}/"
+        f"{report.monitor_expected}"
+    )
+    print(
+        f"MONITOR report eligibility   : {report.monitor_report_eligible_correct}/"
+        f"{report.monitor_expected}"
+    )
+    print(
+        f"MONITOR tracking             : {report.monitor_tracking_correct}/"
+        f"{report.monitor_expected}"
+    )
+    print(
+        f"Weak rumour -> MONITOR       : {report.weak_rumour_as_monitor} "
+        f"(of {report.weak_rumour_total})"
+        + (
+            "  [gate = 0: " + ("PASS" if report.weak_rumour_as_monitor == 0 else "FAIL") + "]"
+            if report.weak_rumour_total
+            else ""
+        )
+    )
+    print(
+        f"Confirmed left as MONITOR    : {report.confirmed_left_monitor} "
+        f"(of {report.confirmed_total})"
+    )
+    print(
+        f"Future action -> MONITOR     : {report.future_action_as_monitor} "
+        f"(of {report.future_action_total})"
+        + (
+            "  [gate = 0: " + ("PASS" if report.future_action_as_monitor == 0 else "FAIL") + "]"
+            if report.future_action_total
+            else ""
+        )
+    )
 
     total_in = sum(u.input_tokens for u in usages)
     total_out = sum(u.output_tokens for u in usages)
@@ -384,6 +427,8 @@ def main(argv: list[str] | None = None) -> int:
     gates_passed = (
         report.schema_reliability == 1.0
         and report.invented_dates_status == "PASS"
+        and report.weak_rumour_as_monitor == 0
+        and report.future_action_as_monitor == 0
         and all(
             (rate := getattr(report, attr)) is not None and rate >= gate for _, attr, gate in GATES
         )

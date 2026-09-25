@@ -1,5 +1,7 @@
 # Milestone 4 verification baseline
 
+> **Superseded in part (ADR-0026).** MONITOR may now be report-eligible. This domain's verification was re-run against the changed shared prompt; the current labels, results and adjudication are in [`milestone_6_monitor_semantics.md`](milestone_6_monitor_semantics.md).
+
 The accepted quality baseline for Shipping & Maritime verification, recorded when
 Milestone 4 closed (4.1 closeout). Raw run output lives in the gitignored `evals/results/`
 and is not an archive; this page is the record. A later change to the verifier, its

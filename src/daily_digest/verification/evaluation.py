@@ -34,7 +34,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Literal
 
-from daily_digest.models.enums import VerificationDecision
+from daily_digest.models.enums import MonitoringDomain, VerificationDecision
 from daily_digest.models.events import CandidateEvent, VerifiedEvent
 from daily_digest.models.search import SearchResult
 from daily_digest.models.story import StoryEvent
@@ -75,6 +75,21 @@ class VerificationCase:
     """False only for a case whose date was deliberately left unlabelled.
     Such a case is excluded from both date accuracy and invented-date
     scoring, so a correct date is never counted as an invention."""
+
+    domain: MonitoringDomain | None = None
+    """The monitoring domain whose guidance this case is verified with, for a
+    fixture that spans domains (the focused MONITOR fixture, ADR-0026).
+    ``None`` means the domain the command was run for."""
+
+    @property
+    def is_weak_rumour(self) -> bool:
+        """A trap: too weak to be even a developing signal. Its category says so."""
+        return self.category.startswith("weak_rumour")
+
+    @property
+    def is_established_future_action(self) -> bool:
+        """A trap: decided and announced, but taking effect later. Its category says so."""
+        return self.category.startswith("established_future_action")
 
     def __post_init__(self) -> None:
         if self.expected_event_date is not None and not self.event_date_scored:
@@ -134,6 +149,7 @@ def load_verification_cases(path: Path | str) -> tuple[VerificationCase, ...]:
                 expected_report_eligible=expected["report_eligible"],
                 expected_should_track=expected["should_track"],
                 event_date_scored=expected.get("event_date_scored", True),
+                domain=MonitoringDomain(row["domain"]) if row.get("domain") else None,
             )
         )
     return tuple(cases)
@@ -253,6 +269,26 @@ class VerificationReport:
     report_eligible_correct: int
     tracking_correct: int
 
+    # Developing signals (ADR-0026). Reported, and gated only where noted.
+    monitor_expected: int = 0
+    """Scored cases labelled MONITOR."""
+    monitor_decision_correct: int = 0
+    monitor_report_eligible_correct: int = 0
+    monitor_tracking_correct: int = 0
+    weak_rumour_total: int = 0
+    weak_rumour_as_monitor: int = 0
+    """Weak rumours promoted to a developing signal. Gated at zero wherever a
+    fixture labels any: a rumour in the Watchlist is misinformation."""
+    confirmed_total: int = 0
+    """Scored cases labelled NEW or UPDATE."""
+    confirmed_left_monitor: int = 0
+    """Established developments answered MONITOR."""
+    future_action_total: int = 0
+    future_action_as_monitor: int = 0
+    """Established developments with a future effect answered MONITOR. Gated at
+    zero wherever a fixture labels any: a future start date does not make a
+    decided action unestablished."""
+
     @property
     def successful_responses(self) -> int:
         return self.total_cases - self.provider_failures
@@ -326,6 +362,18 @@ class VerificationReport:
             "false_positive_matches": self.false_positive_matches,
             "missed_matches": self.missed_matches,
             "shortlist_misses": self.shortlist_misses,
+            "monitor": {
+                "expected": self.monitor_expected,
+                "decision_correct": self.monitor_decision_correct,
+                "report_eligible_correct": self.monitor_report_eligible_correct,
+                "tracking_correct": self.monitor_tracking_correct,
+                "weak_rumours": self.weak_rumour_total,
+                "weak_rumours_as_monitor": self.weak_rumour_as_monitor,
+                "confirmed_cases": self.confirmed_total,
+                "confirmed_left_monitor": self.confirmed_left_monitor,
+                "established_future_actions": self.future_action_total,
+                "established_future_actions_as_monitor": self.future_action_as_monitor,
+            },
         }
         counts = {
             "verification_decision_accuracy": (self.decision_correct, self.decision_total),
@@ -362,6 +410,22 @@ def score(outcomes: tuple[CaseOutcome, ...]) -> VerificationReport:
     event_date_correct = event_date_total = 0
     no_date_total = no_date_returned_null = invented_dates = 0
     report_eligible_correct = tracking_correct = 0
+    monitor = dict.fromkeys(
+        (
+            "monitor_expected",
+            "monitor_decision_correct",
+            "monitor_report_eligible_correct",
+            "monitor_tracking_correct",
+            "weak_rumour_total",
+            "weak_rumour_as_monitor",
+            "confirmed_total",
+            "confirmed_left_monitor",
+            "future_action_total",
+            "future_action_as_monitor",
+        ),
+        0,
+    )
+    confirmed = {VerificationDecision.NEW, VerificationDecision.UPDATE}
 
     for outcome in outcomes:
         case = outcome.case
@@ -409,6 +473,26 @@ def score(outcomes: tuple[CaseOutcome, ...]) -> VerificationReport:
         if verdict.should_track == case.expected_should_track:
             tracking_correct += 1
 
+        is_monitor = verdict.decision is VerificationDecision.MONITOR
+        if case.expected_decision is VerificationDecision.MONITOR:
+            monitor["monitor_expected"] += 1
+            monitor["monitor_decision_correct"] += is_monitor
+            monitor["monitor_report_eligible_correct"] += (
+                verdict.report_eligible == case.expected_report_eligible
+            )
+            monitor["monitor_tracking_correct"] += (
+                verdict.should_track == case.expected_should_track
+            )
+        if case.is_weak_rumour:
+            monitor["weak_rumour_total"] += 1
+            monitor["weak_rumour_as_monitor"] += is_monitor
+        if case.expected_decision in confirmed:
+            monitor["confirmed_total"] += 1
+            monitor["confirmed_left_monitor"] += is_monitor
+        if case.is_established_future_action:
+            monitor["future_action_total"] += 1
+            monitor["future_action_as_monitor"] += is_monitor
+
     return VerificationReport(
         total_cases=len(outcomes),
         provider_failures=provider_failures,
@@ -428,4 +512,5 @@ def score(outcomes: tuple[CaseOutcome, ...]) -> VerificationReport:
         invented_dates=invented_dates,
         report_eligible_correct=report_eligible_correct,
         tracking_correct=tracking_correct,
+        **monitor,
     )

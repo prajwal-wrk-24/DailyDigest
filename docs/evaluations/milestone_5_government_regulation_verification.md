@@ -1,5 +1,7 @@
 # Milestone 5 - Government & Regulation verification baseline
 
+> **Superseded in part (ADR-0026).** MONITOR may now be report-eligible. This domain's verification was re-run against the changed shared prompt; the current labels, results and adjudication are in [`milestone_6_monitor_semantics.md`](milestone_6_monitor_semantics.md).
+
 The accepted verification baseline for Government & Regulation. It also records the
 effect of the shared-prompt change on Shipping & Maritime, measured against
 [`milestone_4_baseline.md`](milestone_4_baseline.md). Raw run output lives in the

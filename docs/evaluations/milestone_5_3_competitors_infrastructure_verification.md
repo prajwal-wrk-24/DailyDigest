@@ -1,5 +1,7 @@
 # Milestone 5.3 - Competitors & Infrastructure verification baseline
 
+> **Superseded in part (ADR-0026).** MONITOR may now be report-eligible. This domain's verification was re-run against the changed shared prompt; the current labels, results and adjudication are in [`milestone_6_monitor_semantics.md`](milestone_6_monitor_semantics.md).
+
 This is the accepted verification baseline for Competitors & Infrastructure (ports and
 terminals). It also records the live end-to-end smoke test. Raw run output lives in the
 gitignored `evals/results/` and `runs/`; this page is the record.

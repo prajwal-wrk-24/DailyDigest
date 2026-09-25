@@ -4,11 +4,12 @@ Companion to the specification in [`BUILD_BRIEF.md`](BUILD_BRIEF.md). This docum
 records what exists today, what the end state looks like, and the conventions that get
 us from one to the other.
 
-**Current state: Milestone 5.7 (Macroeconomic & Trade Release Tracker) is complete, and V1
-domain scope is frozen (ADR-0023).** V1 monitors seven domains through one shared pipeline
-(section 10). **The next milestone is M6, the Daily Executive Digest**, then M7 Weekly
-Executive Digest, M8 End-to-End Digest Evaluation, M9 Scheduled Shadow Operation and M10 V1
-Production (section 12). Structured market data and further domains are in the V2 / Later
+**Current state: Milestone 6 (Daily Executive Digest) adds the reporting layer (section 11,
+ADR-0025), and corrects the shared MONITOR semantics before closing (section 9.5a,
+ADR-0026).** V1 domain scope is frozen (ADR-0023): V1 monitors seven domains through one
+shared pipeline (section 10). **The next milestone is M7, the Weekly Executive Digest**, then
+M8 End-to-End Digest Evaluation, M9 Scheduled Shadow Operation and M10 V1 Production
+(section 13). Structured market data and further domains are in the V2 / Later
 Backlog (`BUILD_BRIEF.md` section 18). Baselines are listed in the README.
 
 ---
@@ -53,13 +54,24 @@ outputs. Every published story stays traceable:
 Source/Search -> Candidate Event -> Verification -> Story Ledger -> Digest
 ```
 
+From Milestone 6 the system is two pipelines with one trust boundary between them
+(ADR-0025):
+
+```text
+Intelligence pipeline = discovery -> verification -> state
+Reporting pipeline    = verified state/change -> editorial synthesis -> report
+```
+
+The reporting pipeline reads verified developments and the ledger and cannot bypass
+verification. It never searches, never re-verifies and never writes the ledger (section 11).
+
 ---
 
 ## 2. What exists today
 
 ```text
 config/
-├── app.yaml                    Application behaviour, incl. collection caps
+├── app.yaml                    Application behaviour, incl. collection caps and Daily Digest limits
 ├── carriers.yaml               Ocean carriers monitored for GCC relevance
 ├── competitors.yaml            Competitors (port operators, logistics providers): aliases, cited evidence, verified domains, reasons, scoped by monitored_by
 ├── corridors.yaml              Corridor registry: Shipping lanes + Trade Corridors identities, scoped by monitored_by
@@ -68,7 +80,7 @@ config/
 ├── entity_aliases.yaml         Companies known under several names: exact aliases, cited evidence, ambiguous names
 ├── event_types.yaml            Business event taxonomy (Shipping, Government & Regulation, Ports & Terminals, Trade Corridors, Economic Zones, Logistics, Macro & Trade release stages)
 ├── materiality.yaml            Qualitative reportable/trackable guidance, per monitoring domain
-├── models.yaml                 Per-stage provider/model assignment (extraction + verification pinned)
+├── models.yaml                 Per-stage provider/model assignment (extraction, verification, daily writer pinned)
 ├── monitoring_domains.yaml     Per-domain profile: prompt, geographies, configured queries
 └── sources.yaml                Mandatory sources, tagged with the domains that check them
 
@@ -76,6 +88,7 @@ state/
 └── story_ledger.jsonl          Canonical, version-controlled memory (ADR-0005)
 
 prompts/
+├── daily_executive_digest.md             Daily Digest writer prompt (M6)
 ├── shipping_extraction.md                Shipping & Maritime extraction prompt
 ├── government_regulation_extraction.md   Government & Regulation extraction prompt
 ├── competitors_infrastructure_extraction.md  Competitors & Infrastructure extraction prompt
@@ -109,7 +122,8 @@ src/daily_digest/
 │   │                           DigestRecord, ProviderUsage
 │   ├── search.py                SearchQuery, SearchResult, CollectionResult
 │   ├── extraction.py           ExtractionDecision, ExtractionError, ExtractionRunResult
-│   └── verification.py         EvidencePacket, HistoricalMatch, LedgerMutationPlan, …
+│   ├── verification.py         EvidencePacket, HistoricalMatch, LedgerMutationPlan, …
+│   └── digest.py               DailyDigestInput, ReportingWindow, DigestEntry, DailyDigest (M6)
 ├── ledger/
 │   ├── errors.py                LedgerError and subclasses
 │   ├── store.py                 StoryLedger - JSONL persistence and queries
@@ -137,29 +151,44 @@ src/daily_digest/
 │   ├── evaluation.py               Fixture loading and gate scoring (unit-tested)
 │   ├── evaluate.py                 Manual evaluation harness command
 │   └── smoke.py                    Manual collection-then-extraction smoke test
-└── verification/
-    ├── schema.py                  VerificationOutcome + per-call id constraint
-    ├── consolidation.py           Within-run grouping of one development's candidates (M5.4.1)
-    ├── shortlist.py               Deterministic ≤5 prior-story selection
-    ├── evidence.py                Targeted Brave evidence + EvidencePacket
-    ├── context.py                 What the verifier sees, and nothing more
-    ├── validation.py              Semantic coherence rules (fail, never coerce)
-    ├── verifier.py                CandidateVerifier - judge, validate, repair once
-    ├── mutations.py               LedgerMutationPlan: derive, preflight, then apply
-    ├── preflight.py               Refuse a batch whose CREATEs may be one development (M5.4.1)
-    ├── artifacts.py                Transient run output, completes the trail
-    ├── evaluation.py               Frozen-fixture loading and gate scoring
-    ├── evaluate.py                 Manual evaluation harness command
-    ├── smoke.py                    Manual end-to-end pipeline smoke test
-    └── shadow.py                   Manual Brave vs Exa shadow comparison (M5.2)
+├── verification/
+│   ├── schema.py                  VerificationOutcome + per-call id constraint
+│   ├── consolidation.py           Within-run grouping of one development's candidates (M5.4.1)
+│   ├── shortlist.py               Deterministic ≤5 prior-story selection
+│   ├── evidence.py                Targeted Brave evidence + EvidencePacket
+│   ├── context.py                 What the verifier sees, and nothing more
+│   ├── validation.py              Semantic coherence rules (fail, never coerce)
+│   ├── verifier.py                CandidateVerifier - judge, validate, repair once
+│   ├── mutations.py               LedgerMutationPlan: derive, preflight, then apply
+│   ├── preflight.py               Refuse a batch whose CREATEs may be one development (M5.4.1)
+│   ├── artifacts.py                Transient run output, completes the trail
+│   ├── evaluation.py               Frozen-fixture loading and gate scoring
+│   ├── evaluate.py                 Manual evaluation harness command
+│   ├── smoke.py                    Manual end-to-end pipeline smoke test
+│   └── shadow.py                   Manual Brave vs Exa shadow comparison (M5.2)
+└── reporting/                    Daily Executive Digest (M6, ADR-0025)
+    ├── assembler.py               The deterministic input packet: eligibility, routing, context
+    ├── context.py                 What the writer sees; each entry's grounding support
+    ├── grounding.py               Numbers and dates must appear in the supplied facts
+    ├── schema.py                  DailyDigestDraft - what the writer may decide
+    ├── validation.py              Publication rules (fail, never coerce)
+    ├── writer.py                  DailyDigestWriter - one call, one bounded repair
+    ├── compose.py                 Validated DailyDigest, provenance, release figure lines
+    ├── render.py                  Deterministic Markdown
+    ├── artifacts.py               Transient output under digests/daily/
+    ├── evaluation.py              Frozen-fixture scoring and gates (unit-tested)
+    ├── evaluate.py                Manual evaluation harness command
+    └── daily.py                   Developer command: verified runs -> digest
 
 runs/                           Transient run artefacts (gitignored)
+digests/                        Generated digests (gitignored)
 tests/                          Test suite for the above
 .github/workflows/ci.yml        Lint, format, types, tests
 ```
 
-No reporting or orchestration code exists yet (Milestones 6-10), and no Anthropic
-provider - V1 serves both model stages from OpenAI (ADR-0013). There is no market-data
+The Daily Digest exists (Milestone 6). No Weekly Digest (M7) or orchestration and
+scheduling code (M9) exists yet, and there is no Anthropic provider: V1 serves every model
+stage from OpenAI (ADR-0013). There is no market-data
 code, and there will be none in V1 (ADR-0023). Collection, extraction and
 verification reach the network only when run deliberately; the test suite never does.
 
@@ -187,7 +216,7 @@ From brief section 10. Each package arrives with its first real implementation.
 | `providers/` | Search and model provider interfaces and adapters | **Milestone 2 - search; Milestone 3 - models (OpenAI)** |
 | `extraction/` | Candidate event extraction from retrieved sources | **Milestone 3 - exists** |
 | `verification/` | Verification, deduplication, lifecycle decisions | **Milestone 4 - exists** |
-| `reporting/` | Daily and weekly digest generation | **Milestone 6-7 - next** |
+| `reporting/` | Daily and weekly digest generation | **Milestone 6 - Daily exists**; Weekly is M7 |
 | `market_data/` | Structured numeric indicator observations | V2 / Later Backlog (ADR-0023); V1 tracks releases in the ledger (ADR-0024) |
 | `orchestration/` | Run sequencing, budgets, failure handling | Milestone 6-10 (scheduling from M9) |
 
@@ -278,7 +307,7 @@ without redesigning them.
 | `VerifiedEvent` | Verification (**M4 - exists**) | A decision about one candidate. **Composes** the candidate verbatim rather than subclassing it, so what was proposed stays distinguishable from what was concluded. Carries `report_eligible` and `should_track` as separate judgements - see section 9.4. Implies no ledger write by itself. |
 | `LedgerMutationPlan` | Verification (**M4 - exists**) | What the application decided to *do* about a verdict: `NONE`, `CREATE` or `UPDATE`. Derived deterministically in Python, never produced by a model (ADR-0013). |
 | `StoryEvent` | Ledger (M1) | The canonical tracked development, with its milestone, source and digest history embedded. `event_date` may be unknown (ADR-0012); `first_seen` never is. |
-| `DigestRecord` | Reporting (M6/M7) | A generated digest and the stories it carried. `DigestAppearance` is the back-reference stored on the story. |
+| `DigestRecord` | Reporting (**M6 - exists**) | A generated digest and the stories it carried, written in the digest artefact. `DigestAppearance` is the back-reference a story can carry; M6 does not write it, because the reporting layer never writes the ledger. |
 
 Each stage preserves the one before it, so brief section 4.5's audit trail
 (`Source → Candidate → Verification → Ledger → Digest`) is reconstructible from stored
@@ -330,7 +359,7 @@ candidate decision:
 | Decision | Expected effect on a story |
 |---|---|
 | `NEW` | Normally creates a story with status `ACTIVE`. |
-| `MONITOR` | May create, or move a story to, `MONITORING`. |
+| `MONITOR` | May create a `MONITORING` story, or, when matched to a tracked story, extend it with a milestone (ADR-0026). |
 | `UPDATE` | Revises the story's current state. **Does not change status by itself.** |
 | `DUPLICATE`, `STALE`, `REJECT` | Change no story status. |
 
@@ -802,7 +831,8 @@ unconfirmed proposal the reverse. Both are judged against `config/materiality.ya
 qualitative guidance only, no weights or scores.
 
 The *third* decision is not the model's. `plan_for` derives a `LedgerMutationPlan` from the
-validated verdict: NEW+track → CREATE/ACTIVE, MONITOR+track → CREATE/MONITORING, UPDATE →
+validated verdict: NEW+track → CREATE/ACTIVE, MONITOR+track → CREATE/MONITORING (or, when
+the MONITOR is matched to a tracked story, UPDATE of that story: ADR-0026), UPDATE →
 UPDATE, everything else → NONE. See ADR-0013 for why the separation is load-bearing.
 `apply_plan` goes only through existing ledger operations, never truncates history, and
 never changes status - Milestone 4 neither promotes nor closes stories.
@@ -819,7 +849,7 @@ The rules, which match the verifier prompt one for one:
 |---|---|---|---|---|
 | `NEW` | either | either | must be null | CREATE (ACTIVE) only if tracked |
 | `UPDATE` | either | either | required; `material_change` true | UPDATE |
-| `MONITOR` | false | either | - | CREATE (MONITORING) only if tracked |
+| `MONITOR` | either (ADR-0026) | **always true** | optional; if given, `material_change` true | CREATE (MONITORING) if unmatched; UPDATE of the matched story if matched |
 | `DUPLICATE` | false | false | required | none |
 | `STALE` | false | false | optional - names the old story if it is tracked | none |
 | `REJECT` | false | false | - | none |
@@ -828,6 +858,39 @@ A second publisher confirming a tracked story is `DUPLICATE` and adds nothing to
 ledger: corroborating sources stay in the run's audit artefacts, and the ledger records
 material development history rather than every publisher (ADR-0013's `ADD_SOURCES` note
 stands).
+
+### 9.5a MONITOR is an evidentiary state, not a reporting verdict (ADR-0026)
+
+Verification status and reporting eligibility are orthogonal.
+- MONITOR is a credible developing signal whose underlying development is not yet
+  established: proposed, under negotiation, tendered, awaiting a decisive step, reported
+  but awaiting confirmation, or still unfolding.
+- **Established is not the same as happened.** A development formally decided, signed,
+  awarded, adopted or officially announced is established even when its implementation,
+  commencement or effectiveness lies in the future. It is NEW or UPDATE under the normal
+  rules and each domain's event-stage taxonomy, never MONITOR because of a future date.
+  A formal step towards a decision is MONITOR. Formal steps include a published draft, a
+  tender, a shortlist, a filing, a preferred-bidder designation, or talks confirmed by a
+  party.
+- **Every MONITOR is tracked** (validation refuses an untracked one). A signal not worth
+  following is REJECT.
+- A MONITOR is report-eligible when the development would be reportable if it happened
+  and the signal is already concrete. It is then presented as developing intelligence
+  (the Daily Digest Watchlist). A non-reportable MONITOR is tracked but not reported.
+- Weak rumour, uncorroborated speculation, commentary and scheduled future events stay
+  REJECT.
+- A tracked developing story is confirmed (UPDATE), progresses (MONITOR matched to it),
+  collapses (UPDATE) or repeats (DUPLICATE), always on the same story.
+
+**Limitation, and a design constraint on M7.** Verification does not move story status,
+so a confirmed or collapsed developing story stays MONITORING.
+- Until a deterministic transition rule exists, no consumer may read
+  `StoryStatus.MONITORING` as "unresolved".
+- Weekly reporting takes lifecycle context from the latest verified milestone, its
+  decision and the story's history.
+- Whether a small status-transition milestone comes before M7 is decided separately.
+
+Baselines: [`evaluations/milestone_6_monitor_semantics.md`](evaluations/milestone_6_monitor_semantics.md).
 
 ### 9.6 Evaluation
 
@@ -1105,7 +1168,168 @@ diagnosed from the run that produced it.
 
 ---
 
-## 11. Quality gates
+## 11. Daily Executive Digest (Milestone 6)
+
+The reporting pipeline turns one reporting window's verified developments into a short
+executive report. It is a presentation and synthesis layer, not another research or
+verification layer (ADR-0025).
+
+```text
+verified developments (verification_results.jsonl)
+        +  read-only Story Ledger snapshot
+        ↓
+assemble_daily_input      (Python: window, eligibility, grouping, routing, context)
+        ↓
+DailyDigestInput  ──── excluded developments recorded, never sent
+        ↓
+DailyDigestWriter         (gpt-6-sol, Structured Outputs, refs bound to the packet)
+        ↓
+draft_conflicts           (Python: fail, never coerce; one bounded repair)
+        ↓
+compose_digest            (Python: sections, sources, provenance, figure lines)
+        ↓
+render_markdown           (Python: deterministic layout)
+```
+
+### 11.1 The input packet
+
+- **Window.** `ReportingWindow(start, end, timezone)` is explicit; nothing reads the clock.
+  A development belongs to the digest when it was *verified* in `[start, end)`. The
+  timezone is `reporting.timezone` (`Asia/Dubai`). The digest date is the local date at the
+  window's end. M9 will choose the production run time.
+- **Eligibility.** A development is excluded, with its reason recorded, when:
+  - it was verified outside the window;
+  - it is REJECT, STALE or DUPLICATE (whatever its flag says);
+  - it is not `report_eligible`.
+
+  `should_track` alone is never permission to report. `DigestDevelopment` refuses to be
+  constructed for an ineligible verdict, so no packet can carry one.
+- **One story, one entry.** Developments of one story in the window become one entry,
+  which is how one development appears only once in the body. The link to the ledger is
+  exact, from the mutation layer's own provenance:
+  - an UPDATE uses `canonical_event_id`;
+  - a created story is matched on `first_seen == verified_at`, the title, and a milestone
+    with the verdict's decision.
+
+  An UPDATE naming a story the ledger does not hold raises `DigestInputError`. A
+  development verification judged reportable but not worth tracking has no story, and is
+  still reported.
+- **Section routing** (`route_section`), never the writer's choice:
+
+  | Entry | Section |
+  |---|---|
+  | macro release, NEW or UPDATE | Macro & Trade Pulse |
+  | otherwise any NEW (the story is new today) | New Developments |
+  | otherwise UPDATE | Updates to Tracked Developments |
+  | MONITOR only | Watchlist |
+
+- **Bounded story context.** At most `max_prior_milestones` (3) earlier milestones: the
+  original one and the most recent ones, with a count of what was left out. It never
+  includes today's own milestones, or anything recorded after the window.
+- **Release context.** Built from `ledger.releases.release_history`:
+  - the stages on record by the window's end;
+  - the configured indicator, issuer names, measure labels and units;
+  - exact comparisons, only when today's stage is the latest outturn.
+
+  A stage the ledger does not hold is today's own release. The writer is never asked to
+  reconstruct a release from prose.
+- **Sources.** Those verification approved: the verifier's cited sources, else the
+  candidate's own.
+  - Deduplicated, then ranked: first-party or official first, then established media,
+    then trade press.
+  - Bounded by `max_sources_offered`.
+  - Offered by reference (`E03-S1`); URLs never reach the model.
+
+### 11.2 The writer and its limits
+
+`DailyDigestDraft` holds only editorial choices:
+- body items (entry reference, headline, development, why it matters, source references,
+  selection rationale);
+- Executive Summary bullets that reference body items;
+- an omission reason for every entry left out.
+
+`schema_for_packet` binds every reference field to the packet's own references. The writer
+has no section, URL, date or Markdown field.
+
+Validation refuses a draft for any of these:
+- an unknown or cross-entry reference;
+- an entry in both the body and the omissions, or in neither;
+- a duplicate body item;
+- an empty body when entries exist;
+- body over `max_body_items` (12), Watchlist over `max_watchlist_items` (3), or summary
+  over `max_summary_bullets` (5) or over the body count;
+- sources outside 1..`max_sources_per_item` (2);
+- a word cap exceeded;
+- a URL or an internal reference in prose;
+- a number or date that the entry's supplied facts do not contain (`grounding.py`).
+
+The grounding rule turns a computed difference, a converted unit or a figure borrowed from
+another entry into a rejection. One bounded repair attempt follows; after that the draft
+is a failure and nothing is published.
+
+### 11.3 Output and provenance
+
+`compose_digest` assembles the validated `DailyDigest`:
+- items in fixed section order, and the writer's order within each section;
+- sources resolved to URLs;
+- per-item provenance (development, story, milestone, decision, verified time, evidence
+  URLs);
+- omissions with their reasons, writer usage, and a `DigestRecord`.
+
+A release item carries **figure lines rendered by Python** from verified facts. Each line
+sets beside a figure only the same measure: latest forecasts, the figure it replaces, and
+the previous comparable value the source stated. `render_markdown` owns all layout and
+leaves out empty sections. With no eligible entry, the digest is the fixed low-news text,
+and no model is called.
+
+Artefacts go to the gitignored `digests/daily/<date>/<digest_id>/`:
+- `digest_input.json`, with the exclusions;
+- `daily_digest.json`;
+- `daily_digest.md`.
+
+Nothing is committed, and the ledger is not written.
+
+### 11.4 The Watchlist: developing intelligence (ADR-0026)
+
+A MONITOR that verification judged report-eligible is a credible, material developing
+signal. It goes to the Watchlist, capped at `max_watchlist_items` (3), and never to New
+Developments. It is written as developing:
+- its entry states its evidentiary status;
+- earlier milestones recorded as MONITOR are marked "recorded then as a developing
+  signal";
+- validation refuses a Watchlist item whose headline or development carries no status
+  language ("reported", "proposed", "in talks", "awaiting approval" and so on).
+
+When the story is later confirmed or collapses, verification answers UPDATE on the same
+story. The item then moves to Updates, with the earlier signal as context.
+
+### 11.5 Running it
+
+```bash
+export OPENAI_API_KEY=...
+python -m daily_digest.reporting.evaluate                      # frozen fixture, no search
+python -m daily_digest.reporting.daily --run-dir runs/<run_id> \
+    [--run-dir runs/<another>] --window-end 2026-09-25T06:00:00+04:00 \
+    [--window-start ...] [--ledger-dir <scratch>] [--input-only]
+```
+
+The frozen fixture is `evals/cases/daily_digest_v2.jsonl`: v1's scenarios plus a two-day
+developing-signal lifecycle (ADR-0026). v1 (`daily_digest_v1.jsonl`) holds five
+scenarios:
+- a 29-development day across all seven domains;
+- the four macro cases;
+- three stage-change updates;
+- a one-item day;
+- an empty day.
+
+Each development is labelled for evaluation only (MUST_INCLUDE, MAY_INCLUDE,
+SHOULD_OMIT, expected section, key numbers and dates); labels never reach the writer.
+Results are in
+[`evaluations/milestone_6_daily_digest.md`](evaluations/milestone_6_daily_digest.md).
+
+---
+
+## 12. Quality gates
 
 `ruff check` (lint), `ruff format --check` (formatting), `mypy` in strict mode (static
 types), and `pytest` with coverage. CI runs exactly these four on pull requests and on
@@ -1113,7 +1337,7 @@ pushes to `main`, with no credentials and no external calls.
 
 ---
 
-## 12. V1 roadmap and scope (ADR-0023)
+## 13. V1 roadmap and scope (ADR-0023)
 
 V1 domain scope froze after Milestone 5.7. The seven V1 domains are those in section 10.
 The remaining V1 milestones build and prove the product:
@@ -1123,9 +1347,9 @@ M5.7  Macroeconomic & Trade Release Tracker   (complete)
       ↓
 V1 DOMAIN FREEZE
       ↓
-M6    Daily Executive Digest                  (next)
+M6    Daily Executive Digest                  (this milestone)
       ↓
-M7    Weekly Executive Digest
+M7    Weekly Executive Digest                 (next)
       ↓
 M8    End-to-End Digest Evaluation
       ↓

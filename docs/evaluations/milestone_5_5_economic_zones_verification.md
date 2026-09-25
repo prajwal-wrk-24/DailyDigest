@@ -1,5 +1,7 @@
 # Milestone 5.5 - Economic Zones & Industrial Cities verification baseline
 
+> **Superseded in part (ADR-0026).** MONITOR may now be report-eligible. This domain's verification was re-run against the changed shared prompt; the current labels, results and adjudication are in [`milestone_6_monitor_semantics.md`](milestone_6_monitor_semantics.md).
+
 **Status: every gate passed on the first run.** No calibration round was used. Raw output
 is in the gitignored `evals/results/`; this page is the record. The verifier prompt is
 shared, so compare any later verifier, prompt or materiality change against this page

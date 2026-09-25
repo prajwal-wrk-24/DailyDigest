@@ -66,6 +66,22 @@ def plan_for(event: VerifiedEvent) -> LedgerMutationPlan:
             reason="a material new milestone on an already tracked development",
         )
 
+    if decision is VerificationDecision.MONITOR and event.canonical_event_id is not None:
+        # A developing signal on a story already tracked extends that story;
+        # opening a second one would split one development in two (ADR-0026).
+        if not event.should_track:
+            return LedgerMutationPlan(
+                candidate_id=candidate_id,
+                action=MutationAction.NONE,
+                reason="MONITOR on a tracked story but not judged worth extending it",
+            )
+        return LedgerMutationPlan(
+            candidate_id=candidate_id,
+            action=MutationAction.UPDATE,
+            target_event_id=event.canonical_event_id,
+            reason="a developing signal on an already tracked development; extends it",
+        )
+
     if decision in _CREATE_STATUS and event.should_track:
         status = _CREATE_STATUS[decision]
         return LedgerMutationPlan(

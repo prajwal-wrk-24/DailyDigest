@@ -8,6 +8,7 @@ import re
 from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Literal
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -132,6 +133,48 @@ class VerificationConfig(_StrictModel):
     ledger is never sent (brief section 12's shortlist requirement)."""
 
 
+class DailyDigestLimits(_StrictModel):
+    """Bounds on what the Daily Digest writer is offered and may produce
+    (Milestone 6, ADR-0025).
+
+    Every output cap is enforced by validation, which refuses a draft that
+    breaks one; nothing is ever trimmed to fit. The input bounds keep what the
+    writer sees small: the strongest approved sources and a bounded slice of
+    each story's earlier history, never the whole record.
+    """
+
+    max_body_items: int = Field(default=12, ge=1, le=30)
+    """Body items across every section, the Watchlist included."""
+
+    max_watchlist_items: int = Field(default=3, ge=0, le=10)
+    max_summary_bullets: int = Field(default=5, ge=1, le=10)
+    max_sources_per_item: int = Field(default=2, ge=1, le=5)
+    max_sources_offered: int = Field(default=4, ge=1, le=10)
+    max_prior_milestones: int = Field(default=3, ge=0, le=10)
+    max_headline_words: int = Field(default=20, ge=5, le=60)
+    max_development_words: int = Field(default=110, ge=20, le=400)
+    max_why_it_matters_words: int = Field(default=50, ge=10, le=200)
+    max_summary_bullet_words: int = Field(default=50, ge=10, le=200)
+
+
+class ReportingConfig(_StrictModel):
+    """How reports are produced from verified developments (Milestone 6)."""
+
+    timezone: str = "Asia/Dubai"
+    """The IANA timezone the reporting window and digest date are read in."""
+
+    daily: DailyDigestLimits = Field(default_factory=DailyDigestLimits)
+
+    @field_validator("timezone")
+    @classmethod
+    def _known_timezone(cls, value: str) -> str:
+        try:
+            ZoneInfo(value)
+        except (ZoneInfoNotFoundError, ValueError) as exc:
+            raise ValueError(f"unknown timezone {value!r}") from exc
+        return value
+
+
 class AppConfig(_StrictModel):
     """Root schema for ``config/app.yaml``."""
 
@@ -140,6 +183,7 @@ class AppConfig(_StrictModel):
     paths: PathsConfig = Field(default_factory=PathsConfig)
     collection: CollectionConfig = Field(default_factory=CollectionConfig)
     verification: VerificationConfig = Field(default_factory=VerificationConfig)
+    reporting: ReportingConfig = Field(default_factory=ReportingConfig)
 
 
 class StageModelConfig(_StrictModel):

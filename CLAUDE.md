@@ -12,9 +12,11 @@ Decision history: `docs/decisions/`.
 ## Current state
 
 **V1 domain scope is frozen (ADR-0023). Milestone 5.7, the Macroeconomic & Trade Release
-Tracker, is the last domain milestone. The next milestone is M6, the Daily Executive
-Digest**, then M7 Weekly Executive Digest, M8 End-to-End Digest Evaluation, M9 Scheduled
-Shadow Operation and M10 V1 Production.
+Tracker, was the last domain milestone. Milestone 6, the Daily Executive Digest, adds the
+reporting layer (ADR-0025). The next milestone is M7, the Weekly Executive Digest**, then
+M8 End-to-End Digest Evaluation, M9 Scheduled Shadow Operation and M10 V1 Production.
+- Do not start M7 work (seven-day aggregation, weekly selection, weekly templates) inside
+  M6 follow-ups.
 - Do not start another domain.
 - Do not start structured market data (time series, economic-data APIs, freight indices).
 - Do not start any other V2 / Later Backlog item (`docs/BUILD_BRIEF.md` section 18)
@@ -145,8 +147,15 @@ contracts, the JSONL Story Ledger, collection (Brave), candidate extraction
 - Logistics;
 - Macroeconomic & Trade Releases.
 
+**Milestone 6 adds the Daily Executive Digest** (ADR-0025,
+`docs/evaluations/milestone_6_daily_digest.md`), and corrects the shared MONITOR
+semantics before closing (ADR-0026, `docs/evaluations/milestone_6_monitor_semantics.md`).
+M6 can close: the final frozen MONITOR correction (commit `72d6155`) passed every verification gate in one complete rerun, and every Daily Digest gate passes. It is the reporting pipeline, downstream of
+the intelligence pipeline: verified developments and bounded ledger context in, a
+validated report out. It never searches, verifies or writes the ledger.
+
 What does not exist, by design:
-- yet (M6-M10): digest generation and scheduled runs;
+- yet (M7-M10): the Weekly Digest, scheduled runs and delivery;
 - not in V1: structured market data, Geopolitics & Security, Marine Services and further
   domains;
 - an Anthropic provider - V1 serves both model stages from OpenAI (ADR-0013).
@@ -377,8 +386,9 @@ the canonical ledger is modified. Nothing secret may ever be written into a stor
 **For provider API behaviour, consult current documentation** rather than remembered
 syntax - verified against primary source (SDK type definitions), not summarised docs,
 for anything load-bearing (see ADR-0010). `candidate_extraction` (`gpt-6-luna`) and
-`verification` (`gpt-6-sol`, high reasoning effort) are pinned to real models; only
-`daily_writer` and `weekly_writer` in `config/models.yaml` remain placeholders. One
+`verification` (`gpt-6-sol`, high reasoning effort) are pinned to real models, and so is
+`daily_writer` (`gpt-6-sol`, ADR-0025); only `weekly_writer` in `config/models.yaml`
+remains a placeholder. One
 `OpenAIProvider` serves both stages - do not add a second provider implementation, model
 router or escalation path without evaluation evidence asking for it.
 
@@ -398,6 +408,72 @@ it would make a confused verifier score as accurate (ADR-0013).
 defaulted from a publication date, a retrieval date, `first_seen` or today. A known date
 is never overwritten - `StoryLedger.update_state` fills an unknown one and ignores the
 rest.
+
+**The reporting layer cannot bypass verification** (ADR-0025). `daily_digest.reporting`
+imports no collection, extraction, search provider, evidence, shortlist, verifier or
+mutation module, and never calls a ledger write. A test enforces this against the import
+graph. Rules:
+- **Eligibility is Python's.** A development reaches the writer only if it was verified
+  inside the explicit `ReportingWindow`, is not REJECT, STALE or DUPLICATE, and is
+  `report_eligible`. `should_track` alone never qualifies. `DigestDevelopment` cannot be
+  constructed otherwise. Never let the writer see an excluded development, a search
+  result or a URL.
+- **One story is one entry**, linked to the ledger only by the mutation layer's exact
+  provenance (`canonical_event_id`; a created story's `first_seen == verified_at`).
+- **Section routing is Python's** (`route_section`). Never add a section field to the
+  writer's schema.
+- **Release context comes from `ledger.releases`.** Never ask the writer to reconstruct
+  expectations, outturns or comparisons from prose.
+- **The writer only selects and words.** Every reference is bound to the packet. Every
+  entry is either in the body or omitted with a reason. The writer never re-verifies.
+- **Fail, never coerce.** `reporting/validation.py` refuses a draft, with one repair,
+  for:
+  - a bad reference;
+  - a duplicate or orphaned item;
+  - a broken cap;
+  - a URL;
+  - **any number or date absent from the entry's supplied facts**
+    (`reporting/grounding.py`).
+
+  Never trim or patch a draft into compliance, and never publish a partially validated
+  digest.
+- **Python owns layout, links and release figure lines.** The writer never emits
+  Markdown.
+- **A quiet day needs no model:** it is the fixed low-news text.
+- **Digests are run artefacts** (`digests/`, gitignored). M6 does not record
+  `DigestAppearance` on stories.
+- **Watchlist.** Report-eligible MONITOR developments go here (at most 3), written as
+  developing intelligence. Validation refuses a Watchlist item whose headline or
+  development reads as established.
+
+**MONITOR is an evidentiary state, not a reporting verdict** (ADR-0026). Never revert to
+"MONITOR = never report", and never to "a future implementation date = MONITOR".
+- **Two orthogonal questions.** The decision says how established a development is;
+  `report_eligible` says whether executives should know now.
+- **What MONITOR is.** A credible developing signal: proposed, in talks, tendered,
+  reported but awaiting confirmation, or unfolding.
+- **Established is not the same as happened.** A development formally decided, signed,
+  awarded, adopted or officially announced is established even if it takes effect later.
+  It is NEW or UPDATE under the normal rules and the domain's event-stage taxonomy. A
+  formal step towards a decision (draft, tender, shortlist, filing, preferred bidder,
+  confirmed talks) is MONITOR. The rule is shared; never add a domain exception.
+- **What stays REJECT.** Weak rumour, uncorroborated speculation, commentary and scheduled
+  future events. Never promote them to MONITOR to fill the Watchlist.
+- **Invariants** (`verification/validation.py`).
+  - **Every MONITOR is tracked**, report-eligible (Watchlist) or not (kept internally). A
+    signal not worth following is REJECT.
+  - A MONITOR matched to a story carries `material_change` and extends that story
+    (`plan_for` → UPDATE plan). It never opens a second one.
+  - DUPLICATE, STALE and REJECT are never report-eligible.
+- **Limitation, and an M7 constraint.** Verification does not move story status: a
+  confirmed or collapsed developing story stays MONITORING. Never read `MONITORING` as
+  "unresolved". Take lifecycle context from the latest verified milestone and the
+  story's history, and never infer status from prose.
+- **Baselines.** `docs/evaluations/milestone_6_monitor_semantics.md` (the current domain
+  verification fixtures are shipping v3, government v2, competitors v2, logistics v5, and
+  the cross-domain `monitor_semantics_v2`, which includes established-future-action
+  cases gated at zero MONITOR). The final frozen rerun passed every gate: Shipping 28/28
+  with 0 invented dates, focused tracking 24/25, weak rumour and future action → MONITOR 0.
 
 ## Logging
 

@@ -76,6 +76,27 @@ class TestCoherentAnswers:
 
         assert semantic_conflicts(result, shortlist_ids=()) == ()
 
+    def test_a_credible_developing_signal_may_be_reported(self) -> None:
+        # ADR-0026: MONITOR is an evidentiary state, not "not reportable".
+        result = outcome(
+            decision=VerificationDecision.MONITOR.value,
+            report_eligible=True,
+            should_track=True,
+        )
+
+        assert semantic_conflicts(result, shortlist_ids=()) == ()
+
+    def test_a_developing_signal_may_extend_a_tracked_story(self) -> None:
+        result = outcome(
+            decision=VerificationDecision.MONITOR.value,
+            matched_story_id="evt_1",
+            material_change=True,
+            report_eligible=True,
+            should_track=True,
+        )
+
+        assert semantic_conflicts(result, shortlist_ids=("evt_1",)) == ()
+
 
 class TestContradictions:
     def test_update_without_a_match_is_rejected(self) -> None:
@@ -137,7 +158,6 @@ class TestContradictions:
         [
             VerificationDecision.DUPLICATE,
             VerificationDecision.STALE,
-            VerificationDecision.MONITOR,
             VerificationDecision.REJECT,
         ],
     )
@@ -191,6 +211,38 @@ class TestContradictions:
         )
 
         assert semantic_conflicts(result, shortlist_ids=("evt_1",)) == ()
+
+    @pytest.mark.parametrize("report_eligible", [True, False])
+    def test_every_monitor_must_be_tracked(self, report_eligible: bool) -> None:
+        # Reported (Watchlist) or not, a developing signal is a developing
+        # story; one too weak to follow is REJECT (ADR-0026).
+        result = outcome(
+            decision=VerificationDecision.MONITOR.value,
+            report_eligible=report_eligible,
+            should_track=False,
+        )
+
+        conflicts = semantic_conflicts(result, shortlist_ids=())
+
+        assert conflicts == (
+            "Every MONITOR must be tracked, so should_track must be true: a credible "
+            "developing signal is followed until it is confirmed or ends. A signal too "
+            "weak or immaterial to follow is REJECT, not MONITOR.",
+        )
+
+    def test_a_monitor_on_a_tracked_story_must_add_something(self) -> None:
+        result = outcome(
+            decision=VerificationDecision.MONITOR.value,
+            matched_story_id="evt_1",
+            material_change=False,
+            report_eligible=False,
+            should_track=True,
+        )
+
+        conflicts = semantic_conflicts(result, shortlist_ids=("evt_1",))
+
+        assert len(conflicts) == 1
+        assert "DUPLICATE" in conflicts[0]
 
     def test_confidence_outside_the_range_is_rejected(self) -> None:
         conflicts = semantic_conflicts(outcome(confidence=1.5), shortlist_ids=())

@@ -1,5 +1,7 @@
 # Milestone 5.4 - Trade Corridors verification baseline
 
+> **Superseded in part (ADR-0026).** MONITOR may now be report-eligible. This domain's verification was re-run against the changed shared prompt; the current labels, results and adjudication are in [`milestone_6_monitor_semantics.md`](milestone_6_monitor_semantics.md).
+
 **Status: one gate not met.** After the single permitted calibration round, report
 eligibility was 89% (16/18), below the ≥ 90% gate by one case. Every other gate passed:
 - decision 94%;
