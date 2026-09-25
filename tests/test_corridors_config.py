@@ -105,7 +105,6 @@ class TestShippedCorridors:
             "Trans-Caspian International Transport Route (TITR)",
             "Middle Corridor (TITR)",
             "Trans-Caspian route (Middle Corridor)",
-            "Unconfigured wording (TITR)",
         ],
     )
     def test_a_name_with_a_parenthesised_alias_resolves(
@@ -113,6 +112,16 @@ class TestShippedCorridors:
     ) -> None:
         # Seen in the Milestone 5.4 extraction run: sources write "Name (ACRONYM)".
         assert corridors.canonical_key(text) == "middle corridor"
+
+    def test_an_alias_in_parentheses_does_not_resolve_an_unknown_name(
+        self, corridors: CorridorsConfig
+    ) -> None:
+        # Both parts must name the corridor (ADR-0022); before Milestone 5.6.1
+        # one known part was enough.
+        assert corridors.find("Unconfigured wording (TITR)") is None
+        assert corridors.canonical_key("Unconfigured wording (TITR)") == (
+            "unconfigured wording (titr)"
+        )
 
     def test_parentheses_naming_two_corridors_resolve_to_neither(
         self, corridors: CorridorsConfig

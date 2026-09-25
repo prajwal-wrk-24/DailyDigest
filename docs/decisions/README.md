@@ -37,3 +37,4 @@ design lives in [`../architecture.md`](../architecture.md).
 | [0019](0019-within-run-duplicate-protection.md) | Within-run duplicate protection: canonical URLs before extraction, deterministic consolidation after it, CREATE-collision preflight before persistence | Accepted |
 | [0020](0020-economic-zones-zone-registry.md) | Economic Zones & Industrial Cities: a zone registry folded into the shared entity key, reserved place names, ownership by central development | Accepted |
 | [0021](0021-logistics-one-competitor-registry.md) | Logistics: one competitor registry scoped by domain, brand-division identity, ownership by central development, Marine Services excluded | Accepted |
+| [0022](0022-known-name-alias-display-form.md) | Known "Name (Alias)" display forms resolve only when both parts name the same registry entry | Accepted |

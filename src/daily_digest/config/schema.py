@@ -5,7 +5,7 @@ in the environment and are modelled by :mod:`daily_digest.config.settings`.
 """
 
 import re
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Literal
 
@@ -27,7 +27,34 @@ SearchProviderName = Literal["brave", "exa"]
 
 
 _BARE_DOMAIN = re.compile(r"[a-z0-9.-]+\.[a-z]{2,}")
-_PARENTHESISED = re.compile(r"(.+?)\s*\(([^()]+)\)")
+_DISPLAY_FORM = re.compile(r"\s*([^()]*?[^()\s])\s*\(\s*([^()]*?[^()\s])\s*\)\s*")
+"""Exactly "A (B)": one terminal parenthetical, no parenthesis anywhere else."""
+
+
+def _resolve[T](text: str, match: Callable[[str], T | None]) -> T | None:
+    """The configured entry ``text`` names, by exact name or alias.
+
+    Sources often write a name followed by another of its names: "Gulf
+    Warehousing Company (GWC Group)", "Trans-Caspian International Transport
+    Route (TITR)". When the whole text names nothing and has exactly that
+    shape, the part before the parenthesis and the part inside it are each
+    matched exactly, and the text resolves only when *both* name the same
+    entry (Milestone 5.6.1, ADR-0022).
+
+    This normalises names already known; it never discovers one. A part that
+    names nothing - "International Logistics Company (ILC)", "DP World (UAE)",
+    "X (formerly Y)" - leaves the whole text unresolved, and so does a pair
+    naming two different entries. No acronym, similarity or prefix is tried,
+    and nested or repeated parentheses are not parsed.
+    """
+    whole = match(text)
+    if whole is not None:
+        return whole
+    parts = _DISPLAY_FORM.fullmatch(text)
+    if parts is None:
+        return None
+    name, alias = (match(part) for part in parts.groups())
+    return name if name is not None and name is alias else None
 
 
 class _StrictModel(BaseModel):
@@ -312,8 +339,10 @@ class SourcesConfig(_StrictModel):
         )
 
     def find(self, entity: str) -> MandatorySource | None:
-        """The configured source whose authority this entity names."""
-        return next((source for source in self.mandatory if source.matches(entity)), None)
+        """The configured source whose authority this entity names (see :func:`_resolve`)."""
+        return _resolve(
+            entity, lambda text: next((s for s in self.mandatory if s.matches(text)), None)
+        )
 
 
 class Carrier(_StrictModel):
@@ -361,8 +390,10 @@ class CarriersConfig(_StrictModel):
         return value
 
     def find(self, entity: str) -> Carrier | None:
-        """The configured carrier this entity names, by name or alias."""
-        return next((carrier for carrier in self.carriers if carrier.matches(entity)), None)
+        """The configured carrier this entity names, by name or alias (see :func:`_resolve`)."""
+        return _resolve(
+            entity, lambda text: next((c for c in self.carriers if c.matches(text)), None)
+        )
 
 
 class Competitor(_StrictModel):
@@ -468,8 +499,10 @@ class CompetitorsConfig(_StrictModel):
         )
 
     def find(self, entity: str) -> Competitor | None:
-        """The configured competitor this entity names, by name or alias."""
-        return next((c for c in self.competitors if c.matches(entity)), None)
+        """The configured competitor this entity names, by name or alias (see :func:`_resolve`)."""
+        return _resolve(
+            entity, lambda text: next((c for c in self.competitors if c.matches(text)), None)
+        )
 
     def canonical_key(self, entity: str) -> str:
         """A deterministic comparison key for an entity name.
@@ -603,8 +636,8 @@ class EconomicZonesConfig(_StrictModel):
         return self
 
     def find(self, entity: str) -> EconomicZone | None:
-        """The configured zone this entity names, by name or alias."""
-        return next((z for z in self.zones if z.matches(entity)), None)
+        """The configured zone this entity names, by name or alias (see :func:`_resolve`)."""
+        return _resolve(entity, lambda text: next((z for z in self.zones if z.matches(text)), None))
 
     def canonical_key(self, entity: str) -> str:
         """A deterministic comparison key for an entity name.
@@ -666,7 +699,8 @@ class EntityAliasesConfig(_StrictModel):
 
     Matching is exact (casefolded) and nothing else: no prefixes, initials or
     similarity, so "Gulf Cables" never matches "Gulf Cables & Wires" and an
-    abbreviation resolves only when it is listed.
+    abbreviation resolves only when it is listed. "Name (Alias)" resolves only
+    when both parts are listed for the same company (ADR-0022).
     """
 
     ambiguous_names: tuple[str, ...] = ()
@@ -698,8 +732,10 @@ class EntityAliasesConfig(_StrictModel):
         return self
 
     def find(self, entity: str) -> KnownEntity | None:
-        """The known company this entity names exactly, if any."""
-        return next((e for e in self.entities if e.matches(entity)), None)
+        """The known company this entity names exactly, if any (see :func:`_resolve`)."""
+        return _resolve(
+            entity, lambda text: next((e for e in self.entities if e.matches(text)), None)
+        )
 
 
 class MaterialityGuidance(_StrictModel):
@@ -843,19 +879,12 @@ class CorridorsConfig(_StrictModel):
     def find(self, text: str) -> Corridor | None:
         """The configured corridor this text names, by name or alias.
 
-        Sources often write a corridor as "Name (ACRONYM)". When the whole
-        text names no corridor, the part before the parenthesis and the part
-        inside it are each tried, and a match counts only when every part
-        that names a corridor names the same one.
+        "Name (ACRONYM)" resolves only when both parts name the same corridor,
+        by the rule every registry shares (ADR-0022).
         """
-        whole = next((c for c in self.corridors if c.matches(text)), None)
-        if whole is not None:
-            return whole
-        parts = _PARENTHESISED.fullmatch(text.strip())
-        if parts is None:
-            return None
-        found = {c.name: c for part in parts.groups() for c in self.corridors if c.matches(part)}
-        return next(iter(found.values())) if len(found) == 1 else None
+        return _resolve(
+            text, lambda part: next((c for c in self.corridors if c.matches(part)), None)
+        )
 
     def canonical_key(self, text: str) -> str:
         """A deterministic comparison key for a corridor name.
