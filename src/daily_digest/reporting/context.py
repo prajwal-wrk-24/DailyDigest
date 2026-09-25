@@ -40,8 +40,15 @@ _REFS: Final = re.compile(r"\bE\d{2}(?:-S\d+)?\b")
 _DECISION_TEXT: Final = {
     VerificationDecision.NEW: "NEW - not previously tracked",
     VerificationDecision.UPDATE: "UPDATE - a material new milestone on a tracked story",
-    VerificationDecision.MONITOR: "MONITOR - credible but unresolved",
+    VerificationDecision.MONITOR: "MONITOR - a credible developing signal, not yet established",
 }
+
+DEVELOPING_STATUS: Final = (
+    "developing and not yet established. Write it as reported, proposed, under "
+    "discussion, expected, being considered or awaiting confirmation - never as "
+    "announced, signed, awarded, opened, completed or effective."
+)
+"""What the writer is told about every MONITOR development (ADR-0026)."""
 
 _QUARTERS: Final = {"Q1": "first", "Q2": "second", "Q3": "third", "Q4": "fourth"}
 
@@ -154,7 +161,14 @@ def _story_lines(story: StoryContext, *, release: bool) -> list[str]:
             if milestone.occurred_on is not None
             else ""
         )
-        lines.append(f"- {day_text(milestone.recorded_on)}{occurred}: {milestone.description}")
+        developing = (
+            " [recorded then as a developing signal, not yet established]"
+            if milestone.decision is VerificationDecision.MONITOR
+            else ""
+        )
+        lines.append(
+            f"- {day_text(milestone.recorded_on)}{occurred}{developing}: {milestone.description}"
+        )
     return lines
 
 
@@ -165,6 +179,8 @@ def _development_lines(development: DigestDevelopment) -> list[str]:
         f"  Headline: {development.headline}",
         f"  Summary: {development.summary}",
     ]
+    if development.decision is VerificationDecision.MONITOR:
+        lines.append(f"  Evidentiary status: {DEVELOPING_STATUS}")
     if development.new_state:
         lines.append(f"  What this development establishes: {development.new_state}")
     if development.previous_state:

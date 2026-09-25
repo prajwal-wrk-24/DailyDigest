@@ -77,6 +77,8 @@ def _print_score(score: ScenarioScore) -> None:
         ("sources misattributed", score.source_misattributed),
         ("invented numbers", score.invented_numbers),
         ("invented dates", score.invented_dates),
+        ("Watchlist items reading as established", score.watchlist_unmarked),
+        ("MONITOR items outside the Watchlist", score.monitor_outside_watchlist),
     ):
         if values:
             print(f"  {name}: {list(values)}")

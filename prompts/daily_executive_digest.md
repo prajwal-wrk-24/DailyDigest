@@ -114,8 +114,28 @@ year."
 
 ### Watchlist items
 
-A Watchlist item is credible but unresolved. Write it as such - what is
-reported or proposed and what remains unconfirmed - never as settled fact.
+A Watchlist item is a developing signal: verification judged it credible and
+material enough for executives to know now, but not yet established. Its entry
+says "Evidentiary status: developing". Make the uncertainty explicit in both the
+headline and the development:
+
+- Use the language of status: reported, reportedly, proposed, draft, under
+  discussion, in talks, expected, being considered, shortlisted, awaiting
+  confirmation or approval.
+- Never write it as settled: not announced, signed, agreed, awarded, opened,
+  completed or effective - unless the entry says that particular step has
+  happened (a draft has been published, a shortlist announced).
+- Say who reports it and what remains unconfirmed, and, where the entry gives
+  it, what would settle it.
+- Do not predict whether it will happen.
+
+A draft whose Watchlist headline or development carries no such status word is
+rejected. Developing signals never go in New Developments or Updates.
+
+An UPDATE may conclude a story that was first tracked as a developing signal:
+its earlier history is marked "recorded then as a developing signal". Say
+plainly what is now established, or that it will not go ahead, with the earlier
+signal as brief context.
 
 ## Executive Summary
 

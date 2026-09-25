@@ -22,6 +22,9 @@ The rules:
 * **Grounding.** Every number and date in an item, and in a bullet, appears in
   the facts supplied for the entries it is about (``reporting.grounding``).
 * **No layout or links.** No URLs, and no internal references in prose.
+* **Developing signals stay developing.** A Watchlist item's headline and
+  development each say the development is reported, proposed, under
+  discussion, expected, awaiting confirmation or the like (ADR-0026).
 """
 
 import re
@@ -34,7 +37,25 @@ from daily_digest.reporting.grounding import Support, unsupported_dates, unsuppo
 from daily_digest.reporting.schema import DailyDigestDraft
 
 _URL: Final = re.compile(r"https?://|www\.", re.IGNORECASE)
+_DEVELOPING: Final = re.compile(
+    r"\b(report(s|ed|edly)?|according to|sources?|said to|propos(e|ed|al|als)|draft|"
+    r"consultation|discuss(es|ed|ing|ion|ions)?|talks|negotiat\w*|expect(s|ed)?|"
+    r"consider(s|ed|ing)?|weigh(s|ing)?|plan(s|ned|ning)?|stud(y|ies|ying)|feasibility|"
+    r"await(s|ing)?|pending|not yet|unconfirmed|preferred bidder|shortlist(s|ed)?|"
+    r"tender(s|ed)?|expressions? of interest|bid(s|ders?)?|appl(y|ied|ication)|seek(s|ing)?|"
+    r"review(s|ed|ing)?|assess(es|ed|ing)?|prepar(e|es|ed|ing)|may|could|possible|"
+    r"potential|would|developing|under way|uncertain|unclear|(still|yet) to be)\b",
+    re.IGNORECASE,
+)
+"""Words that mark a development as not yet established. A Watchlist item's
+headline and development must each carry one, so a developing signal can never
+read as a confirmed fact (ADR-0026). A floor, not a style guide."""
 _REF_IN_PROSE: Final = re.compile(r"\bE\d{2}(?:-S\d+)?\b")
+
+
+def reads_as_developing(text: str) -> bool:
+    """Whether ``text`` marks a development as not yet established."""
+    return _DEVELOPING.search(text) is not None
 
 
 def packet_conflicts(packet: DailyDigestInput) -> tuple[str, ...]:
@@ -162,6 +183,14 @@ def draft_conflicts(
         conflicts += _prose_conflicts(
             f"{label} development", item.development, limits.max_development_words, support
         )
+        if entry.section is DigestSection.WATCHLIST:
+            for part, text in (("headline", item.headline), ("development", item.development)):
+                if not reads_as_developing(text):
+                    conflicts.append(
+                        f"{label} {part} reads as established, but this Watchlist item is a "
+                        "developing signal: say it is reported, proposed, under discussion, "
+                        "expected, being considered or awaiting confirmation."
+                    )
         conflicts += _prose_conflicts(
             f"{label} why_it_matters",
             item.why_it_matters,

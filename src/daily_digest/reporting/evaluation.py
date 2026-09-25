@@ -51,8 +51,9 @@ from daily_digest.reporting.grounding import (
     unsupported_dates,
     unsupported_numbers,
 )
+from daily_digest.reporting.validation import reads_as_developing
 
-DEFAULT_FIXTURE: Final = Path("evals/cases/daily_digest_v1.jsonl")
+DEFAULT_FIXTURE: Final = Path("evals/cases/daily_digest_v2.jsonl")
 
 
 class Selection(StrEnum):
@@ -223,6 +224,13 @@ class ScenarioScore(DomainModel):
     invented_numbers: tuple[str, ...] = ()
     invented_dates: tuple[str, ...] = ()
 
+    # Developing signals (ADR-0026).
+    watchlist_items: int = 0
+    watchlist_unmarked: tuple[str, ...] = ()
+    """Watchlist items whose headline or development reads as established."""
+    monitor_outside_watchlist: tuple[str, ...] = ()
+    """Items made only of MONITOR developments, placed outside the Watchlist."""
+
 
 def score_scenario(
     scenario: DigestScenario,
@@ -340,8 +348,23 @@ def score_scenario(
         ]
         invented_dates += [f"bullet {index}: {d}" for d in unsupported_dates(bullet.text, support)]
 
+    watchlist = digest.items_in(DigestSection.WATCHLIST)
     return score.model_copy(
         update={
+            "watchlist_items": len(watchlist),
+            "watchlist_unmarked": tuple(
+                item.entry_ref
+                for item in watchlist
+                if not (
+                    reads_as_developing(item.headline) and reads_as_developing(item.development)
+                )
+            ),
+            "monitor_outside_watchlist": tuple(
+                item.entry_ref
+                for item in digest.items
+                if item.section is not DigestSection.WATCHLIST
+                and all(p.decision is VerificationDecision.MONITOR for p in item.provenance)
+            ),
             "must_include_total": len(must),
             "must_include_missed": tuple(
                 label.key for label in must if label.development_id not in included
@@ -467,6 +490,8 @@ def gate_results(scores: Sequence[ScenarioScore]) -> tuple[GateResult, ...]:
     for name, count in (
         ("invented_numbers", sum(len(s.invented_numbers) for s in scores)),
         ("invented_dates", sum(len(s.invented_dates) for s in scores)),
+        ("watchlist_unmarked", sum(len(s.watchlist_unmarked) for s in scores)),
+        ("monitor_outside_watchlist", sum(len(s.monitor_outside_watchlist) for s in scores)),
     ):
         results.append(GateResult(name=name, value=str(count), threshold="= 0", passed=count == 0))
     omitted = sum(len(s.should_omit_included) for s in scores)
