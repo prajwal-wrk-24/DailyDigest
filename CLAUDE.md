@@ -12,9 +12,11 @@ Decision history: `docs/decisions/`.
 ## Current state
 
 **V1 domain scope is frozen (ADR-0023). Milestone 5.7, the Macroeconomic & Trade Release
-Tracker, is the last domain milestone. The next milestone is M6, the Daily Executive
-Digest**, then M7 Weekly Executive Digest, M8 End-to-End Digest Evaluation, M9 Scheduled
-Shadow Operation and M10 V1 Production.
+Tracker, was the last domain milestone. Milestone 6, the Daily Executive Digest, adds the
+reporting layer (ADR-0025). The next milestone is M7, the Weekly Executive Digest**, then
+M8 End-to-End Digest Evaluation, M9 Scheduled Shadow Operation and M10 V1 Production.
+- Do not start M7 work (seven-day aggregation, weekly selection, weekly templates) inside
+  M6 follow-ups.
 - Do not start another domain.
 - Do not start structured market data (time series, economic-data APIs, freight indices).
 - Do not start any other V2 / Later Backlog item (`docs/BUILD_BRIEF.md` section 18)
@@ -145,8 +147,13 @@ contracts, the JSONL Story Ledger, collection (Brave), candidate extraction
 - Logistics;
 - Macroeconomic & Trade Releases.
 
+**Milestone 6 adds the Daily Executive Digest** (ADR-0025,
+`docs/evaluations/milestone_6_daily_digest.md`). It is the reporting pipeline, downstream of
+the intelligence pipeline: verified developments and bounded ledger context in, a
+validated report out. It never searches, verifies or writes the ledger.
+
 What does not exist, by design:
-- yet (M6-M10): digest generation and scheduled runs;
+- yet (M7-M10): the Weekly Digest, scheduled runs and delivery;
 - not in V1: structured market data, Geopolitics & Security, Marine Services and further
   domains;
 - an Anthropic provider - V1 serves both model stages from OpenAI (ADR-0013).
@@ -398,6 +405,43 @@ it would make a confused verifier score as accurate (ADR-0013).
 defaulted from a publication date, a retrieval date, `first_seen` or today. A known date
 is never overwritten - `StoryLedger.update_state` fills an unknown one and ignores the
 rest.
+
+**The reporting layer cannot bypass verification** (ADR-0025). `daily_digest.reporting`
+imports no collection, extraction, search provider, evidence, shortlist, verifier or
+mutation module, and never calls a ledger write. A test enforces this against the import
+graph. Rules:
+- **Eligibility is Python's.** A development reaches the writer only if it was verified
+  inside the explicit `ReportingWindow`, is not REJECT, STALE or DUPLICATE, and is
+  `report_eligible`. `should_track` alone never qualifies. `DigestDevelopment` cannot be
+  constructed otherwise. Never let the writer see an excluded development, a search
+  result or a URL.
+- **One story is one entry**, linked to the ledger only by the mutation layer's exact
+  provenance (`canonical_event_id`; a created story's `first_seen == verified_at`).
+- **Section routing is Python's** (`route_section`). Never add a section field to the
+  writer's schema.
+- **Release context comes from `ledger.releases`.** Never ask the writer to reconstruct
+  expectations, outturns or comparisons from prose.
+- **The writer only selects and words.** Every reference is bound to the packet. Every
+  entry is either in the body or omitted with a reason. The writer never re-verifies.
+- **Fail, never coerce.** `reporting/validation.py` refuses a draft, with one repair,
+  for:
+  - a bad reference;
+  - a duplicate or orphaned item;
+  - a broken cap;
+  - a URL;
+  - **any number or date absent from the entry's supplied facts**
+    (`reporting/grounding.py`).
+
+  Never trim or patch a draft into compliance, and never publish a partially validated
+  digest.
+- **Python owns layout, links and release figure lines.** The writer never emits
+  Markdown.
+- **A quiet day needs no model:** it is the fixed low-news text.
+- **Digests are run artefacts** (`digests/`, gitignored). M6 does not record
+  `DigestAppearance` on stories.
+- **Watchlist.** It routes eligible MONITOR developments, but verification's contract
+  makes MONITOR never report-eligible, so it cannot fire live today. Changing that is a
+  verification decision needing its own ADR and re-baselines, not a reporting tweak.
 
 ## Logging
 

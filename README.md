@@ -33,8 +33,8 @@ Architecture and the phased plan are in [`docs/architecture.md`](docs/architectu
 | **Quality baselines** | [`milestone_4_baseline.md`](docs/evaluations/milestone_4_baseline.md) (Shipping verification), [`milestone_5_government_regulation_extraction.md`](docs/evaluations/milestone_5_government_regulation_extraction.md), [`milestone_5_government_regulation_verification.md`](docs/evaluations/milestone_5_government_regulation_verification.md), [`milestone_5_1_freshness_fix_regression.md`](docs/evaluations/milestone_5_1_freshness_fix_regression.md), [`milestone_5_2_brave_vs_exa_shadow.md`](docs/evaluations/milestone_5_2_brave_vs_exa_shadow.md), [`milestone_5_3_competitors_infrastructure_extraction.md`](docs/evaluations/milestone_5_3_competitors_infrastructure_extraction.md), [`milestone_5_3_competitors_infrastructure_verification.md`](docs/evaluations/milestone_5_3_competitors_infrastructure_verification.md), [`milestone_5_3_competitors_infrastructure_retrieval.md`](docs/evaluations/milestone_5_3_competitors_infrastructure_retrieval.md), [`milestone_5_4_trade_corridors_extraction.md`](docs/evaluations/milestone_5_4_trade_corridors_extraction.md), [`milestone_5_4_trade_corridors_verification.md`](docs/evaluations/milestone_5_4_trade_corridors_verification.md), [`milestone_5_4_trade_corridors_retrieval.md`](docs/evaluations/milestone_5_4_trade_corridors_retrieval.md), [`milestone_5_4_1_within_run_dedup.md`](docs/evaluations/milestone_5_4_1_within_run_dedup.md), [`milestone_5_5_economic_zones_extraction.md`](docs/evaluations/milestone_5_5_economic_zones_extraction.md), [`milestone_5_5_economic_zones_verification.md`](docs/evaluations/milestone_5_5_economic_zones_verification.md), [`milestone_5_5_economic_zones_retrieval.md`](docs/evaluations/milestone_5_5_economic_zones_retrieval.md), [`milestone_5_6_logistics_extraction.md`](docs/evaluations/milestone_5_6_logistics_extraction.md), [`milestone_5_6_logistics_verification.md`](docs/evaluations/milestone_5_6_logistics_verification.md), [`milestone_5_6_logistics_retrieval.md`](docs/evaluations/milestone_5_6_logistics_retrieval.md), [`milestone_5_6_1_name_alias_normalization.md`](docs/evaluations/milestone_5_6_1_name_alias_normalization.md), [`milestone_5_7_macro_trade_extraction.md`](docs/evaluations/milestone_5_7_macro_trade_extraction.md), [`milestone_5_7_macro_trade_verification.md`](docs/evaluations/milestone_5_7_macro_trade_verification.md), [`milestone_5_7_macro_trade_retrieval.md`](docs/evaluations/milestone_5_7_macro_trade_retrieval.md) |
 
 The data contracts, the Story Ledger, retrieval, candidate extraction and verification all
-exist for the seven V1 domains. There is **no** digest functionality yet, and no scheduled
-production run. The test suite makes **no external API calls**; collection, extraction and
+exist for the seven V1 domains, and so does the **Daily Executive Digest** (Milestone 6).
+There is no Weekly Digest yet (M7), and no scheduled production run (M9). The test suite makes **no external API calls**; collection, extraction and
 verification reach the network only when run deliberately.
 
 ## Quickstart
@@ -214,6 +214,51 @@ python -m daily_digest.verification.shadow         # Brave vs Exa, same Luna + b
 Neither touches canonical state: `evaluate` plans and never applies, and `smoke` applies
 only to a scratch ledger named with `--apply-to`, refusing the canonical state directory.
 
+## Daily Executive Digest
+
+Two pipelines, one trust boundary (ADR-0025):
+
+```text
+Intelligence pipeline = discovery -> verification -> state
+Reporting pipeline    = verified state/change -> editorial synthesis -> report
+```
+
+The reporting layer (`daily_digest.reporting`) turns one reporting window's verified
+developments into a short executive report. **It cannot bypass verification.** It never
+searches, never re-verifies and never writes the Story Ledger, and a test enforces this
+against the import graph.
+
+1. **Python assembles the input packet.** It filters the window's verdicts: a development
+   reaches the writer only if it is inside the window, is not REJECT, STALE or DUPLICATE,
+   and is `report_eligible` (`should_track` alone never qualifies). Python then groups
+   one story's developments into one entry and routes it to its section:
+   - macro releases to Macro & Trade Pulse;
+   - otherwise NEW to New Developments, UPDATE to Updates and MONITOR to the Watchlist.
+
+   Each entry carries bounded story history, release context from `ledger.releases`, and
+   approved sources by reference, never URL.
+2. **`gpt-6-sol` selects and words**, through Structured Outputs. Every reference is bound
+   to the packet, and every entry is either included or omitted with a reason.
+3. **Python validates and renders.** A draft is refused, with one repair, for any of these:
+   - an unknown or cross-entry reference;
+   - a duplicate or orphaned item;
+   - a broken cap;
+   - **any number or date not in the facts it was given**.
+
+   Python then composes the digest with per-item provenance, renders deterministic figure
+   lines for releases, and writes Markdown. A quiet day is fixed low-news text with no
+   model call.
+
+```bash
+export OPENAI_API_KEY=...
+python -m daily_digest.reporting.evaluate          # frozen five-scenario fixture, no search
+python -m daily_digest.reporting.daily --run-dir runs/<run_id> \
+    --ledger-dir <scratch-ledger-dir> --window-end 2026-09-25T06:00:00+04:00
+```
+
+Output goes to the gitignored `digests/daily/<date>/<digest_id>/`: the input packet, the
+structured digest with provenance, and the Markdown.
+
 ## Layout
 
 ```text
@@ -222,6 +267,7 @@ state/                  story_ledger.jsonl - canonical, version-controlled
 prompts/                Version-controlled model prompts
 evals/                  cases/ (labelled fixtures) and results/ (gitignored)
 runs/                   Transient run artefacts (gitignored)
+digests/                Generated digests (gitignored)
 docs/                   Build brief, architecture, decision records
 src/daily_digest/       Application package
   config/               Typed YAML schemas, loader, environment settings
@@ -231,6 +277,7 @@ src/daily_digest/       Application package
   collection/           Query construction, collection runs, run artefacts
   extraction/           Candidate extraction, evaluation, run artefacts
   verification/         Shortlisting, evidence, verdicts, ledger mutation plans
+  reporting/            Daily Digest: input packet, writer, validation, rendering
   logging_setup.py      Logging foundation (text and JSON formats)
 tests/                  Test suite
 .github/workflows/      CI (lint, format, types, tests)

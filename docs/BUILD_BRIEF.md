@@ -941,6 +941,32 @@ shipping-market developments. There is no structured market data in V1. A releas
 history already gives expectation, outturn, revision and any stated previous value
 (`daily_digest.ledger.releases`).
 
+**As built (Milestone 6, ADR-0025).** The Daily Digest is a reporting pipeline downstream
+of the intelligence pipeline:
+
+```text
+Intelligence pipeline = discovery -> verification -> state
+Reporting pipeline    = verified state/change -> editorial synthesis -> report
+```
+
+The reporting layer cannot bypass verification.
+- **The input packet.** Python assembles it from one explicit reporting window's verdicts
+  and a read-only ledger snapshot. Only developments that are not REJECT, STALE or
+  DUPLICATE and are `report_eligible` reach the writer. Each packet entry is one story,
+  with bounded history and `ledger.releases` context.
+- **Sections.** Python routes each entry: Executive Summary, New Developments, Updates to
+  Tracked Developments, **Macro & Trade Pulse** (the Market Pulse above, holding
+  Macroeconomic & Trade releases; shipping-market items stay in their own sections), and
+  Watchlist.
+- **The writer.** `gpt-6-sol` selects and words through Structured Outputs, with every
+  reference bound to the packet.
+- **Validation and rendering.** Python validates the draft, including that every number
+  and date appears in the supplied facts, and fails rather than coercing. Python then
+  renders the Markdown with per-item provenance. A quiet day is fixed low-news text with
+  no model call.
+
+Evaluation: `docs/evaluations/milestone_6_daily_digest.md`.
+
 ### Acceptance criteria
 
 A stored set of VerifiedEvents consistently generates a useful executive report.
