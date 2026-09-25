@@ -907,6 +907,19 @@ class TestVerificationFixture:
             if case.expected_matched_story_id is not None:
                 assert packet.release_story_ids == (case.expected_matched_story_id,)
 
+    def test_v2_changes_only_the_one_corrected_label(self, repo_root: Path) -> None:
+        v1 = load_verification_cases(repo_root / "evals/cases/macro_trade_verification_v1.jsonl")
+        v2 = load_verification_cases(repo_root / "evals/cases/macro_trade_verification_v2.jsonl")
+
+        changed = [
+            (a.case_id, b.expected_event_date) for a, b in zip(v1, v2, strict=True) if a != b
+        ]
+        assert changed == [("mtv-11-unconfigured-forecaster", date(2026, 9, 17))]
+        assert all(
+            a.candidate == b.candidate and a.evidence == b.evidence
+            for a, b in zip(v1, v2, strict=True)
+        )
+
     def test_every_decision_the_domain_needs_is_labelled(self, repo_root: Path) -> None:
         cases = load_verification_cases(repo_root / "evals/cases/macro_trade_verification_v1.jsonl")
 
@@ -1005,7 +1018,7 @@ class TestEntryPoints:
 
         assert extraction_evaluate.DEFAULT_FIXTURES[MT].name == "macro_trade_extraction_v1.jsonl"
         assert (
-            verification_evaluate.DEFAULT_FIXTURES[MT].name == "macro_trade_verification_v1.jsonl"
+            verification_evaluate.DEFAULT_FIXTURES[MT].name == "macro_trade_verification_v2.jsonl"
         )
 
     def test_the_poc_selects_current_release_queries(self, config_dir: Path) -> None:

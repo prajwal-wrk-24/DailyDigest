@@ -139,10 +139,13 @@ Do not attempt any of these. Decide only relevance and content.
     and headline figure, for example "GASTAT flash estimate: Saudi real GDP
     down 4.8% in Q2 2026". Summarise the figures and any drivers the result
     explicitly states; do not add your own explanation of why.
-11. **Entities:** the issuer, named as the result names it; then any other
+11. **Reason for candidate:** one sentence naming the configured indicator,
+    the issuer and the stage this result reports. Always give it for a
+    candidate.
+12. **Entities:** the issuer, named as the result names it; then any other
     institution the result says produced or relayed the figure. Do not list
     every organisation mentioned for context.
-12. **Countries:** the indicator's country - the United Arab Emirates for
+13. **Countries:** the indicator's country - the United Arab Emirates for
     Dubai and Abu Dhabi. Leave empty for the regional GCC indicator.
-13. **Business lines:** CROSS_BUSINESS.
-14. **Corridors: leave empty.**
+14. **Business lines:** CROSS_BUSINESS.
+15. **Corridors: leave empty.**
