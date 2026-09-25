@@ -1,11 +1,19 @@
 # Milestone 5.6 - Logistics verification baseline
 
-**Status: every gate passes on the calibrated fixture (v2). The first run on v1 scored
-16/20 and failed three gates; its four misses were classified as fixture defects and
-corrected in the one permitted calibration round.** Both runs are recorded below. Raw
-output is in the gitignored `evals/results/`; this page is the record. The verifier prompt
-is shared, so compare any later verifier, prompt or materiality change against this page
-*and* every other domain's baseline.
+**Status: every gate passes on the adjudicated fixture (v3), in one run. M5.6 can close.**
+
+The history:
+- The first run on v1 scored 16/20.
+- A calibration round then produced v2, which added evidence after the run and scored
+  20/20.
+- A closeout adjudication (below) found that all four v1 misses were **label** defects
+  under the policy that existed before the run, and **rejected v2**.
+- v3 keeps every v1 input byte for byte and corrects only those four labels. It was run
+  once.
+
+Raw output is in the gitignored `evals/results/`; this page is the record. The verifier
+prompt is shared, so compare any later verifier, prompt or materiality change against this
+page *and* every other domain's baseline.
 
 ## Configuration
 
@@ -15,10 +23,10 @@ is shared, so compare any later verifier, prompt or materiality change against t
 | Verifier | the shared `CandidateVerifier` and the shared `prompts/verification.md` (unchanged) |
 | Guidance | `materiality.yaml` `LOGISTICS`, including the source hierarchy |
 | Shortlist | the shared entity key; logistics providers are `competitors.yaml` entries (ADR-0021), then zones, then known aliases; plus the corridor key; limit 5 |
-| Fixtures | `evals/cases/logistics_verification_v1.jsonl` (first run, kept as the record) and `..._v2.jsonl` (calibrated, now the default): 20 cases over one shared 10-story ledger |
-| Labelling | every label committed in `b4818f1`, before any live call. The v2 labels are identical; a test pins that. |
+| Fixtures | v1 (first run, the record); v2 (rejected at adjudication, kept as a record only); **v3 (the default)**: v1's inputs with four corrected labels. 20 cases over one shared 10-story ledger |
+| Labelling | v1 labels were committed in `b4818f1`, before any live call. The v3 labels were committed before v3's single run, and a test pins that v3's inputs equal v1's. |
 | Harness | `python -m daily_digest.verification.evaluate --domain LOGISTICS` |
-| Runs | v1 at 2026-09-24 19:07 UTC (exit 1); v2 at 19:14 UTC (exit 0) |
+| Runs | v1 at 2026-09-24 19:07 UTC (exit 1); v2 at 19:14 UTC (exit 0, superseded); v3 at 2026-09-25 02:39 UTC (exit 0) |
 
 The 10 stories are:
 1. DHL Supply Chain's Sulay multi-user hub in Riyadh (announced);
@@ -42,7 +50,7 @@ match is shortlisted under the production key.
 
 ## Results
 
-| Gate | Threshold | v1 (first run) | v2 (calibrated) | Passed (v2) |
+| Gate | Threshold | v1 (first run) | v2 (rejected) | Passed (v2) |
 |---|---|---|---|---|
 | Schema reliability | 100% | 100% (20/20) | 100% (20/20) | yes |
 | Decision accuracy | ≥ 90% | **80% (16/20)** | 100% (20/20) | yes |
@@ -66,7 +74,7 @@ Neither run had a semantic contradiction or a repair attempt.
 
 Mutation plans were produced (CREATE, UPDATE, NONE) and not applied.
 
-## Calibration: the one round
+## Calibration round (v2) - superseded; see the closeout adjudication below
 
 The four v1 misses were classified before anything changed:
 
@@ -103,6 +111,83 @@ evidence than a first-run pass. The finding it leaves is real and worth carrying
 production the evidence gatherer aims a `site:` query at a configured provider's own
 domain, which usually supplies that confirmation. For an unconfigured company it may not.
 
+## Closeout adjudication (supersedes the calibration above)
+
+The four v1 misses were re-examined against the frozen v1 record and the policy that
+existed before the run:
+- the Logistics materiality guidance and source hierarchy as of `4a0a555`;
+- the shared `prompts/verification.md`, unchanged since M5.
+
+The v2 result was set aside while doing so.
+
+**Was the lone-source setup deliberate?** Yes. The fixture generator wrote lgv-15, 16 and
+19 each as a closed one-item evidence list. That is the same construction as lgv-11, 12
+and 14, whose single item is first-party. Nothing indicates an omitted item: there is no
+placeholder, stray reference or second URL. There is therefore no objective basis for
+calling v2's added first-party sources a correction of accidental omission.
+
+**The policy that applies:**
+- the Logistics hierarchy: general media "is for discovery and corroboration only", and
+  "for a contract, the customer's own announcement establishes the customer's
+  commitment";
+- the shared rule: "Where evidence is credible but insufficient, prefer MONITOR over
+  NEW";
+- the shared REJECT definition, which includes a claim "contradicted by stronger
+  evidence".
+
+| | lgv-15 | lgv-16 | lgv-17 | lgv-19 |
+|---|---|---|---|---|
+| Intended test | reportable, not trackable contract | trackable phased campus | first-party vs secondary conflict | same provider and customer, new contract elsewhere (not a renewal or UPDATE) |
+| v1 evidence | one report, Example Retail News | one report, Example Saudi Economy | Example Business Daily says "opened, 60,000 sqm"; Kuehne+Nagel says "will build, 45,000 sqm, opening 2028" | one report, Example Gulf Business |
+| Strongest source | a retail-industry outlet: neither provider, customer, wire nor logistics trade press | regional general business media | the provider's own announcement | regional general business media |
+| Sufficient under the pre-existing hierarchy? | no: no customer or provider confirmation of the contract | no | yes, and it contradicts the candidate | no |
+| Decision that follows | MONITOR | MONITOR | REJECT: the opening is contradicted by stronger evidence. The announced project is a different development that this candidate does not assert. | MONITOR |
+| report_eligible | false | false | false | false |
+| v1 label consistent? | no (NEW, reportable) | no (NEW, reportable) | no (NEW, reportable, tracked, dated to the announcement, which would open a story asserting an opening) | no (NEW, reportable) |
+| What v2 changed | added a DHL first-party release | added a Najm first-party release | rewrote the candidate as the announcement, and the secondary as a details-only conflict | added an Aramex first-party release |
+| v2 change was | evidence strengthening after observing model behaviour | the same | changing the case's inputs to fit the original label (the conflict was deliberate: the v1 summary reads "is reported as open") | evidence strengthening after observing model behaviour |
+| v2 accepted? | **rejected** | **rejected** | **rejected** | **rejected** |
+| Classification | fixture-label defect | fixture-label defect | fixture-label defect (the inputs are well formed and realistic: a false secondary report contradicted by the company) | fixture-label defect |
+
+**Corrected labels (v3):**
+- lgv-15: MONITOR, not reportable, not tracked; the evidence says no further phases or
+  milestones.
+- lgv-16: MONITOR, not reportable, tracked; a phased campus with future milestones.
+- lgv-17: REJECT, not reportable, not tracked; no date, because the claimed opening did
+  not happen.
+- lgv-19: MONITOR, not reportable, tracked; a rollout still ahead.
+
+Each date the evidence states for the reported development is kept, as the labelling rule
+requires. The tracking labels follow from each case's own evidence, not from any verdict.
+No input changed.
+
+**The v3 run (once):**
+
+| Gate | Threshold | v3 | Passed |
+|---|---|---|---|
+| Schema reliability | 100% | 100% (20/20) | yes |
+| Decision accuracy | ≥ 90% | 100% (20/20) | yes |
+| Historical match accuracy | ≥ 90% | 100% (20/20) | yes |
+| Event-date accuracy | ≥ 90% | 100% (14/14) | yes |
+| Invented dates | = 0 | 0 (6 undated, 6 returned null) | yes |
+| Report eligibility | ≥ 90% | 100% (20/20) | yes |
+| Tracking | ≥ 90% | 95% (19/20) | yes |
+| False-positive matches | - | 0 | |
+
+Usage: 20 Sol calls; 68,650 input tokens (5,033 cached); 11,672 output tokens (7,629
+reasoning); 10.8 s average per case, 215.5 s in total.
+
+**The one miss is lgv-15's tracking.** The verifier chose to follow the unconfirmed
+contract "for independent confirmation". Its v1 run on the identical input chose not to
+track. The label (not tracked) was fixed before the run and stands. It is a borderline
+judgement on which the verifier itself varies between runs, and it is recorded rather than
+tuned.
+
+**Consequences for coverage.** No case now exercises "reportable but not trackable"; lgv-15
+was meant to and cannot on its evidence. The fixture test was relaxed for that one
+assertion, and the gap is recorded here. The v2 20/20 is **not** a valid baseline, and
+nothing below that cites v2 should be read as one.
+
 ## Historical matching
 
 The traps below all put a related story in front of the verifier through a shared entity
@@ -113,7 +198,7 @@ The traps below all put a related story in front of the verifier through a share
 | lgv-11 | same provider (CEVA), different customer (Nordwind vs Falcon) | NEW, no match |
 | lgv-12 | same provider (DHL Supply Chain), different facility (Dammam vs Riyadh) | NEW, no match |
 | lgv-14 | same acquirer (AD Ports Group), different target (Najd Cargo vs MBS) | NEW, no match |
-| lgv-19 | same provider **and** customer (Aramex, Noon), new contract in another country | NEW, no match (v2) |
+| lgv-19 | same provider **and** customer (Aramex, Noon), new contract in another country | MONITOR, no match (v1 and v3) |
 | lgv-04 | a new acquisition, with Aramex's pending acquisition shortlisted first | NEW, no match |
 | lgv-07 | an old GWC park featured again, with a GWC story in front | STALE, dated 14 March 2018 |
 | lgv-18 | a routine renewal, with DHL Supply Chain stories in front | REJECT |
@@ -221,7 +306,8 @@ DEFERRED** at its 89% report-eligibility result.
 
 ## Known limitations
 
-- **The passing score is post-calibration.** See the caveat above.
+- **The final fixture was adjudicated after the first run.** Only labels changed, each on the pre-existing policy, and v3 was run once. It is still a post-run correction, which the history above records.
+- **No case exercises reportable but not trackable** (see the adjudication).
 - **Lone secondary reports are not reported.** An unconfigured company's development
   seen only in trade press will tend to MONITOR.
 - **Combined entity strings escape identity.** An entity written "Name (Alias)" is

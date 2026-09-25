@@ -53,15 +53,17 @@ it has no domain, types or queries, and the Logistics extractor must reject it.
 - Extraction passed every gate on the first run: 25 cases, 100% recall, precision and
   type accuracy.
 - Routing passed 10/10, including an unowned towage/bunkering case.
-- Verification first ran at 16/20 (v1). All four misses were classified as fixture
-  defects: three lone-secondary-source packets and one false-claim conflict case. One
-  calibration round corrected their inputs only, as
-  `logistics_verification_v2.jsonl` (labels unchanged). v2 passes every gate at 20/20,
-  with 0 false-positive matches.
+- Verification first ran at 16/20 (v1). A calibration round (v2) strengthened four
+  cases' evidence after the run. The closeout adjudication rejected v2: all four misses
+  were fixture-label defects under the pre-existing policy (lone secondary reports are
+  MONITOR; an opening contradicted by the company's own announcement is REJECT).
+- `logistics_verification_v3.jsonl` keeps every v1 input and corrects only those four
+  labels. It was run once and passes every gate: decision 20/20, tracking 19/20, 0
+  false-positive matches, 0 invented dates.
 - The smoke run added GWC's evidenced group names as aliases, and left the canonical
   ledger unchanged.
 
-It awaits review to close. Baselines: `docs/evaluations/milestone_5_6_logistics_extraction.md`,
+It can close. Baselines: `docs/evaluations/milestone_5_6_logistics_extraction.md`,
 `..._verification.md` and `..._retrieval.md`. The next domain (Macroeconomics & Trade in
 the brief) is not started.
 
