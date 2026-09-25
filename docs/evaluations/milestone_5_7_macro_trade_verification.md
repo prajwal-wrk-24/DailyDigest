@@ -1,5 +1,7 @@
 # Milestone 5.7 - Macroeconomic & Trade Releases verification baseline
 
+> **Superseded in part (ADR-0026).** MONITOR may now be report-eligible. This domain's verification was re-run against the changed shared prompt; the current labels, results and adjudication are in [`milestone_6_monitor_semantics.md`](milestone_6_monitor_semantics.md).
+
 This is the verification baseline for the Macroeconomic & Trade Release Tracker
 (ADR-0024), with the live release-lifecycle check. The first run (v1) got every decision,
 match, date, eligibility and tracking label right, with 0 false-positive matches. It

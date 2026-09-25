@@ -1,5 +1,7 @@
 # Milestone 5.6 - Logistics verification baseline
 
+> **Superseded in part (ADR-0026).** MONITOR may now be report-eligible. This domain's verification was re-run against the changed shared prompt; the current labels, results and adjudication are in [`milestone_6_monitor_semantics.md`](milestone_6_monitor_semantics.md).
+
 **Status: every gate passes on the adjudicated fixture (v3), in one run. M5.6 can close.**
 
 The history:

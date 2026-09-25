@@ -125,12 +125,10 @@ digest appearances are not recorded in M6.
 - The literal check can also refuse a correct but reworded figure: "AED 1.73 trillion"
   for "AED 1,730.5 billion". That costs a repair attempt, and the prompt says so. The
   constraint is deliberate: figures must stay as verified.
-- **The Watchlist is unreachable from live runs today.** The verifier contract forbids
-  `report_eligible` on MONITOR (point 1 above), so no validated MONITOR verdict can be
-  eligible. The routing rule exists and is tested; the frozen fixture exercises it with
-  one labelled MONITOR record that today's verifier could not produce. Making the
-  Watchlist live means changing verification's contract. That needs its own decision
-  and a re-run of every domain's verification baseline, so it is not done here.
+- **The Watchlist was unreachable from live runs** under the verifier contract of the
+  time, which forbade `report_eligible` on MONITOR. **ADR-0026 removed that restriction.**
+  A credible, material developing signal may now be report-eligible, and the Watchlist
+  is production-reachable, capped at 3 and written as developing intelligence.
 - Plan-only runs work: a stage the ledger does not hold is today's stage. Its story
   context is then as the ledger stood.
 - One writer call per digest. Cost and latency scale with the number of eligible entries,

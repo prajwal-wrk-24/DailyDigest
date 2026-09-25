@@ -5,7 +5,8 @@ records what exists today, what the end state looks like, and the conventions th
 us from one to the other.
 
 **Current state: Milestone 6 (Daily Executive Digest) adds the reporting layer (section 11,
-ADR-0025).** V1 domain scope is frozen (ADR-0023): V1 monitors seven domains through one
+ADR-0025), and corrects the shared MONITOR semantics before closing (section 9.5a,
+ADR-0026).** V1 domain scope is frozen (ADR-0023): V1 monitors seven domains through one
 shared pipeline (section 10). **The next milestone is M7, the Weekly Executive Digest**, then
 M8 End-to-End Digest Evaluation, M9 Scheduled Shadow Operation and M10 V1 Production
 (section 13). Structured market data and further domains are in the V2 / Later
@@ -358,7 +359,7 @@ candidate decision:
 | Decision | Expected effect on a story |
 |---|---|
 | `NEW` | Normally creates a story with status `ACTIVE`. |
-| `MONITOR` | May create, or move a story to, `MONITORING`. |
+| `MONITOR` | May create a `MONITORING` story, or, when matched to a tracked story, extend it with a milestone (ADR-0026). |
 | `UPDATE` | Revises the story's current state. **Does not change status by itself.** |
 | `DUPLICATE`, `STALE`, `REJECT` | Change no story status. |
 
@@ -830,7 +831,8 @@ unconfirmed proposal the reverse. Both are judged against `config/materiality.ya
 qualitative guidance only, no weights or scores.
 
 The *third* decision is not the model's. `plan_for` derives a `LedgerMutationPlan` from the
-validated verdict: NEW+track → CREATE/ACTIVE, MONITOR+track → CREATE/MONITORING, UPDATE →
+validated verdict: NEW+track → CREATE/ACTIVE, MONITOR+track → CREATE/MONITORING (or, when
+the MONITOR is matched to a tracked story, UPDATE of that story: ADR-0026), UPDATE →
 UPDATE, everything else → NONE. See ADR-0013 for why the separation is load-bearing.
 `apply_plan` goes only through existing ledger operations, never truncates history, and
 never changes status - Milestone 4 neither promotes nor closes stories.
@@ -847,7 +849,7 @@ The rules, which match the verifier prompt one for one:
 |---|---|---|---|---|
 | `NEW` | either | either | must be null | CREATE (ACTIVE) only if tracked |
 | `UPDATE` | either | either | required; `material_change` true | UPDATE |
-| `MONITOR` | false | either | - | CREATE (MONITORING) only if tracked |
+| `MONITOR` | either (ADR-0026) | either; **true if report-eligible** | optional; if given, `material_change` true | CREATE (MONITORING) if tracked and unmatched; UPDATE of the matched story if tracked and matched |
 | `DUPLICATE` | false | false | required | none |
 | `STALE` | false | false | optional - names the old story if it is tracked | none |
 | `REJECT` | false | false | - | none |
@@ -856,6 +858,28 @@ A second publisher confirming a tracked story is `DUPLICATE` and adds nothing to
 ledger: corroborating sources stay in the run's audit artefacts, and the ledger records
 material development history rather than every publisher (ADR-0013's `ADD_SOURCES` note
 stands).
+
+### 9.5a MONITOR is an evidentiary state, not a reporting verdict (ADR-0026)
+
+Verification status and reporting eligibility are orthogonal.
+- MONITOR is a credible developing signal whose outcome is not yet sufficiently
+  established: proposed, under negotiation, tendered, reported but awaiting
+  confirmation, or still unfolding.
+- A formal step towards a change is a developing signal (MONITOR); the change itself,
+  once established, is NEW or UPDATE. Formal steps include a published draft, a tender, a
+  filing, a preferred-bidder designation, or talks confirmed by a party.
+- A MONITOR is report-eligible when the development would be reportable if it happened
+  and the signal is already concrete. It is then presented as developing intelligence
+  (the Daily Digest Watchlist) and must be tracked.
+- Weak rumour, uncorroborated speculation, commentary and scheduled future events stay
+  REJECT.
+- A tracked developing story is confirmed (UPDATE), progresses (MONITOR matched to it),
+  collapses (UPDATE) or repeats (DUPLICATE), always on the same story.
+
+**Limitation.** Verification does not move story status, so a confirmed or collapsed
+developing story stays MONITORING. A status rule is proposed for M7 or M8.
+
+Baselines: [`evaluations/milestone_6_monitor_semantics.md`](evaluations/milestone_6_monitor_semantics.md).
 
 ### 9.6 Evaluation
 
@@ -1254,13 +1278,19 @@ Artefacts go to the gitignored `digests/daily/<date>/<digest_id>/`:
 
 Nothing is committed, and the ledger is not written.
 
-### 11.4 Known limitation: the Watchlist is unreachable from live runs
+### 11.4 The Watchlist: developing intelligence (ADR-0026)
 
-Verification's contract (`verification/validation.py`, section 9.5) makes MONITOR never
-report-eligible. The Watchlist rule (eligible MONITOR) is therefore implemented and tested
-but cannot fire on a validated live verdict. The frozen fixture exercises it with one
-labelled record today's verifier could not produce. Making it live changes verification
-semantics, which needs its own decision and a re-baseline of every domain.
+A MONITOR that verification judged report-eligible is a credible, material developing
+signal. It goes to the Watchlist, capped at `max_watchlist_items` (3), and never to New
+Developments. It is written as developing:
+- its entry states its evidentiary status;
+- earlier milestones recorded as MONITOR are marked "recorded then as a developing
+  signal";
+- validation refuses a Watchlist item whose headline or development carries no status
+  language ("reported", "proposed", "in talks", "awaiting approval" and so on).
+
+When the story is later confirmed or collapses, verification answers UPDATE on the same
+story. The item then moves to Updates, with the earlier signal as context.
 
 ### 11.5 Running it
 
@@ -1272,7 +1302,9 @@ python -m daily_digest.reporting.daily --run-dir runs/<run_id> \
     [--window-start ...] [--ledger-dir <scratch>] [--input-only]
 ```
 
-The frozen fixture, `evals/cases/daily_digest_v1.jsonl`, holds five scenarios:
+The frozen fixture is `evals/cases/daily_digest_v2.jsonl`: v1's scenarios plus a two-day
+developing-signal lifecycle (ADR-0026). v1 (`daily_digest_v1.jsonl`) holds five
+scenarios:
 - a 29-development day across all seven domains;
 - the four macro cases;
 - three stage-change updates;

@@ -12,6 +12,13 @@ out: the Case C revision, and the Watchlist item. A supplementary diagnostic, ou
 gates, wrote each alone. Raw output is in the gitignored `evals/results/`; this page is the
 record.
 
+**Superseded in part by ADR-0026** (see "The Watchlist after ADR-0026" below). Before M6
+closed, MONITOR stopped meaning "never reportable". The Watchlist is now reachable from
+real verifier output. It was re-evaluated on `daily_digest_v2.jsonl`, which keeps v1 and
+adds a two-day developing-signal lifecycle. Every Daily Digest gate passes on v2. The
+shared verification correction itself does not yet pass every verification gate
+([`milestone_6_monitor_semantics.md`](milestone_6_monitor_semantics.md)).
+
 ## Configuration
 
 | | |
@@ -66,10 +73,10 @@ The four macro cases in `macro_cases` are:
 The `empty_day` scenario holds duplicate, stale and rejected coverage, a tracked
 development that is not report-eligible, and an old MONITOR story with nothing new.
 
-**One synthetic record:** `W1` is a MONITOR verdict with `report_eligible=true`.
-**Today's verifier cannot produce it**, because `verification/validation.py` makes MONITOR
-never report-eligible. It is kept, and marked in its label, to exercise the Watchlist
-routing M6 specifies (ADR-0025, known limitation).
+**One record was synthetic at the time:** `W1` is a MONITOR verdict with
+`report_eligible=true`. The v1 verifier contract could not produce it. Since ADR-0026 it
+is a valid verifier output, and `daily_digest_v2.jsonl` corrects its label note; nothing
+else in v1 changed.
 
 ## Deterministic gates (all must be 0)
 
@@ -292,14 +299,103 @@ The configuration changes are all additive or writer-only:
 The canonical `state/story_ledger.jsonl` is unchanged. The session guard fails the suite
 if any test writes it; the evaluation and smoke read or use scratch ledgers only.
 
+## The Watchlist after ADR-0026
+
+**What v2 adds.** `evals/cases/daily_digest_v2.jsonl` keeps v1's five scenarios, with
+W1's note corrected (a test pins that nothing else changed). It adds two scenarios, built
+with the real mutation code:
+- **`watchlist_day1`:**
+  - four report-eligible, tracked MONITORs for three Watchlist slots: acquisition talks,
+    concession talks confirmed by the authority, a published draft rule, and tenant
+    talks;
+  - a MONITOR that is not report-eligible (a feasibility study);
+  - a weak rumour rejected upstream;
+  - two confirmed developments.
+- **`watchlist_day4_confirmed`** (the same stories three days later):
+  - a first-party confirmation (UPDATE);
+  - material but still unconfirmed progress (a MONITOR matched to its story);
+  - a collapse (UPDATE).
+
+  No story is opened twice.
+
+**Deterministic changes.**
+- The writer is told each MONITOR's evidentiary status.
+- Earlier "developing" milestones are marked as such in the history.
+- Validation refuses a Watchlist item whose headline or development carries no status
+  language.
+- Two new gates: `watchlist_unmarked` and `monitor_outside_watchlist`, each at 0.
+
+**Labelling.** The v2 labels were written and checked against the assembler before the
+live run. The file was committed with this record, after the run, and it is byte-for-byte
+the file the run used. Unlike v1, it was not committed before its run.
+
+**Live run** (2026-09-25 10:44 UTC, `daily_digest_20260925T104410Z.json`, every gate
+passes):
+
+| Gate | Result |
+|---|---|
+| Deterministic gates (ineligible, REJECT/STALE/DUPLICATE, unknown refs, duplicates, orphans, caps, label disagreements) | 0 each |
+| MUST_INCLUDE coverage | 90.5% (19/21) |
+| Section placement | 100% (28/28) |
+| Key dates / key numbers / source attribution | 11/11, 18/18, 28/28 |
+| Invented numbers / invented dates | 0 / 0 |
+| Watchlist items reading as established | 0 |
+| MONITOR items outside the Watchlist | 0 |
+| SHOULD_OMIT included | 0 |
+
+**`watchlist_day1`.**
+- The body held both confirmed items and three of the four signals, capped at 3, so
+  developing stories did not crowd out confirmed ones.
+- The fourth signal was omitted as "less directly relevant".
+- The non-reportable MONITOR and the rumour never reached the writer.
+- Every Watchlist item states its status: "confirmed it is negotiating … No agreement has
+  been signed", "published a draft rule … the rule has not been adopted", "reportedly in
+  talks … No agreement has been reached".
+
+**`watchlist_day4_confirmed`.**
+- The confirmation and the collapse went to Updates, each with one clause of prior
+  context: "Previously … only reported as being under discussion"; "Advanced talks had
+  previously been reported".
+- The progress stayed in the Watchlist: "heads of terms … The concession agreement is
+  expected … and remains unsigned".
+
+**Unsupported factual claims: 0.** Two "why it matters" lines refer to "DP World GCC's
+port network" or logistics business. That is the reader's own context, recorded as
+borderline, as before.
+
+**MUST_INCLUDE misses.** This run left out:
+- **UAE 2025 GDP on the busy day.** The writer's reason: "less directly tied to port and
+  zone flows than the selected UAE trade release".
+- **The Dubai revision in `macro_cases`.** This is the known fixture-label defect.
+
+The first run had included the GDP item, so this is model variance on a defensible
+editorial call. The aggregate gate still passes, narrowly: 90.5% against 90%.
+
+**End to end with real verifier output.** This is recorded in
+[`milestone_6_monitor_semantics.md`](milestone_6_monitor_semantics.md):
+- **Day 1.** Frozen evidence went through live Sol verification and real mutations, then
+  the assembler and the live writer. A reportable MONITOR reached the Watchlist,
+  "reportedly in talks"; the non-reportable MONITOR and a rumour were excluded.
+- **Day 4.** The first-party confirmation was matched to the same story by the real
+  shortlist and reported under Updates.
+
 ## Verdict
 
-Every M6 gate passed on the first live run, with no calibration round used.
+Every Daily Digest gate passes, on v1's first run and on v2 with the reachable Watchlist.
+
+**M6 cannot formally close yet.** The shared verification correction (ADR-0026) still
+fails two verification gates after its one calibration round:
+- Shipping's decision accuracy, at 89%, and one invented date;
+- the focused MONITOR fixture's tracking accuracy, at 89%.
+
+A precise prompt fix is proposed there. Applying it is a second calibration round and
+needs a decision.
 
 Recorded limitations:
-- the Watchlist cannot fire from live verdicts under today's verifier contract;
+- verification does not move story status, so a confirmed or collapsed developing story
+  stays MONITORING (ADR-0026);
 - the busy-day digest sits at the body cap;
 - grounding is literal: it cannot check words for numbers, and it refuses reworded
   figures.
 
-M6 can close. **M7, the Weekly Executive Digest, is next.**
+**M7, the Weekly Executive Digest, is next** once M6 closes.

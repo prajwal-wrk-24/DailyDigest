@@ -148,7 +148,9 @@ contracts, the JSONL Story Ledger, collection (Brave), candidate extraction
 - Macroeconomic & Trade Releases.
 
 **Milestone 6 adds the Daily Executive Digest** (ADR-0025,
-`docs/evaluations/milestone_6_daily_digest.md`). It is the reporting pipeline, downstream of
+`docs/evaluations/milestone_6_daily_digest.md`), and corrects the shared MONITOR
+semantics before closing (ADR-0026, `docs/evaluations/milestone_6_monitor_semantics.md`).
+M6 is not yet closed: two verification gates still fail after the one calibration round. It is the reporting pipeline, downstream of
 the intelligence pipeline: verified developments and bounded ledger context in, a
 validated report out. It never searches, verifies or writes the ledger.
 
@@ -384,8 +386,9 @@ the canonical ledger is modified. Nothing secret may ever be written into a stor
 **For provider API behaviour, consult current documentation** rather than remembered
 syntax - verified against primary source (SDK type definitions), not summarised docs,
 for anything load-bearing (see ADR-0010). `candidate_extraction` (`gpt-6-luna`) and
-`verification` (`gpt-6-sol`, high reasoning effort) are pinned to real models; only
-`daily_writer` and `weekly_writer` in `config/models.yaml` remain placeholders. One
+`verification` (`gpt-6-sol`, high reasoning effort) are pinned to real models, and so is
+`daily_writer` (`gpt-6-sol`, ADR-0025); only `weekly_writer` in `config/models.yaml`
+remains a placeholder. One
 `OpenAIProvider` serves both stages - do not add a second provider implementation, model
 router or escalation path without evaluation evidence asking for it.
 
@@ -439,9 +442,32 @@ graph. Rules:
 - **A quiet day needs no model:** it is the fixed low-news text.
 - **Digests are run artefacts** (`digests/`, gitignored). M6 does not record
   `DigestAppearance` on stories.
-- **Watchlist.** It routes eligible MONITOR developments, but verification's contract
-  makes MONITOR never report-eligible, so it cannot fire live today. Changing that is a
-  verification decision needing its own ADR and re-baselines, not a reporting tweak.
+- **Watchlist.** Report-eligible MONITOR developments go here (at most 3), written as
+  developing intelligence. Validation refuses a Watchlist item whose headline or
+  development reads as established.
+
+**MONITOR is an evidentiary state, not a reporting verdict** (ADR-0026). Never revert to
+"MONITOR = never report".
+- **Two orthogonal questions.** The decision says how established a development is;
+  `report_eligible` says whether executives should know now.
+- **What MONITOR is.** A credible developing signal: proposed, in talks, tendered,
+  reported but awaiting confirmation, or unfolding.
+- **The change versus steps towards it.** A formal step towards a change (draft, tender,
+  filing, preferred bidder, confirmed talks) is MONITOR; the change itself, once
+  established, is NEW or UPDATE.
+- **What stays REJECT.** Weak rumour, uncorroborated speculation, commentary and scheduled
+  future events. Never promote them to MONITOR to fill the Watchlist.
+- **Invariants** (`verification/validation.py`). A report-eligible MONITOR is tracked. A
+  MONITOR matched to a story carries `material_change`, and extends that story
+  (`plan_for` → UPDATE plan); it never opens a second one. DUPLICATE, STALE and REJECT are
+  never report-eligible.
+- **Limitation.** Verification does not move story status: a confirmed or collapsed
+  developing story stays MONITORING until a status rule is decided.
+- **Baselines.** `docs/evaluations/milestone_6_monitor_semantics.md` (the current domain
+  verification fixtures are shipping v3, government v2, competitors v2, logistics v4, and
+  the cross-domain `monitor_semantics_v1`). Shipping's decision gate and the focused
+  fixture's tracking gate still fail after the one calibration round; a proposed prompt
+  fix awaits a decision.
 
 ## Logging
 

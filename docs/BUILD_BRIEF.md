@@ -290,6 +290,13 @@ The article is newly published but describes an older event without a meaningful
 
 Potentially relevant but currently insufficiently developed or verified for publication.
 
+**As amended (ADR-0026).** MONITOR is a credible developing signal whose outcome is not yet
+sufficiently established. It describes evidentiary state, not whether to publish: a
+credible, strategically material developing signal may be report-eligible. Such a signal is
+shown in the Daily Digest's Watchlist as developing intelligence, and is tracked so its
+confirmation or collapse attaches to the same story. Weak rumour and speculation remain
+REJECT.
+
 ## REJECT
 
 Irrelevant, insufficiently supported or below materiality requirements.
@@ -965,7 +972,9 @@ The reporting layer cannot bypass verification.
   renders the Markdown with per-item provenance. A quiet day is fixed low-news text with
   no model call.
 
-Evaluation: `docs/evaluations/milestone_6_daily_digest.md`.
+Evaluation: `docs/evaluations/milestone_6_daily_digest.md`. The **Watchlist** carries
+credible, material developing signals: MONITOR developments that verification judged
+report-eligible (ADR-0026). They are written as unconfirmed and capped at 3.
 
 ### Acceptance criteria
 
