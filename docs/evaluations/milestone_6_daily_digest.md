@@ -383,10 +383,10 @@ editorial call. The aggregate gate still passes, narrowly: 90.5% against 90%.
 
 Every Daily Digest gate passes, on v1's first run and on v2 with the reachable Watchlist.
 
-**M6 cannot formally close yet.** The final frozen correction to the shared MONITOR
-semantics (ADR-0026, commit `72d6155`) was run once. Every scored verdict passes. But the
-OpenAI credit balance ran out, so 8 cases are unscored: 4 in Shipping and 4 in the
-focused fixture. See
+**M6 can close.** The final frozen correction to the shared MONITOR semantics (ADR-0026,
+commit `72d6155`) was run once, completely. Every verification gate passes in all seven
+domains, the release lifecycle and the focused MONITOR fixture. The live Watchlist check
+passes end to end. See
 [`milestone_6_monitor_semantics.md`](milestone_6_monitor_semantics.md).
 
 Recorded limitations:

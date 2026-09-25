@@ -150,7 +150,7 @@ contracts, the JSONL Story Ledger, collection (Brave), candidate extraction
 **Milestone 6 adds the Daily Executive Digest** (ADR-0025,
 `docs/evaluations/milestone_6_daily_digest.md`), and corrects the shared MONITOR
 semantics before closing (ADR-0026, `docs/evaluations/milestone_6_monitor_semantics.md`).
-M6 is not yet closed: the final frozen MONITOR correction's one rerun stopped when the OpenAI credit balance ran out, leaving 8 cases unscored. It is the reporting pipeline, downstream of
+M6 can close: the final frozen MONITOR correction (commit `72d6155`) passed every verification gate in one complete rerun, and every Daily Digest gate passes. It is the reporting pipeline, downstream of
 the intelligence pipeline: verified developments and bounded ledger context in, a
 validated report out. It never searches, verifies or writes the ledger.
 
@@ -472,7 +472,8 @@ graph. Rules:
 - **Baselines.** `docs/evaluations/milestone_6_monitor_semantics.md` (the current domain
   verification fixtures are shipping v3, government v2, competitors v2, logistics v5, and
   the cross-domain `monitor_semantics_v2`, which includes established-future-action
-  cases gated at zero MONITOR). The final frozen rerun's outcome is recorded there.
+  cases gated at zero MONITOR). The final frozen rerun passed every gate: Shipping 28/28
+  with 0 invented dates, focused tracking 24/25, weak rumour and future action → MONITOR 0.
 
 ## Logging
 

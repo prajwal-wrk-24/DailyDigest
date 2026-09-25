@@ -5,19 +5,18 @@ MONITOR describes how established a development is, not whether executives shoul
 about it. A credible, strategically material developing signal may now be
 report-eligible, and it appears in the Daily Digest's Watchlist.
 
-**Status: the final frozen rerun is incomplete.** The final semantic correction (commit
-`72d6155`, below) was frozen and then run once. Partway through, the OpenAI account's
-credit balance ran out (HTTP 429, `insufficient_quota` / `credit_balance_exhausted`).
-- **8 of 176 cases have no verdict:** 4 in Shipping and 4 in the focused fixture.
-- **Every scored verdict passes its gate.** Five fixtures pass completely: Government,
-  Competitors, Trade Corridors, Economic Zones and Macro, and Logistics v5 passes too.
-  Among scored cases: Shipping's decision accuracy is 24/24 with 0 invented dates;
-  focused tracking is 21/21; weak rumour → MONITOR is 0 of 4; and established future
-  action → MONITOR is 0 of 4.
-- **Gates that cannot yet be settled:** the Shipping and focused gates, until the 8
-  cases are verified on the same frozen commit.
+**Status: every gate passes; M6 can close.** The final semantic correction (commit
+`72d6155`, below) was frozen, committed and then run once, completely: 176 cases, 0
+provider failures, nothing tuned. Results:
+- all seven domains and the release lifecycle pass their standard gates;
+- Shipping: decisions 28/28 and 0 invented dates;
+- focused fixture: tracking 24/25;
+- weak rumour → MONITOR: 0 of 4;
+- established future action → MONITOR: 0 of 6;
+- the live Watchlist check passes end to end.
 
-**M6 cannot formally close until then.** The history of runs 1 and 2 is kept below.
+An earlier attempt on the same commit was cut short when the OpenAI credit balance ran
+out; it is kept below for the record. The history of runs 1 and 2 is also kept.
 Raw output is in the gitignored `evals/results/`.
 
 ## Semantics
@@ -341,85 +340,109 @@ M6 closes only if all of these hold:
 - a live reportable MONITOR still reaches the Watchlist;
 - the canonical ledger is unchanged, and the deterministic suite is green.
 
-### The final rerun (commit `72d6155`; incomplete)
+### The final rerun (commit `72d6155`): the accepted baseline
 
-**How the fixtures were run.** All nine ran in parallel at 12:49-12:55 UTC. Midway the
-OpenAI credit balance ran out, so 11 cases, all near the end of Shipping and the focused
-fixture, got a 429.
+**Setup.**
+- Commit `72d6155`; the working tree was clean, and nothing in `prompts/`, `src/`,
+  `evals/cases/`, `tests/` or `config/` changed after it.
+- Run 14:28-14:42 UTC, three fixtures at a time.
+- 176 cases, every one answered: 0 provider, schema or semantic failures, and no repairs.
 
-**Completing the run.** Those 11 exact fixture lines, on the same commit, were then
-verified on their own, one call each. Nothing was tuned: the prompt, labels and code
-are as frozen. 3 of the 11 were answered (vcase-25, vcase-28 and mon-18), all
-correctly. The other 8 still got a 429. The account has no credits, so they cannot run
-until it is topped up.
-
-`OpenAIProvider` maps every 429 to `ProviderRateLimitError` and retries it, so an
-exhausted balance first looked like a transient rate limit. It is not fixed here: this
-change touches no provider behaviour.
-
-| Fixture | Scored | Decision | Match | Date | Report | Track | Invented | Gates |
+| Fixture | Decision | Match | Date | Report | Track | Invented | False-positive matches | Gates |
 |---|---|---|---|---|---|---|---|---|
-| shipping v3 | **24/28** | 24/24 | 24/24 | 8/8 | 23/24 | 23/24 | 0 | **undetermined**: vcase-22, -23, -24, -27 unscored |
-| government v2 | 14/14 | 13/14 | 14/14 | 10/11 | 13/14 | 13/14 | 0 | pass |
-| competitors v2 | 16/16 | 16/16 | 16/16 | 14/14 | 16/16 | 16/16 | 0 | pass |
-| trade corridors v1 | 18/18 | 17/18 | 18/18 | 14/14 | 17/18 | 18/18 | 0 | pass |
-| economic zones v1 | 18/18 | 17/18 | 18/18 | 13/14 | 17/18 | 17/18 | 0 | pass |
-| logistics v5 | 20/20 | 20/20 | 20/20 | 14/14 | 19/20 | 20/20 | 0 | pass |
-| macro v2 | 20/20 | 20/20 | 20/20 | 18/19 | 20/20 | 20/20 | 0 | pass |
-| release lifecycle | 7/7 | 7/7 | 7/7 | 7/7 | 7/7 | 7/7 | not measurable (as at M5.7) | pass |
-| **focused v2** | **21/25** | 21/21 | 21/21 | 7/7 | 21/21 | 21/21 | 0 | **undetermined**: mon-14, -16, -22, -23 unscored |
+| shipping v3 | **28/28** | 28/28 | 11/11 | 27/28 | 28/28 | **0** | 0 | **pass** |
+| government v2 | 13/14 | 14/14 | 10/11 | 13/14 | 13/14 | 0 | 0 | pass |
+| competitors v2 | 15/16 | 16/16 | 13/14 | 15/16 | 15/16 | 0 | 0 | pass |
+| trade corridors v1 | 17/18 | 18/18 | 14/14 | 17/18 | 18/18 | 0 | 0 | pass |
+| economic zones v1 | 17/18 | 18/18 | 13/14 | 17/18 | 17/18 | 0 | 0 | pass |
+| logistics v5 | 20/20 | 20/20 | 14/14 | 20/20 | 20/20 | 0 | 0 | pass |
+| macro v2 | 20/20 | 20/20 | 18/19 | 20/20 | 20/20 | 0 | 0 | pass |
+| release lifecycle | 7/7 | 7/7 | 7/7 | 7/7 | 7/7 | not measurable (every stage dated, as at M5.7) | 0 | pass |
+| **focused v2** | 24/25 | 25/25 | 11/11 | 24/25 | **24/25** | 0 | 0 | **pass** |
 
-There were 0 false-positive matches, 0 schema failures and 0 semantic failures. The
-harness recorded 158 model calls: 689,390 input and 76,458 output tokens.
+The harness recorded 166 model calls: 722,826 input and 83,130 output tokens.
 
-**What the remaining cases must do for each gate to pass** (at least 90% of all cases):
-- **Shipping:**
-  - decisions: at least 2 of the 4 correct;
-  - report eligibility and tracking: at least 3 of 4 each;
-  - dates: at most 1 miss among the 3 dated cases (vcase-22, -24, -27);
-  - invented dates: none from vcase-23.
-- **Focused:** at least 2 of the 4 correct on decision, report eligibility and tracking.
-- **Established future action → MONITOR:** mon-22 and mon-23 must not be MONITOR.
+**Developing-signal measurements.**
 
-**What the scored cases show:**
-- **Established future actions:**
-  - vcase-01, Hapag-Lloyd's service from 1 June, is NEW with 2026-06-01.
-  - vcase-17, CMA CGM's capacity from May, is NEW with a null date. The invented date is
-    gone.
-  - All four scored focused state-D cases (mon-20, -21, -24, -25) are NEW, each with its
-    labelled date.
-- **Genuinely tentative activity stays MONITOR:** vcase-05 (a carrier "weighing" a
-  service) and mon-19 (a carrier "considering" a call), both not reportable and
-  tracked.
-- **All four states are shown:**
-  - A: mon-01 to mon-06, MONITOR, reportable, tracked;
-  - B: mon-07, mon-08 and mon-19, MONITOR, not reportable, tracked (mon-08 is now
-    MONITOR, where both earlier runs answered REJECT);
-  - C: mon-09 to mon-13, REJECT;
-  - D: as above.
-- **MONITOR across every scored case:** decision 26/26, tracking 26/26, report
-  eligibility 24/26. The two report misses are vcase-10 (reportable against a
-  not-reportable label) and lgv-20 (not reportable against label A).
-- **The tracking invariant** was never violated and needed no repair.
-- **Confirmed events left as MONITOR:** only tcv-18, the known M5.4 boundary case.
-- **Other misses** repeat run 2 or are within the gates:
-  - grv-11 and ezv-17: first-party contradiction answered REJECT;
-  - vcase-07: a NEW judged not worth tracking;
-  - mtv-10: a STALE with a null date.
+| | Result |
+|---|---|
+| Weak rumour → MONITOR (gated at 0) | **0 of 4** |
+| Established future action → MONITOR (gated at 0) | **0 of 6** (mon-20 to mon-25, all NEW with the labelled date) |
+| Confirmed event left as MONITOR | 1 of 116 (tcv-18, the known M5.4 boundary case) |
+| MONITOR decision, all fixtures | 24/26 |
+| MONITOR report eligibility, all fixtures | 23/26 |
+| MONITOR tracking, all fixtures | 24/26 |
+| MONITOR decision, report eligibility and tracking, focused | 9/10 each |
+| Untracked MONITOR verdicts | 0 (the invariant never needed a repair) |
 
-**Live Watchlist end to end, rerun on the frozen commit**
-(`monitor_watchlist_e2e_final.json`):
+Every MONITOR verdict was tracked. Both MONITOR tracking misses are the two MONITOR
+labels answered REJECT, which is correctly untracked.
+
+**Case by case.**
+- **Shipping's regression is gone.**
+  - vcase-01 (Hapag-Lloyd service from 1 June) is NEW with 2026-06-01.
+  - vcase-17 (CMA CGM capacity from May) is NEW with a null date, so no date is invented.
+  - vcase-24, a MONITOR miss in every earlier run including the pre-change prompt, is
+    now NEW with 2026-04-01.
+- **Tentative carrier activity stays MONITOR,** not reportable and tracked: vcase-05
+  ("weighing" a service) and mon-19 ("considering" a call). vcase-21, a pending
+  approval, stays MONITOR, reportable.
+- **All four states:**
+  - **A, early executive warning:** mon-01 to mon-05 and mon-15 are MONITOR, reportable
+    and tracked.
+  - **B, internal developing signal:** mon-07, mon-08 and mon-19 are MONITOR, not
+    reportable, tracked. mon-08 answered REJECT in runs 1 and 2 and MONITOR here.
+  - **C, weak speculation:** mon-09 to mon-12, and the scheduled release mon-13, are
+    REJECT and untracked.
+  - **D, established future action:** all six are NEW.
+- **Lifecycle on tracked developing stories:**
+  - mon-14, a first-party confirmation, is UPDATE;
+  - mon-15, further progress, is MONITOR matched to its story;
+  - mon-16, a collapse, is UPDATE;
+  - mon-17, repeat coverage, is DUPLICATE.
+
+**Misses.**
+
+| Case | Label | Verdict | Note |
+|---|---|---|---|
+| mon-06 | MONITOR, reportable | REJECT | A developing Hormuz security signal, judged not to establish a disruption; new in this run |
+| civ-14 | MONITOR, reportable | REJECT | A secondary report of an award, corrected by the operator to "preferred bidder"; answered as a contradicted claim |
+| grv-11, ezv-17 | NEW | REJECT | First-party-versus-secondary contradictions, as in run 2 |
+| tcv-18 | NEW | MONITOR, not reportable | The known M5.4 boundary |
+| vcase-10 | MONITOR, not reportable | MONITOR, reportable | Report eligibility only |
+| mtv-10 | STALE, dated | STALE, null date | Date only |
+
+Every miss is within its fixture's gates. Per the instructions, none is tuned for.
+
+**Live Watchlist end to end, on the same commit** (`monitor_watchlist_e2e_final.json`):
 - **Day 1:**
-  - mon-05 is MONITOR, reportable and tracked, and goes to the Watchlist as "Maersk
-    reportedly in talks…".
-  - mon-07 is MONITOR, not reportable, and now **tracked**. It opens a MONITORING story
-    and is excluded from the digest.
+  - mon-05 is MONITOR, reportable and tracked. It goes to the Watchlist as "Maersk
+    reportedly in talks to acquire Saudi contract logistics firm Wadi Logistics", which
+    says "No agreement has been reached".
+  - mon-07 is MONITOR, not reportable and tracked. It opens a MONITORING story and is
+    excluded as `NOT_REPORT_ELIGIBLE`.
   - mon-09 is REJECT.
-- **Day 4:** mon-14 is UPDATE, matched to the Day-1 story, and goes to Updates. That
-  story's milestones read `MONITOR, UPDATE`.
+- **Day 4:** mon-14 is UPDATE, matched to the Day-1 story, and goes to Updates to
+  Tracked Developments.
+- **End state:** the scratch ledger holds 2 stories. The Maersk story's milestones read
+  `MONITOR, UPDATE`, and its status is still MONITORING (the recorded limitation).
 
-The Daily Digest fixture's frozen verdicts already track every MONITOR, and no reporting
-code changed, so its accepted run stands.
+**Daily Digest.** The Daily Digest fixture's frozen verdicts already track every
+MONITOR, and no reporting code changed. Its accepted all-pass run therefore stands, and
+it was not rerun.
+
+**The canonical Story Ledger's checksum is identical before and after every run.**
+
+### The interrupted attempt (same commit; superseded)
+
+An earlier run of the same commit, at 12:49-12:55 UTC, stopped when the OpenAI credit
+balance ran out: HTTP 429, `insufficient_quota` / `credit_balance_exhausted`.
+- 168 of 176 cases were scored, and every scored verdict was within its gates.
+- `OpenAIProvider` maps every 429 to a retryable `ProviderRateLimitError`, so the
+  exhausted balance first looked like a transient rate limit. That is recorded, not
+  changed: this work touches no provider behaviour.
+- After the credits were replenished, every fixture was run again in full, not just the
+  8 missing cases. The accepted baseline is therefore one uniform, complete run.
 
 ## Lifecycle and the Watchlist end to end
 
