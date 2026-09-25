@@ -1221,7 +1221,7 @@ class TestRoutingFixture:
             EZ,
         }
         for case in cases:
-            assert case.expected[case.owner] is True
+            assert case.owner is not None and case.expected[case.owner] is True
             if case.owner is not EZ:
                 assert case.expected[EZ] is False, case.case_id
         assert sum(len(c.expected) for c in cases) == 7

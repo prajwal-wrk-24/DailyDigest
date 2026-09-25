@@ -17,6 +17,7 @@ from daily_digest.config import (
     ConfigError,
     load_competitors_config,
 )
+from daily_digest.models.enums import MonitoringDomain
 
 
 def _competitor(name: str, **overrides: Any) -> dict[str, Any]:
@@ -25,6 +26,7 @@ def _competitor(name: str, **overrides: Any) -> dict[str, Any]:
         "official_domains": [f"{name.lower().replace(' ', '')}.com"],
         "headquarters": "United Arab Emirates",
         "reason": "A test competitor.",
+        "monitored_by": ["COMPETITORS_INFRASTRUCTURE"],
     }
     return fields | overrides
 
@@ -44,7 +46,9 @@ class TestShippedUniverse:
     def test_real_file_loads(self, config_dir: Path) -> None:
         config = load_competitors_config(config_dir)
 
-        assert len(config.competitors) == 13
+        assert len(config.competitors) == 20
+        assert len(config.for_domain(MonitoringDomain.COMPETITORS_INFRASTRUCTURE).competitors) == 13
+        assert len(config.for_domain(MonitoringDomain.LOGISTICS).competitors) == 9
 
     def test_the_priority_competitors_are_configured(self, config_dir: Path) -> None:
         names = {c.name for c in load_competitors_config(config_dir).competitors}

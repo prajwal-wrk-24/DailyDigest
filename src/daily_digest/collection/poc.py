@@ -71,6 +71,14 @@ POC_QUERY_IDS: dict[MonitoringDomain, tuple[str, ...]] = {
         "theme:gulf-factory-investment",
         "source:wam-ae",
     ),
+    MonitoringDomain.LOGISTICS: (
+        "competitor:dhl-group",
+        "competitor:dsv",
+        "competitor:aramex",
+        "theme:gcc-logistics-hub-investment",
+        "theme:contract-logistics",
+        "theme:distribution-centre",
+    ),
 }
 """The demonstration queries per domain: each kind the domain issues, kept tiny."""
 
@@ -95,6 +103,10 @@ _FALLBACK_KINDS: dict[MonitoringDomain, tuple[QueryKind, ...]] = {
         QueryKind.ZONE,
         QueryKind.THEMATIC,
         QueryKind.MANDATORY_SOURCE,
+    ),
+    MonitoringDomain.LOGISTICS: (
+        QueryKind.COMPETITOR,
+        QueryKind.THEMATIC,
     ),
 }
 

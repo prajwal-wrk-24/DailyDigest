@@ -46,7 +46,26 @@ lifecycle continuity (one CREATE, then UPDATEs, through construction, completion
 production and expansion; 7/7 live) and added exact, evidenced company aliases. It can
 close; Trade Corridors' status is unchanged. Baselines:
 `docs/evaluations/milestone_5_5_economic_zones_extraction.md`, `..._verification.md` and
-`..._retrieval.md`. The next domain (Macroeconomics & Trade in the brief) is not started.
+`..._retrieval.md`.
+
+**Milestone 5.6 adds Logistics** (ADR-0021). Marine Services is explicitly out of scope:
+it has no domain, types or queries, and the Logistics extractor must reject it.
+- Extraction passed every gate on the first run: 25 cases, 100% recall, precision and
+  type accuracy.
+- Routing passed 10/10, including an unowned towage/bunkering case.
+- Verification first ran at 16/20 (v1). A calibration round (v2) strengthened four
+  cases' evidence after the run. The closeout adjudication rejected v2: all four misses
+  were fixture-label defects under the pre-existing policy (lone secondary reports are
+  MONITOR; an opening contradicted by the company's own announcement is REJECT).
+- `logistics_verification_v3.jsonl` keeps every v1 input and corrects only those four
+  labels. It was run once and passes every gate: decision 20/20, tracking 19/20, 0
+  false-positive matches, 0 invented dates.
+- The smoke run added GWC's evidenced group names as aliases, and left the canonical
+  ledger unchanged.
+
+It can close. Baselines: `docs/evaluations/milestone_5_6_logistics_extraction.md`,
+`..._verification.md` and `..._retrieval.md`. The next domain (Macroeconomics & Trade in
+the brief) is not started.
 
 **Milestone 5.4.1 (Within-Run Duplicate Protection) is complete. It is a cross-domain
 correctness milestone, not a domain, and leaves M5.4's deferred status unchanged** (ADR-0019,
@@ -81,11 +100,12 @@ recommendation is more shadow data before any provider decision.
 
 What exists: packaging, configuration, logging, the `daily_digest.models` data
 contracts, the JSONL Story Ledger, collection (Brave), candidate extraction
-(`gpt-6-luna`) and verification (`gpt-6-sol`), for five monitoring domains: Shipping &
+(`gpt-6-luna`) and verification (`gpt-6-sol`), for six monitoring domains: Shipping &
 Maritime, Government & Regulation, Competitors & Infrastructure (ports and terminals),
-Trade Corridors and Economic Zones & Industrial Cities. What does not exist, by design: digest generation,
-scheduled production runs, the remaining domains, an Anthropic provider - V1 serves both
-model stages from OpenAI (ADR-0013).
+Trade Corridors, Economic Zones & Industrial Cities and Logistics. What does not exist, by
+design: digest generation, scheduled production runs, the remaining domains (Marine
+Services is out of scope), an Anthropic provider - V1 serves both model stages from
+OpenAI (ADR-0013).
 
 **The test suite makes no external API calls** and must stay that way.
 
@@ -174,6 +194,28 @@ competitor analogue of `carriers.yaml`: name-and-alias queries, verified officia
 entities through that key, so a configured competitor's aliases are one entity. Never ask
 a model for a canonical identity, and never rewrite the model's entity strings. A shared
 operator or port is a reason to compare, never a match.
+
+**Logistics providers are competitors, scoped by domain** (ADR-0021). `competitors.yaml`
+is the one company registry for every domain that searches by competitor:
+- `monitored_by` (required) decides who searches for a company. Pass
+  `competitors.for_domain(domain)` only to query construction; identity always uses the
+  whole registry.
+- Never add a fourth company registry.
+- A division trading under the group's brand is the group ("DHL Supply Chain" = DHL
+  Group). A separately branded subsidiary (CEVA, Noatum, Schenker) is never an alias, and
+  "CEVA" alone never is.
+- New aliases cite first-party `alias_evidence`. Matching stays exact: never parse
+  "Name (Alias)" strings.
+
+Ownership follows the event, not the company:
+- Maersk's ocean service is Shipping's, while its warehouse or a forwarder it buys is
+  Logistics';
+- a logistics provider's facility in a zone is Logistics', while the zone's own
+  warehousing is Economic Zones'.
+
+Marine services (towage, pilotage, ship agency, bunkering, vessel repair, offshore
+vessels, dredging, harbour craft) belong to no domain. The routing fixture marks such a
+case `owner: null`.
 
 **Corridors are one registry, scoped by domain** (ADR-0018). `config/corridors.yaml`
 serves Shipping's lane queries and Trade Corridors' corridor identities. Each corridor's

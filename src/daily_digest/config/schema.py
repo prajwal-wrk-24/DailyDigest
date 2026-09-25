@@ -392,12 +392,30 @@ class Competitor(_StrictModel):
     """Why this company is in the universe, in one line. Every entry needs one:
     the list is a deliberate competitor set, not a directory."""
 
+    monitored_by: tuple[MonitoringDomain, ...] = Field(min_length=1)
+    """The monitoring domains that search for this company (Milestone 5.6,
+    ADR-0021): one name-and-alias query in each of their runs. Identity is not
+    scoped - a competitor's aliases are one entity whoever is reading."""
+
+    alias_evidence: tuple[str, ...] = ()
+    """``https://`` URLs of first-party sources establishing the aliases, as
+    ``config/entity_aliases.yaml`` requires. Every entry added from Milestone
+    5.6 on cites one for each alias; the Milestone 5.3 entries predate it."""
+
     @field_validator("official_domains")
     @classmethod
     def _bare_domains(cls, value: tuple[str, ...]) -> tuple[str, ...]:
         for domain in value:
             if not _BARE_DOMAIN.fullmatch(domain):
                 raise ValueError(f"official_domains must be bare domains, got {domain!r}")
+        return value
+
+    @field_validator("alias_evidence")
+    @classmethod
+    def _https_evidence(cls, value: tuple[str, ...]) -> tuple[str, ...]:
+        for url in value:
+            if not url.startswith("https://"):
+                raise ValueError(f"alias_evidence must be https:// URLs, got {url!r}")
         return value
 
     def names(self) -> tuple[str, ...]:
@@ -435,6 +453,19 @@ class CompetitorsConfig(_StrictModel):
                 f"competitor names or aliases are not unique: {', '.join(sorted(clashes))}"
             )
         return value
+
+    def for_domain(self, domain: MonitoringDomain) -> "CompetitorsConfig":
+        """The competitors one monitoring domain searches for, in file order.
+
+        Only query construction narrows by domain. Identity uses the whole
+        registry, so Logistics' companies fold together in every run.
+
+        Raises:
+            ValueError: the domain searches for no competitor.
+        """
+        return CompetitorsConfig(
+            competitors=tuple(c for c in self.competitors if domain in c.monitored_by)
+        )
 
     def find(self, entity: str) -> Competitor | None:
         """The configured competitor this entity names, by name or alias."""

@@ -60,11 +60,11 @@ Source/Search -> Candidate Event -> Verification -> Story Ledger -> Digest
 config/
 ├── app.yaml                    Application behaviour, incl. collection caps
 ├── carriers.yaml               Ocean carriers monitored for GCC relevance
-├── competitors.yaml            Port/terminal competitors: aliases, verified domains, reasons
+├── competitors.yaml            Competitors (port operators, logistics providers): aliases, cited evidence, verified domains, reasons, scoped by monitored_by
 ├── corridors.yaml              Corridor registry: Shipping lanes + Trade Corridors identities, scoped by monitored_by
 ├── economic_zones.yaml         Zones, industrial cities, zone authorities: aliases, reserved names, verified domains
 ├── entity_aliases.yaml         Companies known under several names: exact aliases, cited evidence, ambiguous names
-├── event_types.yaml            Business event taxonomy (Shipping, Government & Regulation, Ports & Terminals, Trade Corridors, Economic Zones)
+├── event_types.yaml            Business event taxonomy (Shipping, Government & Regulation, Ports & Terminals, Trade Corridors, Economic Zones, Logistics)
 ├── materiality.yaml            Qualitative reportable/trackable guidance, per monitoring domain
 ├── models.yaml                 Per-stage provider/model assignment (extraction + verification pinned)
 ├── monitoring_domains.yaml     Per-domain profile: prompt, geographies, configured queries
@@ -79,6 +79,7 @@ prompts/
 ├── competitors_infrastructure_extraction.md  Competitors & Infrastructure extraction prompt
 ├── trade_corridors_extraction.md             Trade Corridors extraction prompt
 ├── economic_zones_industrial_cities_extraction.md  Economic Zones & Industrial Cities extraction prompt
+├── logistics_extraction.md                   Logistics extraction prompt
 └── verification.md                       Verification prompt, shared by every domain
 
 evals/
@@ -201,7 +202,7 @@ From brief section 9. `app.yaml` and `models.yaml` exist today.
 | `corridors.yaml` | Corridor registry (Shipping lanes; Trade Corridors identities from Milestone 5.4) | **Milestone 2** |
 | `geographies.yaml` | Countries, markets, priority weighting | Milestone 3-5 |
 | `materiality.yaml` | Qualitative reportable/trackable guidance (no scores) | **Milestone 4 - exists** |
-| `competitors.yaml` | Port and terminal competitors (ADR-0017) | **Milestone 5.3** |
+| `competitors.yaml` | Port and terminal competitors (ADR-0017); logistics providers, scoped by `monitored_by` (ADR-0021) | **Milestone 5.3**, extended in **5.6** |
 | `economic_zones.yaml` | Zones, industrial cities and zone authorities (ADR-0020) | **Milestone 5.5** |
 | `economic_indicators.yaml` | Macro indicator definitions | Milestone 8 |
 | `freight_indices.yaml` | Freight-rate index definitions | Milestone 8 |
@@ -875,28 +876,30 @@ Each run writes `consolidation.jsonl` (members, queries, URLs, reasons, verdict,
 
 A **monitoring domain** is the unit one run is scoped to. Shipping & Maritime was the
 first, Government & Regulation the second, Competitors & Infrastructure (ports and
-terminals, Milestone 5.3) the third, Trade Corridors (Milestone 5.4) the fourth, and
-Economic Zones & Industrial Cities (Milestone 5.5) the fifth. It is not an
+terminals, Milestone 5.3) the third, Trade Corridors (Milestone 5.4) the fourth,
+Economic Zones & Industrial Cities (Milestone 5.5) the fifth, and Logistics (Milestone
+5.6) the sixth. Marine Services, in the brief's list, is out of scope. It is not an
 `IntelligenceDomain`, which classifies events. Shipping's candidates fall into
 `OCEAN_CARRIERS` and `FREIGHT_SHIPPING_MARKETS`, Government & Regulation's into
 `GOVERNMENT_REGULATION`, Competitors & Infrastructure's into `PORTS_TERMINALS`, Trade
-Corridors' into `TRADE_CORRIDORS`, and Economic Zones' into
-`ECONOMIC_ZONES_INDUSTRIAL_CITIES` (ADR-0014, ADR-0017, ADR-0018, ADR-0020).
+Corridors' into `TRADE_CORRIDORS`, Economic Zones' into
+`ECONOMIC_ZONES_INDUSTRIAL_CITIES`, and Logistics' into `LOGISTICS` (ADR-0014, ADR-0017,
+ADR-0018, ADR-0020, ADR-0021).
 
 Every domain runs the **same** code: `Collector`, `CandidateExtractor`, the shortlist,
 `EvidenceGatherer`, `CandidateVerifier`, semantic validation and `plan_for`. What differs
 is configuration:
 
-| | Where | Shipping & Maritime | Government & Regulation | Competitors & Infrastructure | Trade Corridors | Economic Zones & Industrial Cities |
-|---|---|---|---|---|---|---|
-| Profile | `monitoring_domains.yaml` | label, prompt, 6 geographies | label, prompt, GCC geographies (UAE first), sweep terms, 10 themes | label, prompt, GCC + Red Sea geographies, sweep terms, competitor terms, 8 themes | label, prompt, GCC + corridor geographies, sweep terms, corridor terms, 6 themes | label, prompt, GCC geographies, sweep terms, zone terms, 6 themes |
-| Queries | `collection/queries.py` | 19, built from carriers + corridors + fixed themes (unchanged) | 30: 20 mandatory sweeps, reserved, + 10 themes | 26: 5 sweeps, reserved, + 13 competitor queries + 8 themes | 22: 8 sweeps, reserved, + 8 corridor queries + 6 themes | 30: 4 sweeps, reserved, + 20 zone queries + 6 themes |
-| Mandatory sources | `sources.yaml` `monitored_by` | the 4 brief sources | the same 4 + 16 official GCC sources (9 UAE official in all) | the same 4 + the Saudi Ports Authority | the same 4 + Etihad Rail, Hafeet Rail, SAR, TITR association | the same 4 (zone pages come from zone queries) |
-| Named entities | | `carriers.yaml` | - | `competitors.yaml` (13) | `corridors.yaml` (8 monitored) | `economic_zones.yaml` (20) |
-| Event types | `event_types.yaml` | 16, fallback `OTHER_SHIPPING_EVENT` | 8, fallback `OTHER_REGULATORY_DEVELOPMENT` | 12, fallback `OTHER_PORT_TERMINAL_DEVELOPMENT` | 8, fallback `OTHER_TRADE_CORRIDOR_DEVELOPMENT` | 8, fallback `OTHER_ZONE_DEVELOPMENT` |
-| Extraction prompt | `prompts/` | `shipping_extraction.md` | `government_regulation_extraction.md` | `competitors_infrastructure_extraction.md` | `trade_corridors_extraction.md` | `economic_zones_industrial_cities_extraction.md` |
-| Verifier guidance | `materiality.yaml` | materiality lists | materiality lists + source hierarchy | materiality lists + source hierarchy | materiality lists + source hierarchy | materiality lists + source hierarchy |
-| Fixtures | `evals/cases/` | `shipping_*` | `government_regulation_*` | `competitors_infrastructure_*` | `trade_corridors_*` | `economic_zones_*` (incl. a cross-domain routing fixture) |
+| | Where | Shipping & Maritime | Government & Regulation | Competitors & Infrastructure | Trade Corridors | Economic Zones & Industrial Cities | Logistics |
+|---|---|---|---|---|---|---|---|
+| Profile | `monitoring_domains.yaml` | label, prompt, 6 geographies | label, prompt, GCC geographies (UAE first), sweep terms, 10 themes | label, prompt, GCC + Red Sea geographies, sweep terms, competitor terms, 8 themes | label, prompt, GCC + corridor geographies, sweep terms, corridor terms, 6 themes | label, prompt, GCC geographies, sweep terms, zone terms, 6 themes | label, prompt, GCC geographies, sweep terms, geography-scoped competitor terms, 10 themes |
+| Queries | `collection/queries.py` | 19, built from carriers + corridors + fixed themes (unchanged) | 30: 20 mandatory sweeps, reserved, + 10 themes | 26: 5 sweeps, reserved, + 13 competitor queries + 8 themes | 22: 8 sweeps, reserved, + 8 corridor queries + 6 themes | 30: 4 sweeps, reserved, + 20 zone queries + 6 themes | 23: 4 sweeps, reserved, + 9 competitor queries + 10 themes |
+| Mandatory sources | `sources.yaml` `monitored_by` | the 4 brief sources | the same 4 + 16 official GCC sources (9 UAE official in all) | the same 4 + the Saudi Ports Authority | the same 4 + Etihad Rail, Hafeet Rail, SAR, TITR association | the same 4 (zone pages come from zone queries) | the same 4 (provider pages come from competitor queries) |
+| Named entities | | `carriers.yaml` | - | `competitors.yaml` (13) | `corridors.yaml` (8 monitored) | `economic_zones.yaml` (20) | `competitors.yaml` `monitored_by: LOGISTICS` (9: 7 providers + AD Ports Group, Asyad Group) |
+| Event types | `event_types.yaml` | 16, fallback `OTHER_SHIPPING_EVENT` | 8, fallback `OTHER_REGULATORY_DEVELOPMENT` | 12, fallback `OTHER_PORT_TERMINAL_DEVELOPMENT` | 8, fallback `OTHER_TRADE_CORRIDOR_DEVELOPMENT` | 8, fallback `OTHER_ZONE_DEVELOPMENT` | 8, fallback `OTHER_LOGISTICS_DEVELOPMENT` |
+| Extraction prompt | `prompts/` | `shipping_extraction.md` | `government_regulation_extraction.md` | `competitors_infrastructure_extraction.md` | `trade_corridors_extraction.md` | `economic_zones_industrial_cities_extraction.md` | `logistics_extraction.md` |
+| Verifier guidance | `materiality.yaml` | materiality lists | materiality lists + source hierarchy | materiality lists + source hierarchy | materiality lists + source hierarchy | materiality lists + source hierarchy | materiality lists + source hierarchy |
+| Fixtures | `evals/cases/` | `shipping_*` | `government_regulation_*` | `competitors_infrastructure_*` | `trade_corridors_*` | `economic_zones_*` (incl. a cross-domain routing fixture) | `logistics_*` (routing fixture incl. an unowned Marine Services case) |
 
 **Query budget.** A run covers one domain, so `max_queries_per_run` (30) is the domain
 cap. Configured domains issue their mandatory-source sweeps first, then one
@@ -930,6 +933,14 @@ zone, like one shared operator, is a reason to compare, never a match: a zone's 
 tenants are exactly what the verifier must rule out. Every existing domain's
 verification-fixture shortlist, verification queries and query set are pinned identical
 with and without zones.
+
+**Logistics providers are competitors, scoped by domain** (ADR-0021). `competitors.yaml`
+is the one company-identity registry for every domain that searches by competitor. Each
+entry's `monitored_by` decides which domains' runs query it (`CompetitorsConfig.for_domain`,
+applied in query construction only). Identity is global: DHL's aliases fold in every
+domain's run. A division trading under the group's own brand is the group ("DHL Supply
+Chain" = "DHL" = "DHL Group"). A separately branded subsidiary (CEVA, Noatum, Schenker) is
+never an alias. Aliases added from Milestone 5.6 cite first-party `alias_evidence`.
 
 **Known company aliases are exact and evidenced** (ADR-0020 amendment).
 `entity_aliases.yaml` lists companies in no other registry that a cited source establishes
@@ -965,6 +976,15 @@ reason to compare, never a match.
   Competitors & Infrastructure's; a rail link from a zone stays Trade Corridors'.
   `python -m daily_digest.extraction.routing` checks this on a frozen fixture: each owner
   accepts its case and the Economic Zones extractor rejects the others.
+- Logistics owns a logistics provider's facilities (including one inside a zone),
+  contract logistics and forwarding, customers' outsourcing contracts, logistics
+  acquisitions and joint ventures, market entry, new service lines and material
+  automation (ADR-0021). Ownership follows the event, not the company: Maersk's new
+  ocean service is Shipping's, while its contract-logistics warehouse is Logistics'. A
+  zone's own warehousing is Economic Zones', and a dry port is Competitors &
+  Infrastructure's. Marine services (towage, pilotage, ship agency, bunkering and the
+  rest) belong to no domain. The Logistics extractor must reject them, and the routing
+  fixture marks such a case `owner: null`.
 
 **Shipping is pinned.** `tests/golden/` holds Shipping's query set, extraction input,
 structured-output schema and verifier input, captured from the Milestone 4.1 code. A test
@@ -985,7 +1005,10 @@ python -m daily_digest.verification.smoke      --domain TRADE_CORRIDORS
 python -m daily_digest.verification.shadow     --domain TRADE_CORRIDORS --skip-official
 python -m daily_digest.verification.smoke      --domain ECONOMIC_ZONES_INDUSTRIAL_CITIES
 python -m daily_digest.verification.shadow     --domain ECONOMIC_ZONES_INDUSTRIAL_CITIES --skip-official
+python -m daily_digest.verification.smoke      --domain LOGISTICS
+python -m daily_digest.verification.shadow     --domain LOGISTICS --skip-official
 python -m daily_digest.extraction.routing
+python -m daily_digest.extraction.routing      --fixture evals/cases/logistics_routing_v1.jsonl
 ```
 
 The evaluate commands write each case's expectation and verdict to their results file,

@@ -1,28 +1,56 @@
-# Port and terminal operators monitored as competitors (Milestone 5.3).
+# Competitors monitored by name (Milestones 5.3 and 5.6).
 #
-# A deliberate, compact competitor set, not a directory of the world's port
-# operators. Each entry says why it is here. Expand only on evidence that a
+# One company-identity registry for every domain that searches by competitor
+# (ADR-0017, ADR-0021): port and terminal operators for Competitors &
+# Infrastructure, logistics providers for Logistics. A deliberate, compact
+# competitor set, not a directory of the world's port operators or logistics
+# companies. Each entry says why it is here. Expand only on evidence that a
 # missing competitor caused a missed development.
 #
-# Competitors are to Competitors & Infrastructure what carriers are to Shipping
-# & Maritime (config/carriers.yaml):
+# Competitors are to these domains what carriers are to Shipping & Maritime
+# (config/carriers.yaml):
 #
-# - one name-and-alias search query each, built in collection/queries.py;
+# - monitored_by decides which domains' runs search for a company: one
+#   name-and-alias query each, built in collection/queries.py. AD Ports Group
+#   and Asyad Group are searched by both domains, because both groups compete
+#   in ports and in integrated logistics;
 # - official_domains aim the primary-source verification query at the
 #   company's own site, and classify a retrieved page from them as first-party;
 # - name and aliases make entity comparison deterministic. "AD Ports", "Abu
 #   Dhabi Ports" and "AD Ports Group" compare equal in the verification
-#   shortlist. The model's own entity strings are never rewritten, and the
-#   model is never asked to decide a company's canonical identity.
+#   shortlist, within-run consolidation and the CREATE preflight, in every
+#   domain's run - identity is never scoped by monitored_by. The model's own
+#   entity strings are never rewritten, and the model is never asked to decide
+#   a company's canonical identity.
 #
 # Aliases must be unambiguous: no alias may name two companies, and a bare word
 # another company could be called is never an alias. A company that is not
 # configured here can still be extracted from evidence; it is simply compared
 # by its casefolded name.
 #
-# Every official domain was verified before being added (Milestone 5.3, via a
-# Brave site: search confirming the domain serves the named company). Never add
-# a domain from memory.
+# Logistics identity rule (Milestone 5.6): a division that trades under the
+# group's own brand is the group ("DHL Supply Chain" and "DHL Express" are DHL
+# Group; "Agility Logistics Parks" is Agility Global). A separately branded
+# subsidiary is its own company and never an alias: CEVA Logistics (CMA CGM),
+# Noatum (AD Ports Group), Schenker (DSV), Menzies (Agility), Aramex (ADQ).
+# "CEVA" alone is never an alias - it is also a semiconductor-IP company and an
+# animal-health company. Every alias added from Milestone 5.6 on cites the
+# first-party source establishing it in alias_evidence, as entity_aliases.yaml
+# does; matching stays exact casefold, never by prefix, initials or similarity.
+#
+# Every official domain was verified before being added (Milestone 5.3, and
+# 2026-09-24 for Milestone 5.6, via a Brave site: search confirming the domain
+# serves the named company). Never add a domain from memory.
+#
+# Considered for Logistics and not configured: GXO Logistics (no GCC operating
+# footprint found), DB Schenker (part of DSV since 30 April 2025; its news is
+# DSV's, and it is not aliased), Maersk and CMA CGM (already carriers.yaml
+# entries - Maersk's logistics business has a thematic query, CMA CGM's is
+# CEVA), Al-Futtaim Logistics (no verifiable official domain), Trukker and
+# other digital-freight platforms (not shown to be strategically material;
+# thematic queries surface them if they become so), GAC and Milaha (mostly
+# marine services, which are out of scope), and DP World itself (the
+# principal, not a competitor).
 
 competitors:
   # --- GCC-based operators ---------------------------------------------------
@@ -34,6 +62,7 @@ competitors:
     reason: >-
       The closest UAE competitor. It owns Khalifa Port and is expanding abroad
       through concessions and acquisitions.
+    monitored_by: [COMPETITORS_INFRASTRUCTURE, LOGISTICS]
 
   - name: Saudi Global Ports
     aliases: [SGP, Saudi Global Ports Company]
@@ -42,6 +71,7 @@ competitors:
     reason: >-
       Operates King Abdulaziz Port, Dammam. A partnership of the Public
       Investment Fund and PSA International on the Gulf coast of Saudi Arabia.
+    monitored_by: [COMPETITORS_INFRASTRUCTURE]
 
   - name: Red Sea Gateway Terminal
     aliases: [RSGT]
@@ -50,6 +80,7 @@ competitors:
     reason: >-
       Jeddah's container terminal operator on the Red Sea, with the Public
       Investment Fund and COSCO Shipping Ports as shareholders.
+    monitored_by: [COMPETITORS_INFRASTRUCTURE]
 
   - name: Asyad Group
     aliases: [Asyad]
@@ -58,12 +89,14 @@ competitors:
     reason: >-
       Oman's state integrated logistics group, behind the Omani ports that
       compete for Gulf and Indian Ocean transhipment.
+    monitored_by: [COMPETITORS_INFRASTRUCTURE, LOGISTICS]
 
   - name: QTerminals
     official_domains: [qterminals.com]
     headquarters: Qatar
     reason: >-
       Qatar's terminal operator, with its own overseas expansion.
+    monitored_by: [COMPETITORS_INFRASTRUCTURE]
 
   - name: Gulftainer
     official_domains: [gulftainer.com]
@@ -71,6 +104,7 @@ competitors:
     reason: >-
       A Sharjah-based private operator, including Khorfakkan on the UAE east
       coast, with terminals outside the UAE.
+    monitored_by: [COMPETITORS_INFRASTRUCTURE]
 
   # --- Global operators with a GCC or corridor footprint ---------------------
 
@@ -82,6 +116,7 @@ competitors:
       A global terminal operator and partner in Saudi Global Ports. It competes
       for concessions across Asia, the Indian Subcontinent and the
       Mediterranean.
+    monitored_by: [COMPETITORS_INFRASTRUCTURE]
 
   - name: Hutchison Ports
     aliases: [Hutchison Port Holdings, HPH]
@@ -90,6 +125,7 @@ competitors:
     reason: >-
       A global operator with a GCC terminal at Sohar, Oman, and Red Sea and
       Egyptian positions.
+    monitored_by: [COMPETITORS_INFRASTRUCTURE]
 
   - name: ICTSI
     aliases: [International Container Terminal Services, International Container Terminal Services Inc.]
@@ -98,6 +134,7 @@ competitors:
     reason: >-
       Operates at Umm Qasr, Iraq, in the northern Gulf, and competes for
       emerging-market concessions.
+    monitored_by: [COMPETITORS_INFRASTRUCTURE]
 
   - name: APM Terminals
     aliases: [APMT]
@@ -106,6 +143,7 @@ competitors:
     reason: >-
       Maersk's terminal arm. It operates Khalifa Bin Salman Port, Bahrain, and
       has terminals in the Indian Subcontinent and Red Sea.
+    monitored_by: [COMPETITORS_INFRASTRUCTURE]
 
   - name: Terminal Investment Limited
     aliases: [TiL, TiL Group]
@@ -114,6 +152,7 @@ competitors:
     reason: >-
       MSC's terminal investor. Its acquisitions follow MSC's network, which
       matters to Gulf transhipment.
+    monitored_by: [COMPETITORS_INFRASTRUCTURE]
 
   - name: COSCO Shipping Ports
     aliases: [COSCO Shipping Ports Limited, CSPL, CSP]
@@ -122,6 +161,7 @@ competitors:
     reason: >-
       Operates CSP Abu Dhabi Terminal at Khalifa Port and holds a stake in Red
       Sea Gateway Terminal.
+    monitored_by: [COMPETITORS_INFRASTRUCTURE]
 
   - name: China Merchants Port
     aliases: [China Merchants Port Holdings, CMPort]
@@ -130,3 +170,93 @@ competitors:
     reason: >-
       A Chinese state-linked operator with terminal stakes along the Red Sea and
       Indian Ocean corridors that compete for Gulf-linked transhipment.
+    monitored_by: [COMPETITORS_INFRASTRUCTURE]
+
+  # --- Logistics providers (Milestone 5.6, ADR-0021) -------------------------
+
+  - name: DHL Group
+    aliases:
+      - DHL
+      - Deutsche Post DHL Group
+      - DHL Supply Chain
+      - DHL Global Forwarding
+      - DHL Express
+    official_domains: [dhl.com, group.dhl.com]
+    headquarters: Germany
+    reason: >-
+      The largest contract-logistics and forwarding operator in the GCC, with a
+      stated programme of more than EUR 500 million of Middle East investment
+      and large Saudi and UAE warehouse projects.
+    monitored_by: [LOGISTICS]
+    alias_evidence:
+      - https://group.dhl.com/en/media-relations/press-releases/2023/deutsche-post-dhl-group-renames-to-dhl-group.html
+      - https://group.dhl.com/en/about-us/corporate-divisions.html
+      - https://group.dhl.com/en/about-us/corporate-divisions/supply-chain.html
+      - https://group.dhl.com/en/about-us/corporate-divisions/global-forwarding-freight.html
+      - https://group.dhl.com/en/about-us/corporate-divisions/express.html
+
+  - name: Kuehne+Nagel
+    aliases: [Kuehne + Nagel, Kuehne + Nagel International AG]
+    official_domains: [kuehne-nagel.com, newsroom.kuehne-nagel.com]
+    headquarters: Switzerland
+    reason: >-
+      One of the three largest global freight forwarders, with contract
+      logistics and forwarding across the GCC competing for the same customers.
+    monitored_by: [LOGISTICS]
+    alias_evidence:
+      - https://2024-annual-report.kuehne-nagel.com/annual-report/corporate-governance/group-structure-and-shareholders
+
+  - name: DSV
+    aliases: [DSV A/S]
+    official_domains: [dsv.com, investor.dsv.com]
+    headquarters: Denmark
+    reason: >-
+      A top global forwarder that absorbed Agility's forwarding business (2021)
+      and Schenker (completed 30 April 2025), and so a large GCC forwarding and
+      contract-logistics footprint.
+    monitored_by: [LOGISTICS]
+    alias_evidence:
+      - https://investor.dsv.com/news-releases/news-release-details/dsv-1154-dsv-completes-acqusition-schenker
+
+  - name: CEVA Logistics
+    official_domains: [cevalogistics.com]
+    headquarters: France
+    reason: >-
+      CMA CGM's wholly owned logistics arm, the carrier-backed integrated
+      logistics offer DP World's own logistics business competes with.
+    monitored_by: [LOGISTICS]
+
+  - name: Aramex
+    official_domains: [aramex.com]
+    headquarters: United Arab Emirates
+    reason: >-
+      A Dubai-headquartered express, freight and contract-logistics group with a
+      GCC-wide network, majority owned by ADQ since 2025.
+    monitored_by: [LOGISTICS]
+
+  - name: Agility Global
+    aliases: [Agility, Agility Global PLC, Agility Logistics Parks]
+    official_domains: [agility.com]
+    headquarters: United Arab Emirates
+    reason: >-
+      Through Agility Logistics Parks, one of the largest private developers of
+      Grade A warehousing in the Middle East, including Saudi logistics-park
+      joint ventures.
+    monitored_by: [LOGISTICS]
+    alias_evidence:
+      - https://agility.com/about-us/
+      - https://agility.com/news/agility-global-plc-reports-fy-2025-results-strong-performance-across-operating-businesses/
+      - https://www.agility.com/en/about-agility-company/
+
+  - name: Gulf Warehousing Company
+    aliases: [GWC, GWC Group, Gulf Warehousing Company Q.P.S.C.]
+    official_domains: [gwclogistics.com]
+    headquarters: Qatar
+    reason: >-
+      Qatar's leading integrated logistics provider, with warehousing parks and
+      a regional logistics hub, and the main Qatari competitor in contract
+      logistics.
+    monitored_by: [LOGISTICS]
+    alias_evidence:
+      - https://www.gwclogistics.com/news/gulf-warehousing-company-the-leading-domestic-logistics-service-provider/
+      - https://www.gwclogistics.com/news/gwc-group-expands-regional-footprint-with-new-subsidiaries-in-qatar-and-the-uae/

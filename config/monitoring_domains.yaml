@@ -296,3 +296,94 @@ domains:
           "economic zone operator") (overseas OR abroad OR Egypt OR Africa OR
           India OR "Central Asia") ("economic zone" OR "industrial park" OR
           "free zone")
+
+  LOGISTICS:
+    label: Logistics
+    # Milestone 5.6 scope: logistics businesses - contract logistics, freight
+    # forwarding, warehousing and distribution, fulfilment, sector logistics
+    # (cold chain, automotive, pharmaceutical, project), logistics
+    # acquisitions, joint ventures, strategic customer contracts, market entry
+    # and material automation - developments that change a provider's market
+    # presence, customer access, reach, capacity or end-to-end offer
+    # (ADR-0021). Not every warehouse lease or forwarding contract. Ownership
+    # follows the central development, not the company: a carrier's ocean
+    # service is Shipping's, a terminal Competitors & Infrastructure's, a
+    # corridor-level link Trade Corridors', a zone's own expansion Economic
+    # Zones'. Marine services (towage, pilotage, ship agency, bunkering and the
+    # rest) are out of scope and are rejected, not routed.
+    intelligence_domains: [LOGISTICS]
+    extraction_prompt: logistics_extraction.md
+    # The GCC. Global logistics developments qualify only through a GCC
+    # footprint or a configured competitor's regional position - that rule
+    # lives in the prompt.
+    priority_geographies:
+      - United Arab Emirates
+      - Saudi Arabia
+      - Oman
+      - Qatar
+      - Bahrain
+      - Kuwait
+      - GCC
+    source_sweep_terms: >-
+      (logistics OR warehouse OR "distribution centre" OR "supply chain" OR
+      "freight forwarding" OR fulfilment)
+    # One query per competitor this domain monitors (config/competitors.yaml,
+    # monitored_by): its name and aliases ORed together, then these terms. The
+    # geography keeps a global company's worldwide news out. It is not a
+    # company x event-type product.
+    competitor_query_terms: >-
+      (logistics OR warehouse OR "distribution centre" OR "contract logistics"
+      OR acquisition OR expansion) (UAE OR Dubai OR Saudi OR Riyadh OR Oman OR
+      Qatar OR Bahrain OR Kuwait OR GCC OR Gulf OR "Middle East")
+    thematic_queries:
+      - id: gcc-logistics-hub-investment
+        text: >-
+          ("logistics hub" OR "logistics park" OR "logistics campus")
+          (investment OR launch OR opens OR construction) (UAE OR "Saudi
+          Arabia" OR Oman OR Qatar OR Bahrain OR Kuwait OR GCC)
+      - id: contract-logistics
+        text: >-
+          ("contract logistics" OR "third-party logistics" OR 3PL OR "supply
+          chain outsourcing") (contract OR expansion OR partnership OR new)
+          (Gulf OR GCC OR UAE OR Saudi OR "Middle East")
+      - id: distribution-centre
+        text: >-
+          ("distribution centre" OR "distribution center" OR "regional
+          distribution" OR warehouse) (opens OR launches OR "breaks ground" OR
+          inaugurates) (UAE OR Dubai OR Saudi OR Riyadh OR Oman OR Qatar OR
+          Bahrain)
+      - id: cold-chain
+        text: >-
+          ("cold chain" OR "cold storage" OR "temperature-controlled")
+          (logistics OR warehouse OR facility) (UAE OR "Saudi Arabia" OR Oman
+          OR Qatar OR Bahrain OR Kuwait OR GCC)
+      - id: automotive-industrial-logistics
+        text: >-
+          ("automotive logistics" OR "project logistics" OR "industrial
+          logistics") (contract OR hub OR facility OR partnership) (Gulf OR GCC
+          OR Saudi OR UAE OR "Middle East")
+      - id: pharma-healthcare-logistics
+        text: >-
+          (pharmaceutical OR healthcare OR "life sciences") (logistics OR
+          distribution OR warehouse) (hub OR contract OR facility) (UAE OR
+          Saudi OR GCC OR "Middle East")
+      - id: fulfilment-ecommerce
+        text: >-
+          ("fulfilment centre" OR "fulfillment center" OR "e-commerce
+          logistics" OR "last-mile") (launch OR opens OR expansion OR network)
+          (UAE OR "Saudi Arabia" OR GCC OR Gulf)
+      - id: logistics-acquisition
+        text: >-
+          (logistics OR "freight forwarder" OR "freight forwarding" OR
+          "supply chain") (acquires OR acquisition OR "joint venture" OR stake)
+          (Gulf OR GCC OR UAE OR Saudi OR "Middle East")
+      - id: maersk-logistics
+        text: >-
+          Maersk ("contract logistics" OR warehouse OR "logistics hub" OR
+          "Logistics & Services" OR fulfilment) (UAE OR Saudi OR Gulf OR
+          "Middle East")
+      - id: logistics-automation
+        text: >-
+          (warehouse OR logistics OR fulfilment) (automation OR robotics OR
+          automated OR "autonomous") (UAE OR "Saudi Arabia" OR Qatar OR GCC OR
+          Gulf)
