@@ -104,6 +104,36 @@ class TestPlanning:
 
         assert plan.action is MutationAction.NONE
 
+    def test_a_monitor_on_a_tracked_story_extends_it(self) -> None:
+        # ADR-0026: a developing signal on a story already tracked extends that
+        # story; opening a second one would split one development in two.
+        plan = plan_for(
+            make_verified(
+                decision=VerificationDecision.MONITOR,
+                canonical_event_id="evt_0195a0bc-1234-7abc-8def-0123456789ab",
+                material_change=True,
+                report_eligible=True,
+                should_track=True,
+            )
+        )
+
+        assert plan.action is MutationAction.UPDATE
+        assert plan.target_event_id == "evt_0195a0bc-1234-7abc-8def-0123456789ab"
+        assert plan.new_status is None
+
+    def test_an_untracked_monitor_on_a_tracked_story_changes_nothing(self) -> None:
+        plan = plan_for(
+            make_verified(
+                decision=VerificationDecision.MONITOR,
+                canonical_event_id="evt_0195a0bc-1234-7abc-8def-0123456789ab",
+                material_change=True,
+                report_eligible=False,
+                should_track=False,
+            )
+        )
+
+        assert plan.action is MutationAction.NONE
+
     def test_stale_naming_a_tracked_story_still_changes_nothing(self) -> None:
         # The link is recorded on the verdict for the audit trail; the story
         # itself gains no milestone, because nothing new happened.
@@ -360,6 +390,76 @@ class TestApplyPlans:
 
         assert applied == ()
         assert len(tmp_ledger) == 0
+
+
+class TestDevelopingStoryLifecycle:
+    """A developing signal, followed until it is confirmed or ends (ADR-0026).
+
+    One story throughout: the first milestone records that it began as a
+    developing signal, later milestones record what happened. Status is not
+    moved by verification (ADR-0013); see ADR-0026's recorded limitation.
+    """
+
+    def _signal(self, ledger: StoryLedger) -> str:
+        first = make_verified(
+            candidate=make_candidate(headline="Operator in talks for a Gulf terminal concession"),
+            decision=VerificationDecision.MONITOR,
+            report_eligible=True,
+            should_track=True,
+            new_state="Talks reported by two established outlets; no agreement signed.",
+        )
+        applied = apply_plans((plan_for(first),), (first,), ledger)
+        assert applied[0].created
+        event_id = applied[0].event_id
+        assert event_id is not None
+        assert ledger.get(event_id).current_status is StoryStatus.MONITORING
+        return event_id
+
+    def _follow(
+        self, ledger: StoryLedger, event_id: str, decision: VerificationDecision, state: str
+    ) -> None:
+        later = make_verified(
+            decision=decision,
+            canonical_event_id=event_id,
+            material_change=True,
+            report_eligible=True,
+            should_track=True,
+            new_state=state,
+            verified_at=LATER,
+        )
+        apply_plans((plan_for(later),), (later,), ledger)
+
+    def test_confirmation_extends_the_same_story(self, tmp_ledger: StoryLedger) -> None:
+        event_id = self._signal(tmp_ledger)
+        self._follow(tmp_ledger, event_id, VerificationDecision.UPDATE, "Concession signed.")
+
+        assert len(tmp_ledger) == 1
+        story = tmp_ledger.get(event_id)
+        assert [m.decision for m in story.milestones] == [
+            VerificationDecision.MONITOR,
+            VerificationDecision.UPDATE,
+        ]
+        assert story.current_summary == "Concession signed."
+
+    def test_further_developing_news_extends_the_same_story(self, tmp_ledger: StoryLedger) -> None:
+        event_id = self._signal(tmp_ledger)
+        self._follow(tmp_ledger, event_id, VerificationDecision.MONITOR, "Exclusive talks.")
+
+        assert len(tmp_ledger) == 1
+        assert [m.decision for m in tmp_ledger.get(event_id).milestones] == [
+            VerificationDecision.MONITOR,
+            VerificationDecision.MONITOR,
+        ]
+
+    def test_a_collapse_is_recorded_on_the_same_story(self, tmp_ledger: StoryLedger) -> None:
+        event_id = self._signal(tmp_ledger)
+        self._follow(tmp_ledger, event_id, VerificationDecision.UPDATE, "Talks ended.")
+
+        story = tmp_ledger.get(event_id)
+        assert len(tmp_ledger) == 1
+        assert story.current_summary == "Talks ended."
+        # The recorded limitation: verification does not close stories.
+        assert story.current_status is StoryStatus.MONITORING
 
 
 def test_canonical_ledger_is_untouched_by_these_tests(repo_root: Path) -> None:
