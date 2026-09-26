@@ -12,11 +12,13 @@ Decision history: `docs/decisions/`.
 ## Current state
 
 **V1 domain scope is frozen (ADR-0023). Milestone 5.7, the Macroeconomic & Trade Release
-Tracker, was the last domain milestone. Milestone 6, the Daily Executive Digest, adds the
-reporting layer (ADR-0025). The next milestone is M7, the Weekly Executive Digest**, then
-M8 End-to-End Digest Evaluation, M9 Scheduled Shadow Operation and M10 V1 Production.
-- Do not start M7 work (seven-day aggregation, weekly selection, weekly templates) inside
-  M6 follow-ups.
+Tracker, was the last domain milestone. Milestone 6, the Daily Executive Digest, added the
+reporting layer (ADR-0025). Milestone 7, the Weekly Executive Digest, adds the second
+report (ADR-0027). The next milestone is M8, End-to-End Digest Evaluation**, then M9
+Scheduled Shadow Operation and M10 V1 Production.
+- Do not start M8 work (broad end-to-end evaluation suites, multi-day live cycles) inside
+  M7 follow-ups.
+- Do not add scheduling, delivery or notifications before M9.
 - Do not start another domain.
 - Do not start structured market data (time series, economic-data APIs, freight indices).
 - Do not start any other V2 / Later Backlog item (`docs/BUILD_BRIEF.md` section 18)
@@ -154,8 +156,18 @@ M6 can close: the final frozen MONITOR correction (commit `72d6155`) passed ever
 the intelligence pipeline: verified developments and bounded ledger context in, a
 validated report out. It never searches, verifies or writes the ledger.
 
+**Milestone 7 adds the Weekly Executive Digest** (ADR-0027,
+`docs/evaluations/milestone_7_weekly_digest.md`). It says how the most important stories
+evolved across the week, where the Daily Digest says what changed today.
+- **Sources.** It is built from verified developments and Story Ledger history, **never
+  from Daily Digest prose or selection**.
+- **Unit.** One bundle per story, one body item at most.
+- **Evaluation.** Every gate passed on the frozen fixture (`weekly_digest_v1.jsonl`)
+  after its one calibration round, a single prompt rule against unsupplied comparatives.
+- **Status:** it can close.
+
 What does not exist, by design:
-- yet (M7-M10): the Weekly Digest, scheduled runs and delivery;
+- yet (M9-M10): scheduled runs and delivery;
 - not in V1: structured market data, Geopolitics & Security, Marine Services and further
   domains;
 - an Anthropic provider - V1 serves both model stages from OpenAI (ADR-0013).
@@ -387,8 +399,7 @@ the canonical ledger is modified. Nothing secret may ever be written into a stor
 syntax - verified against primary source (SDK type definitions), not summarised docs,
 for anything load-bearing (see ADR-0010). `candidate_extraction` (`gpt-6-luna`) and
 `verification` (`gpt-6-sol`, high reasoning effort) are pinned to real models, and so is
-`daily_writer` (`gpt-6-sol`, ADR-0025); only `weekly_writer` in `config/models.yaml`
-remains a placeholder. One
+`daily_writer` (`gpt-6-sol`, ADR-0025) and `weekly_writer` (`gpt-6-sol`, ADR-0027). One
 `OpenAIProvider` serves both stages - do not add a second provider implementation, model
 router or escalation path without evaluation evidence asking for it.
 
@@ -465,15 +476,57 @@ graph. Rules:
   - A MONITOR matched to a story carries `material_change` and extends that story
     (`plan_for` → UPDATE plan). It never opens a second one.
   - DUPLICATE, STALE and REJECT are never report-eligible.
-- **Limitation, and an M7 constraint.** Verification does not move story status: a
-  confirmed or collapsed developing story stays MONITORING. Never read `MONITORING` as
-  "unresolved". Take lifecycle context from the latest verified milestone and the
-  story's history, and never infer status from prose.
+- **Limitation.** Verification does not move story status: a confirmed or collapsed
+  developing story stays MONITORING. Never read `MONITORING` as "unresolved". Take
+  lifecycle context from the latest verified milestone and the story's history, as the
+  Weekly Digest's `StoryLifecycle` does, and never infer status from prose.
 - **Baselines.** `docs/evaluations/milestone_6_monitor_semantics.md` (the current domain
   verification fixtures are shipping v3, government v2, competitors v2, logistics v5, and
   the cross-domain `monitor_semantics_v2`, which includes established-future-action
   cases gated at zero MONITOR). The final frozen rerun passed every gate: Shipping 28/28
   with 0 invented dates, focused tracking 24/25, weak rumour and future action → MONITOR 0.
+
+**The Weekly Digest aggregates by story, from verified developments and the ledger,
+never from Daily Digests** (ADR-0027).
+- **Independence.** The weekly package imports no Daily Digest packet, draft, digest,
+  renderer or artefact, and `assemble_weekly_input` takes no digest. A development the
+  Daily Digest omitted for space must stay a weekly candidate (a regression test pins
+  this). Never add a weekly search.
+- **Window.** An explicit `ReportingWindow` (`Asia/Dubai`). A development belongs to the
+  week when it was *verified* inside it, and ledger history after the end never leaks in.
+  Core logic never reads the clock.
+- **One story, one bundle.** A story is a writer candidate only when at least one of its
+  developments this week is report-eligible and not REJECT, STALE or DUPLICATE. Its other
+  verified milestones are **context only** and can never become items of their own.
+  `should_track` alone never qualifies.
+- **End state.** `StoryLifecycle` comes from the latest verified milestone:
+  - MONITOR is DEVELOPING; NEW or UPDATE is ESTABLISHED;
+  - never read `StoryStatus`, and never show it to the writer;
+  - an UPDATE is not good news by default: it may confirm, delay, cancel or end a story.
+- **Routing is Python's** (`route_weekly_section`):
+  - an open report-eligible signal, or a carry-forward, goes to Watch Ahead;
+  - a macro release goes to Macro & Trade Weekly Pulse;
+  - a story first seen this week goes to New Developments;
+  - otherwise, Story Progression.
+
+  Watch Ahead can never hold an established story.
+- **Carry-forward is by eligibility, never Daily appearance.** A report-eligible MONITOR
+  from a supplied earlier run, still the story's open state at the week's end, with
+  nothing reportable this week. It is marked and dated. Do not add an age threshold
+  without evaluation evidence.
+- **Bounded history.**
+  - Before the week: the origin and the start-of-week state (`max_prior_milestones`).
+  - Inside it: `max_week_milestones`, keeping first, last and every transition.
+  - Never send the whole history.
+- **Macro.** Release context comes from `release_history`, with expectations paired **by
+  issuer**. Python renders the figure lines. Another reference period is another story.
+- **The writer only selects and words.**
+  - Grounding covers each story's block plus the reporting period; a bullet is grounded
+    in the stories it cites.
+  - It never introduces a premise about DP World, and never implies a comparison with an
+    earlier state the bundle does not supply.
+  - Fail, never coerce, with one repair.
+- **Source conflicts** are passed as the verifier recorded them, never parsed.
 
 ## Logging
 

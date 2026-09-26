@@ -4,12 +4,12 @@ Companion to the specification in [`BUILD_BRIEF.md`](BUILD_BRIEF.md). This docum
 records what exists today, what the end state looks like, and the conventions that get
 us from one to the other.
 
-**Current state: Milestone 6 (Daily Executive Digest) adds the reporting layer (section 11,
-ADR-0025), and corrects the shared MONITOR semantics before closing (section 9.5a,
-ADR-0026).** V1 domain scope is frozen (ADR-0023): V1 monitors seven domains through one
-shared pipeline (section 10). **The next milestone is M7, the Weekly Executive Digest**, then
-M8 End-to-End Digest Evaluation, M9 Scheduled Shadow Operation and M10 V1 Production
-(section 13). Structured market data and further domains are in the V2 / Later
+**Current state: Milestone 7 (Weekly Executive Digest) adds the second reporting product
+(section 12, ADR-0027)** on top of Milestone 6's Daily Executive Digest (section 11,
+ADR-0025) and its MONITOR semantics (section 9.5a, ADR-0026). V1 domain scope is frozen
+(ADR-0023): V1 monitors seven domains through one shared pipeline (section 10). **The next
+milestone is M8, End-to-End Digest Evaluation**, then M9 Scheduled Shadow Operation and
+M10 V1 Production (section 14). Structured market data and further domains are in the V2 / Later
 Backlog (`BUILD_BRIEF.md` section 18). Baselines are listed in the README.
 
 ---
@@ -71,7 +71,7 @@ verification. It never searches, never re-verifies and never writes the ledger (
 
 ```text
 config/
-├── app.yaml                    Application behaviour, incl. collection caps and Daily Digest limits
+├── app.yaml                    Application behaviour, incl. collection caps and Daily and Weekly Digest limits
 ├── carriers.yaml               Ocean carriers monitored for GCC relevance
 ├── competitors.yaml            Competitors (port operators, logistics providers): aliases, cited evidence, verified domains, reasons, scoped by monitored_by
 ├── corridors.yaml              Corridor registry: Shipping lanes + Trade Corridors identities, scoped by monitored_by
@@ -80,7 +80,7 @@ config/
 ├── entity_aliases.yaml         Companies known under several names: exact aliases, cited evidence, ambiguous names
 ├── event_types.yaml            Business event taxonomy (Shipping, Government & Regulation, Ports & Terminals, Trade Corridors, Economic Zones, Logistics, Macro & Trade release stages)
 ├── materiality.yaml            Qualitative reportable/trackable guidance, per monitoring domain
-├── models.yaml                 Per-stage provider/model assignment (extraction, verification, daily writer pinned)
+├── models.yaml                 Per-stage provider/model assignment (every stage pinned, weekly writer since M7)
 ├── monitoring_domains.yaml     Per-domain profile: prompt, geographies, configured queries
 └── sources.yaml                Mandatory sources, tagged with the domains that check them
 
@@ -89,6 +89,7 @@ state/
 
 prompts/
 ├── daily_executive_digest.md             Daily Digest writer prompt (M6)
+├── weekly_executive_digest.md            Weekly Digest writer prompt (M7)
 ├── shipping_extraction.md                Shipping & Maritime extraction prompt
 ├── government_regulation_extraction.md   Government & Regulation extraction prompt
 ├── competitors_infrastructure_extraction.md  Competitors & Infrastructure extraction prompt
@@ -123,7 +124,8 @@ src/daily_digest/
 │   ├── search.py                SearchQuery, SearchResult, CollectionResult
 │   ├── extraction.py           ExtractionDecision, ExtractionError, ExtractionRunResult
 │   ├── verification.py         EvidencePacket, HistoricalMatch, LedgerMutationPlan, …
-│   └── digest.py               DailyDigestInput, ReportingWindow, DigestEntry, DailyDigest (M6)
+│   ├── digest.py               DailyDigestInput, ReportingWindow, DigestEntry, DailyDigest (M6)
+│   └── weekly.py               WeeklyDigestInput, WeeklyStoryBundle, StoryLifecycle, WeeklyDigest (M7)
 ├── ledger/
 │   ├── errors.py                LedgerError and subclasses
 │   ├── store.py                 StoryLedger - JSONL persistence and queries
@@ -166,7 +168,7 @@ src/daily_digest/
 │   ├── evaluate.py                 Manual evaluation harness command
 │   ├── smoke.py                    Manual end-to-end pipeline smoke test
 │   └── shadow.py                   Manual Brave vs Exa shadow comparison (M5.2)
-└── reporting/                    Daily Executive Digest (M6, ADR-0025)
+└── reporting/                    Daily (M6, ADR-0025) and Weekly (M7, ADR-0027) Executive Digests
     ├── assembler.py               The deterministic input packet: eligibility, routing, context
     ├── context.py                 What the writer sees; each entry's grounding support
     ├── grounding.py               Numbers and dates must appear in the supplied facts
@@ -178,7 +180,17 @@ src/daily_digest/
     ├── artifacts.py               Transient output under digests/daily/
     ├── evaluation.py              Frozen-fixture scoring and gates (unit-tested)
     ├── evaluate.py                Manual evaluation harness command
-    └── daily.py                   Developer command: verified runs -> digest
+    ├── daily.py                   Developer command: verified runs -> digest
+    ├── weekly_assembler.py        Story bundles: window, aggregation, end state, bounds, routing, carry-forward
+    ├── weekly_context.py          What the weekly writer sees; each story's grounding support
+    ├── weekly_schema.py           WeeklyDigestDraft - what the weekly writer may decide
+    ├── weekly_validation.py       Weekly packet and draft rules (fail, never coerce)
+    ├── weekly_writer.py           WeeklyDigestWriter - one call, one bounded repair
+    ├── weekly_compose.py          Validated WeeklyDigest, provenance, weekly release figure lines
+    ├── weekly_render.py           Deterministic weekly Markdown
+    ├── weekly_evaluation.py       Weekly frozen-fixture scoring and gates (unit-tested)
+    ├── weekly_evaluate.py         Manual weekly evaluation harness command
+    └── weekly.py                  Developer command: verified runs + ledger -> weekly digest
 
 runs/                           Transient run artefacts (gitignored)
 digests/                        Generated digests (gitignored)
@@ -186,8 +198,8 @@ tests/                          Test suite for the above
 .github/workflows/ci.yml        Lint, format, types, tests
 ```
 
-The Daily Digest exists (Milestone 6). No Weekly Digest (M7) or orchestration and
-scheduling code (M9) exists yet, and there is no Anthropic provider: V1 serves every model
+The Daily Digest (Milestone 6) and the Weekly Digest (Milestone 7) exist. No
+orchestration, scheduling or delivery code (M9) exists yet, and there is no Anthropic provider: V1 serves every model
 stage from OpenAI (ADR-0013). There is no market-data
 code, and there will be none in V1 (ADR-0023). Collection, extraction and
 verification reach the network only when run deliberately; the test suite never does.
@@ -216,7 +228,7 @@ From brief section 10. Each package arrives with its first real implementation.
 | `providers/` | Search and model provider interfaces and adapters | **Milestone 2 - search; Milestone 3 - models (OpenAI)** |
 | `extraction/` | Candidate event extraction from retrieved sources | **Milestone 3 - exists** |
 | `verification/` | Verification, deduplication, lifecycle decisions | **Milestone 4 - exists** |
-| `reporting/` | Daily and weekly digest generation | **Milestone 6 - Daily exists**; Weekly is M7 |
+| `reporting/` | Daily and weekly digest generation | **Milestones 6-7 - both exist** |
 | `market_data/` | Structured numeric indicator observations | V2 / Later Backlog (ADR-0023); V1 tracks releases in the ledger (ADR-0024) |
 | `orchestration/` | Run sequencing, budgets, failure handling | Milestone 6-10 (scheduling from M9) |
 
@@ -887,8 +899,10 @@ so a confirmed or collapsed developing story stays MONITORING.
 - Until a deterministic transition rule exists, no consumer may read
   `StoryStatus.MONITORING` as "unresolved".
 - Weekly reporting takes lifecycle context from the latest verified milestone, its
-  decision and the story's history.
-- Whether a small status-transition milestone comes before M7 is decided separately.
+  decision and the story's history (`StoryLifecycle`, section 12.1). It never reads
+  status.
+- M7 added no status-transition rule. Whether one is needed is for M8's end-to-end
+  evaluation to show.
 
 Baselines: [`evaluations/milestone_6_monitor_semantics.md`](evaluations/milestone_6_monitor_semantics.md).
 
@@ -1329,7 +1343,132 @@ Results are in
 
 ---
 
-## 12. Quality gates
+## 12. Weekly Executive Digest (Milestone 7)
+
+```text
+Daily Digest  = what materially changed today
+Weekly Digest = how the most important stories evolved across the week
+```
+
+**Weekly reporting consumes verified developments and Story Ledger history directly, not
+Daily Digest prose or Daily Digest selection** (ADR-0027). A report-eligible development
+the Daily Digest left out for space is exactly as available to the week as one it
+published. The weekly package imports no Daily Digest packet, draft, digest, renderer or
+artefact (`tests/test_weekly_independence.py`). There is no weekly search.
+
+```text
+the week's verification_results.jsonl (+ earlier runs, for carry-forward only)
+        +  read-only Story Ledger snapshot
+        ↓
+assemble_weekly_input     (Python: window, story aggregation, end state, bounds, routing)
+        ↓
+WeeklyDigestInput: one WeeklyStoryBundle per story ── excluded developments and
+        ↓                                              non-reportable stories recorded
+WeeklyDigestWriter        (weekly_writer: gpt-6-sol, Structured Outputs, refs bound)
+        ↓
+weekly_draft_conflicts    (fail, never coerce; one bounded repair)
+        ↓
+compose + render          (Python: sections, links, figure lines, carry-forward note)
+```
+
+### 12.1 The story bundle
+
+- **Window.** It is an explicit `ReportingWindow` in `Asia/Dubai`. A development belongs
+  to the week when it was *verified* in `[start, end)`, and ledger history recorded
+  after the end is ignored. The CLI defaults the start to seven days before the explicit
+  end. Nothing reads the clock.
+- **One story, one bundle.** Every in-window verdict on a story joins one bundle, linked
+  exactly as in section 11.1. A bundle is a writer candidate only when at least one of
+  its developments this week is report-eligible and not REJECT, STALE or DUPLICATE.
+  - Those developments are the item's news.
+  - Every other verified milestone is shown as **context only** and can never become an
+    item.
+  - A story with only non-reportable activity is recorded as `NO_REPORTABLE_DEVELOPMENT`.
+  - An untracked reportable development is its own bundle.
+- **End state from the latest verified milestone, never `StoryStatus`.**
+  - `StoryLifecycle.DEVELOPING` means the latest milestone is a MONITOR; `ESTABLISHED`
+    means NEW or UPDATE.
+  - An UPDATE may confirm, advance, delay, cancel or end a story. The writer is told so,
+    and never sees status.
+  - `open_signal` means a report-eligible MONITOR follows the last NEW or UPDATE.
+- **Bounded history.**
+  - Before the week: the origin and where the story stood when it began
+    (`max_prior_milestones`, 2).
+  - Inside it: at most `max_week_milestones` (6), keeping the first, the last and every
+    change of decision first.
+- **Carry-forward.** A story can be carried forward when:
+  - a report-eligible MONITOR from an earlier run the caller supplied is still the
+    story's open state at the end of the week;
+  - the story gained nothing reportable this week.
+
+  It is offered to Watch Ahead marked `carry_forward`, with the date it last changed.
+  Eligibility comes from the verdict, never from a Daily Digest. No age threshold is
+  imposed.
+- **Release context** comes from `ledger.releases.release_history` at the window's end:
+  - every stage, marked by whether it came this week;
+  - each institution's original and latest forecast, paired by issuer;
+  - exact comparisons, only when the latest outturn came this week.
+
+  Another reference period is another story.
+- **Sources.** The approved sources of the reportable developments, ranked by authority
+  and then recency, capped at 4. Coverage volume is never counted.
+- **Source conflicts.** The verifier's recorded `evidence_conflicts` are passed
+  verbatim, with a rule not to state a disputed fact as settled. They are never parsed.
+
+### 12.2 Sections and limits
+
+| Bundle | Section |
+|---|---|
+| open report-eligible developing signal, or carry-forward | Watch Ahead |
+| macro release story | Macro & Trade Weekly Pulse |
+| first seen this week (a MONITOR confirmed this week included) | New Developments |
+| tracked before the week | Story Progression |
+
+`config/app.yaml` `reporting.weekly` sets the limits:
+- at most 12 body stories (the prompt asks for six to ten), of which at most 3 in Watch
+  Ahead;
+- between 3 and 5 summary bullets (fewer only when there are fewer stories);
+- 1-2 sources per item;
+- word caps.
+
+`weekly_draft_conflicts` reuses the Daily Digest's grounding. Every number and date must
+appear in the story's block or the reporting period. It also refuses:
+- a bad reference, a duplicate, an orphan or a cap breach;
+- a Watch Ahead headline or what-changed without status language;
+- a URL or an internal reference in prose.
+
+Packet validation recomputes every route. An empty week is the fixed low-news text, with
+no model call.
+
+### 12.3 Output and running it
+
+Artefacts go to the gitignored `digests/weekly/<date at window end>/<digest_id>/`:
+- `weekly_input.json`;
+- `weekly_digest.json`, with per-item story, milestone, decision and evidence provenance,
+  the rationale, and every omission's reason;
+- `weekly_digest.md`.
+
+The ledger is never written.
+
+```bash
+python -m daily_digest.reporting.weekly_evaluate                 # frozen fixture, no search
+python -m daily_digest.reporting.weekly --run-dir runs/<run_id> [--run-dir ...] \
+    --window-end 2026-09-27T00:00:00+04:00 [--window-start ...] [--ledger-dir <scratch>] \
+    [--input-only]
+```
+
+The frozen fixture is `evals/cases/weekly_digest_v1.jsonl`:
+- **`full_week`:** 41 verified developments, 23 candidate stories and all seven domains,
+  built with the real mutation layer;
+- **`quiet_week`;**
+- **`empty_week`.**
+
+Results are in
+[`evaluations/milestone_7_weekly_digest.md`](evaluations/milestone_7_weekly_digest.md).
+
+---
+
+## 13. Quality gates
 
 `ruff check` (lint), `ruff format --check` (formatting), `mypy` in strict mode (static
 types), and `pytest` with coverage. CI runs exactly these four on pull requests and on
@@ -1337,7 +1476,7 @@ pushes to `main`, with no credentials and no external calls.
 
 ---
 
-## 13. V1 roadmap and scope (ADR-0023)
+## 14. V1 roadmap and scope (ADR-0023)
 
 V1 domain scope froze after Milestone 5.7. The seven V1 domains are those in section 10.
 The remaining V1 milestones build and prove the product:
@@ -1347,11 +1486,11 @@ M5.7  Macroeconomic & Trade Release Tracker   (complete)
       ↓
 V1 DOMAIN FREEZE
       ↓
-M6    Daily Executive Digest                  (this milestone)
+M6    Daily Executive Digest                  (complete)
       ↓
-M7    Weekly Executive Digest                 (next)
+M7    Weekly Executive Digest                 (this milestone)
       ↓
-M8    End-to-End Digest Evaluation
+M8    End-to-End Digest Evaluation            (next)
       ↓
 M9    Scheduled Shadow Operation
       ↓
