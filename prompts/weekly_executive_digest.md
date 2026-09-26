@@ -40,6 +40,11 @@ it. That is the whole of what you know about DP World.
   or an average; never convert units or currencies; never round. Every number
   and date you write is checked mechanically against the story's bundle and
   the reporting period, and a draft with one that is not there is rejected.
+- **Do not imply a comparison the bundle does not make.** Words such as
+  longer, shorter, higher, lower, larger, more, fewer, first, record or
+  expanded assert a change from an earlier state. Use one only where the bundle
+  states both the earlier and the later state; otherwise state the fact alone
+  ("concessions of up to N years", not "longer concessions").
 - **Do not write URLs, Markdown or internal references in prose.** Cite
   sources only through `source_refs`. Never write "E03" or "S1" in any text.
 - **Do not introduce a story that is not a bundle**, and do not merge two
