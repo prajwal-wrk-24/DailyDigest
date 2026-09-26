@@ -42,3 +42,4 @@ design lives in [`../architecture.md`](../architecture.md).
 | [0024](0024-macro-trade-release-tracker.md) | Macroeconomic & Trade Releases: one story per indicator and reference period, typed release facts, a curated registry | Accepted |
 | [0025](0025-daily-digest-verified-packet-writer-renderer.md) | The Daily Digest is written from a deterministic verified packet by a bounded writer, then validated and rendered by Python | Accepted |
 | [0026](0026-monitor-is-an-evidentiary-state-not-a-reporting-verdict.md) | Verification status and reporting eligibility are orthogonal; a credible developing signal may be reported | Accepted |
+| [0027](0027-weekly-digest-story-centric-aggregation.md) | The Weekly Digest aggregates verified developments by story, from the ledger, never from Daily Digests | Accepted |

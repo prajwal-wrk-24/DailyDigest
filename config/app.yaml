@@ -67,3 +67,25 @@ reporting:
     max_development_words: 110
     max_why_it_matters_words: 50
     max_summary_bullet_words: 50
+  # Weekly Executive Digest (Milestone 7, ADR-0027): how the most important
+  # stories evolved across an explicit seven-day window. Built from verified
+  # developments and Story Ledger history directly - never from Daily Digest
+  # prose or selection. One story is one body item, however many milestones
+  # it gained in the week. The prompt asks for six to ten body stories on an
+  # ordinary week; max_body_items is the hard cap.
+  weekly:
+    max_body_items: 12
+    max_watch_ahead_items: 3
+    min_summary_bullets: 3
+    max_summary_bullets: 5
+    max_sources_per_item: 2
+    # Bounded story history: before the week, the origin and where the story
+    # stood when the week began; inside it, at most max_week_milestones,
+    # always keeping the first, the last and every change of state.
+    max_sources_offered: 4
+    max_prior_milestones: 2
+    max_week_milestones: 6
+    max_headline_words: 20
+    max_what_changed_words: 130
+    max_why_it_matters_words: 50
+    max_summary_bullet_words: 55

@@ -28,13 +28,14 @@ Architecture and the phased plan are in [`docs/architecture.md`](docs/architectu
 
 | | |
 |---|---|
-| **Current milestone** | **M6 - Daily Executive Digest (ADR-0025), with the shared MONITOR semantics corrected before closing (ADR-0026); it can close.** Every Daily Digest gate passes, and the final frozen MONITOR correction passed every verification gate in all seven domains and the focused MONITOR fixture. The next milestone is M7, the Weekly Executive Digest. V1 domain scope is frozen (ADR-0023): Shipping & Maritime, Government & Regulation, Competitors & Infrastructure, Trade Corridors (closure deferred), Economic Zones & Industrial Cities, Logistics, and Macroeconomic & Trade Releases. |
-| **Next milestone** | **M7 Weekly Executive Digest** once M6 closes, then M8 End-to-End Digest Evaluation, M9 Scheduled Shadow Operation and M10 V1 Production. No further domain is added to V1. |
-| **Quality baselines** | [`milestone_4_baseline.md`](docs/evaluations/milestone_4_baseline.md) (Shipping verification), [`milestone_5_government_regulation_extraction.md`](docs/evaluations/milestone_5_government_regulation_extraction.md), [`milestone_5_government_regulation_verification.md`](docs/evaluations/milestone_5_government_regulation_verification.md), [`milestone_5_1_freshness_fix_regression.md`](docs/evaluations/milestone_5_1_freshness_fix_regression.md), [`milestone_5_2_brave_vs_exa_shadow.md`](docs/evaluations/milestone_5_2_brave_vs_exa_shadow.md), [`milestone_5_3_competitors_infrastructure_extraction.md`](docs/evaluations/milestone_5_3_competitors_infrastructure_extraction.md), [`milestone_5_3_competitors_infrastructure_verification.md`](docs/evaluations/milestone_5_3_competitors_infrastructure_verification.md), [`milestone_5_3_competitors_infrastructure_retrieval.md`](docs/evaluations/milestone_5_3_competitors_infrastructure_retrieval.md), [`milestone_5_4_trade_corridors_extraction.md`](docs/evaluations/milestone_5_4_trade_corridors_extraction.md), [`milestone_5_4_trade_corridors_verification.md`](docs/evaluations/milestone_5_4_trade_corridors_verification.md), [`milestone_5_4_trade_corridors_retrieval.md`](docs/evaluations/milestone_5_4_trade_corridors_retrieval.md), [`milestone_5_4_1_within_run_dedup.md`](docs/evaluations/milestone_5_4_1_within_run_dedup.md), [`milestone_5_5_economic_zones_extraction.md`](docs/evaluations/milestone_5_5_economic_zones_extraction.md), [`milestone_5_5_economic_zones_verification.md`](docs/evaluations/milestone_5_5_economic_zones_verification.md), [`milestone_5_5_economic_zones_retrieval.md`](docs/evaluations/milestone_5_5_economic_zones_retrieval.md), [`milestone_5_6_logistics_extraction.md`](docs/evaluations/milestone_5_6_logistics_extraction.md), [`milestone_5_6_logistics_verification.md`](docs/evaluations/milestone_5_6_logistics_verification.md), [`milestone_5_6_logistics_retrieval.md`](docs/evaluations/milestone_5_6_logistics_retrieval.md), [`milestone_5_6_1_name_alias_normalization.md`](docs/evaluations/milestone_5_6_1_name_alias_normalization.md), [`milestone_5_7_macro_trade_extraction.md`](docs/evaluations/milestone_5_7_macro_trade_extraction.md), [`milestone_5_7_macro_trade_verification.md`](docs/evaluations/milestone_5_7_macro_trade_verification.md), [`milestone_5_7_macro_trade_retrieval.md`](docs/evaluations/milestone_5_7_macro_trade_retrieval.md), [`milestone_6_daily_digest.md`](docs/evaluations/milestone_6_daily_digest.md), [`milestone_6_monitor_semantics.md`](docs/evaluations/milestone_6_monitor_semantics.md) |
+| **Current milestone** | **M7 - Weekly Executive Digest (ADR-0027); it can close.** How the most important stories evolved across the week, built from verified developments and Story Ledger history, never from Daily Digests. Every weekly gate passes after its one calibration round. M6, the Daily Executive Digest (ADR-0025, ADR-0026), is complete. V1 domain scope is frozen (ADR-0023): Shipping & Maritime, Government & Regulation, Competitors & Infrastructure, Trade Corridors (closure deferred), Economic Zones & Industrial Cities, Logistics, and Macroeconomic & Trade Releases. |
+| **Next milestone** | **M8 End-to-End Digest Evaluation**, then M9 Scheduled Shadow Operation and M10 V1 Production. No further domain is added to V1. |
+| **Quality baselines** | [`milestone_4_baseline.md`](docs/evaluations/milestone_4_baseline.md) (Shipping verification), [`milestone_5_government_regulation_extraction.md`](docs/evaluations/milestone_5_government_regulation_extraction.md), [`milestone_5_government_regulation_verification.md`](docs/evaluations/milestone_5_government_regulation_verification.md), [`milestone_5_1_freshness_fix_regression.md`](docs/evaluations/milestone_5_1_freshness_fix_regression.md), [`milestone_5_2_brave_vs_exa_shadow.md`](docs/evaluations/milestone_5_2_brave_vs_exa_shadow.md), [`milestone_5_3_competitors_infrastructure_extraction.md`](docs/evaluations/milestone_5_3_competitors_infrastructure_extraction.md), [`milestone_5_3_competitors_infrastructure_verification.md`](docs/evaluations/milestone_5_3_competitors_infrastructure_verification.md), [`milestone_5_3_competitors_infrastructure_retrieval.md`](docs/evaluations/milestone_5_3_competitors_infrastructure_retrieval.md), [`milestone_5_4_trade_corridors_extraction.md`](docs/evaluations/milestone_5_4_trade_corridors_extraction.md), [`milestone_5_4_trade_corridors_verification.md`](docs/evaluations/milestone_5_4_trade_corridors_verification.md), [`milestone_5_4_trade_corridors_retrieval.md`](docs/evaluations/milestone_5_4_trade_corridors_retrieval.md), [`milestone_5_4_1_within_run_dedup.md`](docs/evaluations/milestone_5_4_1_within_run_dedup.md), [`milestone_5_5_economic_zones_extraction.md`](docs/evaluations/milestone_5_5_economic_zones_extraction.md), [`milestone_5_5_economic_zones_verification.md`](docs/evaluations/milestone_5_5_economic_zones_verification.md), [`milestone_5_5_economic_zones_retrieval.md`](docs/evaluations/milestone_5_5_economic_zones_retrieval.md), [`milestone_5_6_logistics_extraction.md`](docs/evaluations/milestone_5_6_logistics_extraction.md), [`milestone_5_6_logistics_verification.md`](docs/evaluations/milestone_5_6_logistics_verification.md), [`milestone_5_6_logistics_retrieval.md`](docs/evaluations/milestone_5_6_logistics_retrieval.md), [`milestone_5_6_1_name_alias_normalization.md`](docs/evaluations/milestone_5_6_1_name_alias_normalization.md), [`milestone_5_7_macro_trade_extraction.md`](docs/evaluations/milestone_5_7_macro_trade_extraction.md), [`milestone_5_7_macro_trade_verification.md`](docs/evaluations/milestone_5_7_macro_trade_verification.md), [`milestone_5_7_macro_trade_retrieval.md`](docs/evaluations/milestone_5_7_macro_trade_retrieval.md), [`milestone_6_daily_digest.md`](docs/evaluations/milestone_6_daily_digest.md), [`milestone_6_monitor_semantics.md`](docs/evaluations/milestone_6_monitor_semantics.md), [`milestone_7_weekly_digest.md`](docs/evaluations/milestone_7_weekly_digest.md) |
 
 The data contracts, the Story Ledger, retrieval, candidate extraction and verification all
-exist for the seven V1 domains, and so does the **Daily Executive Digest** (Milestone 6).
-There is no Weekly Digest yet (M7), and no scheduled production run (M9). The test suite makes **no external API calls**; collection, extraction and
+exist for the seven V1 domains, and so do the **Daily Executive Digest** (Milestone 6) and
+the **Weekly Executive Digest** (Milestone 7). There is no scheduled production run or
+delivery yet (M9). The test suite makes **no external API calls**; collection, extraction and
 verification reach the network only when run deliberately.
 
 ## Quickstart
@@ -264,6 +265,47 @@ python -m daily_digest.reporting.daily --run-dir runs/<run_id> \
 Output goes to the gitignored `digests/daily/<date>/<digest_id>/`: the input packet, the
 structured digest with provenance, and the Markdown.
 
+## Weekly Executive Digest
+
+```text
+Daily Digest  = what materially changed today
+Weekly Digest = how the most important stories evolved across the week
+```
+
+**Weekly reporting consumes verified developments and Story Ledger history directly, not
+Daily Digest prose or Daily Digest selection** (ADR-0027). A development the Daily Digest
+had no room for is exactly as available to the week. There is no weekly search.
+
+1. **Python builds one bundle per story.** Every verified development of the week on one
+   story joins one bundle, and one story is at most one body item. Each bundle carries:
+   - where the story stood when the week began;
+   - its verified milestones this week, with non-reportable ones marked context only;
+   - where it stands at the end of the week, read from the **latest verified milestone,
+     never `StoryStatus`**;
+   - its report-eligible developments;
+   - release context from `ledger.releases`.
+
+   History is bounded.
+2. **Python routes each story:**
+   - an open, report-eligible developing signal goes to **Watch Ahead** (at most 3);
+     carry-forward signals from earlier weeks are allowed there, marked;
+   - macro releases go to **Macro & Trade Weekly Pulse**;
+   - stories first seen this week go to **New Developments**;
+   - stories tracked before the week go to **Story Progression**.
+3. **`gpt-6-sol` selects and words** each story's progression: where it started, what
+   changed, and where it stands. It writes 3-5 summary bullets that cite body stories, and
+   gives an omission reason for every story left out.
+4. **Python validates and renders**, with the Daily Digest's grounding and one repair. An
+   empty week is fixed text, with no model call.
+
+```bash
+python -m daily_digest.reporting.weekly_evaluate    # frozen three-scenario fixture, no search
+python -m daily_digest.reporting.weekly --run-dir runs/<run_id> [--run-dir ...] \
+    --ledger-dir <scratch-ledger-dir> --window-end 2026-09-27T00:00:00+04:00
+```
+
+Output goes to the gitignored `digests/weekly/<date>/<digest_id>/`.
+
 ## Layout
 
 ```text
@@ -282,7 +324,7 @@ src/daily_digest/       Application package
   collection/           Query construction, collection runs, run artefacts
   extraction/           Candidate extraction, evaluation, run artefacts
   verification/         Shortlisting, evidence, verdicts, ledger mutation plans
-  reporting/            Daily Digest: input packet, writer, validation, rendering
+  reporting/            Daily and Weekly Digests: input packets, writers, validation, rendering
   logging_setup.py      Logging foundation (text and JSON formats)
 tests/                  Test suite
 .github/workflows/      CI (lint, format, types, tests)

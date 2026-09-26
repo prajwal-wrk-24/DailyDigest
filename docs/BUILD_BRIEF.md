@@ -1020,6 +1020,43 @@ THEMES TO WATCH
 
 The weekly report should identify supported cross-story patterns instead of concatenating daily reports.
 
+**As built (Milestone 7, ADR-0027).** The Weekly Digest reuses the Daily Digest's
+architecture, one level up:
+
+```text
+Daily Digest  = what materially changed today
+Weekly Digest = how the most important stories evolved across the week
+```
+
+**Weekly reporting consumes verified developments and Story Ledger history directly, not
+Daily Digest prose or Daily Digest selection.** A report-eligible development the Daily
+Digest omitted for space stays available to the week. Two things changed from the
+original plan above:
+- **No weekly gap search.** A search inside a reporting step would put unverified content
+  into a report (ADR-0025). New discovery stays in the daily intelligence runs.
+- **Sections.** The sections are:
+  - Executive Summary;
+  - New Developments;
+  - Story Progression (the updates above);
+  - Macro & Trade Weekly Pulse (the market pulse);
+  - Watch Ahead (the themes to watch, as credible unresolved developing signals).
+
+  Competitive, shipping and corridor stories sit in the section their weekly state gives
+  them. There are no domain sections or quotas.
+
+How it works:
+- Python builds one bundle per story. Each bundle holds its bounded history, its verified
+  milestones this week (non-reportable ones as context only), and its state at the end of
+  the week from the latest verified milestone, never `StoryStatus`.
+- Python routes each bundle. A still-open, report-eligible developing signal may be
+  carried forward from an earlier week, marked, into Watch Ahead.
+- `gpt-6-sol` selects and words through Structured Outputs.
+- Python validates, with the Daily Digest's grounding and one repair, and renders. An
+  empty week needs no model.
+
+Cross-story statements in the Executive Summary must cite the body stories they rest on.
+Evaluation: `docs/evaluations/milestone_7_weekly_digest.md`.
+
 Commit.
 
 ---
@@ -1077,6 +1114,12 @@ Review:
 * failed providers
 
 At least one Weekly Digest should also complete successfully.
+
+**Operational backlog, to correct no later than M9 (recorded in M6 and M7).**
+`OpenAIProvider` maps every HTTP 429 to a retryable `ProviderRateLimitError`, so an
+exhausted credit balance (`insufficient_quota`) is retried as if it were a transient rate
+limit. A scheduled run should fail fast on it instead. This is deliberately not fixed
+inside a reporting milestone.
 
 ---
 

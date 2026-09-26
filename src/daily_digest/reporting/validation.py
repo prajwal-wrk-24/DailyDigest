@@ -91,7 +91,7 @@ def _words(text: str) -> int:
     return len(text.split())
 
 
-def _prose_conflicts(label: str, text: str, limit: int, support: Support) -> list[str]:
+def prose_conflicts(label: str, text: str, limit: int, support: Support) -> list[str]:
     conflicts: list[str] = []
     if not text.strip():
         conflicts.append(f"{label} is empty.")
@@ -177,10 +177,10 @@ def draft_conflicts(
             if ref not in offered:
                 conflicts.append(f"{label} cites {ref}, which is not one of its own sources.")
         support = supports[item.entry_ref]
-        conflicts += _prose_conflicts(
+        conflicts += prose_conflicts(
             f"{label} headline", item.headline, limits.max_headline_words, support
         )
-        conflicts += _prose_conflicts(
+        conflicts += prose_conflicts(
             f"{label} development", item.development, limits.max_development_words, support
         )
         if entry.section is DigestSection.WATCHLIST:
@@ -191,7 +191,7 @@ def draft_conflicts(
                         "developing signal: say it is reported, proposed, under discussion, "
                         "expected, being considered or awaiting confirmation."
                     )
-        conflicts += _prose_conflicts(
+        conflicts += prose_conflicts(
             f"{label} why_it_matters",
             item.why_it_matters,
             limits.max_why_it_matters_words,
@@ -223,7 +223,7 @@ def draft_conflicts(
         for ref in bullet.entry_refs:
             if ref in supports:
                 support = support.merge(supports[ref])
-        conflicts += _prose_conflicts(label, bullet.text, limits.max_summary_bullet_words, support)
+        conflicts += prose_conflicts(label, bullet.text, limits.max_summary_bullet_words, support)
 
     return tuple(conflicts)
 

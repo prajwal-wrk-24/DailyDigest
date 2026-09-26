@@ -16,6 +16,8 @@ development is true, current, new or worth tracking was decided upstream.
 import time
 from typing import Any
 
+from pydantic import BaseModel
+
 from daily_digest.config.schema import DailyDigestLimits, StageModelConfig
 from daily_digest.extraction.cost import estimate_cost_usd
 from daily_digest.logging_setup import get_logger
@@ -102,7 +104,7 @@ class DailyDigestWriter:
             )
             repaired = f"{base_input}\n## Correction required\n\n{repair_instruction(conflicts)}\n"
             draft, repair_usage = self._call(repaired, schema=schema, call_id=call_id)
-            usage = _combine(usage, repair_usage)
+            usage = combine_usage(usage, repair_usage)
             conflicts = draft_conflicts(draft, packet, limits=self._limits)
             if conflicts:
                 raise DraftValidationError(conflicts)
@@ -112,40 +114,67 @@ class DailyDigestWriter:
     def _call(
         self, input_text: str, *, schema: dict[str, Any], call_id: str
     ) -> tuple[DailyDigestDraft, ProviderUsage]:
-        response = self._provider.generate(
-            ModelRequest(instructions=self._instructions, input=input_text),
+        return call_writer(
+            self._provider,
+            instructions=self._instructions,
+            input_text=input_text,
+            schema=schema,
             response_model=DailyDigestDraft,
             call_id=call_id,
-            json_schema=schema,
-        )
-        pricing = self._pricing
-        return response.parsed, ProviderUsage(
-            run_id=new_research_run_id(),
-            provider=response.provider,
-            model=response.model,
             stage=self._stage,
-            reasoning_effort=pricing.reasoning_effort if pricing else None,
+            pricing=self._pricing,
+        )
+
+
+def call_writer[T: BaseModel](
+    provider: ModelProvider,
+    *,
+    instructions: str,
+    input_text: str,
+    schema: dict[str, Any],
+    response_model: type[T],
+    call_id: str,
+    stage: str,
+    pricing: StageModelConfig | None,
+) -> tuple[T, ProviderUsage]:
+    """One Structured Outputs call for a digest writer, and its usage.
+
+    Shared by the Daily and Weekly writers: the only thing either sends a
+    model is its instructions and a packet rendered as text, with a schema
+    that binds every reference to that packet."""
+    response = provider.generate(
+        ModelRequest(instructions=instructions, input=input_text),
+        response_model=response_model,
+        call_id=call_id,
+        json_schema=schema,
+    )
+    return response.parsed, ProviderUsage(
+        run_id=new_research_run_id(),
+        provider=response.provider,
+        model=response.model,
+        stage=stage,
+        reasoning_effort=pricing.reasoning_effort if pricing else None,
+        input_tokens=response.input_tokens,
+        output_tokens=response.output_tokens,
+        cached_tokens=response.cached_tokens,
+        reasoning_tokens=response.reasoning_tokens,
+        model_calls=1,
+        retry_count=response.retry_count,
+        duration_seconds=response.elapsed_seconds,
+        estimated_cost_usd=estimate_cost_usd(
             input_tokens=response.input_tokens,
             output_tokens=response.output_tokens,
-            cached_tokens=response.cached_tokens,
-            reasoning_tokens=response.reasoning_tokens,
-            model_calls=1,
-            retry_count=response.retry_count,
-            duration_seconds=response.elapsed_seconds,
-            estimated_cost_usd=estimate_cost_usd(
-                input_tokens=response.input_tokens,
-                output_tokens=response.output_tokens,
-                input_price_per_million_tokens=(
-                    pricing.input_price_per_million_tokens if pricing else None
-                ),
-                output_price_per_million_tokens=(
-                    pricing.output_price_per_million_tokens if pricing else None
-                ),
+            input_price_per_million_tokens=(
+                pricing.input_price_per_million_tokens if pricing else None
             ),
-        )
+            output_price_per_million_tokens=(
+                pricing.output_price_per_million_tokens if pricing else None
+            ),
+        ),
+    )
 
 
-def _combine(left: ProviderUsage, right: ProviderUsage) -> ProviderUsage:
+def combine_usage(left: ProviderUsage, right: ProviderUsage) -> ProviderUsage:
     return left.model_copy(
         update={
             "input_tokens": left.input_tokens + right.input_tokens,
