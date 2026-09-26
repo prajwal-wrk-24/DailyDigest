@@ -131,11 +131,11 @@ def approved_sources(event: VerifiedEvent) -> tuple[Source, ...]:
     return event.verified_sources or event.candidate.sources
 
 
-def _source_rank(source: Source) -> tuple[int, int]:
+def source_rank(source: Source) -> tuple[int, int]:
     return (_TIER_RANK[source.tier], _SOURCE_TYPE_RANK[source.source_type])
 
 
-def _produced_milestone(story: StoryEvent, event: VerifiedEvent) -> StoryMilestone | None:
+def produced_milestone(story: StoryEvent, event: VerifiedEvent) -> StoryMilestone | None:
     """The milestone this verdict added to ``story``, if it was applied.
 
     ``verification.mutations`` records a verdict's milestone at exactly the
@@ -167,7 +167,7 @@ def _created_story(stories: Sequence[StoryEvent], event: VerifiedEvent) -> Story
         for story in stories
         if story.first_seen == event.verified_at
         and story.canonical_title == event.candidate.headline
-        and _produced_milestone(story, event) is not None
+        and produced_milestone(story, event) is not None
     ]
     if len(matches) > 1:
         raise DigestInputError(
@@ -176,7 +176,7 @@ def _created_story(stories: Sequence[StoryEvent], event: VerifiedEvent) -> Story
     return matches[0] if matches else None
 
 
-def _story_for(event: VerifiedEvent, stories: Sequence[StoryEvent]) -> StoryEvent | None:
+def story_for(event: VerifiedEvent, stories: Sequence[StoryEvent]) -> StoryEvent | None:
     if event.canonical_event_id is not None:
         story = next((s for s in stories if s.event_id == event.canonical_event_id), None)
         if story is None:
@@ -188,7 +188,7 @@ def _story_for(event: VerifiedEvent, stories: Sequence[StoryEvent]) -> StoryEven
     return _created_story(stories, event)
 
 
-class _Labels:
+class Labels:
     """Display labels, read from configuration rather than duplicated here."""
 
     def __init__(self, event_types: EventTypesConfig, domains: MonitoringDomainsConfig) -> None:
@@ -206,11 +206,11 @@ class _Labels:
         return domain.value.replace("_", " ").title()
 
 
-def _development(
-    event: VerifiedEvent, story: StoryEvent | None, labels: _Labels
+def digest_development(
+    event: VerifiedEvent, story: StoryEvent | None, labels: Labels
 ) -> DigestDevelopment:
     candidate = event.candidate
-    milestone = _produced_milestone(story, event) if story is not None else None
+    milestone = produced_milestone(story, event) if story is not None else None
     return DigestDevelopment(
         development_id=candidate.candidate_id,
         decision=event.decision,
@@ -276,7 +276,7 @@ def _story_context(
     )
 
 
-def _figures(
+def release_figures(
     release: IndicatorRelease, indicators: EconomicIndicatorsConfig
 ) -> tuple[ReleaseFigureView, ...]:
     indicator = indicators.get(release.indicator_id)
@@ -297,7 +297,7 @@ def _figures(
     return tuple(views)
 
 
-def _issuer_name(issuer_id: str, indicators: EconomicIndicatorsConfig) -> str:
+def issuer_name(issuer_id: str, indicators: EconomicIndicatorsConfig) -> str:
     issuer = indicators.issuer(issuer_id)
     return issuer.name if issuer is not None else issuer_id
 
@@ -366,7 +366,7 @@ def _release_context(
                     unit=labels[c.measure].unit,
                     outturn_kind=c.outturn_kind,
                     outturn_value=c.outturn_value,
-                    forecast_issuer_name=_issuer_name(c.forecast_issuer_id, indicators),
+                    forecast_issuer_name=issuer_name(c.forecast_issuer_id, indicators),
                     forecast_value=c.forecast_value,
                     result=str(c.result),
                 )
@@ -400,11 +400,11 @@ def _stage_view(
     return ReleaseStageView(
         kind=release.kind,
         issuer_id=release.issuer_id,
-        issuer_name=_issuer_name(release.issuer_id, indicators),
+        issuer_name=issuer_name(release.issuer_id, indicators),
         recorded_on=window.local(recorded_at).date(),
         occurred_on=occurred_on,
         reported_today=reported_today,
-        figures=_figures(release, indicators),
+        figures=release_figures(release, indicators),
     )
 
 
@@ -415,7 +415,7 @@ def _entry_sources(
     for event in events:
         for source in approved_sources(event):
             seen.setdefault(source.dedupe_key, source)
-    ranked = sorted(seen.values(), key=_source_rank)[: limits.max_sources_offered]
+    ranked = sorted(seen.values(), key=source_rank)[: limits.max_sources_offered]
     return tuple(
         DigestSource(
             ref=f"{ref}-S{index}",
@@ -457,7 +457,7 @@ def assemble_daily_input(
     if repeated:
         raise DigestInputError(f"development(s) supplied more than once: {', '.join(repeated)}")
 
-    labels = _Labels(event_types, domains)
+    labels = Labels(event_types, domains)
     excluded: list[ExcludedDevelopment] = []
     grouped: dict[str, list[tuple[VerifiedEvent, DigestDevelopment, StoryEvent | None]]] = {}
     for event in verified:
@@ -474,8 +474,8 @@ def assemble_daily_input(
                 )
             )
             continue
-        story = _story_for(event, stories)
-        development = _development(event, story, labels)
+        story = story_for(event, stories)
+        development = digest_development(event, story, labels)
         key = story.event_id if story is not None else development.development_id
         grouped.setdefault(key, []).append((event, development, story))
 

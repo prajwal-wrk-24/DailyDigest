@@ -36,6 +36,22 @@ class TestAppConfig:
                 {"environment": "ci", "reporting": {"timezone": "Gulf/Nowhere"}}
             )
 
+    def test_weekly_reporting_defaults(self) -> None:
+        weekly = AppConfig.model_validate({"environment": "ci"}).reporting.weekly
+
+        assert weekly.max_body_items == 12
+        assert weekly.max_watch_ahead_items == 3
+        assert (weekly.min_summary_bullets, weekly.max_summary_bullets) == (3, 5)
+
+    def test_weekly_summary_bounds_must_be_ordered(self) -> None:
+        with pytest.raises(ValidationError, match="min_summary_bullets"):
+            AppConfig.model_validate(
+                {
+                    "environment": "ci",
+                    "reporting": {"weekly": {"min_summary_bullets": 5, "max_summary_bullets": 3}},
+                }
+            )
+
     def test_reporting_rejects_an_unknown_limit(self) -> None:
         with pytest.raises(ValidationError, match="max_items"):
             AppConfig.model_validate(

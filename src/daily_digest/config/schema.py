@@ -157,13 +157,56 @@ class DailyDigestLimits(_StrictModel):
     max_summary_bullet_words: int = Field(default=50, ge=10, le=200)
 
 
+class WeeklyDigestLimits(_StrictModel):
+    """Bounds on what the Weekly Digest writer is offered and may produce
+    (Milestone 7, ADR-0027).
+
+    As for the Daily Digest, every output cap is enforced by validation and
+    nothing is trimmed to fit. The input bounds keep each story's history
+    small: the story's origin and where it stood when the week began, and a
+    bounded selection of the week's own milestones that always keeps the
+    first, the last and every change of state.
+    """
+
+    max_body_items: int = Field(default=12, ge=1, le=30)
+    """Body stories across every section, Watch Ahead included. The prompt
+    asks for six to ten on an ordinary week; this is the hard cap."""
+
+    max_watch_ahead_items: int = Field(default=3, ge=0, le=10)
+    min_summary_bullets: int = Field(default=3, ge=1, le=10)
+    """Required unless the body has fewer items: a quiet week of two stories
+    needs no more than two bullets."""
+
+    max_summary_bullets: int = Field(default=5, ge=1, le=10)
+    max_sources_per_item: int = Field(default=2, ge=1, le=5)
+    max_sources_offered: int = Field(default=4, ge=1, le=10)
+    max_prior_milestones: int = Field(default=2, ge=1, le=10)
+    """Before the week: the story's origin and the latest milestone before the
+    window opened - where the story started the week."""
+
+    max_week_milestones: int = Field(default=6, ge=2, le=20)
+    """Inside the week: first, last and every change of state are kept first."""
+
+    max_headline_words: int = Field(default=20, ge=5, le=60)
+    max_what_changed_words: int = Field(default=130, ge=20, le=400)
+    max_why_it_matters_words: int = Field(default=50, ge=10, le=200)
+    max_summary_bullet_words: int = Field(default=55, ge=10, le=200)
+
+    @model_validator(mode="after")
+    def _bullet_bounds(self) -> "WeeklyDigestLimits":
+        if self.min_summary_bullets > self.max_summary_bullets:
+            raise ValueError("min_summary_bullets cannot exceed max_summary_bullets")
+        return self
+
+
 class ReportingConfig(_StrictModel):
-    """How reports are produced from verified developments (Milestone 6)."""
+    """How reports are produced from verified developments (Milestones 6-7)."""
 
     timezone: str = "Asia/Dubai"
     """The IANA timezone the reporting window and digest date are read in."""
 
     daily: DailyDigestLimits = Field(default_factory=DailyDigestLimits)
+    weekly: WeeklyDigestLimits = Field(default_factory=WeeklyDigestLimits)
 
     @field_validator("timezone")
     @classmethod

@@ -33,13 +33,13 @@ def test_real_models_config_loads(config_dir: Path) -> None:
         "weekly_writer",
     }
     # V1 serves every pinned stage from OpenAI (ADR-0013). The Daily Digest
-    # writer is Sol (ADR-0025); the weekly writer stays an unpinned
-    # placeholder until Milestone 7.
+    # writer is Sol (ADR-0025), and so is the weekly writer (ADR-0027).
     assert config.stages["candidate_extraction"].provider == "openai"
     assert config.stages["verification"].provider == "openai"
     assert config.stages["daily_writer"].provider == "openai"
     assert config.stages["daily_writer"].model == config.stages["verification"].model
-    assert config.stages["weekly_writer"].model.startswith("placeholder")
+    assert config.stages["weekly_writer"].provider == "openai"
+    assert config.stages["weekly_writer"].model == config.stages["verification"].model
     assert all(stage.model for stage in config.stages.values())
 
 
@@ -50,6 +50,7 @@ def test_only_the_extraction_stage_skips_reasoning_effort(config_dir: Path) -> N
 
     assert stages["verification"].reasoning_effort == "high"
     assert stages["daily_writer"].reasoning_effort == "high"
+    assert stages["weekly_writer"].reasoning_effort == "high"
     assert stages["candidate_extraction"].reasoning_effort is None
 
 
@@ -58,6 +59,8 @@ def test_real_reporting_config_loads(config_dir: Path) -> None:
 
     assert reporting.timezone == "Asia/Dubai"
     assert reporting.daily.max_body_items == 12
+    assert reporting.weekly.max_body_items == 12
+    assert reporting.weekly.max_watch_ahead_items == 3
     assert reporting.daily.max_watchlist_items == 3
     assert reporting.daily.max_summary_bullets == 5
     assert reporting.daily.max_sources_per_item == 2

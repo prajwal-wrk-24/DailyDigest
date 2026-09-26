@@ -7,6 +7,8 @@ extract or verify, and it reads the Story Ledger without ever writing it.
 import ast
 from pathlib import Path
 
+import pytest
+
 import daily_digest.reporting as reporting_package
 
 _FORBIDDEN = (
@@ -59,6 +61,8 @@ def test_only_the_entry_point_opens_the_ledger_and_nothing_writes_it() -> None:
     assert ledger_imports == [
         "assembler.py: daily_digest.ledger.releases",
         "daily.py: daily_digest.ledger.store",
+        "weekly.py: daily_digest.ledger.store",
+        "weekly_assembler.py: daily_digest.ledger.releases",
     ]
     writes = {
         "create_story",
@@ -77,10 +81,11 @@ def test_only_the_entry_point_opens_the_ledger_and_nothing_writes_it() -> None:
         assert not called & writes, path.name
 
 
-def test_the_writer_stage_has_no_retrieval_capability() -> None:
-    """The writer module talks to a ModelProvider and nothing else outside
+@pytest.mark.parametrize("module", ["writer.py", "weekly_writer.py"])
+def test_the_writer_stage_has_no_retrieval_capability(module: str) -> None:
+    """A writer module talks to a ModelProvider and nothing else outside
     reporting - no search provider, no HTTP client of its own."""
-    modules = _imports()["writer.py"]
+    modules = _imports()[module]
     external = [
         m
         for m in modules
@@ -89,9 +94,9 @@ def test_the_writer_stage_has_no_retrieval_capability() -> None:
             ("daily_digest.reporting", "daily_digest.models", "daily_digest.config")
         )
     ]
-    assert sorted(external) == [
+    assert set(external) <= {
         "daily_digest.extraction.cost",
         "daily_digest.logging_setup",
         "daily_digest.providers.model",
-    ]
+    }
     assert "httpx" not in modules

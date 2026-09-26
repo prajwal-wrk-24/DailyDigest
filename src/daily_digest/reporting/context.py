@@ -99,7 +99,7 @@ def source_authority(tier: SourceTier, source_type: SourceType) -> str:
     return "secondary reporting"
 
 
-def _figure_text(figure: ReleaseFigureView) -> str:
+def figure_text(figure: ReleaseFigureView) -> str:
     text = f"{figure.label}: {number_text(figure.value, figure.unit)} {figure.unit}"
     if figure.previous_value is not None:
         period = (
@@ -121,7 +121,7 @@ def _release_lines(release: ReleaseContext) -> list[str]:
     ]
     for stage in release.stages:
         marker = " [reported today]" if stage.reported_today else ""
-        figures = "; ".join(_figure_text(f) for f in stage.figures) or "no figures stated"
+        figures = "; ".join(figure_text(f) for f in stage.figures) or "no figures stated"
         lines.append(
             f"- {stage.kind} by {stage.issuer_name}, recorded {day_text(stage.recorded_on)}"
             f"{marker}: {figures}"
@@ -172,7 +172,7 @@ def _story_lines(story: StoryContext, *, release: bool) -> list[str]:
     return lines
 
 
-def _development_lines(development: DigestDevelopment) -> list[str]:
+def development_lines(development: DigestDevelopment) -> list[str]:
     lines = [
         f"- Decision: {_DECISION_TEXT.get(development.decision, str(development.decision))}",
         f"  Event type: {development.event_type_label}",
@@ -224,7 +224,7 @@ def entry_block(entry: DigestEntry) -> str:
     )
     lines.append(heading)
     for development in entry.developments:
-        lines += _development_lines(development)
+        lines += development_lines(development)
     if entry.release is not None:
         lines += _release_lines(entry.release)
     lines.append("Sources you may cite, by reference only:")
@@ -237,9 +237,15 @@ def entry_block(entry: DigestEntry) -> str:
     return "\n".join(lines)
 
 
+def block_support(block: str) -> Support:
+    """The numbers and dates a block of writer input establishes, with its
+    reference labels stripped so "E03" or "S1" never lends a number."""
+    return Support.from_texts(_REFS.sub(" ", block))
+
+
 def entry_support(entry: DigestEntry) -> Support:
     """The numbers and dates the writer may state about ``entry``."""
-    return Support.from_texts(_REFS.sub(" ", entry_block(entry)))
+    return block_support(entry_block(entry))
 
 
 def build_input(packet: DailyDigestInput, *, limits: DailyDigestLimits) -> str:
