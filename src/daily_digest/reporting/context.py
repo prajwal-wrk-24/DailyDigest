@@ -142,11 +142,11 @@ def _release_lines(release: ReleaseContext) -> list[str]:
 
 
 def _story_lines(story: StoryContext, *, release: bool) -> list[str]:
+    # StoryStatus is never shown: verification does not move it, so a story
+    # confirmed or ended today can still read MONITORING. Where the story
+    # stands is its verified milestones (ADR-0026, Milestone 8).
     since = "tracked before today" if story.tracked_before_window else "first tracked today"
-    lines = [
-        f'Tracked story: "{story.title}" ({since}, since {day_text(story.first_seen_on)}; '
-        f"status {story.status})"
-    ]
+    lines = [f'Tracked story: "{story.title}" ({since}, since {day_text(story.first_seen_on)})']
     if release or not story.prior_milestones:
         return lines
     hidden = (
