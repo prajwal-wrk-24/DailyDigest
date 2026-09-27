@@ -4,12 +4,14 @@ Companion to the specification in [`BUILD_BRIEF.md`](BUILD_BRIEF.md). This docum
 records what exists today, what the end state looks like, and the conventions that get
 us from one to the other.
 
-**Current state: Milestone 7 (Weekly Executive Digest) adds the second reporting product
-(section 12, ADR-0027)** on top of Milestone 6's Daily Executive Digest (section 11,
-ADR-0025) and its MONITOR semantics (section 9.5a, ADR-0026). V1 domain scope is frozen
-(ADR-0023): V1 monitors seven domains through one shared pipeline (section 10). **The next
-milestone is M8, End-to-End Digest Evaluation**, then M9 Scheduled Shadow Operation and
-M10 V1 Production (section 14). Structured market data and further domains are in the V2 / Later
+**Current state: Milestone 8 (Objective End-to-End System Validation, section 13,
+ADR-0028)** validates the whole system across consecutive runs on one ledger, on top of
+the Weekly (section 12, ADR-0027) and Daily (section 11, ADR-0025) Executive Digests and
+the MONITOR semantics (section 9.5a, ADR-0026). V1 domain scope is frozen (ADR-0023): V1
+monitors seven domains through one shared pipeline (section 10). **M8 validates machine
+and system correctness; subjective editorial and executive-usefulness review is deferred
+to M9, Scheduled Shadow Operation + Human Product Review**, then M10 V1 Production
+(section 15). Structured market data and further domains are in the V2 / Later
 Backlog (`BUILD_BRIEF.md` section 18). Baselines are listed in the README.
 
 ---
@@ -191,6 +193,12 @@ src/daily_digest/
     ├── weekly_evaluation.py       Weekly frozen-fixture scoring and gates (unit-tested)
     ├── weekly_evaluate.py         Manual weekly evaluation harness command
     └── weekly.py                  Developer command: verified runs + ledger -> weekly digest
+└── e2e/                          M8 objective end-to-end validation (ADR-0028); nothing imports it
+    ├── scenario.py                The frozen scenario schema and loader (referential checks)
+    ├── replay.py                  Replayed model and search providers; deterministic writer drafts
+    ├── harness.py                 Runs the scenario through the real pipeline on one scratch ledger
+    ├── gates.py                   The objective acceptance matrix, groups A-E
+    └── evaluate.py                Command: replay (CI-safe) or live models, frozen search
 
 runs/                           Transient run artefacts (gitignored)
 digests/                        Generated digests (gitignored)
@@ -894,15 +902,17 @@ Verification status and reporting eligibility are orthogonal.
 - A tracked developing story is confirmed (UPDATE), progresses (MONITOR matched to it),
   collapses (UPDATE) or repeats (DUPLICATE), always on the same story.
 
-**Limitation, and a design constraint on M7.** Verification does not move story status,
-so a confirmed or collapsed developing story stays MONITORING.
+**Limitation, and a design constraint on M7 and M8.** Verification does not move story
+status, so a confirmed or collapsed developing story stays MONITORING.
 - Until a deterministic transition rule exists, no consumer may read
   `StoryStatus.MONITORING` as "unresolved".
 - Weekly reporting takes lifecycle context from the latest verified milestone, its
   decision and the story's history (`StoryLifecycle`, section 12.1). It never reads
   status.
-- M7 added no status-transition rule. Whether one is needed is for M8's end-to-end
-  evaluation to show.
+- M7 added no status-transition rule. **M8's answer: V1 does not need one.** No consumer's
+  objective behaviour depends on status. The Daily writer was the one consumer still
+  shown it, and no longer is (M8). A status rule stays out of V1 unless M9 review asks
+  for it.
 
 Baselines: [`evaluations/milestone_6_monitor_semantics.md`](evaluations/milestone_6_monitor_semantics.md).
 
@@ -1468,7 +1478,56 @@ Results are in
 
 ---
 
-## 13. Quality gates
+## 13. Objective end-to-end system validation (Milestone 8)
+
+M8 answers one question: **does the complete V1 system behave correctly according to its
+architecture and contracts across several consecutive runs?** It validates machine and
+system correctness. Subjective editorial and executive-usefulness evaluation is
+intentionally deferred to M9, on real shadow output (ADR-0028).
+
+```text
+frozen search results ─► CandidateExtractor (real; model replayed or live)
+                      ─► consolidate ─► EvidenceGatherer (shortlist real, evidence frozen)
+                      ─► CandidateVerifier (real; model replayed or live)
+                      ─► check_group_plans ─► preflight ─► apply_plans ─► ONE scratch ledger
+per day:   read_verified ─► assemble_daily_input ─► DailyDigestWriter ─► compose ─► render
+per week:  read_verified ─► assemble_weekly_input ─► WeeklyDigestWriter ─► compose ─► render
+```
+
+- **Frozen at the network boundary only.** Search results, verification evidence and
+  model answers are frozen; every Python stage is the production code. A replayed
+  verdict names its matched story by key, and the harness resolves it to the id minted
+  earlier in the run. So a story the shortlist fails to offer fails verification as in
+  production. The writers are a deterministic draft builder behind the same provider
+  interface; validation, composition and rendering are real.
+- **One ledger across the timeline.** Runs execute in time order. Each Daily Digest is
+  built as soon as its window closes. The Weekly Digests are built at the end, from a
+  ledger that already holds history recorded after their windows (the leakage they must
+  ignore).
+- **The harness is the clock.** Each verdict is re-stamped with the scenario's fixed
+  Asia/Dubai run time before its plan is applied.
+- **Objective gates only** (`e2e/gates.py`): pipeline, state, Daily, Weekly and
+  operational. A gate with nothing to measure fails, and each has a negative control.
+- **Idempotency ownership.**
+  - Within a run: canonical-URL dedup, then consolidation.
+  - Across runs: the shortlist and the verifier's DUPLICATE.
+  - Reporting is read-only. `add_sources` and `record_digest_appearance` are idempotent.
+  - `apply_plans` replaying the same verdict batch is not idempotent, and never was
+    promised to be. M9 needs a run-completion marker.
+- **Atomicity.** `apply_plans` applies a batch inside `StoryLedger.atomic()`: one write,
+  memory and file restored on any failure, no write when nothing changed. A run the
+  preflight refused is not reportable (`read_verified` raises `BlockedRunError`).
+
+```bash
+python -m daily_digest.e2e.evaluate                 # replay: network-free
+python -m daily_digest.e2e.evaluate --models live   # frozen search, real models
+```
+
+Results: [`evaluations/milestone_8_end_to_end_validation.md`](evaluations/milestone_8_end_to_end_validation.md).
+
+---
+
+## 14. Quality gates
 
 `ruff check` (lint), `ruff format --check` (formatting), `mypy` in strict mode (static
 types), and `pytest` with coverage. CI runs exactly these four on pull requests and on
@@ -1476,7 +1535,7 @@ pushes to `main`, with no credentials and no external calls.
 
 ---
 
-## 14. V1 roadmap and scope (ADR-0023)
+## 15. V1 roadmap and scope (ADR-0023)
 
 V1 domain scope froze after Milestone 5.7. The seven V1 domains are those in section 10.
 The remaining V1 milestones build and prove the product:
@@ -1488,11 +1547,11 @@ V1 DOMAIN FREEZE
       ↓
 M6    Daily Executive Digest                  (complete)
       ↓
-M7    Weekly Executive Digest                 (this milestone)
+M7    Weekly Executive Digest                 (complete)
       ↓
-M8    End-to-End Digest Evaluation            (next)
+M8    Objective End-to-End System Validation  (this milestone)
       ↓
-M9    Scheduled Shadow Operation
+M9    Scheduled Shadow Operation + Human Product Review   (next)
       ↓
 M10   V1 Production
 ```

@@ -6,8 +6,9 @@
 Both modes replay the same frozen search results and verification evidence,
 so live search variability never enters the baseline. ``--models live`` swaps
 the replayed model answers for the configured OpenAI stages, which makes the
-run a measurement of those models inside the real system; a gate it misses is
-classified, not tuned away (ADR-0028).
+run a measurement of those models inside the real system. On replay every gate
+must pass. Live, only the invariants must: an expectation gate it misses is
+classified by a person, never tuned away (ADR-0028).
 
 Everything is written under a scratch working directory (default: the
 gitignored ``evals/results/e2e/<timestamp>/``): its own Story Ledger, run
@@ -117,7 +118,9 @@ def _print(gates: Sequence[Gate], summary: dict[str, object]) -> None:
         print(f"\n=== {group} ===")
         for gate in (g for g in gates if g.group is group):
             mark = "PASS" if gate.passed else "FAIL"
-            print(f"  {mark}  {gate.name}: {gate.value} (threshold {gate.threshold})")
+            print(
+                f"  {mark}  [{gate.scope}] {gate.name}: {gate.value} (threshold {gate.threshold})"
+            )
             for failure in gate.failures[:10]:
                 print(f"          - {failure}")
     print("\n=== USAGE (recorded, not gated) ===")
@@ -173,6 +176,7 @@ def main(argv: list[str] | None = None) -> int:
                 "gates": [
                     {
                         "group": str(g.group),
+                        "scope": g.scope,
                         "name": g.name,
                         "value": g.value,
                         "threshold": g.threshold,
@@ -190,7 +194,16 @@ def main(argv: list[str] | None = None) -> int:
         encoding="utf-8",
     )
     missed = failed(gates)
+    broken = failed(gates, invariants_only=True)
     print(f"\n{len(gates) - len(missed)}/{len(gates)} gates passed; artefacts in {workdir}")
+    if args.models == "live":
+        # Live models are measured, not tuned: an expectation miss is classified
+        # by a person; only a broken invariant fails the run (ADR-0028).
+        print(
+            f"invariants broken: {len(broken)}; expectation misses to classify: "
+            f"{len(missed) - len(broken)}"
+        )
+        return EXIT_FAILED if broken else EXIT_OK
     return EXIT_FAILED if missed else EXIT_OK
 
 

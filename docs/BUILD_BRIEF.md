@@ -5,7 +5,7 @@
 > domains: Shipping & Maritime, Government & Regulation, Competitors & Infrastructure,
 > Trade Corridors, Economic Zones & Industrial Cities, Logistics, and Macroeconomic &
 > Trade Releases. The roadmap after M5.7 is **M6 Daily Executive Digest → M7 Weekly
-> Executive Digest → M8 End-to-End Digest Evaluation → M9 Scheduled Shadow Operation →
+> Executive Digest → M8 Objective End-to-End System Validation → M9 Scheduled Shadow Operation + Human Product Review →
 > M10 V1 Production** (section 12). Structured market data, Geopolitics & Security,
 > Marine Services and the other deferred items are in the **V2 / Later Backlog**
 > (section 18). They are recorded there and are not V1 work.
@@ -1061,9 +1061,10 @@ Commit.
 
 ---
 
-## Milestone 8 - End-to-End Digest Evaluation
+## Milestone 8 - Objective End-to-End System Validation
 
-*Originally Milestone 9, "Full Evaluation Run" (renumbered by ADR-0023).*
+*Originally Milestone 9, "Full Evaluation Run" (renumbered by ADR-0023). Retitled from
+"End-to-End Digest Evaluation" by ADR-0028.*
 
 Evaluate the whole path end to end, from search to the Daily and Weekly Digests, across
 all seven V1 domains.
@@ -1088,9 +1089,28 @@ Run several manual daily cycles.
 
 Fix major gaps before scheduling production.
 
+**As built (Milestone 8, ADR-0028).** M8 answers one question: does the complete V1
+system behave correctly according to its architecture and contracts across consecutive
+runs? **It validates machine and system correctness. Subjective editorial and executive
+usefulness evaluation (important-event recall as a reader judges it, DP World relevance,
+length, prominence, tone) is intentionally deferred to M9, using real shadow outputs.**
+- **One frozen multi-day scenario** (`evals/cases/e2e_week_v1.json`) runs the real
+  pipeline on one scratch Story Ledger: a pre-week day, seven reporting days and a day
+  after the week, all seven domains, a Daily Digest each day and Weekly Digests at the
+  end. Only search results, evidence and model answers are frozen.
+- **An objective gate matrix** (`daily_digest.e2e.gates`), fixed before any live model
+  run, covers the pipeline, state, Daily reporting, Weekly reporting and operational
+  behaviour. It includes duplicate rejection, NEW versus UPDATE continuity, event dates,
+  provenance and cost measurement from the list above. Cost and latency are recorded,
+  not gated.
+- **The same scenario ran with live models**, and a bounded live smoke ran against real
+  search. Search variability never entered the baseline.
+
+Results: `docs/evaluations/milestone_8_end_to_end_validation.md`.
+
 ---
 
-## Milestone 9 - Scheduled Shadow Operation
+## Milestone 9 - Scheduled Shadow Operation + Human Product Review
 
 *Originally Milestone 10, "GitHub Actions Shadow Run" (renumbered by ADR-0023).*
 
@@ -1115,7 +1135,12 @@ Review:
 
 At least one Weekly Digest should also complete successfully.
 
-**Operational backlog, to correct no later than M9 (recorded in M6 and M7).**
+**Human product review (ADR-0028).** M9 is where the subjective questions M8 set aside
+are answered, on real shadow output: too long, missed important item, irrelevant item,
+wrong prominence, useful early warning, weak explanation. M8 records what each shadow run
+must retain for that review (the M8 evaluation, "M9 carry-forward").
+
+**Operational backlog, to correct no later than M9 (recorded in M6, M7 and M8).**
 `OpenAIProvider` maps every HTTP 429 to a retryable `ProviderRateLimitError`, so an
 exhausted credit balance (`insufficient_quota`) is retried as if it were a transient rate
 limit. A scheduled run should fail fast on it instead. This is deliberately not fixed

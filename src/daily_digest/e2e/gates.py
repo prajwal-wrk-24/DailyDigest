@@ -21,8 +21,9 @@ exercising a case cannot pass it silently.
 
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, datetime
 from enum import StrEnum
+from typing import Final
 
 from pydantic import Field
 
@@ -44,7 +45,6 @@ from daily_digest.models.search import canonical_url
 from daily_digest.models.story import StoryEvent
 from daily_digest.models.verification import HistoricalMatch, LedgerMutationPlan, MutationAction
 from daily_digest.models.weekly import (
-    StoryLifecycle,
     WeeklyDigest,
     WeeklyDigestInput,
     WeeklySection,
@@ -66,6 +66,40 @@ class GateGroup(StrEnum):
     OPERATIONAL = "E. Operational"
 
 
+EXPECTATION_GATES: Final = frozenset(
+    {
+        "extraction contract: every frozen candidate assembled as frozen",
+        "consolidation false merges",
+        "consolidation grouping as expected",
+        "historical matching: expected story shortlisted",
+        "verification: decision per development as expected",
+        "mutation plans as expected",
+        "unintended duplicate stories",
+        "false story merges",
+        "lifecycle continuity: milestones, order, status, domain",
+        "event dates as established",
+        "release stages and sources preserved",
+        "CREATE-collision preflight refuses exactly the expected batches",
+        "independent CREATEs in one batch all written",
+        "idempotent rerun: no mutation",
+        "ledger counts after each run",
+        "status as expected; LOW_NEWS exactly when nothing is eligible",
+        "section routing of every eligible development",
+        "exclusions and their reasons",
+        "status as expected; LOW_NEWS exactly when no story qualifies",
+        "one bundle per story: section, lifecycle, carry-forward, developments",
+        "start-of-week and end-of-week state",
+    }
+)
+"""Gates that compare the run with the scenario's expected outcomes.
+
+On replay they are hard gates: the verdicts are frozen, so a miss is a
+defect in the Python system, the harness or the fixture. With live models
+they measure the models inside the system, and a miss is classified (model
+variance within an accepted baseline is not a system failure). Every other
+gate is an **invariant**: it must hold whatever any model decided."""
+
+
 class Gate(DomainModel):
     """One acceptance gate: measured, thresholded, and why it failed if it did."""
 
@@ -78,6 +112,10 @@ class Gate(DomainModel):
     kind: str = "all"
     """``all``: every measured case must pass (a 100% gate).
     ``zero``: the count of failures must be zero (an "= 0" gate)."""
+
+    @property
+    def scope(self) -> str:
+        return "expectation" if self.name in EXPECTATION_GATES else "invariant"
 
     @property
     def passed(self) -> bool:
@@ -242,7 +280,7 @@ def _pipeline(c: _Collector, scenario: Scenario, trace: ScenarioTrace, reg: Regi
     c.all(g, "consolidation grouping as expected", dev_count, grouping)
     c.all(g, "historical matching: expected story shortlisted", expected_matches, shortlist)
     c.zero(g, "another release period shortlisted", other_periods, releases_offered)
-    c.all(g, "verification: validated verdict per development", dev_count, verification)
+    c.all(g, "verification: decision per development as expected", dev_count, verification)
     c.all(g, "mutation plans as expected", dev_count, plans)
     c.zero(g, "group-plan invariant violations", invariants, measured=len(trace.runs))
     c.all(g, "one verifier call per development", len(trace.runs), one_call)
@@ -472,8 +510,7 @@ def _check_provenance(
     verdicts: dict[str, VerifiedEvent],
     stories: dict[str, StoryEvent],
     frozen: set[str],
-    trace: ScenarioTrace,
-    scenario: Scenario,
+    links: dict[str, tuple[str | None, str | None]],
     out: _Reporting,
 ) -> None:
     """item -> development -> recorded verdict -> story -> milestone -> source."""
@@ -489,17 +526,19 @@ def _check_provenance(
             out.decisions.append(f"{label}: {verdict.decision}")
         if not verdict.report_eligible:
             out.ineligible.append(f"{label}: {p.development_id} is not report-eligible")
-        dev = trace.development_of(p.development_id)
-        expected_story = scenario.developments[dev].expect.story if dev is not None else None
-        tracked = dev is not None and dev not in scenario.untracked
-        if tracked and (p.story_id is None or p.milestone_id is None):
-            out.provenance.append(f"{label}: {dev} lost its story or milestone link")
+        # The link must be exactly what the mutation layer recorded for this
+        # verdict: its story and milestone when a plan was applied, and no
+        # story when none was (reportable but not tracked).
+        want_story, want_milestone = links.get(p.development_id, (None, None))
+        if (p.story_id, p.milestone_id) != (want_story, want_milestone):
+            out.provenance.append(
+                f"{label}: {p.development_id} is linked to {p.story_id}/{p.milestone_id}, "
+                f"but the mutation layer recorded {want_story}/{want_milestone}"
+            )
         if p.story_id is not None:
             story = stories.get(p.story_id)
             if story is None:
                 out.unknown_refs.append(f"{label}: unknown story {p.story_id}")
-            elif trace.story_key_of(p.story_id) != expected_story:
-                out.provenance.append(f"{label}: {dev} linked to {trace.story_key_of(p.story_id)}")
             elif p.milestone_id is not None:
                 milestone = next(
                     (m for m in story.milestones if m.milestone_id == p.milestone_id), None
@@ -519,6 +558,16 @@ def _check_provenance(
             out.provenance.append(f"{label}: source {url} was never retrieved")
 
 
+def _links(trace: ScenarioTrace) -> dict[str, tuple[str | None, str | None]]:
+    """Candidate id -> the story and milestone its applied plan recorded."""
+    return {
+        g.candidate_id: (g.applied.event_id, g.milestone_id)
+        for run in trace.runs
+        for g in run.groups
+        if g.applied is not None and g.applied.event_id is not None
+    }
+
+
 def _grounding(label: str, texts: Sequence[str], support: Support, out: _Reporting) -> None:
     for text in texts:
         out.invented_numbers += [f"{label}: {n}" for n in unsupported_numbers(text, support)]
@@ -534,6 +583,7 @@ def _daily(
     routed = excluded_total = watch_total = 0
     stories = _story_by_id(trace.stories)
     frozen = _frozen_urls(scenario)
+    links = _links(trace)
     for case in scenario.dailies:
         d = trace.daily(case.id)
         packet = d.packet
@@ -608,8 +658,7 @@ def _daily(
                 verdicts,
                 stories,
                 frozen,
-                trace,
-                scenario,
+                links,
                 out,
             )
             _grounding(
@@ -639,7 +688,7 @@ def _daily(
     c.zero(g, "REJECT / STALE / DUPLICATE in a report", out.decisions, n)
     c.all(g, "section routing of every eligible development", routed, routing)
     c.all(g, "exclusions and their reasons", excluded_total, excluded)
-    c.all(g, "reportable MONITOR in the Watchlist, written as developing", watch_total, watch)
+    c.zero(g, "reportable MONITOR in the Watchlist, written as developing", watch, watch_total)
     c.zero(g, "duplicate Daily body story", out.duplicate_body, n)
     c.zero(g, "unknown story / milestone / source references", out.unknown_refs, out.items)
     c.all(
@@ -691,6 +740,7 @@ def _weekly(
     stories = _story_by_id(trace.stories)
     dev_ms = _dev_milestone(trace)
     frozen = _frozen_urls(scenario)
+    links = _links(trace)
     for case in scenario.weeklies:
         w = trace.weekly(case.id)
         packet = w.packet
@@ -746,32 +796,36 @@ def _weekly(
                 start_latest.append(f"{case.id} {key}: start of week differs")
             if bundle.latest.milestone_id != dev_ms.get(expect.latest):
                 start_latest.append(f"{case.id} {key}: latest state differs")
+        # Invariants, over every bundle the week actually produced: they must
+        # hold whatever the verifier decided.
+        for bundle in packet.bundles:
+            label = f"{case.id} {key_of(bundle)}"
             timeline = [*bundle.prior_milestones, *bundle.week_milestones]
             days = [m.recorded_on for m in timeline]
             if days != sorted(days) or any(m.recorded_on >= _local_end(packet) for m in timeline):
-                chronology.append(f"{case.id} {key}: timeline out of order or past the end")
-            if bundle.story_id is not None:
-                order = [m.milestone_id for m in stories[bundle.story_id].milestones]
+                chronology.append(f"{label}: timeline out of order or past the end")
+            story = stories.get(bundle.story_id or "")
+            if story is not None:
+                order = [m.milestone_id for m in story.milestones]
                 shown = [m.milestone_id for m in timeline if m.milestone_id is not None]
                 if shown != [m for m in order if m in shown]:
-                    chronology.append(f"{case.id} {key}: milestones reordered")
-            story = stories.get(bundle.story_id or "")
+                    chronology.append(f"{label}: milestones reordered")
             had_monitor = story is not None and any(
                 m.decision is VerificationDecision.MONITOR
                 for m in story.milestones
                 if m.recorded_at < packet.window.end
             )
-            if expect.lifecycle is StoryLifecycle.DEVELOPING:
+            if bundle.open_signal or bundle.carry_forward:
                 watch_total += 1
                 if bundle.section is not WeeklySection.WATCH_AHEAD:
-                    watch.append(f"{case.id} {key}: unresolved signal not in Watch Ahead")
+                    watch.append(f"{label}: unresolved signal not in Watch Ahead")
             elif had_monitor:
                 resolved_total += 1
                 if bundle.section is WeeklySection.WATCH_AHEAD:
-                    resolved.append(f"{case.id} {key}: resolved signal in Watch Ahead")
+                    resolved.append(f"{label}: resolved signal in Watch Ahead")
             if bundle.release is not None:
                 macro_total += 1
-                macro += _macro_problems(case.id, key, bundle, scenario, reg, stories)
+                macro += _macro_problems(label, bundle, reg, story, packet.window.end)
         never = {trace.candidate_ids[k] for k in case.never_seen if k in trace.candidate_ids}
         for bundle in packet.bundles:
             timeline_devs = {
@@ -812,8 +866,7 @@ def _weekly(
                 verdicts,
                 stories,
                 frozen,
-                trace,
-                scenario,
+                links,
                 out,
             )
             _grounding(
@@ -860,12 +913,12 @@ def _weekly(
     )
     c.all(g, "start-of-week and end-of-week state", bundle_total, start_latest)
     c.zero(g, "chronology reversals", chronology, bundle_total)
-    c.all(
-        g, "unresolved reportable MONITOR in Watch Ahead, written as developing", watch_total, watch
+    c.zero(
+        g, "unresolved reportable MONITOR in Watch Ahead, written as developing", watch, watch_total
     )
     c.zero(g, "resolved MONITOR in Watch Ahead", resolved, resolved_total)
     c.zero(g, "history after the window leaking into the week", leakage, n)
-    c.all(g, "macro: periods separate, issuer pairing and comparisons exact", macro_total, macro)
+    c.zero(g, "macro: periods separate, issuer pairing and comparisons exact", macro, macro_total)
     c.all(
         g,
         "Daily independence: omissions still offered; packet ignores Daily output",
@@ -893,43 +946,52 @@ def _weekly(
 
 
 def _macro_problems(
-    case_id: str,
-    key: str,
+    label: str,
     bundle: WeeklyStoryBundle,
-    scenario: Scenario,
     reg: Registries,
-    stories: dict[str, StoryEvent],
+    story: StoryEvent | None,
+    end: datetime,
 ) -> list[str]:
+    """The release context against the story's own recorded stages: the same
+    indicator and period, every stage in record order, expectations paired by
+    issuer and comparisons with each issuer's latest forecast - recomputed here
+    independently of ``ledger.releases``."""
     release = bundle.release
     assert release is not None
+    if story is None or story.release_identity is None:
+        return []  # an untracked release is its own single stage
     problems = []
-    expect = next((s for s in scenario.stories if s.key == key), None)
-    if expect is None or not expect.release:
-        return [f"{case_id} {key}: no release expectation"]
-    stages = list(expect.release)
+    identity = story.release_identity
+    if (release.indicator_id, release.reference_period) != (
+        identity.indicator_id,
+        identity.reference_period,
+    ):
+        problems.append(f"{label}: another indicator or period is shown")
+    stages = [
+        ReleaseStageExpectation(
+            kind=m.release.kind,
+            issuer=m.release.issuer_id,
+            measure=m.release.figures[0].measure,
+            value=m.release.figures[0].value,
+        )
+        for m in story.milestones
+        if m.release is not None and m.release.figures and m.recorded_at < end
+    ]
     shown = [(s.kind, s.issuer_id, s.figures[0].value) for s in release.stages if s.figures]
-    wanted = [(s.kind, s.issuer, s.value) for s in stages]
-    if shown != wanted[: len(shown)]:
-        problems.append(f"{case_id} {key}: stages shown are not the story's own, in order")
-    if bundle.story_id is not None:
-        identity = stories[bundle.story_id].release_identity
-        if identity is None or (release.indicator_id, release.reference_period) != (
-            identity.indicator_id,
-            identity.reference_period,
-        ):
-            problems.append(f"{case_id} {key}: another indicator or period is shown")
+    if shown != [(s.kind, s.issuer, s.value) for s in stages]:
+        problems.append(f"{label}: stages shown are not the story's own, in order")
     forecasts = _expected_forecasts(stages)
     names = {i.id: i.name for i in reg.indicators.issuers}
     for view in release.expectations:
         issuer = next((i for i, n in names.items() if n == view.issuer_name), None)
         paired = forecasts.get(issuer or "")
         if paired is None or (view.original_value, view.latest_value) != paired:
-            problems.append(f"{case_id} {key}: {view.issuer_name} paired with the wrong values")
+            problems.append(f"{label}: {view.issuer_name} paired with the wrong values")
     for comparison in release.comparisons:
         issuer = next((i for i, n in names.items() if n == comparison.forecast_issuer_name), None)
         paired = forecasts.get(issuer or "")
         if paired is None or comparison.forecast_value != paired[1]:
-            problems.append(f"{case_id} {key}: comparison with the wrong forecast")
+            problems.append(f"{label}: comparison with the wrong forecast")
     return problems
 
 
@@ -983,5 +1045,10 @@ def evaluate(
     return tuple(c.gates)
 
 
-def failed(gates: Iterable[Gate]) -> tuple[Gate, ...]:
-    return tuple(gate for gate in gates if not gate.passed)
+def failed(gates: Iterable[Gate], *, invariants_only: bool = False) -> tuple[Gate, ...]:
+    """The gates that did not pass - only the invariants, when asked."""
+    return tuple(
+        gate
+        for gate in gates
+        if not gate.passed and not (invariants_only and gate.scope == "expectation")
+    )

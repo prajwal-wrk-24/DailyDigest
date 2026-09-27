@@ -114,7 +114,8 @@ def test_every_objective_gate_passes(gates: tuple[Gate, ...]) -> None:
 
 def test_the_matrix_covers_every_group_and_measures_something(gates: tuple[Gate, ...]) -> None:
     assert {g.group for g in gates} == set(GateGroup)
-    assert all(g.measured > 0 for g in gates if g.kind == "all")
+    unmeasured = [g.name for g in gates if g.measured == 0]
+    assert unmeasured == []
 
 
 def test_the_scenario_is_the_size_the_milestone_asks_for(

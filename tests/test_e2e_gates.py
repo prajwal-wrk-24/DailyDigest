@@ -100,6 +100,19 @@ def test_the_unbroken_trace_passes(
     assert broken(scenario, trace, registries) == {}
 
 
+def test_expectation_gates_are_separated_from_invariants(
+    scenario: Scenario, trace: ScenarioTrace, registries: Registries
+) -> None:
+    def mutate(raw: dict[str, Any]) -> None:
+        _case(raw, "dailies", "daily-d1")["sections"]["log-gwc-park"] = "UPDATES"
+
+    gates = evaluate(expecting(mutate), trace, registries)
+    missed = failed(gates)
+    assert [g.scope for g in missed] == ["expectation"]
+    assert failed(gates, invariants_only=True) == ()
+    assert {g.scope for g in gates} == {"expectation", "invariant"}
+
+
 def test_a_gate_with_nothing_measured_never_passes() -> None:
     from daily_digest.e2e.gates import GateGroup
 
@@ -195,10 +208,8 @@ def test_weekly_expectations(trace: ScenarioTrace, registries: Registries) -> No
         gates,
         "one bundle per story",
         "start-of-week",
-        "unresolved reportable MONITOR",
         "leaking into the week",
         "LOW_NEWS exactly when no story",
-        "macro:",
     )
 
 
@@ -257,7 +268,7 @@ def test_a_broken_pipeline_trace(
         "one verifier call",
         "canonical-URL dedup",
         "domain routing",
-        "verification: validated verdict",
+        "verification: decision",
         "another release period",
     )
 
@@ -409,7 +420,10 @@ def test_a_broken_weekly_trace(
     macro = next(b for b in bundles if b.release is not None and b.release.expectations)
     assert macro.release is not None
     rebuilt = []
+    landbridge = next(b for b in bundles if b.open_signal and not b.carry_forward)
     for b in bundles:
+        if b is landbridge:
+            b = b.model_copy(update={"section": WeeklySection.NEW_DEVELOPMENTS})
         if b is asyad:
             b = b.model_copy(update={"section": WeeklySection.WATCH_AHEAD})
         if b is jazan:
@@ -437,7 +451,7 @@ def test_a_broken_weekly_trace(
     rebuilt.append(rebuilt[-1])
     week.packet = week.packet.model_copy(update={"bundles": tuple(rebuilt)})
     items = list(week.digest.items)
-    watch = next(i for i in items if i.section is WeeklySection.WATCH_AHEAD)
+    watch = next(i for i in items if i.section is WeeklySection.WATCH_AHEAD and i.carry_forward)
     items[items.index(watch)] = watch.model_copy(
         update={
             "headline": "Signed and completed on 31 March 2031",
@@ -600,3 +614,14 @@ def test_a_source_that_was_never_retrieved(trace: ScenarioTrace, registries: Reg
 
     fails(gates, "provenance completeness")
     assert any("never retrieved" in f for g in gates.values() for f in g.failures)
+
+
+def test_an_untracked_release_has_only_its_own_stage(
+    trace: ScenarioTrace, registries: Registries
+) -> None:
+    from daily_digest.e2e.gates import _macro_problems
+
+    packet = trace.weekly("week-1").packet
+    assert isinstance(packet, WeeklyDigestInput)
+    macro = next(b for b in packet.bundles if b.release is not None)
+    assert _macro_problems("x", macro, registries, None, packet.window.end) == []

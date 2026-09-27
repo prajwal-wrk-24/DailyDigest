@@ -162,6 +162,25 @@ def test_the_cli_needs_a_fresh_workdir(tmp_path: Path) -> None:
     assert cli.main(["--workdir", str(tmp_path)]) == cli.EXIT_USAGE
 
 
+def test_a_live_run_fails_only_on_a_broken_invariant(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Live models are measured, not tuned: an expectation miss is reported
+    for classification and does not fail the run; a broken invariant does."""
+    from daily_digest.e2e.harness import replay_models
+
+    monkeypatch.setattr(cli, "live_models", lambda *_args: replay_models())
+    raw = _raw()
+    raw["dailies"][1]["sections"]["log-gwc-park"] = "UPDATES"
+    miss = tmp_path / "miss.json"
+    miss.write_text(json.dumps(raw), encoding="utf-8")
+
+    args = ["--models", "live", "--scenario", str(miss)]
+    assert cli.main([*args, "--workdir", str(tmp_path / "a")]) == cli.EXIT_OK
+    monkeypatch.setattr(cli, "failed", lambda gates, invariants_only=False: tuple(gates)[:1])
+    assert cli.main([*args, "--workdir", str(tmp_path / "b")]) == cli.EXIT_FAILED
+
+
 @pytest.mark.usefixtures("clean_env")
 def test_a_live_run_needs_a_key(tmp_path: Path) -> None:
     assert cli.main(["--models", "live", "--workdir", str(tmp_path / "x")]) == cli.EXIT_USAGE
@@ -206,3 +225,22 @@ def test_live_writer_calls_are_read_from_recorded_usage() -> None:
     )
     assert _writer_calls(provider, 0, usage) == 2
     assert _writer_calls(provider, 0, None) == 0
+
+
+def test_every_frozen_extraction_is_grounded_in_its_search_result() -> None:
+    """The extractor sees a result's title and snippet, nothing more. A frozen
+    extraction may therefore state only figures its input states; otherwise a
+    live model is asked to find facts it was never shown."""
+    from daily_digest.reporting.grounding import Support, unsupported_numbers
+
+    scenario = load_scenario(FIXTURE)
+    ungrounded = []
+    for run in scenario.runs:
+        for result in run.results:
+            if result.extraction is None:
+                continue
+            support = Support.from_texts(result.title, result.snippet)
+            text = f"{result.extraction.headline}\n{result.extraction.summary}"
+            if missing := unsupported_numbers(text, support):
+                ungrounded.append(f"{result.key}: {missing}")
+    assert ungrounded == []
