@@ -169,11 +169,13 @@ recommendation is more shadow data before any provider decision.
   (`early_signal_extraction_v1.jsonl`); it still never decides MONITOR.
 - **Workflow:** `.github/workflows/shadow.yml`, manual only, concurrency group
   `shadow-state`. No schedule until M9B.
-- **Status:** every objective gate holds offline. Live, every failure path behaved as
-  designed, but no daily completed: a real CREATE collision recurred and the day was
-  abandoned. M9A cannot formally close until the decisions in the evaluation's
-  section 14 are made (recurring-collision stall; one invented date on the early-signal
-  run of record).
+- **Status: not closed.** Every objective gate holds offline, and every live failure
+  path behaved as designed. No live daily has completed: both attempts on the fixed
+  window were refused by genuine multi-outlet duplicates (one development, two outlets,
+  kept apart by conservative consolidation). ALLOW_DISTINCT cannot apply to a genuine
+  duplicate, and nothing else resolves it except abandoning the day. M9A cannot close
+  until that is decided (evaluation section 14). The early-signal invented date is an
+  approved stochastic-variance exception, not a passed gate.
 
 What exists: packaging, configuration, logging, the `daily_digest.models` data
 contracts, the JSONL Story Ledger, collection (Brave), candidate extraction
