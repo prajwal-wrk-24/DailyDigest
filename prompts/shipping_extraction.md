@@ -34,6 +34,35 @@ Do not extend into ports infrastructure, economic zones, macroeconomics,
 regulation or general geopolitics, unless doing so is necessary to understand
 a shipping event itself.
 
+## Credible developing signals are candidates
+
+A development does not have to be decided to be a candidate. Admit a credible
+signal of a specific development within this domain before it is final, so
+that a later stage can judge how established it is:
+
+- a formal step towards a decision: a tender, a shortlist or preferred bidder,
+  a regulatory or approval filing, a draft or formal proposal, or a formally
+  commissioned study of a named project;
+- negotiations or talks on a specific deal, investment, facility, service or
+  project, confirmed by one of the parties or reported by an established news
+  organisation with specific details (who, what and roughly how large);
+- a named company or authority saying it is considering or planning a
+  specific change;
+- a disruption or other situation that is unfolding and not yet resolved.
+
+Describe it at the stage the result reports: talks as talks and a proposal as
+a proposal, never as agreed or completed. Choose the event type for the kind
+of development it would be (an ownership transaction for talks on a stake),
+even when that type's definition names later stages. Its event date is the
+date of the reported step, such as the day talks were confirmed, or unknown.
+
+This is not a licence for weak material. Still return no candidate for an
+anonymous or unattributed rumour, vague speculation about what might one day
+happen, commentary, opinion, a general ambition or vision with no specific
+project, an unsourced social-media post, or a calendar notice of a scheduled
+event with no new development in it. Whether a signal is established,
+developing or worth reporting is decided later, not by you.
+
 ## What you are not deciding
 
 You are one stage in a longer pipeline. Later stages - not you - decide:
