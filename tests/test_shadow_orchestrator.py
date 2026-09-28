@@ -12,6 +12,7 @@ import pytest
 
 from daily_digest.ledger.store import StoryLedger
 from daily_digest.models.enums import MonitoringDomain
+from daily_digest.models.events import VerifiedEvent
 from daily_digest.providers.errors import (
     ProviderAuthError,
     ProviderQuotaExhaustedError,
@@ -31,11 +32,14 @@ from daily_digest.shadow.orchestrator import (
 )
 from daily_digest.shadow.pipeline import Registries, load_registries
 from daily_digest.shadow.records import (
-    EXIT_CODES,
     Outcome,
     RunKind,
     RunStatus,
+    daily_run_id,
+    daily_window,
     load_records,
+    week_days,
+    weekly_window,
 )
 from tests.factories_shadow import (
     Clock,
@@ -51,7 +55,6 @@ from tests.factories_shadow import (
     local_state,
     tree,
     verdict,
-    verifier_clock,
 )
 
 REPO = Path(__file__).resolve().parent.parent
@@ -76,10 +79,8 @@ def canonical(tmp_path: Path) -> Path:
 
 
 @pytest.fixture
-def clock(monkeypatch: pytest.MonkeyPatch) -> Clock:
-    clock = Clock(dubai(DAY1))
-    verifier_clock(monkeypatch, clock)
-    return clock
+def clock() -> Clock:
+    return Clock(dubai(DAY1))
 
 
 def msc_service() -> Page:
@@ -159,6 +160,30 @@ def _ctx(
     registries: Registries, store: GitStateStore, clock: Clock, canonical: Path
 ) -> ShadowContext:
     return context(registries, store, clock, canonical)
+
+
+WEEK_END = date(2026, 10, 4)
+"""A Sunday: its week's daily runs are 28 September to 4 October."""
+
+
+def settle_week(
+    ctx: ShadowContext,
+    world: World,
+    clock: Clock,
+    *,
+    pages: dict[date, dict[MonitoringDomain, list[Page]]] | None = None,
+    abandoned: tuple[date, ...] = (),
+) -> None:
+    """Run (at 05:00) or abandon each of the week's seven daily runs."""
+    for day in week_days(weekly_window(WEEK_END, timezone="Asia/Dubai", week_ends_on="sunday")):
+        clock.at(dubai(day))
+        if day in abandoned:
+            assert abandon(ctx, daily_run_id(day, timezone="Asia/Dubai"), reason="not run")
+            continue
+        world.pages = (pages or {}).get(day, {})
+        result = run_daily(ctx, world.providers)
+        assert result.exit_code == 0, result.message
+    clock.at(dubai(WEEK_END, hour=7))
 
 
 class TestDailyCompletes:
@@ -461,22 +486,66 @@ class TestFailures:
         assert result.record is not None
         assert result.record.status is RunStatus.FAILED
 
-    def test_a_run_that_overruns_its_day_is_not_reported(
+    def test_a_retry_hours_later_reports_the_identical_window_and_stamps(
         self,
         tmp_path: Path,
         registries: Registries,
+        clock: Clock,
         canonical: Path,
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
-        clock = Clock(dubai(DAY1, hour=23) + timedelta(minutes=59, seconds=58))
-        verifier_clock(monkeypatch, clock)
         world = world_with(registries, SHIPPING_MARITIME=[msc_service()])
+        capture_packets(monkeypatch, world)
         store = local_state(tmp_path)
+        ctx = _ctx(registries, store, clock, canonical)  # type: ignore[arg-type]
+        world.model_failures["daily_writer"] = ProviderAuthError("401")
+        failed = run_daily(ctx, world.providers)
+        del world.model_failures["daily_writer"]
 
-        result = run_daily(_ctx(registries, store, clock, canonical), world.providers)  # type: ignore[arg-type]
+        clock.at(dubai(DAY1, hour=17))
+        retried = run_daily(ctx, world.providers)
 
-        assert result.outcome is Outcome.FAILED_VALIDATION
-        assert "next daily run" in result.message
+        window = daily_window(DAY1, timezone="Asia/Dubai")
+        assert failed.record is not None and retried.record is not None
+        assert failed.record.window == retried.record.window == window
+        assert window.local(window.start).isoformat() == "2026-09-30T00:00:00+04:00"
+        assert window.local(window.end).isoformat() == "2026-10-01T00:00:00+04:00"
+        stamps = [
+            VerifiedEvent.model_validate_json(line).verified_at
+            for ref in (failed.record.attempts[0].domain_runs[0], retried.record.domain_runs[0])
+            for line in (store.root / ref.run_dir / "verification_results.jsonl")
+            .read_text("utf-8")
+            .splitlines()
+        ]
+        # Same logical time on both attempts, inside the window, whatever the wall clock.
+        assert stamps == [window.end - timedelta(hours=1)] * 2
+
+
+class TestWindowRules:
+    def test_a_day_that_has_not_ended_is_refused(
+        self, tmp_path: Path, registries: Registries, clock: Clock, canonical: Path
+    ) -> None:
+        ctx = _ctx(registries, local_state(tmp_path), clock, canonical)  # type: ignore[arg-type]
+        world = World(registries=registries)
+        result = run_daily(ctx, world.providers, run_date=DAY1 + timedelta(days=1))
+        assert result.outcome is Outcome.FAILED_CONFIG
+        assert "has not ended" in result.message
+
+    def test_days_run_in_window_order_only(
+        self, tmp_path: Path, registries: Registries, clock: Clock, canonical: Path
+    ) -> None:
+        ctx = _ctx(registries, local_state(tmp_path), clock, canonical)  # type: ignore[arg-type]
+        world = World(registries=registries)
+        assert run_daily(ctx, world.providers).outcome is Outcome.COMPLETED
+        earlier = run_daily(ctx, world.providers, run_date=DAY1 - timedelta(days=2))
+        assert earlier.outcome is Outcome.FAILED_CONFIG
+        assert "out of order" in earlier.message
+        # A past day after the last completed one may still run (a delayed run).
+        clock.at(dubai(DAY1 + timedelta(days=3)))
+        late = run_daily(ctx, world.providers, run_date=DAY1 + timedelta(days=1))
+        assert late.outcome is Outcome.COMPLETED
+        assert late.record is not None
+        assert late.record.window == daily_window(DAY1 + timedelta(days=1), timezone="Asia/Dubai")
 
 
 class TestBlocked:
@@ -507,7 +576,8 @@ class TestBlocked:
         assert result.exit_code == 3
         record = result.record
         assert record is not None and record.status is RunStatus.BLOCKED
-        assert record.window is None and record.digest_dir is None
+        assert record.window == daily_window(DAY1, timezone="Asia/Dubai")
+        assert record.digest_dir is None
         assert world.writer_calls == 0
         assert not (store.root / "digests").exists()
         # Logistics (before Macro) applied to the staged ledger only.
@@ -553,9 +623,11 @@ class TestBlocked:
         clock.at(dubai(date(2026, 10, 4)))
         weekly = run_weekly(ctx, world.providers, week_ending=date(2026, 10, 4))
         assert weekly.outcome is Outcome.WAITING_ON_BLOCKED
-        # A week that ended before the blocked day does not wait on it.
+        # A week that ended before the blocked day does not wait on it (only on
+        # its own days, none of which ran).
         earlier = run_weekly(ctx, world.providers, week_ending=date(2026, 9, 27))
-        assert earlier.outcome is Outcome.COMPLETED
+        assert earlier.outcome is Outcome.WAITING_ON_DAILY
+        assert earlier.exit_code == 8
 
         # An operator abandons it: nothing was applied, so continuing is safe.
         closed = abandon(ctx, blocked.run_id, reason="Duplicate release forecasts reviewed.")
@@ -566,8 +638,7 @@ class TestBlocked:
         resumed = run_daily(ctx, world.providers)
         assert resumed.outcome is Outcome.COMPLETED, resumed.message
         # An abandoned day is settled: rerunning it is a no-op.
-        clock.at(dubai(DAY1, hour=20))
-        assert run_daily(ctx, world.providers).outcome is Outcome.ABANDONED
+        assert run_daily(ctx, world.providers, run_date=DAY1).outcome is Outcome.ABANDONED
 
     def test_a_reviewed_blocked_day_can_be_retried_once_its_cause_is_gone(
         self,
@@ -594,15 +665,33 @@ class TestBlocked:
         ]
         assert len(StoryLedger(store.root / "state" / "story_ledger.jsonl").list_stories()) == 2
 
-    def test_only_a_blocked_run_can_be_abandoned_and_only_with_a_reason(
+    def test_what_can_be_abandoned(
         self, tmp_path: Path, registries: Registries, clock: Clock, canonical: Path
     ) -> None:
         store = local_state(tmp_path)
         ctx = _ctx(registries, store, clock, canonical)  # type: ignore[arg-type]
+        world = World(registries=registries)
+        # Not a daily run id, a weekly one, a future day: refused.
         assert abandon(ctx, "shadow-daily-x", reason="r").outcome is Outcome.FAILED_CONFIG
-        run_daily(ctx, World(registries=registries).providers)
-        run_id = "shadow-daily-2026-10-01-asia-dubai"
-        assert abandon(ctx, run_id, reason="r").outcome is Outcome.FAILED_CONFIG
+        weekly_id = "shadow-weekly-2026-09-27-2026-10-04-asia-dubai"
+        assert abandon(ctx, weekly_id, reason="r").outcome is Outcome.FAILED_CONFIG
+        future = daily_run_id(DAY1 + timedelta(days=1), timezone="Asia/Dubai")
+        assert abandon(ctx, future, reason="r").outcome is Outcome.FAILED_CONFIG
+        # A closed day that never ran: abandoned with no attempts.
+        missed = daily_run_id(DAY1 - timedelta(days=1), timezone="Asia/Dubai")
+        closed = abandon(ctx, missed, reason="runner outage")
+        assert closed.outcome is Outcome.ABANDONED
+        assert closed.record is not None and closed.record.attempts == ()
+        # A completed day cannot be.
+        run_daily(ctx, world.providers)
+        assert abandon(ctx, daily_run_id(DAY1, timezone="Asia/Dubai"), reason="r").exit_code == 2
+        # A failed day can.
+        clock.at(dubai(DAY1 + timedelta(days=1)))
+        world.model_failures["extraction"] = ProviderAuthError("401")
+        world.pages = {SHIP: [msc_service()]}
+        failed = run_daily(ctx, world.providers)
+        assert failed.outcome is Outcome.FAILED_PROVIDER
+        assert abandon(ctx, failed.run_id, reason="key rotated").outcome is Outcome.ABANDONED
 
 
 class TestWeekly:
@@ -617,13 +706,17 @@ class TestWeekly:
         world = world_with(registries, SHIPPING_MARITIME=[msc_service()], LOGISTICS=[gwc_park()])
         capture_packets(monkeypatch, world)
         remote, store = git_remote(tmp_path)
-        run_daily(_ctx(registries, store, clock, canonical), world.providers)
-        world.pages = {LOG: [gwc_construction()]}
-        clock.at(dubai(DAY1 + timedelta(days=1)))
-        run_daily(_ctx(registries, store, clock, canonical), world.providers)
+        settle_week(
+            _ctx(registries, store, clock, canonical),
+            world,
+            clock,
+            pages={
+                DAY1: {SHIP: [msc_service()], LOG: [gwc_park()]},
+                DAY1 + timedelta(days=1): {LOG: [gwc_construction()]},
+            },
+        )
         searches = world.extraction_calls
 
-        clock.at(dubai(date(2026, 10, 4), hour=4))
         weekly_runner = GitStateStore(clone(remote, tmp_path / "runner-w"), branch="shadow-state")
         ledger = sha256_of(weekly_runner.root / "state" / "story_ledger.jsonl")
         result = run_weekly(_ctx(registries, weekly_runner, clock, canonical), world.providers)
@@ -632,9 +725,10 @@ class TestWeekly:
         assert result.run_id == "shadow-weekly-2026-09-27-2026-10-04-asia-dubai"
         assert result.record is not None and result.record.kind is RunKind.WEEKLY
         assert result.summary["daily_runs_read"] == [
-            "shadow-daily-2026-10-01-asia-dubai",
-            "shadow-daily-2026-10-02-asia-dubai",
+            f"shadow-daily-2026-{d}-asia-dubai"
+            for d in ("09-28", "09-29", "09-30", "10-01", "10-02", "10-03", "10-04")
         ]
+        assert set(result.summary["days"].values()) == {"COMPLETED"}
         weekly = result.summary["weekly"]
         assert weekly["bundles_offered"] == 2  # one bundle per story, however many milestones
         assert weekly["items"] == 2
@@ -650,16 +744,34 @@ class TestWeekly:
     def test_an_empty_week_is_the_low_news_digest(
         self, tmp_path: Path, registries: Registries, clock: Clock, canonical: Path
     ) -> None:
-        clock.at(dubai(date(2026, 10, 5)))
         store = local_state(tmp_path)
         world = World(registries=registries)
+        ctx = _ctx(registries, store, clock, canonical)  # type: ignore[arg-type]
+        settle_week(ctx, world, clock, abandoned=week_days(weekly_window(WEEK_END,
+                    timezone="Asia/Dubai", week_ends_on="sunday"))[:3])  # fmt: skip
+        clock.at(dubai(date(2026, 10, 5)))
 
-        result = run_weekly(_ctx(registries, store, clock, canonical), world.providers)  # type: ignore[arg-type]
+        result = run_weekly(ctx, world.providers)
 
         assert result.outcome is Outcome.COMPLETED
         assert result.run_id == "shadow-weekly-2026-09-27-2026-10-04-asia-dubai"
         assert result.summary["weekly"]["status"] == "LOW_NEWS"
         assert world.writer_calls == 0
+        assert list(result.summary["days"].values()) == ["ABANDONED"] * 3 + ["COMPLETED"] * 4
+
+    def test_a_week_waits_until_all_seven_days_are_settled(
+        self, tmp_path: Path, registries: Registries, clock: Clock, canonical: Path
+    ) -> None:
+        ctx = _ctx(registries, local_state(tmp_path), clock, canonical)  # type: ignore[arg-type]
+        world = World(registries=registries)
+        run_daily(ctx, world.providers)  # 1 October only
+        clock.at(dubai(WEEK_END, hour=7))
+
+        waiting = run_weekly(ctx, world.providers)
+
+        assert waiting.outcome is Outcome.WAITING_ON_DAILY
+        assert "shadow-daily-2026-09-28-asia-dubai" in waiting.message
+        assert "shadow-daily-2026-10-01-asia-dubai" not in waiting.message
 
     def test_a_week_that_has_not_closed_or_is_off_grid_is_refused(
         self, tmp_path: Path, registries: Registries, clock: Clock, canonical: Path
@@ -687,8 +799,7 @@ class TestWeekly:
         capture_packets(monkeypatch, world)
         store = local_state(tmp_path)
         ctx = _ctx(registries, store, clock, canonical)  # type: ignore[arg-type]
-        run_daily(ctx, world.providers)
-        clock.at(dubai(date(2026, 10, 4), hour=4))
+        settle_week(ctx, world, clock, pages={DAY1: {LOG: [gwc_park()]}})
         world.model_failures["weekly_writer"] = ProviderQuotaExhaustedError("insufficient_quota")
 
         failed = run_weekly(ctx, world.providers)
@@ -706,7 +817,6 @@ class TestWeekly:
         assert run_weekly(ctx, world.providers).outcome is Outcome.FAILED_PIPELINE
 
         monkeypatch.undo()
-        verifier_clock(monkeypatch, clock)
         capture_packets(monkeypatch, world)
         del world.model_failures["weekly_writer"]
         done = run_weekly(ctx, world.providers)
@@ -723,7 +833,8 @@ class TestWeekly:
     ) -> None:
         store = local_state(tmp_path)
         ctx = _ctx(registries, store, clock, canonical)  # type: ignore[arg-type]
-        clock.at(dubai(date(2026, 10, 5)))
+        days = week_days(weekly_window(WEEK_END, timezone="Asia/Dubai", week_ends_on="sunday"))
+        settle_week(ctx, World(registries=registries), clock, abandoned=days)
 
         def tamper(*args: object, **kwargs: object) -> object:
             canonical.write_text("tampered\n", encoding="utf-8")
@@ -817,14 +928,6 @@ class TestStateSafety:
         assert result.outcome is Outcome.FAILED_STATE_PERSISTENCE
         assert world.extraction_calls == 0
 
-    def test_a_daily_date_other_than_today_is_refused(
-        self, tmp_path: Path, registries: Registries, clock: Clock, canonical: Path
-    ) -> None:
-        ctx = _ctx(registries, local_state(tmp_path), clock, canonical)  # type: ignore[arg-type]
-        result = run_daily(ctx, World(registries=registries).providers, run_date=date(2026, 9, 1))
-        assert result.outcome is Outcome.FAILED_CONFIG
-        assert result.exit_code == EXIT_CODES[Outcome.FAILED_CONFIG]
-
 
 class TestGuards:
     def test_a_provider_that_cannot_be_built_is_a_provider_failure(
@@ -841,23 +944,6 @@ class TestGuards:
         assert result.outcome is Outcome.FAILED_PROVIDER
         assert result.record is not None
         assert result.record.attempts[-1].error_classification == "not_configured"
-
-    def test_verdicts_outside_the_runs_own_window_are_never_reported(
-        self,
-        tmp_path: Path,
-        registries: Registries,
-        canonical: Path,
-        monkeypatch: pytest.MonkeyPatch,
-    ) -> None:
-        clock = Clock(dubai(DAY1))
-        verifier_clock(monkeypatch, Clock(dubai(DAY1 - timedelta(days=3))))
-        world = world_with(registries, SHIPPING_MARITIME=[msc_service()])
-        ctx = _ctx(registries, local_state(tmp_path), clock, canonical)  # type: ignore[arg-type]
-
-        result = run_daily(ctx, world.providers)
-
-        assert result.outcome is Outcome.FAILED_VALIDATION
-        assert "outside the run's own window" in result.message
 
     def test_an_unassemblable_packet_is_a_validation_failure(
         self,
@@ -878,7 +964,8 @@ class TestGuards:
         world = World(registries=registries)
 
         assert run_daily(ctx, world.providers).outcome is Outcome.FAILED_VALIDATION
-        clock.at(dubai(date(2026, 10, 5)))
+        days = week_days(weekly_window(WEEK_END, timezone="Asia/Dubai", week_ends_on="sunday"))
+        settle_week(ctx, world, clock, abandoned=days)
         assert run_weekly(ctx, world.providers).outcome is Outcome.FAILED_VALIDATION
 
     def test_an_abandonment_needs_a_reason(
@@ -946,7 +1033,8 @@ class TestReviewPacket:
         assert "E99: gone" in page
         assert "NOT_REPORT_ELIGIBLE: 1" in page
 
-        clock.at(dubai(date(2026, 10, 4), hour=4))
+        days = week_days(weekly_window(WEEK_END, timezone="Asia/Dubai", week_ends_on="sunday"))
+        settle_week(ctx, world, clock, abandoned=tuple(d for d in days if d != DAY1))
         weekly = run_weekly(ctx, world.providers)
         assert weekly.record is not None and world.weekly_packet is not None
         week = WeeklyDigest.model_validate_json(

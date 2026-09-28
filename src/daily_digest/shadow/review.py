@@ -99,14 +99,7 @@ def pipeline_summary(runs: Sequence[DomainRun]) -> dict[str, Any]:
             "extraction": sum(r.extraction_errors for r in runs),
             "verification": sum(r.verification_errors for r in runs),
         },
-        "collision": next(
-            (
-                {"status": "blocked", "domain": str(r.domain), "pairs": len(r.collisions)}
-                for r in runs
-                if r.blocked
-            ),
-            {"status": "clear"},
-        ),
+        "collision": _collision(runs),
         "usage": {stage: usage_totals(items) for stage, items in sorted(by_stage.items())},
         "retries": sum(u.retry_count for items in by_stage.values() for u in items),
         "per_domain": [
@@ -125,6 +118,26 @@ def pipeline_summary(runs: Sequence[DomainRun]) -> dict[str, Any]:
             for r in runs
         ],
     }
+
+
+def _collision(runs: Sequence[DomainRun]) -> dict[str, Any]:
+    """Whether a batch was refused, each refusing pair (with the fingerprint an
+    operator records a decision against), and the reviewed pairs let through."""
+    blocked = next((r for r in runs if r.blocked), None)
+    result: dict[str, Any] = {"status": "blocked" if blocked else "clear"}
+    if blocked is not None:
+        result["domain"] = str(blocked.domain)
+        result["pairs"] = [
+            {
+                "fingerprint": fp,
+                "headlines": list(c.headlines),
+                "reasons": list(c.reasons),
+                "sources": [list(side) for side in blocked.sources[fp]],
+            }
+            for c, fp in zip(blocked.collisions, blocked.fingerprints, strict=True)
+        ]
+    result["waived"] = [fp for r in runs for fp in r.waived]
+    return result
 
 
 def daily_digest_summary(
@@ -246,12 +259,20 @@ def daily_review(
             f"Domain {run.domain}; see `runs/{run.run_dir.name}/mutation_preflight.json`.",
             "",
         ]
-        for collision in run.collisions:
+        for collision, fp in zip(run.collisions, run.fingerprints, strict=True):
             left, right = collision.headlines
-            lines.append(f"- `{collision.group_ids[0]}` {left}")
-            lines.append(f"  vs `{collision.group_ids[1]}` {right}")
-            lines.append(f"  because: {'; '.join(collision.reasons)}")
+            lines.append(f"- pair `{fp}`")
+            lines.append(f"  - `{collision.group_ids[0]}` {left}")
+            lines += [f"    - {url}" for url in run.sources[fp][0]]
+            lines.append(f"  - vs `{collision.group_ids[1]}` {right}")
+            lines += [f"    - {url}" for url in run.sources[fp][1]]
+            lines.append(f"  - because: {'; '.join(collision.reasons)}")
         lines += ["", "Follow docs/operations/shadow_runbook.md before retrying.", ""]
+    waived = [fp for r in runs for fp in r.waived]
+    if waived:
+        lines += ["## Reviewed collision decisions used (ALLOW_DISTINCT)", ""]
+        lines += [f"- `{fp}` (see `collision_decisions/{fp}.json`)" for fp in waived]
+        lines.append("")
     lines += _metrics(record.summary)
     lines += _feedback()
     return "\n".join(lines)

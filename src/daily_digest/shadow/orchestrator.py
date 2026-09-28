@@ -7,10 +7,12 @@ existing Weekly Digest steps over the retained daily runs.
 
 Daily::
 
-    resolve identity -> refuse if settled or waiting on a BLOCKED run
+    run id -> its fixed window [D-1 00:00, D 00:00) -> refuse if settled,
+      out of order, or waiting on a BLOCKED run
       -> stage a copy of the shadow ledger
-      -> all seven domains (plans applied to the staged copy only)
-      -> window -> read_verified -> assemble -> writer -> validate -> render
+      -> all seven domains (verdicts stamped with the run's logical time;
+         plans applied to the staged copy only)
+      -> read_verified -> assemble -> writer -> validate -> render
       -> artefacts -> promote the staged ledger -> record (last) -> commit + push
 
 Promotion is the only point the durable ledger changes, and only a COMPLETED
@@ -18,7 +20,10 @@ run reaches it. A BLOCKED or FAILED run records what happened and keeps its
 diagnostics, but its staged ledger is thrown away and it writes no digest, so
 the previous durable state stays authoritative and a retry starts clean.
 
-The orchestrator is the only clock: the reporting layer never reads it.
+Windows follow from run ids alone, never from when a run executes or how long
+it takes (``records``). The orchestrator reads the clock only to refuse a
+window that has not closed and to stamp ``generated_at``; the reporting layer
+never reads it.
 """
 
 import hashlib
@@ -26,9 +31,9 @@ import os
 import shutil
 import subprocess
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any, Final
 
@@ -71,20 +76,28 @@ from daily_digest.shadow.records import (
     REVIEW_FILENAME,
     STATUS_OF,
     Attempt,
+    CollisionDecision,
     DomainRunRef,
     Outcome,
+    RunIdentityError,
     RunKind,
     RunRecord,
     RunStatus,
     blocked_dailies,
     completed_dailies,
     daily_run_id,
+    daily_window,
     latest_closed_week_end,
+    load_decisions,
     load_records,
     local_date,
+    logical_stamps,
     record_path,
+    week_days,
     weekly_run_id,
     weekly_window,
+    window_for,
+    write_decision,
     write_record,
 )
 from daily_digest.shadow.review import (
@@ -251,7 +264,6 @@ class _DailyWork:
     digest: DailyDigest | None = None
     markdown: str | None = None
     digest_dir: Path | None = None
-    window: ReportingWindow | None = None
 
 
 def run_daily(
@@ -261,17 +273,18 @@ def run_daily(
     run_date: date | None = None,
     retry_blocked: bool = False,
 ) -> RunResult:
-    """One Daily shadow run for today's local date."""
+    """One Daily shadow run: run date ``D`` (default: today, Asia/Dubai)
+    reports the completed day ``[D-1 00:00, D 00:00)``."""
     started = ctx.clock()
     started_clock = time.monotonic()
-    today = local_date(started, timezone=ctx.timezone)
-    run_id = daily_run_id(today, timezone=ctx.timezone)
-    if run_date is not None and run_date != today:
+    day = run_date or local_date(started, timezone=ctx.timezone)
+    run_id = daily_run_id(day, timezone=ctx.timezone)
+    window = daily_window(day, timezone=ctx.timezone)
+    if window.end > started:
         return RunResult(
             Outcome.FAILED_CONFIG,
             run_id,
-            f"--date {run_date} is not today ({today}, {ctx.timezone}): a daily run can only "
-            "report the day it runs on",
+            f"{run_id} reports {window.local(window.start):%Y-%m-%d}, which has not ended yet",
         )
     try:
         ctx.check_isolation()
@@ -288,8 +301,8 @@ def run_daily(
             Outcome.BLOCKED_COLLISION,
             run_id,
             f"{run_id} is BLOCKED by the CREATE-collision preflight and waits for review; "
-            "retry it with --retry-blocked or close it with `resolve --abandon` "
-            "(docs/operations/shadow_runbook.md)",
+            "record a reviewed decision and retry it with --retry-blocked, or close it with "
+            "`resolve --abandon` (docs/operations/shadow_runbook.md)",
             existing,
         )
     if waiting := blocked_dailies(records, other_than=run_id):
@@ -299,8 +312,14 @@ def run_daily(
             f"{run_id} waits on {', '.join(r.run_id for r in waiting)}: resolve the BLOCKED "
             "run first (docs/operations/shadow_runbook.md)",
         )
-    previous = completed_dailies(records)
-    start = previous[-1].window.end if previous and previous[-1].window else None
+    if later := [r for r in completed_dailies(records) if r.run_date >= day]:
+        return RunResult(
+            Outcome.FAILED_CONFIG,
+            run_id,
+            f"{run_id} is out of order: {later[-1].run_id} already completed, and the shadow "
+            "ledger's history must stay in window order",
+        )
+    allowed = frozenset(load_decisions(ctx.state_dir))
 
     canonical = sha256_of(ctx.canonical_ledger)
     ledger_before = sha256_of(ctx.shadow_ledger)
@@ -314,7 +333,9 @@ def run_daily(
     work = _DailyWork()
     outcome, error, classification = Outcome.COMPLETED, None, None
     try:
-        outcome, error = _daily_work(ctx, providers, work, staged=staged, start=start, today=today)
+        outcome, error = _daily_work(
+            ctx, providers, work, staged=staged, window=window, allowed=allowed
+        )
         classification = "collision" if outcome is Outcome.BLOCKED_COLLISION else None
     except RunAbortedError as exc:
         outcome, error, classification = Outcome.FAILED_PROVIDER, str(exc), exc.classification
@@ -370,14 +391,15 @@ def run_daily(
         error_classification=classification,
         base_commit=base,
         domain_runs=refs,
+        waivers_used=tuple(fp for r in work.runs for fp in r.waived),
     )
     record = RunRecord(
         run_id=run_id,
         kind=RunKind.DAILY,
         timezone=ctx.timezone,
-        run_date=today,
+        run_date=day,
         status=STATUS_OF[outcome],
-        window=work.window if outcome is Outcome.COMPLETED else None,
+        window=window,
         domain_runs=refs,
         digest_dir=_relative(ctx, work.digest_dir) if work.digest_dir else None,
         code_version=ctx.code_version,
@@ -405,8 +427,8 @@ def _daily_work(
     work: _DailyWork,
     *,
     staged: Path,
-    start: datetime | None,
-    today: date,
+    window: ReportingWindow,
+    allowed: frozenset[str],
 ) -> tuple[Outcome, str | None]:
     """The pipeline and the digest. Raises on failure; returns BLOCKED."""
     reg = ctx.registries
@@ -417,6 +439,7 @@ def _daily_work(
     verification = FailFastModelProvider(live.verification, stage="verification")
     ledger = StoryLedger(staged, event_types=reg.event_types)
     runs_dir = ctx.state_dir / RUNS_DIRNAME
+    stamps: Iterator[datetime] = logical_stamps(window)
     for domain in DOMAIN_ORDER:
         run = run_domain(
             domain,
@@ -426,6 +449,8 @@ def _daily_work(
             verification_model=verification,
             ledger=ledger,
             runs_dir=runs_dir,
+            stamps=stamps,
+            allowed=allowed,
         )
         work.runs.append(run)
         if run.blocked:
@@ -435,22 +460,7 @@ def _daily_work(
                 f"({len(run.collisions)} possible duplicate pair(s)); nothing was applied",
             )
 
-    end = ctx.clock()
-    window = ReportingWindow(
-        start=start or end - timedelta(hours=reg.app.shadow.first_window_hours),
-        end=end,
-        timezone=ctx.timezone,
-    )
-    if window.digest_date != today:
-        raise DigestWindowError(
-            f"the run finished on {window.digest_date}, after its day {today} ended; its "
-            "verdicts belong to the next daily run"
-        )
     verified = read_verified([r.run_dir for r in work.runs])
-    outside = [e for r in work.runs for e in r.verified if not window.contains(e.verified_at)]
-    if outside:
-        raise DigestWindowError(f"{len(outside)} verdict(s) fall outside the run's own window")
-    work.window = window
     try:
         packet = assemble_daily_input(
             verified,
@@ -508,8 +518,8 @@ def run_weekly(
     *,
     week_ending: date | None = None,
 ) -> RunResult:
-    """One Weekly shadow run over the retained daily runs. No search, no
-    verification, no ledger write."""
+    """One Weekly shadow run over the seven daily runs whose windows make up
+    its week. No search, no verification, no ledger write."""
     reg = ctx.registries
     started = ctx.clock()
     started_clock = time.monotonic()
@@ -535,11 +545,9 @@ def run_weekly(
         return refused
     records = load_records(ctx.state_dir)
     existing = records.get(run_id)
-    # Only a blocked day the week covers (or an earlier one) leaves its picture
+    # A blocked day the week covers, or an earlier one, leaves its picture
     # incomplete; a day blocked after the week's end is the next week's concern.
-    waiting = [
-        r for r in blocked_dailies(records, other_than=run_id) if r.run_date < window.digest_date
-    ]
+    waiting = [r for r in blocked_dailies(records, other_than=run_id) if r.run_date <= end_day]
     if waiting:
         return RunResult(
             Outcome.WAITING_ON_BLOCKED,
@@ -547,7 +555,20 @@ def run_weekly(
             f"{run_id} waits on {', '.join(r.run_id for r in waiting)}: the week's picture "
             "is incomplete until the BLOCKED run is resolved",
         )
-    dailies = [r for r in completed_dailies(records) if r.window and r.window.start < window.end]
+    days = {day: records.get(daily_run_id(day, timezone=ctx.timezone)) for day in week_days(window)}
+    unsettled = [
+        daily_run_id(day, timezone=ctx.timezone)
+        for day, record in days.items()
+        if record is None or record.status not in (RunStatus.COMPLETED, RunStatus.ABANDONED)
+    ]
+    if unsettled:
+        return RunResult(
+            Outcome.WAITING_ON_DAILY,
+            run_id,
+            f"{run_id} is made of seven daily windows, and {', '.join(unsettled)} has not "
+            "completed: run or retry it, or abandon it (runbook section 5)",
+        )
+    dailies = [r for r in completed_dailies(records) if r.run_date <= end_day]
     run_dirs = [ctx.state_dir / ref.run_dir for r in dailies for ref in r.domain_runs]
     canonical = sha256_of(ctx.canonical_ledger)
     ledger_hash = sha256_of(ctx.shadow_ledger)
@@ -615,6 +636,10 @@ def run_weekly(
     summary: dict[str, Any] = {
         "run_id": run_id,
         "outcome": str(outcome),
+        "days": {
+            day.isoformat(): str(record.status) if record else "none"
+            for day, record in days.items()
+        },
         "daily_runs_read": [r.run_id for r in dailies],
         "domain_runs_read": len(run_dirs),
     }
@@ -657,34 +682,117 @@ def run_weekly(
 
 
 # ---------------------------------------------------------------------------
-# Operator resolution
+# Operator decisions
 # ---------------------------------------------------------------------------
 
 
-def abandon(ctx: ShadowContext, run_id: str, *, reason: str) -> RunResult:
-    """Close a BLOCKED run without completing it, releasing later runs.
-
-    Safe because a BLOCKED run applied nothing: abandoning it leaves the
-    shadow ledger exactly as it was, and the next daily window starts where
-    the last *completed* one ended, so its period is still covered.
-    """
+def _operator_base(ctx: ShadowContext, run_id: str) -> tuple[str | None, RunResult | None]:
     try:
         ctx.check_isolation()
-        base = ctx.store.verify()
+        return ctx.store.verify(), None
     except (IsolationError, StatePersistenceError) as exc:
-        return RunResult(Outcome.FAILED_STATE_PERSISTENCE, run_id, str(exc))
-    record = load_records(ctx.state_dir).get(run_id)
-    if record is None or record.status is not RunStatus.BLOCKED:
-        status = record.status if record else "no record"
-        return RunResult(
-            Outcome.FAILED_CONFIG, run_id, f"only a BLOCKED run can be abandoned ({status})"
-        )
+        return None, RunResult(Outcome.FAILED_STATE_PERSISTENCE, run_id, str(exc))
+
+
+def abandon(ctx: ShadowContext, run_id: str, *, reason: str) -> RunResult:
+    """Close a daily run that cannot complete - BLOCKED, FAILED, or a closed
+    day that never ran - releasing later runs.
+
+    Safe because such a day applied nothing: the shadow ledger is exactly as
+    it was, and the next daily run's search (7-day freshness) finds the day's
+    news again, reporting it in its own window.
+    """
+    base, refused = _operator_base(ctx, run_id)
+    if refused is not None:
+        return refused
+    try:
+        window = window_for(run_id, timezone=ctx.timezone)
+    except RunIdentityError as exc:
+        return RunResult(Outcome.FAILED_CONFIG, run_id, str(exc))
+    if not run_id.startswith("shadow-daily-"):
+        return RunResult(Outcome.FAILED_CONFIG, run_id, "only a daily run can be abandoned")
     if not reason.strip():
         return RunResult(Outcome.FAILED_CONFIG, run_id, "an abandonment needs a reason")
+    record = load_records(ctx.state_dir).get(run_id)
+    now = ctx.clock()
+    if record is not None and record.status in (RunStatus.COMPLETED, RunStatus.ABANDONED):
+        return RunResult(
+            Outcome.FAILED_CONFIG, run_id, f"{run_id} is {record.status}; nothing to abandon"
+        )
+    if record is None:
+        if window.end > now:
+            return RunResult(Outcome.FAILED_CONFIG, run_id, f"{run_id} has not ended yet")
+        record = RunRecord(
+            run_id=run_id,
+            kind=RunKind.DAILY,
+            timezone=ctx.timezone,
+            run_date=window.local(window.end).date(),
+            status=RunStatus.ABANDONED,
+            window=window,
+            config_fingerprint=ctx.config_fingerprint,
+            code_version=ctx.code_version,
+        )
     closed = record.model_copy(
-        update={"status": RunStatus.ABANDONED, "resolution": reason, "resolved_at": ctx.clock()}
+        update={"status": RunStatus.ABANDONED, "resolution": reason, "resolved_at": now}
     )
     write_record(ctx.state_dir, closed)
     return _persist(
         ctx, RunResult(Outcome.ABANDONED, run_id, f"{run_id} abandoned: {reason}", closed), base
     )
+
+
+def allow_distinct(
+    ctx: ShadowContext, run_id: str, *, fingerprint: str, reviewer: str, reason: str
+) -> RunResult:
+    """Record a person's reviewed decision that one collision pair is two
+    distinct developments.
+
+    Only a pair a BLOCKED run actually reported can be decided, one pair per
+    decision, identified by its fingerprint. The decision changes nothing
+    else: the run stays BLOCKED until it is retried, and every other pair
+    still blocks.
+    """
+    base, refused = _operator_base(ctx, run_id)
+    if refused is not None:
+        return refused
+    record = load_records(ctx.state_dir).get(run_id)
+    if record is None or record.status is not RunStatus.BLOCKED:
+        status = record.status if record else "no record"
+        return RunResult(
+            Outcome.FAILED_CONFIG, run_id, f"only a BLOCKED run's pair can be decided ({status})"
+        )
+    pairs = {p["fingerprint"]: p for p in record.summary.get("collision", {}).get("pairs", [])}
+    pair = pairs.get(fingerprint)
+    if pair is None:
+        return RunResult(
+            Outcome.FAILED_CONFIG,
+            run_id,
+            f"{fingerprint} is not a pair {run_id} reported: {', '.join(sorted(pairs)) or 'none'}",
+        )
+    if not reviewer.strip() or not reason.strip():
+        return RunResult(Outcome.FAILED_CONFIG, run_id, "a decision needs a reviewer and a reason")
+    if fingerprint in load_decisions(ctx.state_dir):
+        return RunResult(Outcome.FAILED_CONFIG, run_id, f"{fingerprint} is already decided")
+    decision = CollisionDecision(
+        fingerprint=fingerprint,
+        run_id=run_id,
+        reviewer=reviewer,
+        reason=reason,
+        decided_at=ctx.clock(),
+        headlines=tuple(pair["headlines"]),
+        sources=tuple(tuple(side) for side in pair["sources"]),
+        collision_reasons=tuple(pair["reasons"]),
+    )
+    write_decision(ctx.state_dir, decision)
+    result = RunResult(
+        Outcome.DECISION_RECORDED,
+        run_id,
+        f"{fingerprint} recorded ALLOW_DISTINCT by {reviewer}; retry {run_id} with --retry-blocked",
+        record,
+    )
+    status = "ALLOW_DISTINCT"
+    try:
+        ctx.store.persist(f"shadow: {status} {fingerprint} for {run_id}", base=base)
+    except StatePersistenceError as exc:
+        return RunResult(Outcome.FAILED_STATE_PERSISTENCE, run_id, str(exc))
+    return result

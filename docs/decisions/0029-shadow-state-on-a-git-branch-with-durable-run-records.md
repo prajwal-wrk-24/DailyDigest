@@ -46,21 +46,35 @@ if it moved; the push is itself a compare-and-swap, so a race lost after that ch
 also refused. A refused push is `FAILED_STATE_PERSISTENCE` and leaves the remote exactly
 as it was.
 
-**2. Deterministic run identity.** `shadow-daily-<local date>-asia-dubai`, one per
-Asia/Dubai day; `shadow-weekly-<start>-<end>-asia-dubai` on a fixed Sunday-00:00 grid
-(M8's week). A daily window starts where the last *completed* daily window ended (or
-24 hours before its end, the first time) and ends when the run has finished verifying.
-Coverage therefore has no gaps and no overlaps, and every verdict lies inside its own
-run's window: a development belongs to a digest when it was *verified* inside the
-window (ADR-0025), and verification stamps the wall clock. A run that overruns local
-midnight is refused, and the next day's run covers its period.
+**2. Deterministic run identity and fixed calendar windows** (revised at the M9A
+closeout; an earlier draft let the daily window end when verification finished).
+- **Daily** `shadow-daily-<D>-asia-dubai` reports the completed calendar day before D:
+  `[D-1 00:00, D 00:00)` Asia/Dubai. The window follows from the run id alone, is fixed
+  before any search or model call, and never depends on when the run executes, how long
+  it takes or when it is retried. The scheduled run executes after its window has
+  closed (planned 05:00 on D). `--date D` runs a closed day explicitly; a day that has
+  not ended is refused, and days run in window order only (a day at or before the last
+  completed one is refused, so the ledger's history stays in window order).
+- **Weekly** `shadow-weekly-<start>-<end>-asia-dubai` is `[Sunday 00:00, Sunday
+  00:00)`: exactly the union of the seven daily windows of the run dates Monday to the
+  closing Sunday. It runs only when all seven days are settled (COMPLETED or ABANDONED);
+  otherwise it returns `WAITING_ON_DAILY` (exit 8).
+- **Logical time.** A development belongs to a digest when it was *verified* inside the
+  window (ADR-0025), but a daily run executes after its window. So a shadow run stamps
+  its verdicts with its logical time: one second apart from an hour before its window's
+  end, in verification order. That is the M8 harness's rule ("the harness is the
+  clock"), and batch schedulers' data-interval convention. The ledger's `first_seen`
+  and milestone `recorded_at` follow the verdict. The real execution times stay in the
+  run record (attempt start and finish; each domain run's start and finish).
+- A record whose window does not match its run id cannot be constructed.
 
 **3. Durable run records, written last.** `record.json` holds the run id, kind, window,
 status, every attempt (start, end, outcome, error classification, base commit), the
 domain runs, the digest directory, the code commit, a fingerprint of `config/` and
 `prompts/`, the shadow ledger's checksum before and after, the canonical ledger's
 checksum, and the run summary. Durable statuses are only COMPLETED, BLOCKED, FAILED and
-ABANDONED (an operator's closure of a BLOCKED run). There is no STARTED state: the
+ABANDONED (an operator's closure of a BLOCKED or FAILED day, or of a closed day that
+never ran, so the week can settle). There is no STARTED state: the
 workflow's concurrency group already serialises runs, and a crashed job leaves nothing
 behind to clean up.
 
@@ -78,13 +92,39 @@ digest; its record and its diagnostic artefacts are committed so sequencing and 
 can see them. The staged file is written by `StoryLedger` itself; promotion only moves
 it into place.
 
-**6. Fail-safe sequencing.** While any daily run is BLOCKED, later daily and weekly
-runs return `WAITING_ON_BLOCKED` (exit 4) until an operator retries or abandons it
-(docs/operations/shadow_runbook.md). A blocked run applied nothing, so continuing would
-be state-safe, but a scheduled system that silently moves past an unreviewed refusal is
-how the refusal gets forgotten; correctness beats continuous output for a 7-14 day
-shadow period. Abandoning is safe for the same reason: the next window starts at the
-last completed end and re-collects the period.
+**6. Fail-safe sequencing.** While any daily run is BLOCKED, later daily runs, and any
+weekly run whose week covers or follows the blocked day, return `WAITING_ON_BLOCKED`
+(exit 4) until an operator retries or abandons it (docs/operations/shadow_runbook.md).
+A blocked run applied nothing, so continuing would be state-safe, but a scheduled
+system that silently moves past an unreviewed refusal is how the refusal gets
+forgotten; correctness beats continuous output for a 7-14 day shadow period.
+
+**6a. An audited decision for a reviewed pair (ADR-0019 amendment).** The preflight is
+unchanged for every pair. The M9A live run showed that one real, recurring pair could
+stall the period: abandoning a day does not help when the next day's search finds the
+same two reports again. So a person may record, for **one exact pair a BLOCKED run
+reported**, that the two are distinct developments:
+
+```text
+BLOCKED_COLLISION -> inspect review.md -> allow-distinct --fingerprint cfp_... -> --retry-blocked
+```
+
+- The pair is named by a **fingerprint** of both sides' canonical source URLs (each
+  side's full set, order-insensitive). Run, group and candidate ids are never part of
+  it, so the same two reports match on any later run; a pair differing by any source is
+  a different pair and still blocks. No entity, word, domain or wildcard can be waived.
+- The decision (`collision_decisions/<fingerprint>.json`: reviewer, reason, time, the
+  blocked run, both headlines and source lists, the collision's reasons) is committed to
+  the shadow branch like any run outcome. It is only ever created by
+  `python -m daily_digest.shadow allow-distinct`, only for a fingerprint the named
+  BLOCKED run reported, once.
+- A retry that relies on it records the fingerprint in the attempt
+  (`waivers_used`), writes the waived collision to the domain run's
+  `collision_waivers.json`, and lists it in `review.md`. `apply_plans` takes the set of
+  decided fingerprints (`allowed_collisions`, empty for every other caller) and still
+  refuses every other collision.
+- If the reviewer cannot confidently say the pair is distinct, there is no decision and
+  the day stays BLOCKED (or is abandoned).
 
 **7. A run fails fast on a provider failure it cannot outlast.** Stage contracts are
 unchanged: every stage still records an item-level failure and continues. The shadow
@@ -120,15 +160,16 @@ review and digest as an Actions artifact as well. It delivers nothing.
   same base both spend the money, and the second is refused at push.
 - **A retried FAILED day repeats every domain.** Nothing partial is promoted, so a
   failure in the last domain costs a full rerun. Correctness over cost.
-- **A daily run can only report the day it runs on.** A day that could not complete is
-  missed, not backfilled; its news is collected by the next run (7-day freshness) and
-  reported in the next window.
-- **A BLOCKED day pauses automatic reporting** until a person acts. The M9A live
-  readiness run showed the cost: one real collision recurred on retry, the day was
-  abandoned, and because the next day's search can find the same coverage again, a
-  recurring collision can pause several days. Whether M9B accepts that, or needs an
-  audited operator decision on a reviewed pair, is an open decision recorded in the M9A
-  evaluation (section 14); no such mechanism exists.
+- **Windows are the reporting period, not a retrieval bound.** Retrieval stays Brave's
+  freshness filter (ADR-0016's rule: a filter, never evidence), so a run for D may find
+  a page published early on D and report it in the D-1 digest. `verified_at` in shadow
+  state is logical time; the record keeps the real times.
+- **A day that could not complete** is abandoned by a person, or run late with `--date`
+  while no later day has completed. Its news is otherwise collected by the next run
+  (7-day freshness) and reported in that run's window.
+- **A BLOCKED day pauses automatic reporting** until a person acts. A recurring,
+  genuinely distinct pair is resolved by one audited decision (6a), not by abandoning
+  day after day.
 - The Brave quota code could not be verified against primary documentation from this
   environment, so Brave's 429 stays a bounded rate limit; after three attempts it
   aborts the run like any other exhausted retry.
@@ -147,9 +188,14 @@ review and digest as an Actions artifact as well. It delivers nothing.
 - **A STARTED claim pushed at the start of each run.** Rejected: it would make Git a
   lock, and a crashed job would leave a claim someone must clear. The workflow's
   concurrency group already serialises runs.
-- **Fixed daily windows (for example 24 hours ending 07:00).** Rejected: a run that
-  finished after the cutoff would place its own verdicts outside its window, so a late
-  retry could never complete that day.
+- **A window that ends when verification finishes** (this ADR's first draft). Rejected at
+  the M9A closeout: the window depended on runtime and retry time, so the same run id
+  could name different periods.
+- **Stamping verdicts with the wall clock and reporting by verification time.**
+  Rejected: a run at 05:00 on D would place its verdicts outside `[D-1, D)`, and weeks
+  would not compose from days.
+- **A broad collision bypass** (by entity, domain, flag or time). Rejected: it would
+  weaken ADR-0019 for pairs nobody reviewed.
 - **Continue past a BLOCKED day automatically.** State-safe, but rejected for M9B: it
   makes an unreviewed refusal easy to forget.
 - **Change every stage to raise on a fatal provider error.** Rejected: it would change

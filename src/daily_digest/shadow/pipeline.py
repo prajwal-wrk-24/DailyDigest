@@ -17,7 +17,9 @@ a failed run, not an empty one (:class:`StageFailedError`), and a batch the
 preflight refused is reported as ``blocked`` with its artefacts written.
 """
 
+import json
 import time
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -73,7 +75,11 @@ from daily_digest.verification.consolidation import (
 )
 from daily_digest.verification.evidence import EvidenceGatherer
 from daily_digest.verification.mutations import apply_plans
-from daily_digest.verification.preflight import CreateCollisionError, find_create_collisions
+from daily_digest.verification.preflight import (
+    CreateCollisionError,
+    collision_fingerprint,
+    find_create_collisions,
+)
 from daily_digest.verification.shortlist import EntityKey
 from daily_digest.verification.verifier import VERIFICATION_STAGE, CandidateVerifier
 
@@ -151,9 +157,24 @@ class DomainRun:
     verification_errors: int
     evidence_searches: int
     collisions: tuple[CreateCollision, ...]
+    """The collisions that still refuse the batch (not waived)."""
+
+    fingerprints: tuple[str, ...]
+    """Their fingerprints, in the same order."""
+
+    waived: tuple[str, ...]
+    """Reviewed ALLOW_DISTINCT fingerprints that matched in this run."""
+
+    sources: dict[str, tuple[tuple[str, ...], ...]]
+    """Each collision fingerprint's two sides' source URLs, for the reviewer."""
+
     blocked: bool
     created: int
     updated: int
+    started_at: datetime
+    finished_at: datetime
+    """Real execution times; the verdicts carry the run's logical times."""
+
     usage: dict[str, ProviderUsage] = field(default_factory=dict)
     seconds: float = 0.0
 
@@ -168,6 +189,9 @@ class DomainRun:
     def reportable(self) -> int:
         return sum(1 for event in self.verified if event.report_eligible)
 
+
+WAIVERS_FILENAME = "collision_waivers.json"
+"""Written into a domain run's directory when a reviewed pair was let through."""
 
 SYSTEMIC_FAILURE_MINIMUM = 3
 """A stage is failed outright only when at least this many items were tried
@@ -189,12 +213,16 @@ def run_domain(
     verification_model: ModelProvider,
     ledger: StoryLedger,
     runs_dir: Path,
+    stamps: Iterator[datetime],
+    allowed: frozenset[str] = frozenset(),
 ) -> DomainRun:
     """Run one domain end to end and apply its plans to ``ledger``.
 
     The batch is applied all-or-nothing (``apply_plans`` inside
     ``StoryLedger.atomic()``): a refused batch leaves ``ledger`` untouched
-    and returns ``blocked=True``.
+    and returns ``blocked=True``. Verdicts are stamped from ``stamps``, the
+    run's logical times; ``allowed`` holds the fingerprints of collision pairs
+    a person recorded as distinct, which alone stop refusing the batch.
 
     Raises:
         StageFailedError: collection, extraction or verification attempted
@@ -270,6 +298,16 @@ def run_domain(
         prompts_dir=reg.app.paths.prompts_dir,
         pricing=stages[VERIFICATION_STAGE],
     ).verify_all(packets)
+    # The run's logical time, not the wall clock: a verdict belongs to the
+    # window of the run that produced it (records.logical_stamps).
+    verification = verification.model_copy(
+        update={
+            "verified": tuple(
+                VerifiedEvent.model_validate({**event.model_dump(), "verified_at": next(stamps)})
+                for event in verification.verified
+            )
+        }
+    )
 
     # Every artefact is written before anything can stop the run, so a
     # failed or refused domain can still be investigated from its files.
@@ -279,12 +317,15 @@ def run_domain(
         research_run=research_run_for(collection, started_at=started_at),
     )
     write_extraction_artifacts(extraction, runs_dir=runs_dir, run_id=collection.run_id)
-    collisions = find_create_collisions(
+    found = find_create_collisions(
         verification.plans,
         verification.verified,
         entity_key=entity_key,
         corridor_keys=reg.corridors,
     )
+    fingerprints = tuple(collision_fingerprint(c, verification.verified) for c in found)
+    collisions = tuple(c for c, fp in zip(found, fingerprints, strict=True) if fp not in allowed)
+    waived = tuple((c, fp) for c, fp in zip(found, fingerprints, strict=True) if fp in allowed)
     write_verification_artifacts(
         verification,
         runs_dir=runs_dir,
@@ -292,6 +333,16 @@ def run_domain(
         run_id=collection.run_id,
         collisions=collisions,
     )
+    if waived:
+        (run_dir / WAIVERS_FILENAME).write_text(
+            json.dumps(
+                [{"fingerprint": fp, **json.loads(c.model_dump_json())} for c, fp in waived],
+                indent=2,
+                sort_keys=True,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
     write_consolidation_artifacts(
         consolidation, runs_dir=runs_dir, run_id=collection.run_id, verification=verification
     )
@@ -307,11 +358,13 @@ def run_domain(
             ledger,
             entity_key=entity_key,
             corridor_keys=reg.corridors,
+            allowed_collisions=frozenset(fp for _, fp in waived),
         )
     except CreateCollisionError:
         blocked = True
 
     actions = [p.action for p in verification.plans]
+    by_id = {event.candidate.candidate_id: event for event in verification.verified}
     return DomainRun(
         domain=domain,
         run_id=collection.run_id,
@@ -328,7 +381,20 @@ def run_domain(
         verification_errors=len(verification.errors),
         evidence_searches=sum(len(p.queries_issued) for p in packets),
         collisions=collisions,
+        fingerprints=tuple(
+            fp for c, fp in zip(found, fingerprints, strict=True) if fp not in allowed
+        ),
+        waived=tuple(fp for _, fp in waived),
+        sources={
+            fp: tuple(
+                tuple(str(src.url) for src in by_id[cid].candidate.sources)
+                for cid in c.candidate_ids
+            )
+            for c, fp in zip(found, fingerprints, strict=True)
+        },
         blocked=blocked,
+        started_at=started_at,
+        finished_at=datetime.now(UTC),
         created=sum(1 for a in applied if a.created),
         updated=sum(
             1 for a in applied if a.plan.action is MutationAction.UPDATE and a.event_id is not None

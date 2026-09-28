@@ -134,9 +134,21 @@ class TestWeeklyAndResolve:
         monkeypatch.setattr(cli, "live_providers", lambda _s, _r: world.providers)
         args = ["weekly", "--state-dir", str(state), "--local-only", "--week-ending", "2026-09-20"]
 
+        assert cli.main(args) == 8  # WAITING_ON_DAILY: none of its seven days has run
+        for day in range(14, 21):
+            resolve = ["resolve", "--state-dir", str(state), "--local-only", "--abandon"]
+            run_id = f"shadow-daily-2026-09-{day}-asia-dubai"
+            assert cli.main([*resolve, "--run", run_id, "--reason", "before M9B"]) == 0
         assert cli.main(args) == 0
         assert world.writer_calls == 0
         assert cli.main(args) == 0  # already completed
+        assert cli.main(["status", "--state-dir", str(state), "--local-only"]) == 0
+
+    def test_allow_distinct_needs_a_blocked_run(self, tmp_path: Path) -> None:
+        state = _init_local(tmp_path)
+        args = ["allow-distinct", "--state-dir", str(state), "--local-only", "--run", "x"]
+        extra = ["--fingerprint", "cfp_" + "0" * 32, "--reviewer", "me", "--reason", "r"]
+        assert cli.main([*args, *extra]) == 2
 
     def test_resolve_needs_a_blocked_run(self, tmp_path: Path) -> None:
         state = _init_local(tmp_path)

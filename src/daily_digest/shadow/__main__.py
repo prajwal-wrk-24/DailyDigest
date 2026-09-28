@@ -1,21 +1,25 @@
 """The shadow operation command (Milestone 9A, ADR-0029).
 
     python -m daily_digest.shadow init    --state-dir shadow-state
-    python -m daily_digest.shadow daily   --state-dir shadow-state [--date YYYY-MM-DD]
+    python -m daily_digest.shadow daily   --state-dir shadow-state [--date D]
                                           [--retry-blocked]
+        # reports [D-1 00:00, D 00:00) Asia/Dubai; D defaults to today
     python -m daily_digest.shadow weekly  --state-dir shadow-state [--week-ending YYYY-MM-DD]
     python -m daily_digest.shadow status  --state-dir shadow-state
     python -m daily_digest.shadow resolve --state-dir shadow-state --run <run_id>
                                           --abandon --reason "..."
+    python -m daily_digest.shadow allow-distinct --state-dir shadow-state --run <run_id>
+                                          --fingerprint cfp_... --reviewer NAME --reason "..."
 
 ``--state-dir`` is a checkout of the shadow state branch (``shadow.state_branch``
 in ``config/app.yaml``); every outcome is committed and pushed from it.
 ``--local-only`` runs on a plain directory and pushes nothing - development
 only, never the scheduled path.
 
-Exit codes: 0 COMPLETED, ALREADY_COMPLETED or ABANDONED; 1 FAILED_PIPELINE;
-2 FAILED_CONFIG; 3 BLOCKED_COLLISION; 4 WAITING_ON_BLOCKED; 5 FAILED_PROVIDER;
-6 FAILED_VALIDATION; 7 FAILED_STATE_PERSISTENCE. Nothing is delivered to
+Exit codes: 0 COMPLETED, ALREADY_COMPLETED, ABANDONED or DECISION_RECORDED;
+1 FAILED_PIPELINE; 2 FAILED_CONFIG; 3 BLOCKED_COLLISION; 4 WAITING_ON_BLOCKED;
+5 FAILED_PROVIDER; 6 FAILED_VALIDATION; 7 FAILED_STATE_PERSISTENCE;
+8 WAITING_ON_DAILY. Nothing is delivered to
 anyone: digests are written for human review only.
 """
 
@@ -51,6 +55,7 @@ from daily_digest.shadow.orchestrator import (
     RunResult,
     ShadowContext,
     abandon,
+    allow_distinct,
     code_version,
     config_fingerprint,
     run_daily,
@@ -194,7 +199,7 @@ def main(argv: list[str] | None = None) -> int:
         description="Scheduled shadow operation: persistent shadow state, never delivered.",
     )
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("init", "daily", "weekly", "status", "resolve"):
+    for name in ("init", "daily", "weekly", "status", "resolve", "allow-distinct"):
         sub = commands.add_parser(name)
         sub.add_argument("--state-dir", type=Path, required=True)
         sub.add_argument(
@@ -204,7 +209,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         if name == "init":
             sub.add_argument("--remote", default="origin")
-        if name in ("daily", "weekly", "resolve"):
+        if name in ("daily", "weekly", "resolve", "allow-distinct"):
             sub.add_argument("--remote", default="origin")
         if name == "daily":
             sub.add_argument("--date", type=date.fromisoformat, default=None)
@@ -214,6 +219,11 @@ def main(argv: list[str] | None = None) -> int:
         if name == "resolve":
             sub.add_argument("--run", required=True)
             sub.add_argument("--abandon", action="store_true", required=True)
+            sub.add_argument("--reason", required=True)
+        if name == "allow-distinct":
+            sub.add_argument("--run", required=True)
+            sub.add_argument("--fingerprint", required=True)
+            sub.add_argument("--reviewer", required=True)
             sub.add_argument("--reason", required=True)
     args = parser.parse_args(argv)
 
@@ -254,12 +264,22 @@ def main(argv: list[str] | None = None) -> int:
     )
     if args.command == "status":
         for record in sorted(load_records(args.state_dir).values(), key=lambda r: r.run_id):
-            last = record.attempts[-1]
+            last = record.attempts[-1].outcome if record.attempts else "-"
             print(f"{record.run_id:48} {record.status:10} attempts={len(record.attempts)} "
-                  f"last={last.outcome}")  # fmt: skip
+                  f"last={last}")  # fmt: skip
         return 0
     if args.command == "resolve":
         return _report(abandon(ctx, args.run, reason=args.reason))
+    if args.command == "allow-distinct":
+        return _report(
+            allow_distinct(
+                ctx,
+                args.run,
+                fingerprint=args.fingerprint,
+                reviewer=args.reviewer,
+                reason=args.reason,
+            )
+        )
 
     if problems := preflight(args.command, settings, registries):
         return _failed(Outcome.FAILED_CONFIG, args.command, "; ".join(problems))

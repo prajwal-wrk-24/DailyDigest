@@ -151,10 +151,18 @@ recommendation is more shadow data before any provider decision.
 - **Shadow state lives on the orphan `shadow-state` branch**, never on `main` and never
   in `state/`. One commit per run outcome, pushed without force; refused if the branch
   moved. A run refuses any directory touching the canonical state directory.
-- **Identity:** `shadow-daily-<Asia/Dubai date>-asia-dubai`,
-  `shadow-weekly-<start>-<end>-asia-dubai`. A completed window is never processed again
-  (`ALREADY_COMPLETED`). While a daily is BLOCKED, later runs return
-  `WAITING_ON_BLOCKED`; only a person retries (`--retry-blocked`) or abandons it.
+- **Identity and windows:** `shadow-daily-<D>-asia-dubai` reports the completed day
+  `[D-1 00:00, D 00:00)` Asia/Dubai; `shadow-weekly-<start>-<end>-asia-dubai` is exactly
+  its seven daily windows. Windows follow from the run id alone, never from runtime;
+  verdicts carry the run's logical time (last hour of the window), real times are in the
+  record. A completed window is never processed again (`ALREADY_COMPLETED`). While a
+  daily is BLOCKED, later runs return `WAITING_ON_BLOCKED`; only a person retries
+  (`--retry-blocked`) or abandons it. A weekly waits (`WAITING_ON_DAILY`) until its seven
+  days are settled.
+- **Collision decisions:** a person may record `ALLOW_DISTINCT` for one exact pair a
+  BLOCKED run reported (`allow-distinct`, fingerprint of both sides' source URLs). Never
+  waive by entity, domain or wildcard, never decide automatically, and never weaken the
+  preflight itself (ADR-0019 amendment).
 - **Fail fast:** `insufficient_quota` is a non-retryable `ProviderQuotaExhaustedError`;
   the orchestrator's wrappers abort a run on any non-item provider failure.
 - **Early signals:** extraction admits credible developing signals

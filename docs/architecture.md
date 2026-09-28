@@ -1572,14 +1572,21 @@ weekly: identity -> refuse if settled / waiting -> read the retained COMPLETED d
   review packets and the existing run and digest artefacts. A run refuses a directory
   that is, contains or sits inside the canonical state directory, and checks the
   canonical ledger's checksum around every run.
-- **Identity.** `shadow-daily-<Asia/Dubai date>-asia-dubai`;
-  `shadow-weekly-<start>-<end>-asia-dubai` on a Sunday-00:00 grid. A daily window
-  starts where the last completed one ended and ends when verification finished, so
-  every verdict lies in its own run's window and coverage has no gaps or overlaps.
+- **Identity and windows.** `shadow-daily-<D>-asia-dubai` reports the completed day
+  `[D-1 00:00, D 00:00)` Asia/Dubai; `shadow-weekly-<start>-<end>-asia-dubai` is
+  `[Sunday, Sunday)`, exactly its seven daily windows. Windows follow from the run id
+  alone. Verdicts are stamped with the run's logical time (the last hour of its window,
+  as the M8 harness stamps scenario time), so they fall inside the window whenever the
+  run executes; real execution times are in the record.
+- **Collision decisions.** A person may record ALLOW_DISTINCT for one exact pair a
+  BLOCKED run reported, by the fingerprint of both sides' source URLs;
+  `apply_plans(allowed_collisions=...)` then lets only that pair through (ADR-0019
+  amendment).
 - **Lifecycle.** Durable statuses COMPLETED, BLOCKED, FAILED, ABANDONED. A completed or
   abandoned window is a no-op (`ALREADY_COMPLETED`, `ABANDONED`); a FAILED one may be
   retried from the untouched state; a BLOCKED one only with `--retry-blocked`. While a
-  daily is BLOCKED, later runs return `WAITING_ON_BLOCKED`.
+  daily is BLOCKED, later runs return `WAITING_ON_BLOCKED`; a weekly waits for its seven
+  days (`WAITING_ON_DAILY`).
 - **Atomic completion.** Only a COMPLETED run promotes the staged ledger, and only after
   the digest is validated and written. A BLOCKED or FAILED run writes its record and
   diagnostics, never a digest, never the ledger.
@@ -1591,7 +1598,8 @@ weekly: identity -> refuse if settled / waiting -> read the retained COMPLETED d
   items and failed on all is a failed run, never a quiet day.
 - **Outcomes and exit codes.** 0 COMPLETED / ALREADY_COMPLETED / ABANDONED,
   1 FAILED_PIPELINE, 2 FAILED_CONFIG, 3 BLOCKED_COLLISION, 4 WAITING_ON_BLOCKED,
-  5 FAILED_PROVIDER, 6 FAILED_VALIDATION, 7 FAILED_STATE_PERSISTENCE. Each run prints a
+  5 FAILED_PROVIDER, 6 FAILED_VALIDATION, 7 FAILED_STATE_PERSISTENCE, 8 WAITING_ON_DAILY
+  (and 0 DECISION_RECORDED for `allow-distinct`). Each run prints a
   summary (also written to the Actions job summary) and writes
   `shadow_runs/<run_id>/review.md` for the human reviewer.
 

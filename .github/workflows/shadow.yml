@@ -9,8 +9,8 @@
 # M9A: manual trigger only. The recurring schedule is deliberately NOT enabled.
 # M9B will add, once M9A has closed (Asia/Dubai is UTC+4 all year, no DST):
 #   schedule:
-#     - cron: "0 1 * * *"    # Daily: 05:00 Asia/Dubai
-#     - cron: "30 0 * * 0"   # Weekly: Sunday 04:30 Asia/Dubai, after Saturday's daily
+#     - cron: "0 1 * * *"    # Daily: 05:00 Asia/Dubai, reports the previous calendar day
+#     - cron: "30 3 * * 0"   # Weekly: Sunday 07:30 Asia/Dubai, after Sunday's daily
 # and derive the kind from github.event.schedule. See docs/operations/shadow_runbook.md.
 
 name: Shadow run
@@ -24,7 +24,7 @@ on:
         options: [daily, weekly, status, init]
         default: daily
       date:
-        description: "Daily only: the expected local date (Asia/Dubai), YYYY-MM-DD. Optional."
+        description: "Daily only: run date D (reports D-1, Asia/Dubai), YYYY-MM-DD. Default: today."
         required: false
         default: ""
       week_ending:

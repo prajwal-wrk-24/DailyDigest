@@ -247,3 +247,16 @@ consolidation → shortlist → verifier → plan → **preflight** → apply.
   strings). It would catch a few more repeats, and would sometimes collapse two
   different pages. The shadow tool's `normalise_url` does this for overlap statistics,
   where a wrong merge is harmless. Here it is not.
+
+## Amendment (Milestone 9A, ADR-0029): an audited decision for one reviewed pair
+
+The preflight's rule is unchanged, and so is its behaviour for every caller that passes
+nothing new. In shadow operation only, a person may record that **one exact collision
+pair a BLOCKED run reported** is two distinct developments. The pair is identified by
+`collision_fingerprint`: a hash of both sides' canonical source URLs, never an entity, a
+word or a domain. `apply_plans(..., allowed_collisions=...)` then stops refusing for that
+fingerprint alone; every other collision, including a near variant of the same pair with
+any different source, still refuses the batch. The decision is written by
+`python -m daily_digest.shadow allow-distinct` with a reviewer and a reason, committed to
+the shadow state branch, and every run that relies on it records the fact. Nothing
+decides a pair automatically.

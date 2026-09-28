@@ -4,7 +4,8 @@ Git persistence is tested offline against a temporary bare remote: separate
 clones stand in for separate scheduled runners.
 """
 
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
+from itertools import islice, pairwise
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -40,17 +41,22 @@ from daily_digest.shadow.records import (
     STATUS_OF,
     Attempt,
     Outcome,
+    RunIdentityError,
     RunKind,
     RunRecord,
     RunStatus,
     blocked_dailies,
     completed_dailies,
     daily_run_id,
+    daily_window,
     latest_closed_week_end,
     load_records,
+    logical_stamps,
     timezone_slug,
+    week_days,
     weekly_run_id,
     weekly_window,
+    window_for,
     write_record,
 )
 from tests.factories_openai import mock_model_provider
@@ -71,6 +77,67 @@ class TestIdentity:
         assert weekly_run_id(window) == "shadow-weekly-2026-09-27-2026-10-04-asia-dubai"
         assert window.local(window.start) == datetime(2026, 9, 27, tzinfo=DUBAI)
 
+    def test_a_daily_run_id_always_names_the_completed_day_before_it(self) -> None:
+        window = daily_window(date(2026, 10, 1), timezone="Asia/Dubai")
+        assert window.local(window.start) == datetime(2026, 9, 30, tzinfo=DUBAI)
+        assert window.local(window.end) == datetime(2026, 10, 1, tzinfo=DUBAI)
+        run_id = daily_run_id(date(2026, 10, 1), timezone="Asia/Dubai")
+        assert window_for(run_id, timezone="Asia/Dubai") == window
+
+    def test_consecutive_daily_windows_have_no_gap_or_overlap(self) -> None:
+        days = [date(2026, 9, 25) + timedelta(days=n) for n in range(40)]
+        windows = [daily_window(d, timezone="Asia/Dubai") for d in days]
+        for earlier, later in pairwise(windows):
+            assert later.start == earlier.end
+            assert later.end - later.start == timedelta(hours=24)
+
+    def test_seven_daily_windows_compose_exactly_one_week(self) -> None:
+        week = weekly_window(date(2026, 10, 4), timezone="Asia/Dubai", week_ends_on="sunday")
+        days = week_days(week)
+        windows = [daily_window(d, timezone="Asia/Dubai") for d in days]
+        assert len(days) == 7
+        assert windows[0].start == week.start and windows[-1].end == week.end
+        assert all(b.start == a.end for a, b in pairwise(windows))
+        assert window_for(weekly_run_id(week), timezone="Asia/Dubai") == week
+
+    @pytest.mark.parametrize(
+        "run_id",
+        [
+            "shadow-daily-2026-13-01-asia-dubai",
+            "shadow-daily-2026-10-01-europe-london",
+            "shadow-monthly-2026-10-asia-dubai",
+            "shadow-weekly-2026-09-27-2026-10-05-asia-dubai",
+            "shadow-weekly-2026-09-27-asia-dubai",
+            "prod-daily-2026-10-01-asia-dubai",
+        ],
+    )
+    def test_a_malformed_run_id_names_no_window(self, run_id: str) -> None:
+        with pytest.raises(RunIdentityError):
+            window_for(run_id, timezone="Asia/Dubai")
+
+    def test_a_record_whose_window_does_not_match_its_run_id_is_refused(self) -> None:
+        record = _record(1, RunStatus.COMPLETED)
+        shifted = ReportingWindow.ending(
+            datetime(2026, 10, 1, 7, tzinfo=DUBAI), timezone="Asia/Dubai"
+        )
+        with pytest.raises(ValidationError, match="names"):
+            RunRecord.model_validate({**record.model_dump(), "window": shifted})
+        with pytest.raises(ValidationError, match="not a weekly run id"):
+            RunRecord.model_validate({**record.model_dump(), "kind": "weekly"})
+        with pytest.raises(ValidationError, match="no attempts"):
+            RunRecord.model_validate({**record.model_dump(), "attempts": ()})
+
+    def test_logical_stamps_sit_in_the_last_hour_of_the_window(self) -> None:
+        window = daily_window(date(2026, 10, 1), timezone="Asia/Dubai")
+        stamps = logical_stamps(window)
+        first, second = next(stamps), next(stamps)
+        assert first == window.end - timedelta(hours=1)
+        assert second - first == timedelta(seconds=1)
+        remaining = list(islice(stamps, 3598))
+        assert all(window.contains(s) for s in (first, second, *remaining))
+        with pytest.raises(RunIdentityError, match="more verdicts"):
+            next(stamps)
+
     def test_a_weekly_window_must_end_on_the_configured_day(self) -> None:
         with pytest.raises(ValueError, match="thursday"):
             weekly_window(date(2026, 10, 1), timezone="Asia/Dubai", week_ends_on="sunday")
@@ -90,8 +157,13 @@ class TestIdentity:
     def test_every_outcome_has_an_exit_code_and_success_is_zero_only_when_settled(self) -> None:
         assert set(EXIT_CODES) == set(Outcome)
         zero = {o for o, code in EXIT_CODES.items() if code == 0}
-        assert zero == {Outcome.COMPLETED, Outcome.ALREADY_COMPLETED, Outcome.ABANDONED}
-        assert len({c for c in EXIT_CODES.values() if c}) == len(Outcome) - 3
+        assert zero == {
+            Outcome.COMPLETED,
+            Outcome.ALREADY_COMPLETED,
+            Outcome.ABANDONED,
+            Outcome.DECISION_RECORDED,
+        }
+        assert len({c for c in EXIT_CODES.values() if c}) == len(Outcome) - 4
         assert STATUS_OF[Outcome.BLOCKED_COLLISION] is RunStatus.BLOCKED
 
     def test_the_shadow_branch_can_never_be_main(self) -> None:
@@ -100,19 +172,22 @@ class TestIdentity:
         assert ShadowConfig().state_branch == "shadow-state"
 
 
-def _record(
-    run_id: str, status: RunStatus, *, day: int, kind: RunKind = RunKind.DAILY
-) -> RunRecord:
+def _record(day: int, status: RunStatus, *, kind: RunKind = RunKind.DAILY) -> RunRecord:
+    run_date = date(2026, 10, day)
+    if kind is RunKind.DAILY:
+        run_id = daily_run_id(run_date, timezone="Asia/Dubai")
+        window = daily_window(run_date, timezone="Asia/Dubai")
+    else:
+        window = weekly_window(run_date, timezone="Asia/Dubai", week_ends_on="sunday")
+        run_id = weekly_run_id(window)
     end = datetime(2026, 10, day, 1, 0, tzinfo=UTC)
     return RunRecord(
         run_id=run_id,
         kind=kind,
         timezone="Asia/Dubai",
-        run_date=date(2026, 10, day),
+        run_date=run_date,
         status=status,
-        window=ReportingWindow.ending(end, timezone="Asia/Dubai")
-        if status is RunStatus.COMPLETED
-        else None,
+        window=window,
         config_fingerprint="f",
         attempts=(Attempt(number=1, started_at=end, finished_at=end, outcome=Outcome.COMPLETED),),
     )
@@ -120,19 +195,20 @@ def _record(
 
 class TestRecords:
     def test_records_round_trip_and_order(self, tmp_path: Path) -> None:
+        d1, d2, d3 = (daily_run_id(date(2026, 10, n), timezone="Asia/Dubai") for n in (1, 2, 3))
         for record in (
-            _record("d3", RunStatus.COMPLETED, day=3),
-            _record("d1", RunStatus.COMPLETED, day=1),
-            _record("d2", RunStatus.BLOCKED, day=2),
-            _record("w", RunStatus.COMPLETED, day=4, kind=RunKind.WEEKLY),
+            _record(3, RunStatus.COMPLETED),
+            _record(1, RunStatus.COMPLETED),
+            _record(2, RunStatus.BLOCKED),
+            _record(4, RunStatus.COMPLETED, kind=RunKind.WEEKLY),
         ):
             write_record(tmp_path, record)
         records = load_records(tmp_path)
 
-        assert set(records) == {"d1", "d2", "d3", "w"}
-        assert [r.run_id for r in completed_dailies(records)] == ["d1", "d3"]
-        assert [r.run_id for r in blocked_dailies(records, other_than="x")] == ["d2"]
-        assert blocked_dailies(records, other_than="d2") == []
+        assert len(records) == 4
+        assert [r.run_id for r in completed_dailies(records)] == [d1, d3]
+        assert [r.run_id for r in blocked_dailies(records, other_than="x")] == [d2]
+        assert blocked_dailies(records, other_than=d2) == []
         assert not list(tmp_path.rglob("*.tmp"))
 
     def test_no_records_is_empty(self, tmp_path: Path) -> None:

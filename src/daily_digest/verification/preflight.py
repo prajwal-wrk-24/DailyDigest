@@ -51,11 +51,13 @@ UPDATE plans are not examined. Two real milestones may update one story in
 one run.
 """
 
+import hashlib
 from collections.abc import Mapping, Sequence
 from typing import Final
 
 from daily_digest.config.schema import CorridorsConfig
 from daily_digest.models.events import VerifiedEvent
+from daily_digest.models.search import canonical_url
 from daily_digest.models.verification import (
     CreateCollision,
     LedgerMutationPlan,
@@ -175,6 +177,25 @@ def _collision_reasons(
         reasons.append(f"shared words: {', '.join(common)}")
     reasons.append("event dates unknown" if gap is None else f"event dates {gap} day(s) apart")
     return tuple(reasons)
+
+
+def collision_fingerprint(collision: CreateCollision, events: Sequence[VerifiedEvent]) -> str:
+    """A stable identity for one collision pair, for an audited human decision.
+
+    Built only from the two sides' canonical source URLs - each side's full set,
+    order-insensitive within and between sides - so the same two reports get
+    the same fingerprint on any later run, whatever candidate, group or run ids
+    were minted. A pair that differs by any source is a different fingerprint.
+    Never an entity, a word or a domain: nothing here can name more than the one
+    reviewed pair.
+    """
+    by_id = {event.candidate.candidate_id: event for event in events}
+    sides = sorted(
+        "\n".join(sorted({canonical_url(str(s.url)) for s in by_id[cid].candidate.sources}))
+        for cid in collision.candidate_ids
+    )
+    digest = hashlib.sha256("\x1f".join(sides).encode("utf-8")).hexdigest()
+    return f"cfp_{digest[:32]}"
 
 
 def find_create_collisions(
