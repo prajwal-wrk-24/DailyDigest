@@ -123,7 +123,12 @@ review and digest as an Actions artifact as well. It delivers nothing.
 - **A daily run can only report the day it runs on.** A day that could not complete is
   missed, not backfilled; its news is collected by the next run (7-day freshness) and
   reported in the next window.
-- **A BLOCKED day pauses automatic reporting** until a person acts.
+- **A BLOCKED day pauses automatic reporting** until a person acts. The M9A live
+  readiness run showed the cost: one real collision recurred on retry, the day was
+  abandoned, and because the next day's search can find the same coverage again, a
+  recurring collision can pause several days. Whether M9B accepts that, or needs an
+  audited operator decision on a reviewed pair, is an open decision recorded in the M9A
+  evaluation (section 14); no such mechanism exists.
 - The Brave quota code could not be verified against primary documentation from this
   environment, so Brave's 429 stays a bounded rate limit; after three attempts it
   aborts the run like any other exhausted retry.
