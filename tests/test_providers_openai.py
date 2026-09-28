@@ -18,6 +18,7 @@ from daily_digest.providers import (
     OpenAIProvider,
     ProviderAuthError,
     ProviderNotConfiguredError,
+    ProviderQuotaExhaustedError,
     ProviderRateLimitError,
     ProviderResponseError,
     ProviderTransientError,
@@ -204,16 +205,55 @@ class TestFailureClassification:
     def test_auth_failure(self, status: int) -> None:
         provider, requests = mock_model_provider(httpx.Response(status, text="{}"))
 
-        with pytest.raises(ProviderAuthError, match=str(status)):
+        with pytest.raises(ProviderAuthError, match=str(status)) as caught:
             _generate(provider)
         assert len(requests) == 1
+        assert caught.value.attempts == 1
+        assert caught.value.classification == "auth"
 
     def test_rate_limit_after_exhausting_attempts(self) -> None:
         provider, requests = mock_model_provider(httpx.Response(429, text="{}"), max_attempts=2)
 
-        with pytest.raises(ProviderRateLimitError, match="after 2 attempts"):
+        with pytest.raises(ProviderRateLimitError, match="after 2 attempts") as caught:
             _generate(provider)
         assert len(requests) == 2
+        assert caught.value.attempts == 2
+
+    @pytest.mark.parametrize("field", ["code", "type"])
+    def test_insufficient_quota_is_not_a_rate_limit(self, field: str) -> None:
+        """Exhausted credit arrives as HTTP 429 too (M8 prerequisite, fixed in
+        M9A). It fails on the first attempt and is never retried."""
+        body = {"error": {"message": "You exceeded your quota", field: "insufficient_quota"}}
+        provider, requests = mock_model_provider(
+            httpx.Response(429, text=json.dumps(body)), max_attempts=3
+        )
+
+        with pytest.raises(ProviderQuotaExhaustedError, match="insufficient_quota") as caught:
+            _generate(provider)
+        assert len(requests) == 1
+        assert caught.value.attempts == 1
+        assert not caught.value.retryable
+        assert caught.value.classification == "quota_exhausted"
+
+    @pytest.mark.parametrize(
+        "body",
+        [
+            '{"error": {"message": "Rate limit reached", "type": "requests", '
+            '"code": "rate_limit_exceeded"}}',
+            '{"error": "not an object"}',
+            "[1, 2]",
+            "not json",
+            '{"error": {"code": null}}',
+        ],
+    )
+    def test_other_429_bodies_stay_a_bounded_rate_limit(self, body: str) -> None:
+        provider, requests = mock_model_provider(httpx.Response(429, text=body), max_attempts=3)
+
+        with pytest.raises(ProviderRateLimitError) as caught:
+            _generate(provider)
+        assert len(requests) == 3
+        assert caught.value.attempts == 3
+        assert caught.value.classification == "rate_limited"
 
     def test_rate_limit_honours_retry_after(self) -> None:
         delays: list[float] = []

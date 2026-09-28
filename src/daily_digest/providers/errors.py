@@ -12,9 +12,19 @@ class ProviderError(Exception):
 
     retryable = False
 
+    classification = "provider"
+    """A stable name for the kind of failure, recorded in run summaries so a
+    failed run says *why* without parsing the message (Milestone 9A)."""
+
+    attempts: int | None = None
+    """How many attempts the call made before this error was raised, when the
+    provider's retry loop set it. ``None`` means not recorded."""
+
 
 class ProviderNotConfiguredError(ProviderError):
     """The provider cannot run because a credential or setting is missing."""
+
+    classification = "not_configured"
 
 
 class ProviderAuthError(ProviderError):
@@ -23,11 +33,27 @@ class ProviderAuthError(ProviderError):
     Never retried: the key will not become valid by asking again.
     """
 
+    classification = "auth"
+
+
+class ProviderQuotaExhaustedError(ProviderError):
+    """The account has no credit or quota left (Milestone 9A).
+
+    OpenAI reports this as an HTTP 429 whose error code is
+    ``insufficient_quota``, the same status as throttling. It is not
+    throttling: the balance will not recover by waiting, so it is never
+    retried, and a scheduled run fails fast on it instead of spending every
+    attempt on it.
+    """
+
+    classification = "quota_exhausted"
+
 
 class ProviderRateLimitError(ProviderError):
     """The provider is throttling us (HTTP 429)."""
 
     retryable = True
+    classification = "rate_limited"
 
     def __init__(self, message: str, *, retry_after: float | None = None) -> None:
         super().__init__(message)
@@ -39,6 +65,7 @@ class ProviderTransientError(ProviderError):
     """A server-side or network failure that may not recur (HTTP 5xx, timeout)."""
 
     retryable = True
+    classification = "transient"
 
 
 class ProviderResponseError(ProviderError):
@@ -48,6 +75,8 @@ class ProviderResponseError(ProviderError):
     retrying hides the defect. Carries a truncated copy of the payload,
     because that is the only way to diagnose it after the fact.
     """
+
+    classification = "response"
 
     _SNIPPET_LIMIT = 2_000
 

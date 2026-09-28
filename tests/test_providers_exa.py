@@ -17,6 +17,7 @@ from daily_digest.providers import (
     ExaSearchProvider,
     ProviderAuthError,
     ProviderNotConfiguredError,
+    ProviderQuotaExhaustedError,
     ProviderRateLimitError,
     ProviderResponseError,
     ProviderTransientError,
@@ -375,10 +376,10 @@ class TestFailureClassification:
             provider.search(REQUEST, query_id="q")
         assert len(requests) == 1
 
-    def test_out_of_credits_is_a_non_retryable_key_failure(self) -> None:
+    def test_out_of_credits_is_a_non_retryable_quota_failure(self) -> None:
         provider, requests = mock_exa(httpx.Response(402, json={"error": "NO_MORE_CREDITS"}))
 
-        with pytest.raises(ProviderAuthError, match="402"):
+        with pytest.raises(ProviderQuotaExhaustedError, match="402"):
             provider.search(REQUEST, query_id="q")
         assert len(requests) == 1
 

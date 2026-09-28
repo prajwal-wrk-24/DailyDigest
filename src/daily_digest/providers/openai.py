@@ -22,7 +22,9 @@ from pydantic import BaseModel, SecretStr, ValidationError
 from daily_digest.logging_setup import get_logger
 from daily_digest.providers.errors import (
     ProviderAuthError,
+    ProviderError,
     ProviderNotConfiguredError,
+    ProviderQuotaExhaustedError,
     ProviderRateLimitError,
     ProviderResponseError,
     ProviderTransientError,
@@ -37,6 +39,14 @@ PROVIDER_NAME: Final = "openai"
 _AUTH_STATUSES: Final = frozenset({401, 403})
 _RATE_LIMIT_STATUS: Final = 429
 _MAX_BACKOFF_SECONDS: Final = 30.0
+
+QUOTA_EXHAUSTED_CODES: Final = frozenset({"insufficient_quota"})
+"""OpenAI error codes on an HTTP 429 that mean the account's credit or quota is
+spent, not that requests are arriving too fast. OpenAI's error-code guide
+documents both under 429: "Rate limit reached for requests" (retry after a
+pause) and "You exceeded your current quota, please check your plan and
+billing details", whose body carries ``"code": "insufficient_quota"`` and
+``"type": "insufficient_quota"``. Only the documented code is listed."""
 
 
 class OpenAIProvider(ModelProvider):
@@ -143,6 +153,9 @@ class OpenAIProvider(ModelProvider):
                 )
                 self._sleep(delay)
                 continue
+            except ProviderError as exc:
+                exc.attempts = attempt
+                raise
 
             parsed = self._parse(payload, response_model=response_model, raw=raw)
 
@@ -166,9 +179,9 @@ class OpenAIProvider(ModelProvider):
             )
 
         assert last_error is not None
-        raise type(last_error)(
-            f"{last_error} (after {self._max_attempts} attempts)"
-        ) from last_error
+        final = type(last_error)(f"{last_error} (after {self._max_attempts} attempts)")
+        final.attempts = self._max_attempts
+        raise final from last_error
 
     # ------------------------------------------------------------------
 
@@ -234,6 +247,12 @@ class OpenAIProvider(ModelProvider):
         if status in _AUTH_STATUSES:
             raise ProviderAuthError(f"OpenAI rejected the API key (HTTP {status})")
         if status == _RATE_LIMIT_STATUS:
+            spent = _error_codes(response) & QUOTA_EXHAUSTED_CODES
+            if spent:
+                raise ProviderQuotaExhaustedError(
+                    f"OpenAI reports the account's quota is exhausted "
+                    f"({', '.join(sorted(spent))}, HTTP 429); not retried"
+                )
             header = response.headers.get("Retry-After")
             retry_after: float | None = None
             if header is not None:
@@ -325,6 +344,19 @@ class OpenAIProvider(ModelProvider):
         raise ProviderResponseError(
             "OpenAI response contained no usable output text", raw_payload=raw
         )
+
+
+def _error_codes(response: httpx.Response) -> frozenset[str]:
+    """The ``error.code`` and ``error.type`` values of an OpenAI error body;
+    empty when the body carries neither."""
+    try:
+        payload = json.loads(response.text)
+    except json.JSONDecodeError:
+        return frozenset()
+    error = payload.get("error") if isinstance(payload, dict) else None
+    if not isinstance(error, dict):
+        return frozenset()
+    return frozenset(value for key in ("code", "type") if isinstance(value := error.get(key), str))
 
 
 def _as_int(value: object) -> int:

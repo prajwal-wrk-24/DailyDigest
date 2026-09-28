@@ -246,9 +246,10 @@ class TestFailureClassification:
     def test_rate_limit_after_exhausting_attempts(self) -> None:
         provider, requests = mock_provider(httpx.Response(429, text="{}"), max_attempts=2)
 
-        with pytest.raises(ProviderRateLimitError, match="after 2 attempts"):
+        with pytest.raises(ProviderRateLimitError, match="after 2 attempts") as caught:
             _search(provider)
         assert len(requests) == 2
+        assert caught.value.attempts == 2
 
     def test_rate_limit_honours_retry_after(self) -> None:
         delays: list[float] = []

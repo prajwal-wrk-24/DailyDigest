@@ -38,6 +38,7 @@ from daily_digest.providers.base import SearchProvider, SearchRequest, SearchRes
 from daily_digest.providers.errors import (
     ProviderAuthError,
     ProviderNotConfiguredError,
+    ProviderQuotaExhaustedError,
     ProviderRateLimitError,
     ProviderResponseError,
     ProviderTransientError,
@@ -191,9 +192,9 @@ class ExaSearchProvider(SearchProvider):
             )
 
         assert last_error is not None
-        raise type(last_error)(
-            f"{last_error} (after {self._max_attempts} attempts)"
-        ) from last_error
+        final = type(last_error)(f"{last_error} (after {self._max_attempts} attempts)")
+        final.attempts = self._max_attempts
+        raise final from last_error
 
     def request_body(self, request: SearchRequest) -> dict[str, Any]:
         """The JSON body sent for ``request`` - public so a run can record
@@ -256,7 +257,7 @@ class ExaSearchProvider(SearchProvider):
             # Out of credits or over the key's budget. Not retryable - asking
             # again will not add credit - and, like an auth failure, a property
             # of the key rather than of the request.
-            raise ProviderAuthError(
+            raise ProviderQuotaExhaustedError(
                 "Exa refused the request: out of credits or API key budget exceeded (HTTP 402)"
             )
         if status == _RATE_LIMIT_STATUS:

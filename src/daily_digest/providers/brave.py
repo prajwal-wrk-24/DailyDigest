@@ -180,9 +180,9 @@ class BraveSearchProvider(SearchProvider):
             )
 
         assert last_error is not None
-        raise type(last_error)(
-            f"{last_error} (after {self._max_attempts} attempts)"
-        ) from last_error
+        final = type(last_error)(f"{last_error} (after {self._max_attempts} attempts)")
+        final.attempts = self._max_attempts
+        raise final from last_error
 
     # ------------------------------------------------------------------
 
