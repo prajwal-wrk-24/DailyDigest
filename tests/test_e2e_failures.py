@@ -15,14 +15,7 @@ import httpx
 import pytest
 from pydantic import BaseModel
 
-from daily_digest.e2e.harness import (
-    CanonicalStateError,
-    Harness,
-    Models,
-    Registries,
-    load_registries,
-    replay_models,
-)
+from daily_digest.e2e.harness import CanonicalStateError, Harness, Models, replay_models
 from daily_digest.e2e.replay import FrozenSearchProvider, ReplayModelProvider, result_url
 from daily_digest.e2e.scenario import Scenario, load_scenario
 from daily_digest.models.digest import DailyDigestInput, DigestStatus
@@ -35,6 +28,7 @@ from daily_digest.providers.errors import (
 from daily_digest.providers.model import ModelRequest, ModelResponse
 from daily_digest.reporting.schema import DailyDigestDraft
 from daily_digest.reporting.weekly_schema import WeeklyDigestDraft
+from daily_digest.shadow.pipeline import Registries, load_registries
 from daily_digest.verification.consolidation import ConsolidationInvariantError
 from daily_digest.verification.evidence import EvidenceGatherer
 from tests.factories import FIXED_NOW, make_candidate

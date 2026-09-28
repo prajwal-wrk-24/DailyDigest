@@ -1,0 +1,119 @@
+# Scheduled shadow operation (Milestone 9A prepares it, M9B schedules it; ADR-0029).
+#
+# Runs the production-intended path on real Brave and OpenAI: all seven domains into an
+# isolated, persistent SHADOW Story Ledger, a Daily or Weekly Digest, and a durable run
+# record. Shadow state lives on the `shadow-state` branch (config/app.yaml
+# shadow.state_branch), never on main and never in state/. Nothing is delivered to
+# anyone: digests are for human review only (M10 decides distribution).
+#
+# M9A: manual trigger only. The recurring schedule is deliberately NOT enabled.
+# M9B will add, once M9A has closed (Asia/Dubai is UTC+4 all year, no DST):
+#   schedule:
+#     - cron: "0 1 * * *"    # Daily: 05:00 Asia/Dubai
+#     - cron: "30 0 * * 0"   # Weekly: Sunday 04:30 Asia/Dubai, after Saturday's daily
+# and derive the kind from github.event.schedule. See docs/operations/shadow_runbook.md.
+
+name: Shadow run
+
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: "What to run (init creates the shadow-state branch, once)"
+        type: choice
+        options: [daily, weekly, status, init]
+        default: daily
+      date:
+        description: "Daily only: the expected local date (Asia/Dubai), YYYY-MM-DD. Optional."
+        required: false
+        default: ""
+      week_ending:
+        description: "Weekly only: the Sunday the week ends on, YYYY-MM-DD. Default: last closed."
+        required: false
+        default: ""
+      retry_blocked:
+        description: "Daily only: retry today's BLOCKED run after review (runbook step 5)"
+        type: boolean
+        default: false
+
+# The job pushes one commit per run outcome to the shadow-state branch.
+permissions:
+  contents: write
+
+# Every run that can change shadow state is serialised on one group. A second Daily, or
+# a Weekly overlapping a Daily, waits for the running one instead of racing it; the
+# push itself is also refused if the branch moved (ADR-0029). Never cancel a run in
+# progress: it would leave nothing half-written, but it would waste the run.
+concurrency:
+  group: shadow-state
+  cancel-in-progress: false
+
+jobs:
+  shadow:
+    name: Shadow ${{ inputs.kind }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+
+    env:
+      SHADOW_BRANCH: shadow-state
+      STATE_DIR: shadow-state
+
+    steps:
+      - name: Check out the code (main)
+        uses: actions/checkout@v4
+
+      - name: Check out the shadow state branch
+        if: inputs.kind != 'init'
+        uses: actions/checkout@v4
+        with:
+          ref: shadow-state
+          path: shadow-state
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: Run
+        id: run
+        env:
+          BRAVE_SEARCH_API_KEY: ${{ secrets.BRAVE_SEARCH_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          KIND: ${{ inputs.kind }}
+          RUN_DATE: ${{ inputs.date }}
+          WEEK_ENDING: ${{ inputs.week_ending }}
+          RETRY_BLOCKED: ${{ inputs.retry_blocked }}
+        run: |
+          set -euo pipefail
+          args=(--state-dir "$STATE_DIR")
+          case "$KIND" in
+            init)
+              git worktree add --orphan -b "$SHADOW_BRANCH" "$STATE_DIR"
+              ;;
+            daily)
+              if [ -n "$RUN_DATE" ]; then args+=(--date "$RUN_DATE"); fi
+              if [ "$RETRY_BLOCKED" = "true" ]; then args+=(--retry-blocked); fi
+              ;;
+            weekly)
+              if [ -n "$WEEK_ENDING" ]; then args+=(--week-ending "$WEEK_ENDING"); fi
+              ;;
+          esac
+          python -m daily_digest.shadow "$KIND" "${args[@]}"
+
+      - name: Keep the run's review artefacts
+        if: always() && inputs.kind != 'init' && inputs.kind != 'status'
+        uses: actions/upload-artifact@v4
+        with:
+          name: shadow-${{ inputs.kind }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            shadow-state/shadow_runs/
+            shadow-state/digests/
+          if-no-files-found: ignore
+          retention-days: 30

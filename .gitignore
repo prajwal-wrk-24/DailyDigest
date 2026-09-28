@@ -28,6 +28,10 @@ htmlcov/
 runs/
 digests/
 
+# A checkout of the shadow state branch (ADR-0029). Its contents live on that
+# branch, never on main.
+shadow-state/
+
 # Evaluation results are reproducible by rerunning against the committed
 # fixtures in evals/cases/ - not a repository archive, same reasoning as runs/.
 evals/results/

@@ -26,14 +26,7 @@ from typing import Final
 
 from daily_digest.config import Settings
 from daily_digest.e2e.gates import Gate, GateGroup, evaluate, failed
-from daily_digest.e2e.harness import (
-    Harness,
-    Models,
-    Registries,
-    ScenarioTrace,
-    load_registries,
-    sha256_of,
-)
+from daily_digest.e2e.harness import Harness, Models, ScenarioTrace, sha256_of
 from daily_digest.e2e.scenario import DEFAULT_SCENARIO, load_scenario
 from daily_digest.extraction.extractor import EXTRACTION_STAGE
 from daily_digest.ledger.store import default_ledger_path
@@ -43,6 +36,7 @@ from daily_digest.providers.errors import ProviderNotConfiguredError
 from daily_digest.providers.openai import OpenAIProvider
 from daily_digest.reporting.weekly_writer import WEEKLY_WRITER_STAGE
 from daily_digest.reporting.writer import DAILY_WRITER_STAGE
+from daily_digest.shadow.pipeline import Registries, load_registries
 from daily_digest.verification.verifier import VERIFICATION_STAGE
 
 EXIT_OK = 0

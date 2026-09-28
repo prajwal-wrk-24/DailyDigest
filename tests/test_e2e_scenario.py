@@ -15,14 +15,7 @@ from pathlib import Path
 import pytest
 
 from daily_digest.e2e.gates import Gate, GateGroup, evaluate, failed
-from daily_digest.e2e.harness import (
-    Harness,
-    Registries,
-    ScenarioTrace,
-    load_registries,
-    normalise_ids,
-    sha256_of,
-)
+from daily_digest.e2e.harness import Harness, ScenarioTrace, normalise_ids, sha256_of
 from daily_digest.e2e.scenario import Scenario, load_scenario
 from daily_digest.ledger.releases import ForecastComparison, release_history
 from daily_digest.models.digest import DailyDigest, DailyDigestInput, DigestSection, DigestStatus
@@ -37,6 +30,7 @@ from daily_digest.models.weekly import (
     WeeklyStoryBundle,
 )
 from daily_digest.reporting.daily import BlockedRunError, read_verified
+from daily_digest.shadow.pipeline import Registries, load_registries
 
 REPO = Path(__file__).resolve().parent.parent
 

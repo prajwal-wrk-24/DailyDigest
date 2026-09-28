@@ -17,10 +17,10 @@ import daily_digest
 import daily_digest.e2e as e2e_package
 from daily_digest.config import Settings
 from daily_digest.e2e import evaluate as cli
-from daily_digest.e2e.harness import load_registries
 from daily_digest.e2e.replay import daily_draft, weekly_draft
 from daily_digest.e2e.scenario import Scenario, load_scenario, not_a_candidate
 from daily_digest.providers.openai import OpenAIProvider
+from daily_digest.shadow.pipeline import load_registries
 
 REPO = Path(__file__).resolve().parent.parent
 FIXTURE = REPO / "evals" / "cases" / "e2e_week_v1.json"

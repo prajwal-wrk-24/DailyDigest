@@ -89,3 +89,14 @@ reporting:
     max_what_changed_words: 130
     max_why_it_matters_words: 50
     max_summary_bullet_words: 55
+
+# Scheduled shadow operation (Milestone 9A, ADR-0029). Shadow state - its own
+# Story Ledger, run records and retained artefacts - lives on this branch,
+# never on main and never in paths.state_dir. Nothing is delivered to anyone.
+shadow:
+  state_branch: shadow-state
+  # The weekly window is Sunday 00:00 to Sunday 00:00, reporting.timezone.
+  week_ends_on: sunday
+  # The first daily run reports the 24 hours before it; every later daily
+  # window starts where the last completed one ended.
+  first_window_hours: 24

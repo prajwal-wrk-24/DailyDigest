@@ -34,34 +34,6 @@ from typing import Any, Final
 
 from pydantic import HttpUrl, ValidationError
 
-from daily_digest.config import (
-    load_app_config,
-    load_carriers_config,
-    load_competitors_config,
-    load_corridors_config,
-    load_economic_indicators_config,
-    load_economic_zones_config,
-    load_entity_aliases_config,
-    load_event_types_config,
-    load_materiality_config,
-    load_models_config,
-    load_monitoring_domains_config,
-    load_sources_config,
-)
-from daily_digest.config.schema import (
-    AppConfig,
-    CarriersConfig,
-    CompetitorsConfig,
-    CorridorsConfig,
-    EconomicIndicatorsConfig,
-    EconomicZonesConfig,
-    EntityAliasesConfig,
-    EventTypesConfig,
-    MaterialityConfig,
-    ModelsConfig,
-    MonitoringDomainsConfig,
-    SourcesConfig,
-)
 from daily_digest.e2e.replay import (
     FrozenSearchProvider,
     ReplayModelProvider,
@@ -115,6 +87,7 @@ from daily_digest.reporting.writer import (
     DraftValidationError,
     InvalidPacketError,
 )
+from daily_digest.shadow.pipeline import Registries
 from daily_digest.verification.artifacts import (
     write_consolidation_artifacts,
     write_verification_artifacts,
@@ -123,12 +96,10 @@ from daily_digest.verification.consolidation import (
     ConsolidationInvariantError,
     check_group_plans,
     consolidate,
-    consolidation_entity_key,
 )
 from daily_digest.verification.evidence import EvidenceGatherer
 from daily_digest.verification.mutations import apply_plans
 from daily_digest.verification.preflight import CreateCollisionError, find_create_collisions
-from daily_digest.verification.shortlist import EntityKey
 from daily_digest.verification.verifier import VERIFICATION_STAGE, CandidateVerifier
 
 VERIFY_OFFSET: Final = timedelta(minutes=1)
@@ -145,51 +116,6 @@ class CanonicalStateError(ValueError):
 def sha256_of(path: Path) -> str | None:
     """The file's digest, or ``None`` when it does not exist."""
     return hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else None
-
-
-@dataclass(frozen=True)
-class Registries:
-    """Every configuration the pipeline reads, loaded once."""
-
-    app: AppConfig
-    carriers: CarriersConfig
-    competitors: CompetitorsConfig
-    corridors: CorridorsConfig
-    zones: EconomicZonesConfig
-    aliases: EntityAliasesConfig
-    sources: SourcesConfig
-    event_types: EventTypesConfig
-    materiality: MaterialityConfig
-    domains: MonitoringDomainsConfig
-    indicators: EconomicIndicatorsConfig
-    models: ModelsConfig
-
-    @property
-    def entity_key(self) -> EntityKey:
-        return consolidation_entity_key(
-            competitors=self.competitors,
-            carriers=self.carriers,
-            sources=self.sources,
-            zones=self.zones,
-            aliases=self.aliases,
-        )
-
-
-def load_registries(config_dir: Path | str) -> Registries:
-    return Registries(
-        app=load_app_config(config_dir),
-        carriers=load_carriers_config(config_dir),
-        competitors=load_competitors_config(config_dir),
-        corridors=load_corridors_config(config_dir),
-        zones=load_economic_zones_config(config_dir),
-        aliases=load_entity_aliases_config(config_dir),
-        sources=load_sources_config(config_dir),
-        event_types=load_event_types_config(config_dir),
-        materiality=load_materiality_config(config_dir),
-        domains=load_monitoring_domains_config(config_dir),
-        indicators=load_economic_indicators_config(config_dir),
-        models=load_models_config(config_dir),
-    )
 
 
 @dataclass
