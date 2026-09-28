@@ -14,14 +14,15 @@ Decision history: `docs/decisions/`.
 **V1 domain scope is frozen (ADR-0023). Milestone 5.7, the Macroeconomic & Trade Release
 Tracker, was the last domain milestone. Milestone 6, the Daily Executive Digest, added the
 reporting layer (ADR-0025). Milestone 7, the Weekly Executive Digest, added the second
-report (ADR-0027). Milestone 8 is Objective End-to-End System Validation (ADR-0028). The
-next milestone is M9, Scheduled Shadow Operation + Human Product Review**, then M10 V1
-Production.
+report (ADR-0027). Milestone 8 is Objective End-to-End System Validation (ADR-0028).
+Milestone 9A is Shadow Operation Readiness (ADR-0029). The next milestone is M9B, 7-14
+Day Scheduled Shadow Operation + Human Product Review**, then M10 V1 Production.
 - **M8 validates machine and system correctness only. Subjective editorial and
-  executive-usefulness review is deferred to M9, on real shadow output.** Never add a
+  executive-usefulness review is deferred to M9B, on real shadow output.** Never add a
   MUST_INCLUDE, length, tone or preference gate to the M8 matrix, and never change a
   writer prompt for a subjective reason. M6/M7 editorial baselines stay historical.
-- Do not add scheduling, delivery or notifications before M9.
+- Do not enable the shadow schedule before M9B starts, and do not add delivery or
+  notifications to anyone before M10.
 - Do not start another domain.
 - Do not start structured market data (time series, economic-data APIs, freight indices).
 - Do not start any other V2 / Later Backlog item (`docs/BUILD_BRIEF.md` section 18)
@@ -141,6 +142,26 @@ recommendation is more shadow data before any provider decision.
 - **Baselines:** `docs/evaluations/milestone_5_7_macro_trade_extraction.md`,
   `..._verification.md` and `..._retrieval.md`.
 
+**Milestone 9A adds Shadow Operation Readiness** (ADR-0029,
+`docs/evaluations/milestone_9a_shadow_readiness.md`, `docs/operations/shadow_runbook.md`).
+- **One command**, `python -m daily_digest.shadow {init,daily,weekly,status,resolve}`,
+  composes the existing stages: all seven domains into a staged copy of an isolated
+  shadow Story Ledger, the Daily Digest, then promotion and a durable record; the Weekly
+  Digest from the retained completed daily runs. Never rebuild a stage inside it.
+- **Shadow state lives on the orphan `shadow-state` branch**, never on `main` and never
+  in `state/`. One commit per run outcome, pushed without force; refused if the branch
+  moved. A run refuses any directory touching the canonical state directory.
+- **Identity:** `shadow-daily-<Asia/Dubai date>-asia-dubai`,
+  `shadow-weekly-<start>-<end>-asia-dubai`. A completed window is never processed again
+  (`ALREADY_COMPLETED`). While a daily is BLOCKED, later runs return
+  `WAITING_ON_BLOCKED`; only a person retries (`--retry-blocked`) or abandons it.
+- **Fail fast:** `insufficient_quota` is a non-retryable `ProviderQuotaExhaustedError`;
+  the orchestrator's wrappers abort a run on any non-item provider failure.
+- **Early signals:** extraction admits credible developing signals
+  (`early_signal_extraction_v1.jsonl`); it still never decides MONITOR.
+- **Workflow:** `.github/workflows/shadow.yml`, manual only, concurrency group
+  `shadow-state`. No schedule until M9B.
+
 What exists: packaging, configuration, logging, the `daily_digest.models` data
 contracts, the JSONL Story Ledger, collection (Brave), candidate extraction
 (`gpt-6-luna`) and verification (`gpt-6-sol`), for the seven V1 monitoring domains:
@@ -170,7 +191,7 @@ evolved across the week, where the Daily Digest says what changed today.
 - **Status:** it can close.
 
 What does not exist, by design:
-- yet (M9-M10): scheduled runs and delivery;
+- yet: an enabled schedule (M9B) and delivery (M10);
 - not in V1: structured market data, Geopolitics & Security, Marine Services and further
   domains;
 - an Anthropic provider - V1 serves both model stages from OpenAI (ADR-0013).
@@ -191,9 +212,8 @@ What does not exist, by design:
   memory and file restored on any failure, no write when nothing changed.
 - **A run the preflight refused is not reportable.** `read_verified` raises
   `BlockedRunError`; leave the run out until it is reviewed.
-- **Known M9 prerequisites:** exhausted OpenAI credit (`insufficient_quota`) is still a
-  retryable rate limit (pinned by a test); `apply_plans` is not idempotent across a
-  retried job, so M9 needs a run-completion marker.
+- **M8's M9 prerequisites are resolved in M9A:** `insufficient_quota` is non-retryable,
+  and the shadow run record makes a retried window a no-op.
 
 **The test suite makes no external API calls** and must stay that way.
 
@@ -550,6 +570,19 @@ never from Daily Digests** (ADR-0027).
     earlier state the bundle does not supply.
   - Fail, never coerce, with one repair.
 - **Source conflicts** are passed as the verifier recorded them, never parsed.
+
+**Shadow operation is isolated, recorded and never delivered** (ADR-0029).
+- Never point a shadow run at `state/`; the shadow ledger is `state/story_ledger.jsonl`
+  on the `shadow-state` branch. Never merge that branch into `main`.
+- Never hand-edit a shadow ledger or `shadow_runs/*/record.json`; act only through
+  `python -m daily_digest.shadow`. Never force-push the shadow branch.
+- Only a COMPLETED run promotes its staged ledger, and only after its digest validates.
+  A BLOCKED or FAILED run writes its record and diagnostics, never a digest.
+- Never weaken the CREATE-collision preflight to unblock a day; follow the runbook.
+- Keep stage per-item failure contracts; run-level fail-fast lives in
+  `shadow/providers.py`.
+- Record operational metrics in the run summary; never add subjective scoring fields to
+  the pipeline. M9B feedback categories are for people, in `review.md`.
 
 ## Logging
 

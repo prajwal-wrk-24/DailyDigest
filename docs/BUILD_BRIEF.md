@@ -5,8 +5,8 @@
 > domains: Shipping & Maritime, Government & Regulation, Competitors & Infrastructure,
 > Trade Corridors, Economic Zones & Industrial Cities, Logistics, and Macroeconomic &
 > Trade Releases. The roadmap after M5.7 is **M6 Daily Executive Digest → M7 Weekly
-> Executive Digest → M8 Objective End-to-End System Validation → M9 Scheduled Shadow Operation + Human Product Review →
-> M10 V1 Production** (section 12). Structured market data, Geopolitics & Security,
+> Executive Digest → M8 Objective End-to-End System Validation → M9A Shadow Operation Readiness →
+> M9B 7-14 Day Scheduled Shadow Operation + Human Product Review → M10 V1 Production** (section 12). Structured market data, Geopolitics & Security,
 > Marine Services and the other deferred items are in the **V2 / Later Backlog**
 > (section 18). They are recorded there and are not V1 work.
 >
@@ -1140,11 +1140,27 @@ are answered, on real shadow output: too long, missed important item, irrelevant
 wrong prominence, useful early warning, weak explanation. M8 records what each shadow run
 must retain for that review (the M8 evaluation, "M9 carry-forward").
 
-**Operational backlog, to correct no later than M9 (recorded in M6, M7 and M8).**
-`OpenAIProvider` maps every HTTP 429 to a retryable `ProviderRateLimitError`, so an
-exhausted credit balance (`insufficient_quota`) is retried as if it were a transient rate
-limit. A scheduled run should fail fast on it instead. This is deliberately not fixed
-inside a reporting milestone.
+**Split into M9A and M9B (M9A, ADR-0029).**
+
+**M9A - Shadow Operation Readiness** (operational hardening, not a domain or digest
+milestone): make the whole V1 system safe to run automatically for 7-14 days without
+publishing anything.
+- One command, `python -m daily_digest.shadow`, runs all seven domains into an
+  isolated, persistent shadow Story Ledger on the `shadow-state` branch, writes the Daily
+  Digest and a durable run record, and builds the Weekly Digest from the retained daily
+  runs.
+- Deterministic run ids and completion records make a completed window a no-op; a
+  CREATE-collision refusal blocks the day and pauses later runs until a person resolves
+  it (`docs/operations/shadow_runbook.md`).
+- Exhausted OpenAI credit (`insufficient_quota`) is non-retryable and fails the run fast.
+  This was the operational backlog item recorded in M6, M7 and M8.
+- Extraction admits credible developing signals (a focused early-signal check).
+- A manual workflow exists. No schedule is enabled.
+
+Results: `docs/evaluations/milestone_9a_shadow_readiness.md`.
+
+**M9B - 7-14 Day Scheduled Shadow Operation + Human Product Review**: enable the
+schedule, run for at least 7-14 days, and review the output as above.
 
 ---
 

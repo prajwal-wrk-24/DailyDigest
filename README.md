@@ -28,14 +28,15 @@ Architecture and the phased plan are in [`docs/architecture.md`](docs/architectu
 
 | | |
 |---|---|
-| **Current milestone** | **M8 - Objective End-to-End System Validation (ADR-0028).** A frozen multi-day scenario runs the whole V1 system - all seven domains, one scratch Story Ledger, Daily and Weekly Digests - and an objective gate matrix checks identity, lifecycle, routing, eligibility, windows, state, provenance and grounding. **M8 validates machine and system correctness; subjective editorial and executive-usefulness review is deliberately deferred to M9, on real shadow output.** M6 (Daily Digest) and M7 (Weekly Digest) are complete. V1 domain scope is frozen (ADR-0023): Shipping & Maritime, Government & Regulation, Competitors & Infrastructure, Trade Corridors (closure deferred), Economic Zones & Industrial Cities, Logistics, and Macroeconomic & Trade Releases. |
-| **Next milestone** | **M9 Scheduled Shadow Operation + Human Product Review**, then M10 V1 Production. No further domain is added to V1. |
-| **Quality baselines** | [`milestone_4_baseline.md`](docs/evaluations/milestone_4_baseline.md) (Shipping verification), [`milestone_5_government_regulation_extraction.md`](docs/evaluations/milestone_5_government_regulation_extraction.md), [`milestone_5_government_regulation_verification.md`](docs/evaluations/milestone_5_government_regulation_verification.md), [`milestone_5_1_freshness_fix_regression.md`](docs/evaluations/milestone_5_1_freshness_fix_regression.md), [`milestone_5_2_brave_vs_exa_shadow.md`](docs/evaluations/milestone_5_2_brave_vs_exa_shadow.md), [`milestone_5_3_competitors_infrastructure_extraction.md`](docs/evaluations/milestone_5_3_competitors_infrastructure_extraction.md), [`milestone_5_3_competitors_infrastructure_verification.md`](docs/evaluations/milestone_5_3_competitors_infrastructure_verification.md), [`milestone_5_3_competitors_infrastructure_retrieval.md`](docs/evaluations/milestone_5_3_competitors_infrastructure_retrieval.md), [`milestone_5_4_trade_corridors_extraction.md`](docs/evaluations/milestone_5_4_trade_corridors_extraction.md), [`milestone_5_4_trade_corridors_verification.md`](docs/evaluations/milestone_5_4_trade_corridors_verification.md), [`milestone_5_4_trade_corridors_retrieval.md`](docs/evaluations/milestone_5_4_trade_corridors_retrieval.md), [`milestone_5_4_1_within_run_dedup.md`](docs/evaluations/milestone_5_4_1_within_run_dedup.md), [`milestone_5_5_economic_zones_extraction.md`](docs/evaluations/milestone_5_5_economic_zones_extraction.md), [`milestone_5_5_economic_zones_verification.md`](docs/evaluations/milestone_5_5_economic_zones_verification.md), [`milestone_5_5_economic_zones_retrieval.md`](docs/evaluations/milestone_5_5_economic_zones_retrieval.md), [`milestone_5_6_logistics_extraction.md`](docs/evaluations/milestone_5_6_logistics_extraction.md), [`milestone_5_6_logistics_verification.md`](docs/evaluations/milestone_5_6_logistics_verification.md), [`milestone_5_6_logistics_retrieval.md`](docs/evaluations/milestone_5_6_logistics_retrieval.md), [`milestone_5_6_1_name_alias_normalization.md`](docs/evaluations/milestone_5_6_1_name_alias_normalization.md), [`milestone_5_7_macro_trade_extraction.md`](docs/evaluations/milestone_5_7_macro_trade_extraction.md), [`milestone_5_7_macro_trade_verification.md`](docs/evaluations/milestone_5_7_macro_trade_verification.md), [`milestone_5_7_macro_trade_retrieval.md`](docs/evaluations/milestone_5_7_macro_trade_retrieval.md), [`milestone_6_daily_digest.md`](docs/evaluations/milestone_6_daily_digest.md), [`milestone_6_monitor_semantics.md`](docs/evaluations/milestone_6_monitor_semantics.md), [`milestone_7_weekly_digest.md`](docs/evaluations/milestone_7_weekly_digest.md), [`milestone_8_end_to_end_validation.md`](docs/evaluations/milestone_8_end_to_end_validation.md) |
+| **Current milestone** | **M9A - Shadow Operation Readiness (ADR-0029).** Operational hardening for the scheduled shadow period: one command (`python -m daily_digest.shadow`) runs all seven domains into an isolated, persistent shadow Story Ledger on the `shadow-state` branch, writes the Daily Digest and a durable run record, and builds the Weekly Digest from the retained daily runs. Deterministic run ids make a completed window a no-op; a CREATE-collision refusal blocks the day and pauses later runs until a person resolves it ([runbook](docs/operations/shadow_runbook.md)); exhausted OpenAI credit fails fast. Extraction now admits credible developing signals (early-signal check). A manual workflow exists; **no schedule is enabled**. M8 (objective validation), M7 and M6 are complete. V1 domain scope is frozen (ADR-0023). |
+| **Next milestone** | **M9B - 7-14 Day Scheduled Shadow Operation + Human Product Review**, then M10 V1 Production. No further domain is added to V1. |
+| **Quality baselines** | [`milestone_4_baseline.md`](docs/evaluations/milestone_4_baseline.md) (Shipping verification), [`milestone_5_government_regulation_extraction.md`](docs/evaluations/milestone_5_government_regulation_extraction.md), [`milestone_5_government_regulation_verification.md`](docs/evaluations/milestone_5_government_regulation_verification.md), [`milestone_5_1_freshness_fix_regression.md`](docs/evaluations/milestone_5_1_freshness_fix_regression.md), [`milestone_5_2_brave_vs_exa_shadow.md`](docs/evaluations/milestone_5_2_brave_vs_exa_shadow.md), [`milestone_5_3_competitors_infrastructure_extraction.md`](docs/evaluations/milestone_5_3_competitors_infrastructure_extraction.md), [`milestone_5_3_competitors_infrastructure_verification.md`](docs/evaluations/milestone_5_3_competitors_infrastructure_verification.md), [`milestone_5_3_competitors_infrastructure_retrieval.md`](docs/evaluations/milestone_5_3_competitors_infrastructure_retrieval.md), [`milestone_5_4_trade_corridors_extraction.md`](docs/evaluations/milestone_5_4_trade_corridors_extraction.md), [`milestone_5_4_trade_corridors_verification.md`](docs/evaluations/milestone_5_4_trade_corridors_verification.md), [`milestone_5_4_trade_corridors_retrieval.md`](docs/evaluations/milestone_5_4_trade_corridors_retrieval.md), [`milestone_5_4_1_within_run_dedup.md`](docs/evaluations/milestone_5_4_1_within_run_dedup.md), [`milestone_5_5_economic_zones_extraction.md`](docs/evaluations/milestone_5_5_economic_zones_extraction.md), [`milestone_5_5_economic_zones_verification.md`](docs/evaluations/milestone_5_5_economic_zones_verification.md), [`milestone_5_5_economic_zones_retrieval.md`](docs/evaluations/milestone_5_5_economic_zones_retrieval.md), [`milestone_5_6_logistics_extraction.md`](docs/evaluations/milestone_5_6_logistics_extraction.md), [`milestone_5_6_logistics_verification.md`](docs/evaluations/milestone_5_6_logistics_verification.md), [`milestone_5_6_logistics_retrieval.md`](docs/evaluations/milestone_5_6_logistics_retrieval.md), [`milestone_5_6_1_name_alias_normalization.md`](docs/evaluations/milestone_5_6_1_name_alias_normalization.md), [`milestone_5_7_macro_trade_extraction.md`](docs/evaluations/milestone_5_7_macro_trade_extraction.md), [`milestone_5_7_macro_trade_verification.md`](docs/evaluations/milestone_5_7_macro_trade_verification.md), [`milestone_5_7_macro_trade_retrieval.md`](docs/evaluations/milestone_5_7_macro_trade_retrieval.md), [`milestone_6_daily_digest.md`](docs/evaluations/milestone_6_daily_digest.md), [`milestone_6_monitor_semantics.md`](docs/evaluations/milestone_6_monitor_semantics.md), [`milestone_7_weekly_digest.md`](docs/evaluations/milestone_7_weekly_digest.md), [`milestone_8_end_to_end_validation.md`](docs/evaluations/milestone_8_end_to_end_validation.md), [`milestone_9a_shadow_readiness.md`](docs/evaluations/milestone_9a_shadow_readiness.md) |
 
 The data contracts, the Story Ledger, retrieval, candidate extraction and verification all
 exist for the seven V1 domains, and so do the **Daily Executive Digest** (Milestone 6) and
-the **Weekly Executive Digest** (Milestone 7). There is no scheduled production run or
-delivery yet (M9). The test suite makes **no external API calls**; collection, extraction and
+the **Weekly Executive Digest** (Milestone 7), and the **shadow orchestration** that M9B
+will schedule (Milestone 9A). Nothing runs on a schedule yet, and nothing is ever delivered
+before M10. The test suite makes **no external API calls**; collection, extraction and
 verification reach the network only when run deliberately.
 
 ## Quickstart
@@ -324,6 +325,25 @@ python -m daily_digest.e2e.evaluate --models live   # same frozen search, real L
 Everything goes to a scratch directory under the gitignored `evals/results/e2e/`. The
 canonical ledger's checksum is taken before and after, and is itself a gate.
 
+## Shadow operation (Milestone 9A)
+
+The production-intended path, run by hand in M9A and on a schedule in M9B. Shadow state
+lives on the orphan `shadow-state` branch, never on `main` and never in `state/`
+(ADR-0029).
+
+```bash
+git clone --branch shadow-state <repo url> shadow-state
+python -m daily_digest.shadow daily  --state-dir shadow-state   # all 7 domains -> Daily Digest
+python -m daily_digest.shadow weekly --state-dir shadow-state   # last closed week, no search
+python -m daily_digest.shadow status --state-dir shadow-state
+```
+
+Each outcome is one commit pushed to the branch (never forced). Rerunning a completed day
+or week returns `ALREADY_COMPLETED` without any work. Outcomes, exit codes, the blocked-run
+procedure and the planned M9B cadence are in
+[`docs/operations/shadow_runbook.md`](docs/operations/shadow_runbook.md). In GitHub:
+**Actions → Shadow run** (manual only).
+
 ## Layout
 
 ```text
@@ -344,9 +364,10 @@ src/daily_digest/       Application package
   verification/         Shortlisting, evidence, verdicts, ledger mutation plans
   reporting/            Daily and Weekly Digests: input packets, writers, validation, rendering
   e2e/                  M8 end-to-end harness: frozen scenario, replay providers, objective gates
+  shadow/               M9A shadow orchestration: Git-backed state, run records, Daily/Weekly runs
   logging_setup.py      Logging foundation (text and JSON formats)
 tests/                  Test suite
-.github/workflows/      CI (lint, format, types, tests)
+.github/workflows/      CI (lint, format, types, tests); Shadow run (manual, M9A)
 ```
 
 Packages and configuration files are created by the milestone that first needs them
