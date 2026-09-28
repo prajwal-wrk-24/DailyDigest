@@ -60,7 +60,11 @@ from daily_digest.shadow.pipeline import Registries, load_registries
 from daily_digest.shadow.records import EXIT_CODES, Outcome, load_records
 from daily_digest.verification.verifier import VERIFICATION_STAGE
 
-WRITER_TIMEOUT_SECONDS = 300.0
+SOL_TIMEOUT_SECONDS = 300.0
+"""Per-request timeout for every Sol stage: verification at high reasoning effort
+and both writers. The provider default (30 s) is sized for Luna; the M9A live
+readiness run showed one verification call exceed it three times. The Daily
+and Weekly commands already give their Sol writer the same 300 s."""
 REQUIRED_STAGES = (EXTRACTION_STAGE, VERIFICATION_STAGE, DAILY_WRITER_STAGE, WEEKLY_WRITER_STAGE)
 
 
@@ -117,18 +121,19 @@ def live_providers(settings: Settings, registries: Registries) -> Callable[[], P
                 settings.openai_api_key,
                 model=verification.model,
                 reasoning_effort=verification.reasoning_effort,
+                timeout_seconds=SOL_TIMEOUT_SECONDS,
             ),
             daily_writer=OpenAIProvider(
                 settings.openai_api_key,
                 model=daily.model,
                 reasoning_effort=daily.reasoning_effort,
-                timeout_seconds=WRITER_TIMEOUT_SECONDS,
+                timeout_seconds=SOL_TIMEOUT_SECONDS,
             ),
             weekly_writer=OpenAIProvider(
                 settings.openai_api_key,
                 model=weekly.model,
                 reasoning_effort=weekly.reasoning_effort,
-                timeout_seconds=WRITER_TIMEOUT_SECONDS,
+                timeout_seconds=SOL_TIMEOUT_SECONDS,
             ),
         )
 

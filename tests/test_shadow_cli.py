@@ -197,6 +197,10 @@ class TestPreflightAndProviders:
             providers.weekly_writer,
         ):
             assert isinstance(model, OpenAIProvider)
+        # Sol reasons at high effort: every Sol stage gets the writers' 300 s.
+        for sol in (providers.verification, providers.daily_writer, providers.weekly_writer):
+            assert sol._client.timeout.read == cli.SOL_TIMEOUT_SECONDS  # type: ignore[union-attr]
+        assert providers.extraction._client.timeout.read == 30.0  # type: ignore[union-attr]
 
     def test_the_summary_names_outcome_exit_code_and_counts(self) -> None:
         text = cli.summary_markdown(
