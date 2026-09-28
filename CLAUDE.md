@@ -174,7 +174,7 @@ recommendation is more shadow data before any provider decision.
   window were refused by genuine multi-outlet duplicates (one development, two outlets,
   kept apart by conservative consolidation). ALLOW_DISTINCT cannot apply to a genuine
   duplicate, and nothing else resolves it except abandoning the day. M9A cannot close
-  until that is decided (evaluation section 14). The early-signal invented date is an
+  until that is decided (evaluation section 15). The early-signal invented date is an
   approved stochastic-variance exception, not a passed gate.
 
 What exists: packaging, configuration, logging, the `daily_digest.models` data

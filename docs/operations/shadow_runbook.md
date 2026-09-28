@@ -116,7 +116,10 @@ twice. It is deliberately conservative and is **never** weakened to get a run th
      then `daily --date D --retry-blocked`. The decision names that exact pair only (both
      sides' source URLs). If either side is later reported by a different set of pages,
      it is a different pair and blocks again. If you are not sure, do not decide: the day
-     stays BLOCKED, or is abandoned.
+     stays BLOCKED, or is abandoned. A *genuine* duplicate, meaning one development
+     reported by two outlets that consolidation kept apart, is never ALLOW_DISTINCT. Today
+     it can only be retried (if extraction variance may merge the copies) or abandoned
+     (M9A evaluation section 15).
    - *Fix the cause through a normal change on `main`*, then retry or abandon: for
      example an evidenced alias in `config/entity_aliases.yaml` that lets consolidation
      merge the two copies. Such a change follows its own milestone rules.
