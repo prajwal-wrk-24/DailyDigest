@@ -1061,6 +1061,15 @@ class TestEntryPoints:
 
         monkeypatch.setattr(smoke, "BraveSearchProvider", brave_factory)
         _patched_openai(monkeypatch, smoke, verdict=True)
+        # Run artefacts stay in the test's scratch directory, never the repo's
+        # runs/ (Milestone 8 artefact isolation).
+        for writer in (
+            "write_run_artifacts",
+            "write_extraction_artifacts",
+            "write_verification_artifacts",
+            "write_consolidation_artifacts",
+        ):
+            monkeypatch.setattr(smoke, writer, lambda *a, **k: tmp_path)
 
         code = smoke.main(
             ["--domain", "MACROECONOMICS_TRADE", "--apply-to", str(tmp_path / "scratch")]

@@ -1,0 +1,3663 @@
+{
+ "id": "e2e_week_v1",
+ "description": "Milestone 8's frozen system scenario: one scratch ledger across a pre-history run (14 August 2026), a pre-week day (12 September), seven reporting days (13-19 September) and a post-week day (20 September), all seven V1 domains, with Daily Digests each day and Weekly Digests for the week, a quiet week and an empty week.",
+ "timezone": "Asia/Dubai",
+ "runs": [
+  {
+   "id": "pre-port",
+   "day": "pre",
+   "at": "2026-08-14T05:10:00+04:00",
+   "domain": "COMPETITORS_INFRASTRUCTURE",
+   "results": [
+    {
+     "key": "port-jazan-award",
+     "query_id": "q",
+     "url": "https://www.adportsgroup.com/en/news/jazan-container-terminal-concession",
+     "title": "AD Ports Group wins 30-year concession for Jazan container terminal",
+     "publisher": "AD Ports Group",
+     "snippet": "Mawani awarded AD Ports Group a 30-year concession to build and operate a new container terminal at Jazan Port, with 1.5 million TEU of first-phase capacity.",
+     "publication_date": "2026-08-13",
+     "extraction": {
+      "headline": "AD Ports Group wins 30-year concession for a container terminal at Jazan Port",
+      "summary": "Mawani awarded AD Ports Group a 30-year concession to build and operate a new container terminal at Jazan Port, with 1.5 million TEU of first-phase capacity.",
+      "event_type": "CONCESSION_AWARDED",
+      "entities": [
+       "AD Ports Group",
+       "Mawani",
+       "Jazan Port"
+      ],
+      "countries": [
+       "Saudi Arabia"
+      ],
+      "business_lines": [
+       "PORTS"
+      ],
+      "corridors": [],
+      "possible_event_date": "2026-08-13"
+     }
+    }
+   ],
+   "developments": [
+    {
+     "key": "port-jazan-award",
+     "results": [
+      "port-jazan-award"
+     ],
+     "evidence": [
+      {
+       "url": "https://mawani.gov.sa/en-us/MediaCenter/News/Pages/jazan-terminal-award.aspx",
+       "title": "Mawani signs Jazan container terminal concession with AD Ports Group",
+       "publisher": "Mawani",
+       "publication_date": "2026-08-13",
+       "snippet": "Mawani signs Jazan container terminal concession with AD Ports Group"
+      }
+     ],
+     "verdict": {
+      "decision": "NEW",
+      "report_eligible": true,
+      "should_track": true,
+      "confirmed_event_date": "2026-08-13",
+      "new_state": "Mawani awarded AD Ports Group a 30-year concession for a Jazan container terminal.",
+      "reporting_rationale": "A competitor gains a new Red Sea terminal concession.",
+      "tracking_rationale": "Construction and operations milestones will follow."
+     },
+     "expect": {
+      "plan": "CREATE",
+      "story": "port-adp-jazan",
+      "new_status": "ACTIVE"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pre-mac",
+   "day": "pre",
+   "at": "2026-08-14T05:30:00+04:00",
+   "domain": "MACROECONOMICS_TRADE",
+   "results": [
+    {
+     "key": "mac-q25-imf-f1",
+     "query_id": "q",
+     "url": "https://www.imf.org/en/Publications/CR/2026/qatar-article-iv",
+     "title": "IMF projects Qatar real GDP growth of 2.4% in 2025",
+     "publisher": "International Monetary Fund",
+     "snippet": "The IMF's Article IV report projects Qatar's real GDP growth at 2.4% for calendar year 2025.",
+     "publication_date": "2026-08-13",
+     "extraction": {
+      "headline": "IMF projects Qatar real GDP growth of 2.4% for 2025",
+      "summary": "The IMF's Article IV report projects Qatar's real GDP growth at 2.4% for calendar year 2025.",
+      "event_type": "INDICATOR_FORECAST",
+      "entities": [
+       "International Monetary Fund"
+      ],
+      "countries": [
+       "Qatar"
+      ],
+      "business_lines": [
+       "CROSS_BUSINESS"
+      ],
+      "corridors": [],
+      "release": {
+       "indicator": "qatar-gdp",
+       "issuer": "imf",
+       "reference_period": "2025",
+       "figures": [
+        {
+         "measure": "real-growth-yoy-pct",
+         "value": 2.4
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "developments": [
+    {
+     "key": "mac-q25-imf-f1",
+     "results": [
+      "mac-q25-imf-f1"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "NEW",
+      "report_eligible": true,
+      "should_track": true,
+      "confirmed_event_date": "2026-08-13",
+      "new_state": "The IMF projected Qatar's 2025 real GDP growth at 2.4%.",
+      "reporting_rationale": "A new official forecast for a GCC economy.",
+      "tracking_rationale": "Later forecasts and the official figure attach to this release story."
+     },
+     "expect": {
+      "plan": "CREATE",
+      "story": "mac-qatar-2025",
+      "new_status": "ACTIVE"
+     }
+    }
+   ]
+  },
+  {
+   "id": "d0-gov",
+   "day": "d0",
+   "at": "2026-09-12T05:05:00+04:00",
+   "domain": "GOVERNMENT_REGULATION",
+   "results": [
+    {
+     "key": "gov-zatca-draft",
+     "query_id": "q",
+     "url": "https://zatca.gov.sa/en/MediaCenter/News/Pages/bonded-reexport-draft.aspx",
+     "title": "ZATCA publishes draft rules for bonded re-export zones for consultation",
+     "publisher": "ZATCA",
+     "snippet": "Saudi Arabia's Zakat, Tax and Customs Authority published draft rules that would let goods in bonded re-export zones be stored and re-exported without customs duty. Comments are invited until 30 September.",
+     "publication_date": "2026-09-11",
+     "extraction": {
+      "headline": "ZATCA publishes draft rules for bonded re-export zones for public consultation",
+      "summary": "Saudi Arabia's Zakat, Tax and Customs Authority published draft rules that would let goods in bonded re-export zones be stored and re-exported without customs duty. Comments are invited until 30 September.",
+      "event_type": "REGULATION_PROPOSED",
+      "entities": [
+       "ZATCA"
+      ],
+      "countries": [
+       "Saudi Arabia"
+      ],
+      "business_lines": [
+       "PARKS_AND_ZONES",
+       "LOGISTICS"
+      ],
+      "corridors": [],
+      "possible_event_date": "2026-09-11"
+     }
+    }
+   ],
+   "developments": [
+    {
+     "key": "gov-zatca-draft",
+     "results": [
+      "gov-zatca-draft"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "MONITOR",
+      "report_eligible": true,
+      "should_track": true,
+      "new_state": "ZATCA published draft bonded re-export zone rules for consultation; they are not adopted.",
+      "reporting_rationale": "Proposed rules that would change re-export economics in Saudi Arabia.",
+      "tracking_rationale": "Adoption or withdrawal will follow the consultation."
+     },
+     "expect": {
+      "plan": "CREATE",
+      "story": "gov-zatca-bonded",
+      "new_status": "MONITORING"
+     }
+    }
+   ]
+  },
+  {
+   "id": "d0-ez",
+   "day": "d0",
+   "at": "2026-09-12T05:20:00+04:00",
+   "domain": "ECONOMIC_ZONES_INDUSTRIAL_CITIES",
+   "results": [
+    {
+     "key": "ez-sezad-talks",
+     "query_id": "q",
+     "url": "https://www.example-omanbusiness.com/sezad-green-steel-talks",
+     "title": "SEZAD in talks with Hyperion Green Steel on Duqm plant",
+     "publisher": "Example Oman Business",
+     "snippet": "The Special Economic Zone at Duqm confirmed it is in talks with Hyperion Green Steel about a proposed green steel plant in the zone. No agreement has been signed.",
+     "publication_date": "2026-09-11",
+     "extraction": {
+      "headline": "SEZAD in talks with Hyperion Green Steel over a proposed green steel plant at Duqm",
+      "summary": "The Special Economic Zone at Duqm confirmed it is in talks with Hyperion Green Steel about a proposed green steel plant in the zone. No agreement has been signed.",
+      "event_type": "TENANT_INVESTMENT",
+      "entities": [
+       "SEZAD",
+       "Hyperion Green Steel"
+      ],
+      "countries": [
+       "Oman"
+      ],
+      "business_lines": [
+       "PARKS_AND_ZONES"
+      ],
+      "corridors": []
+     }
+    }
+   ],
+   "developments": [
+    {
+     "key": "ez-sezad-talks",
+     "results": [
+      "ez-sezad-talks"
+     ],
+     "evidence": [
+      {
+       "url": "https://www.duqm.gov.om/en/media/news/green-steel-discussions",
+       "title": "SEZAD holds discussions with green steel investor",
+       "publisher": "SEZAD",
+       "publication_date": "2026-09-11",
+       "snippet": "SEZAD holds discussions with green steel investor"
+      }
+     ],
+     "verdict": {
+      "decision": "MONITOR",
+      "report_eligible": true,
+      "should_track": true,
+      "new_state": "SEZAD confirmed talks with Hyperion Green Steel on a proposed plant; nothing is signed.",
+      "reporting_rationale": "A proposed heavy-industry tenant in a competing Omani zone.",
+      "tracking_rationale": "Talks may lead to a signed investment or end."
+     },
+     "expect": {
+      "plan": "CREATE",
+      "story": "ez-sezad-steel",
+      "new_status": "MONITORING"
+     }
+    }
+   ]
+  },
+  {
+   "id": "d0-mac",
+   "day": "d0",
+   "at": "2026-09-12T05:30:00+04:00",
+   "domain": "MACROECONOMICS_TRADE",
+   "results": [
+    {
+     "key": "mac-q25-wb-f",
+     "query_id": "q",
+     "url": "https://www.worldbank.org/en/country/gcc/publication/gulf-economic-update-sep-2026",
+     "title": "World Bank projects Qatar growth of 2.1% in 2025",
+     "publisher": "World Bank",
+     "snippet": "The World Bank's Gulf Economic Update projects Qatar's real GDP growth at 2.1% for calendar year 2025.",
+     "publication_date": "2026-09-11",
+     "extraction": {
+      "headline": "World Bank projects Qatar real GDP growth of 2.1% for 2025",
+      "summary": "The World Bank's Gulf Economic Update projects Qatar's real GDP growth at 2.1% for calendar year 2025.",
+      "event_type": "INDICATOR_FORECAST",
+      "entities": [
+       "World Bank"
+      ],
+      "countries": [
+       "Qatar"
+      ],
+      "business_lines": [
+       "CROSS_BUSINESS"
+      ],
+      "corridors": [],
+      "release": {
+       "indicator": "qatar-gdp",
+       "issuer": "world-bank",
+       "reference_period": "2025",
+       "figures": [
+        {
+         "measure": "real-growth-yoy-pct",
+         "value": 2.1
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "developments": [
+    {
+     "key": "mac-q25-wb-f",
+     "results": [
+      "mac-q25-wb-f"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "UPDATE",
+      "report_eligible": true,
+      "should_track": true,
+      "matches": "mac-qatar-2025",
+      "confirmed_event_date": "2026-09-11",
+      "new_state": "The World Bank projected Qatar's 2025 growth at 2.1%.",
+      "previous_state": "The IMF had projected 2.4%."
+     },
+     "expect": {
+      "plan": "UPDATE",
+      "story": "mac-qatar-2025"
+     }
+    }
+   ]
+  },
+  {
+   "id": "d1-ship",
+   "day": "d1",
+   "at": "2026-09-13T05:00:00+04:00",
+   "domain": "SHIPPING_MARITIME",
+   "results": [
+    {
+     "key": "ship-cma-report",
+     "query_id": "q",
+     "url": "https://www.example-shippingweek.com/cma-cgm-gulf-india-shuttle-report",
+     "title": "CMA CGM reportedly weighing Jebel Ali-Nhava Sheva shuttle",
+     "publisher": "Example Shipping Week",
+     "snippet": "Trade press reports that CMA CGM is considering a weekly shuttle between Jebel Ali and Nhava Sheva. The carrier has not announced it.",
+     "publication_date": "2026-09-12",
+     "extraction": {
+      "headline": "CMA CGM reportedly considering a Jebel Ali-Nhava Sheva shuttle service",
+      "summary": "Trade press reports that CMA CGM is considering a weekly shuttle between Jebel Ali and Nhava Sheva. The carrier has not announced it.",
+      "event_type": "SERVICE_LAUNCH",
+      "entities": [
+       "CMA CGM"
+      ],
+      "countries": [
+       "United Arab Emirates",
+       "India"
+      ],
+      "business_lines": [
+       "PORTS"
+      ],
+      "corridors": [
+       "Gulf-Indian Subcontinent"
+      ]
+     }
+    },
+    {
+     "key": "ship-rumour",
+     "query_id": "q",
+     "url": "https://www.example-maritimeblog.net/one-gulf-exit-whispers",
+     "title": "Whispers that ONE could exit Gulf trades",
+     "publisher": "Example Maritime Blog",
+     "snippet": "A blog post citing unnamed brokers speculates that Ocean Network Express could withdraw from Gulf services. No source is named and ONE has said nothing.",
+     "publication_date": "2026-09-12",
+     "extraction": {
+      "headline": "Unnamed sources say ONE could exit Gulf trades",
+      "summary": "A blog post citing unnamed brokers speculates that Ocean Network Express could withdraw from Gulf services. No source is named and ONE has said nothing.",
+      "event_type": "SERVICE_SUSPENSION",
+      "entities": [
+       "Ocean Network Express"
+      ],
+      "countries": [
+       "United Arab Emirates"
+      ],
+      "business_lines": [
+       "PORTS"
+      ],
+      "corridors": []
+     }
+    }
+   ],
+   "developments": [
+    {
+     "key": "ship-cma-report",
+     "results": [
+      "ship-cma-report"
+     ],
+     "evidence": [
+      {
+       "url": "https://www.example-linerwire.com/cma-cgm-india-gulf-capacity",
+       "title": "CMA CGM said to plan more Gulf-India capacity",
+       "publisher": "Example Liner Wire",
+       "publication_date": "2026-09-12",
+       "snippet": "CMA CGM said to plan more Gulf-India capacity"
+      }
+     ],
+     "verdict": {
+      "decision": "MONITOR",
+      "report_eligible": true,
+      "should_track": true,
+      "new_state": "CMA CGM is reported to be considering a Jebel Ali-Nhava Sheva shuttle; unannounced.",
+      "reporting_rationale": "A possible new Jebel Ali service, credible trade-press signal.",
+      "tracking_rationale": "An announcement or denial will follow."
+     },
+     "expect": {
+      "plan": "CREATE",
+      "story": "ship-cma-shuttle",
+      "new_status": "MONITORING"
+     }
+    },
+    {
+     "key": "ship-rumour",
+     "results": [
+      "ship-rumour"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "REJECT",
+      "report_eligible": false,
+      "should_track": false,
+      "reporting_rationale": "Uncorroborated speculation from unnamed sources.",
+      "verification_notes": "No corroboration in the evidence."
+     },
+     "expect": {
+      "plan": "NONE"
+     }
+    }
+   ]
+  },
+  {
+   "id": "d1-port",
+   "day": "d1",
+   "at": "2026-09-13T05:10:00+04:00",
+   "domain": "COMPETITORS_INFRASTRUCTURE",
+   "results": [
+    {
+     "key": "port-asyad-talks",
+     "query_id": "q",
+     "url": "https://www.example-omanobserver.com/asyad-duqm-bulk-terminal-talks",
+     "title": "Asyad in talks to buy stake in Duqm Bulk Terminal Company",
+     "publisher": "Example Oman Observer",
+     "snippet": "Asyad Group confirmed it is in talks to acquire a 40% stake in Duqm Bulk Terminal Company. No agreement has been reached.",
+     "publication_date": "2026-09-12",
+     "extraction": {
+      "headline": "Asyad Group in talks to acquire a stake in Duqm Bulk Terminal Company",
+      "summary": "Asyad Group confirmed it is in talks to acquire a 40% stake in Duqm Bulk Terminal Company. No agreement has been reached.",
+      "event_type": "OWNERSHIP_TRANSACTION",
+      "entities": [
+       "Asyad Group",
+       "Duqm Bulk Terminal Company"
+      ],
+      "countries": [
+       "Oman"
+      ],
+      "business_lines": [
+       "PORTS"
+      ],
+      "corridors": []
+     }
+    }
+   ],
+   "developments": [
+    {
+     "key": "port-asyad-talks",
+     "results": [
+      "port-asyad-talks"
+     ],
+     "evidence": [
+      {
+       "url": "https://www.asyad.om/en/media/statement-duqm-bulk-terminal",
+       "title": "Asyad statement on Duqm Bulk Terminal discussions",
+       "publisher": "Asyad Group",
+       "publication_date": "2026-09-12",
+       "snippet": "Asyad statement on Duqm Bulk Terminal discussions"
+      }
+     ],
+     "verdict": {
+      "decision": "MONITOR",
+      "report_eligible": true,
+      "should_track": true,
+      "new_state": "Asyad Group confirmed talks on a 40% stake in Duqm Bulk Terminal Company; no deal.",
+      "reporting_rationale": "A regional port operator may consolidate a Duqm terminal.",
+      "tracking_rationale": "The talks will end in a deal or collapse."
+     },
+     "expect": {
+      "plan": "CREATE",
+      "story": "port-asyad-dbt",
+      "new_status": "MONITORING"
+     }
+    }
+   ]
+  },
+  {
+   "id": "d1-ez",
+   "day": "d1",
+   "at": "2026-09-13T05:20:00+04:00",
+   "domain": "ECONOMIC_ZONES_INDUSTRIAL_CITIES",
+   "results": [
+    {
+     "key": "ez-voltra-plant",
+     "query_id": "q",
+     "url": "https://www.kezadgroup.com/media/voltra-cells-battery-plant",
+     "title": "Voltra Cells to build AED 1.2 billion battery plant in KEZAD",
+     "publisher": "KEZAD Group",
+     "snippet": "Voltra Cells signed a land lease with KEZAD to build an AED 1.2 billion battery cell plant, with production planned for 2028.",
+     "publication_date": "2026-09-12",
+     "extraction": {
+      "headline": "Voltra Cells to build AED 1.2 billion battery cell plant in KEZAD",
+      "summary": "Voltra Cells signed a land lease with KEZAD to build an AED 1.2 billion battery cell plant, with production planned for 2028.",
+      "event_type": "TENANT_INVESTMENT",
+      "entities": [
+       "Voltra Cells",
+       "KEZAD"
+      ],
+      "countries": [
+       "United Arab Emirates"
+      ],
+      "business_lines": [
+       "PARKS_AND_ZONES"
+      ],
+      "corridors": [],
+      "possible_event_date": "2026-09-12"
+     }
+    }
+   ],
+   "developments": [
+    {
+     "key": "ez-voltra-plant",
+     "results": [
+      "ez-voltra-plant"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "NEW",
+      "report_eligible": true,
+      "should_track": true,
+      "confirmed_event_date": "2026-09-12",
+      "new_state": "Voltra Cells committed to an AED 1.2 billion battery plant in KEZAD.",
+      "reporting_rationale": "A large manufacturing tenant for a competing Abu Dhabi zone.",
+      "tracking_rationale": "Construction and production milestones will follow."
+     },
+     "expect": {
+      "plan": "CREATE",
+      "story": "ez-voltra-plant",
+      "new_status": "ACTIVE"
+     }
+    }
+   ]
+  },
+  {
+   "id": "d1-log",
+   "day": "d1",
+   "at": "2026-09-13T05:25:00+04:00",
+   "domain": "LOGISTICS",
+   "results": [
+    {
+     "key": "log-gwc-park",
+     "query_id": "q",
+     "url": "https://www.gwclogistics.com/news/ras-bu-fontas-logistics-park",
+     "title": "Gulf Warehousing Company announces Ras Bu Fontas logistics park",
+     "publisher": "GWC",
+     "snippet": "Gulf Warehousing Company announced a 120,000 square metre logistics park at Ras Bu Fontas, due to open in phases from 2027.",
+     "publication_date": "2026-09-12",
+     "extraction": {
+      "headline": "Gulf Warehousing Company announces a logistics park at Ras Bu Fontas",
+      "summary": "Gulf Warehousing Company announced a 120,000 square metre logistics park at Ras Bu Fontas, due to open in phases from 2027.",
+      "event_type": "LOGISTICS_FACILITY_PROJECT",
+      "entities": [
+       "Gulf Warehousing Company"
+      ],
+      "countries": [
+       "Qatar"
+      ],
+      "business_lines": [
+       "LOGISTICS"
+      ],
+      "corridors": [],
+      "possible_event_date": "2026-09-12"
+     }
+    },
+    {
+     "key": "log-dsv-dammam",
+     "query_id": "q",
+     "url": "https://www.dsv.com/en/about-dsv/press/dammam-logistics-centre",
+     "title": "DSV to build logistics centre in Dammam",
+     "publisher": "DSV",
+     "snippet": "DSV announced a 40,000 square metre contract logistics centre in Dammam, Saudi Arabia.",
+     "publication_date": "2026-09-12",
+     "extraction": {
+      "headline": "DSV to build a 40,000 square metre logistics centre in Dammam",
+      "summary": "DSV announced a 40,000 square metre contract logistics centre in Dammam, Saudi Arabia.",
+      "event_type": "LOGISTICS_FACILITY_PROJECT",
+      "entities": [
+       "DSV"
+      ],
+      "countries": [
+       "Saudi Arabia"
+      ],
+      "business_lines": [
+       "LOGISTICS"
+      ],
+      "corridors": [],
+      "possible_event_date": "2026-09-12"
+     }
+    },
+    {
+     "key": "log-kn-tihama",
+     "query_id": "q",
+     "url": "https://newsroom.kuehne-nagel.com/tihama-freight-acquisition",
+     "title": "Kuehne+Nagel agrees to acquire Tihama Freight",
+     "publisher": "Kuehne+Nagel",
+     "snippet": "Kuehne+Nagel agreed to acquire Tihama Freight, a Jeddah-based freight forwarder, subject to regulatory approval.",
+     "publication_date": "2026-09-12",
+     "extraction": {
+      "headline": "Kuehne+Nagel agrees to acquire Saudi forwarder Tihama Freight",
+      "summary": "Kuehne+Nagel agreed to acquire Tihama Freight, a Jeddah-based freight forwarder, subject to regulatory approval.",
+      "event_type": "LOGISTICS_ACQUISITION",
+      "entities": [
+       "Kuehne+Nagel",
+       "Tihama Freight"
+      ],
+      "countries": [
+       "Saudi Arabia"
+      ],
+      "business_lines": [
+       "LOGISTICS"
+      ],
+      "corridors": [],
+      "possible_event_date": "2026-09-12"
+     }
+    }
+   ],
+   "developments": [
+    {
+     "key": "log-gwc-park",
+     "results": [
+      "log-gwc-park"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "NEW",
+      "report_eligible": true,
+      "should_track": true,
+      "confirmed_event_date": "2026-09-12",
+      "new_state": "Gulf Warehousing Company announced a Ras Bu Fontas logistics park.",
+      "reporting_rationale": "A Qatari logistics competitor adds capacity.",
+      "tracking_rationale": "Construction and opening will follow."
+     },
+     "expect": {
+      "plan": "CREATE",
+      "story": "log-gwc-park",
+      "new_status": "ACTIVE"
+     }
+    },
+    {
+     "key": "log-dsv-dammam",
+     "results": [
+      "log-dsv-dammam"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "NEW",
+      "report_eligible": true,
+      "should_track": true,
+      "confirmed_event_date": "2026-09-12",
+      "new_state": "DSV announced a 40,000 square metre Dammam logistics centre."
+     },
+     "expect": {
+      "plan": "CREATE",
+      "story": "log-dsv-dammam",
+      "new_status": "ACTIVE"
+     }
+    },
+    {
+     "key": "log-kn-tihama",
+     "results": [
+      "log-kn-tihama"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "NEW",
+      "report_eligible": true,
+      "should_track": true,
+      "confirmed_event_date": "2026-09-12",
+      "new_state": "Kuehne+Nagel agreed to acquire Tihama Freight, subject to approval."
+     },
+     "expect": {
+      "plan": "CREATE",
+      "story": "log-kn-tihama",
+      "new_status": "ACTIVE"
+     }
+    }
+   ],
+   "note": "Three independent CREATEs in one batch: all must be written."
+  },
+  {
+   "id": "d1-mac",
+   "day": "d1",
+   "at": "2026-09-13T05:30:00+04:00",
+   "domain": "MACROECONOMICS_TRADE",
+   "results": [
+    {
+     "key": "mac-q25-imf-f2",
+     "query_id": "q",
+     "url": "https://www.imf.org/en/News/Articles/2026/09/12/qatar-staff-concluding-statement",
+     "title": "IMF raises Qatar 2025 growth projection to 2.6%",
+     "publisher": "International Monetary Fund",
+     "snippet": "An IMF staff statement raises the projection for Qatar's real GDP growth in calendar year 2025 to 2.6%.",
+     "publication_date": "2026-09-12",
+     "extraction": {
+      "headline": "IMF raises its Qatar 2025 real GDP growth projection to 2.6%",
+      "summary": "An IMF staff statement raises the projection for Qatar's real GDP growth in calendar year 2025 to 2.6%.",
+      "event_type": "INDICATOR_FORECAST",
+      "entities": [
+       "International Monetary Fund"
+      ],
+      "countries": [
+       "Qatar"
+      ],
+      "business_lines": [
+       "CROSS_BUSINESS"
+      ],
+      "corridors": [],
+      "release": {
+       "indicator": "qatar-gdp",
+       "issuer": "imf",
+       "reference_period": "2025",
+       "figures": [
+        {
+         "measure": "real-growth-yoy-pct",
+         "value": 2.6
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "developments": [
+    {
+     "key": "mac-q25-imf-f2",
+     "results": [
+      "mac-q25-imf-f2"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "UPDATE",
+      "report_eligible": true,
+      "should_track": true,
+      "matches": "mac-qatar-2025",
+      "confirmed_event_date": "2026-09-12",
+      "new_state": "The IMF raised its Qatar 2025 growth projection to 2.6%.",
+      "previous_state": "The IMF had projected 2.4%."
+     },
+     "expect": {
+      "plan": "UPDATE",
+      "story": "mac-qatar-2025"
+     }
+    }
+   ]
+  },
+  {
+   "id": "d2-ship",
+   "day": "d2",
+   "at": "2026-09-14T05:00:00+04:00",
+   "domain": "SHIPPING_MARITIME",
+   "results": [
+    {
+     "key": "ship-msc-announce",
+     "query_id": "q",
+     "url": "https://www.msc.com/en/newsroom/news/2026/september/gulf-red-sea-express",
+     "title": "MSC launches Gulf-Red Sea Express",
+     "publisher": "MSC",
+     "snippet": "MSC announced a new weekly Gulf-Red Sea Express linking Jebel Ali, Dammam and Jeddah. The first sailing leaves Jebel Ali on 18 September 2026.",
+     "publication_date": "2026-09-14",
+     "extraction": {
+      "headline": "MSC announces Gulf-Red Sea Express with first sailing from Jebel Ali on 18 September",
+      "summary": "MSC announced a new weekly Gulf-Red Sea Express linking Jebel Ali, Dammam and Jeddah. The first sailing leaves Jebel Ali on 18 September 2026.",
+      "event_type": "SERVICE_LAUNCH",
+      "entities": [
+       "MSC"
+      ],
+      "countries": [
+       "United Arab Emirates",
+       "Saudi Arabia"
+      ],
+      "business_lines": [
+       "PORTS"
+      ],
+      "corridors": [
+       "Red Sea-Suez"
+      ],
+      "possible_event_date": "2026-09-14"
+     }
+    }
+   ],
+   "developments": [
+    {
+     "key": "ship-msc-announce",
+     "results": [
+      "ship-msc-announce"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "NEW",
+      "report_eligible": true,
+      "should_track": true,
+      "confirmed_event_date": "2026-09-14",
+      "new_state": "MSC announced the Gulf-Red Sea Express; first sailing from Jebel Ali on 18 September 2026.",
+      "reporting_rationale": "A new carrier service calling Jebel Ali, announced by the carrier.",
+      "tracking_rationale": "The first sailing will confirm the start.",
+      "verification_notes": "Announced by the carrier: established although the start is in the future."
+     },
+     "expect": {
+      "plan": "CREATE",
+      "story": "ship-msc-gre",
+      "new_status": "ACTIVE"
+     }
+    }
+   ]
+  },
+  {
+   "id": "d2-gov",
+   "day": "d2",
+   "at": "2026-09-14T05:05:00+04:00",
+   "domain": "GOVERNMENT_REGULATION",
+   "results": [
+    {
+     "key": "gov-kpa-consult",
+     "query_id": "q",
+     "url": "https://www.kuna.net.kw/ArticleDetails.aspx?id=port-tariff-consultation",
+     "title": "Kuwait Ports Authority opens consultation on port tariff review",
+     "publisher": "KUNA",
+     "snippet": "The Kuwait Ports Authority opened a consultation with shipping lines on a possible review of port tariffs. No proposal has been published.",
+     "publication_date": "2026-09-13",
+     "extraction": {
+      "headline": "Kuwait Ports Authority opens consultation on reviewing port tariffs",
+      "summary": "The Kuwait Ports Authority opened a consultation with shipping lines on a possible review of port tariffs. No proposal has been published.",
+      "event_type": "REGULATION_PROPOSED",
+      "entities": [
+       "Kuwait Ports Authority"
+      ],
+      "countries": [
+       "Kuwait"
+      ],
+      "business_lines": [
+       "PORTS"
+      ],
+      "corridors": []
+     }
+    }
+   ],
+   "developments": [
+    {
+     "key": "gov-kpa-consult",
+     "results": [
+      "gov-kpa-consult"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "MONITOR",
+      "report_eligible": false,
+      "should_track": true,
+      "new_state": "KPA opened a consultation on a possible tariff review; no proposal yet.",
+      "reporting_rationale": "Too early to report: no proposal exists.",
+      "tracking_rationale": "A tariff proposal could follow."
+     },
+     "expect": {
+      "plan": "CREATE",
+      "story": "gov-kpa-tariff",
+      "new_status": "MONITORING"
+     }
+    }
+   ]
+  },
+  {
+   "id": "d2-tc",
+   "day": "d2",
+   "at": "2026-09-14T05:15:00+04:00",
+   "domain": "TRADE_CORRIDORS",
+   "results": [
+    {
+     "key": "tc-imec-protocol",
+     "query_id": "q",
+     "url": "https://www.spa.gov.sa/en/imec-rail-protocol",
+     "title": "Saudi Arabia and UAE sign IMEC rail protocol",
+     "publisher": "Saudi Press Agency",
+     "snippet": "Saudi Arabia and the United Arab Emirates signed a protocol on technical standards for connecting their rail networks under the India-Middle East-Europe Economic Corridor.",
+     "publication_date": "2026-09-13",
+     "extraction": {
+      "headline": "Saudi Arabia and the UAE sign an IMEC rail interconnection protocol",
+      "summary": "Saudi Arabia and the United Arab Emirates signed a protocol on technical standards for connecting their rail networks under the India-Middle East-Europe Economic Corridor.",
+      "event_type": "CORRIDOR_AGREEMENT",
+      "entities": [
+       "Saudi Arabia Railways",
+       "Etihad Rail"
+      ],
+      "countries": [
+       "Saudi Arabia",
+       "United Arab Emirates"
+      ],
+      "business_lines": [
+       "LOGISTICS"
+      ],
+      "corridors": [
+       "IMEC"
+      ],
+      "possible_event_date": "2026-09-13"
+     }
+    }
+   ],
+   "developments": [
+    {
+     "key": "tc-imec-protocol",
+     "results": [
+      "tc-imec-protocol"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "NEW",
+      "report_eligible": true,
+      "should_track": true,
+      "confirmed_event_date": "2026-09-13",
+      "new_state": "Saudi Arabia and the UAE signed an IMEC rail interconnection protocol."
+     },
+     "expect": {
+      "plan": "CREATE",
+      "story": "tc-imec",
+      "new_status": "ACTIVE"
+     }
+    }
+   ]
+  },
+  {
+   "id": "d2-log",
+   "day": "d2",
+   "at": "2026-09-14T05:25:00+04:00",
+   "domain": "LOGISTICS",
+   "results": [
+    {
+     "key": "log-dhl-riyadh-a",
+     "query_id": "competitor:dhl",
+     "url": "https://www.dhl.com/sa-en/home/press/riyadh-cold-chain-hub.html",
+     "title": "DHL opens Riyadh cold-chain hub",
+     "publisher": "DHL",
+     "snippet": "DHL Supply Chain opened a 25,000 square metre temperature-controlled hub in Riyadh serving pharmaceutical and food customers.",
+     "publication_date": "2026-09-14",
+     "extraction": {
+      "headline": "DHL opens a 25,000 square metre cold-chain hub in Riyadh",
+      "summary": "DHL Supply Chain opened a 25,000 square metre temperature-controlled hub in Riyadh serving pharmaceutical and food customers.",
+      "event_type": "LOGISTICS_FACILITY_OPENING",
+      "entities": [
+       "DHL Supply Chain"
+      ],
+      "countries": [
+       "Saudi Arabia"
+      ],
+      "business_lines": [
+       "LOGISTICS"
+      ],
+      "corridors": [],
+      "possible_event_date": "2026-09-14"
+     }
+    },
+    {
+     "key": "log-dhl-riyadh-a2",
+     "query_id": "thematic:saudi-logistics",
+     "url": "https://www.dhl.com/sa-en/home/press/riyadh-cold-chain-hub.html?utm_source=newsletter",
+     "title": "DHL opens Riyadh cold-chain hub",
+     "publisher": "DHL",
+     "snippet": "DHL Supply Chain opened a 25,000 square metre temperature-controlled hub in Riyadh serving pharmaceutical and food customers.",
+     "publication_date": "2026-09-14",
+     "extraction": {
+      "headline": "DHL opens a 25,000 square metre cold-chain hub in Riyadh",
+      "summary": "DHL Supply Chain opened a 25,000 square metre temperature-controlled hub in Riyadh serving pharmaceutical and food customers.",
+      "event_type": "LOGISTICS_FACILITY_OPENING",
+      "entities": [
+       "DHL Supply Chain"
+      ],
+      "countries": [
+       "Saudi Arabia"
+      ],
+      "business_lines": [
+       "LOGISTICS"
+      ],
+      "corridors": [],
+      "possible_event_date": "2026-09-14"
+     }
+    },
+    {
+     "key": "log-dhl-riyadh-b",
+     "query_id": "competitor:dhl",
+     "url": "https://www.example-arabnews.com/business/dhl-riyadh-cold-chain",
+     "title": "DHL opens cold-chain facility in Riyadh",
+     "publisher": "Example Arab News",
+     "snippet": "DHL has opened a cold-chain hub in Riyadh for pharmaceutical and food customers, the company said.",
+     "publication_date": "2026-09-14",
+     "extraction": {
+      "headline": "DHL opens Riyadh cold-chain facility for pharmaceutical and food customers",
+      "summary": "DHL has opened a cold-chain hub in Riyadh for pharmaceutical and food customers, the company said.",
+      "event_type": "LOGISTICS_FACILITY_OPENING",
+      "entities": [
+       "DHL"
+      ],
+      "countries": [
+       "Saudi Arabia"
+      ],
+      "business_lines": [
+       "LOGISTICS"
+      ],
+      "corridors": [],
+      "possible_event_date": "2026-09-14"
+     }
+    },
+    {
+     "key": "log-dhl-riyadh-c",
+     "query_id": "thematic:saudi-logistics",
+     "url": "https://www.example-logisticsmiddleeast.com/dhl-riyadh-cold-chain-hub",
+     "title": "DHL Supply Chain unveils Riyadh temperature-controlled hub",
+     "publisher": "Example Logistics Middle East",
+     "snippet": "DHL Supply Chain unveiled a temperature-controlled cold-chain hub in Riyadh for pharmaceutical and food customers.",
+     "publication_date": "2026-09-14",
+     "extraction": {
+      "headline": "DHL Supply Chain unveils Riyadh temperature-controlled cold-chain hub",
+      "summary": "DHL Supply Chain unveiled a temperature-controlled cold-chain hub in Riyadh for pharmaceutical and food customers.",
+      "event_type": "LOGISTICS_FACILITY_OPENING",
+      "entities": [
+       "DHL Supply Chain"
+      ],
+      "countries": [
+       "Saudi Arabia"
+      ],
+      "business_lines": [
+       "LOGISTICS"
+      ],
+      "corridors": [],
+      "possible_event_date": "2026-09-14"
+     }
+    }
+   ],
+   "developments": [
+    {
+     "key": "log-dhl-riyadh",
+     "results": [
+      "log-dhl-riyadh-a",
+      "log-dhl-riyadh-b",
+      "log-dhl-riyadh-c"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "NEW",
+      "report_eligible": true,
+      "should_track": true,
+      "confirmed_event_date": "2026-09-14",
+      "new_state": "DHL opened a 25,000 square metre cold-chain hub in Riyadh.",
+      "reporting_rationale": "A global logistics competitor adds Saudi cold-chain capacity.",
+      "tracking_rationale": "Further Saudi expansion by DHL is likely."
+     },
+     "expect": {
+      "plan": "CREATE",
+      "story": "log-dhl-riyadh",
+      "new_status": "ACTIVE"
+     }
+    }
+   ],
+   "note": "Within-run duplicates: one development, three outlets, one URL twice (utm variant)."
+  },
+  {
+   "id": "d2-mac",
+   "day": "d2",
+   "at": "2026-09-14T05:30:00+04:00",
+   "domain": "MACROECONOMICS_TRADE",
+   "results": [
+    {
+     "key": "mac-q25-npc-est",
+     "query_id": "q",
+     "url": "https://www.npc.qa/en/news/qatar-gdp-2025-flash-estimate",
+     "title": "NPC flash estimate: Qatar grew 2.5% in 2025",
+     "publisher": "National Planning Council",
+     "snippet": "Qatar's National Planning Council published a flash estimate of 2.5% real GDP growth for calendar year 2025.",
+     "publication_date": "2026-09-13",
+     "extraction": {
+      "headline": "NPC flash estimate puts Qatar's 2025 real GDP growth at 2.5%",
+      "summary": "Qatar's National Planning Council published a flash estimate of 2.5% real GDP growth for calendar year 2025.",
+      "event_type": "INDICATOR_ESTIMATE",
+      "entities": [
+       "National Planning Council"
+      ],
+      "countries": [
+       "Qatar"
+      ],
+      "business_lines": [
+       "CROSS_BUSINESS"
+      ],
+      "corridors": [],
+      "release": {
+       "indicator": "qatar-gdp",
+       "issuer": "npc",
+       "reference_period": "2025",
+       "figures": [
+        {
+         "measure": "real-growth-yoy-pct",
+         "value": 2.5
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "developments": [
+    {
+     "key": "mac-q25-npc-est",
+     "results": [
+      "mac-q25-npc-est"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "UPDATE",
+      "report_eligible": true,
+      "should_track": true,
+      "matches": "mac-qatar-2025",
+      "confirmed_event_date": "2026-09-13",
+      "new_state": "NPC's flash estimate put Qatar's 2025 growth at 2.5%."
+     },
+     "expect": {
+      "plan": "UPDATE",
+      "story": "mac-qatar-2025"
+     }
+    }
+   ]
+  },
+  {
+   "id": "d3-ship",
+   "day": "d3",
+   "at": "2026-09-15T05:00:00+04:00",
+   "domain": "SHIPPING_MARITIME",
+   "results": [
+    {
+     "key": "ship-cma-confirm",
+     "query_id": "q",
+     "url": "https://www.cma-cgm.com/news/gulf-india-shuttle-launch",
+     "title": "CMA CGM announces Jebel Ali-Nhava Sheva shuttle",
+     "publisher": "CMA CGM",
+     "snippet": "CMA CGM announced a weekly shuttle between Jebel Ali and Nhava Sheva, with the first call at Jebel Ali on 5 October 2026.",
+     "publication_date": "2026-09-15",
+     "extraction": {
+      "headline": "CMA CGM announces a weekly Jebel Ali-Nhava Sheva shuttle from 5 October",
+      "summary": "CMA CGM announced a weekly shuttle between Jebel Ali and Nhava Sheva, with the first call at Jebel Ali on 5 October 2026.",
+      "event_type": "SERVICE_LAUNCH",
+      "entities": [
+       "CMA CGM"
+      ],
+      "countries": [
+       "United Arab Emirates",
+       "India"
+      ],
+      "business_lines": [
+       "PORTS"
+      ],
+      "corridors": [
+       "Gulf-Indian Subcontinent"
+      ],
+      "possible_event_date": "2026-09-15"
+     }
+    }
+   ],
+   "developments": [
+    {
+     "key": "ship-cma-confirm",
+     "results": [
+      "ship-cma-confirm"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "UPDATE",
+      "report_eligible": true,
+      "should_track": true,
+      "matches": "ship-cma-shuttle",
+      "confirmed_event_date": "2026-09-15",
+      "new_state": "CMA CGM announced the shuttle; first Jebel Ali call on 5 October 2026.",
+      "previous_state": "The shuttle had only been reported as under consideration.",
+      "reporting_rationale": "The reported service is now confirmed by the carrier."
+     },
+     "expect": {
+      "plan": "UPDATE",
+      "story": "ship-cma-shuttle"
+     }
+    }
+   ]
+  },
+  {
+   "id": "d3-gov",
+   "day": "d3",
+   "at": "2026-09-15T05:05:00+04:00",
+   "domain": "GOVERNMENT_REGULATION",
+   "results": [
+    {
+     "key": "gov-uae-ecom",
+     "query_id": "q",
+     "url": "https://www.wam.ae/en/article/uae-decree-ecommerce-customs",
+     "title": "UAE issues federal decree on e-commerce customs clearance",
+     "publisher": "WAM",
+     "snippet": "The UAE issued a federal decree setting a single customs clearance procedure for cross-border e-commerce shipments.",
+     "publication_date": "2026-09-15",
+     "extraction": {
+      "headline": "UAE issues a federal decree on e-commerce customs clearance",
+      "summary": "The UAE issued a federal decree setting a single customs clearance procedure for cross-border e-commerce shipments.",
+      "event_type": "REGULATION_ADOPTED",
+      "entities": [
+       "UAE Ministry of Finance"
+      ],
+      "countries": [
+       "United Arab Emirates"
+      ],
+      "business_lines": [
+       "LOGISTICS",
+       "PARKS_AND_ZONES"
+      ],
+      "corridors": [],
+      "possible_event_date": "2026-09-15"
+     }
+    }
+   ],
+   "developments": [
+    {
+     "key": "gov-uae-ecom",
+     "results": [
+      "gov-uae-ecom"
+     ],
+     "evidence": [
+      {
+       "url": "https://www.example-thenational.com/business/uae-ecommerce-customs-decree",
+       "title": "UAE e-commerce customs rules to take effect in November",
+       "publisher": "Example The National",
+       "publication_date": "2026-09-15",
+       "snippet": "UAE e-commerce customs rules to take effect in November"
+      }
+     ],
+     "verdict": {
+      "decision": "NEW",
+      "report_eligible": true,
+      "should_track": true,
+      "confirmed_event_date": "2026-09-15",
+      "new_state": "The UAE issued a federal decree on e-commerce customs clearance.",
+      "evidence_conflicts": [
+       "The National reports the procedure takes effect on 1 November 2026; the decree published by WAM gives 1 December 2026."
+      ],
+      "reporting_rationale": "A federal customs change affecting e-commerce logistics."
+     },
+     "expect": {
+      "plan": "CREATE",
+      "story": "gov-uae-ecom",
+      "new_status": "ACTIVE"
+     }
+    }
+   ]
+  },
+  {
+   "id": "d3-port",
+   "day": "d3",
+   "at": "2026-09-15T05:10:00+04:00",
+   "domain": "COMPETITORS_INFRASTRUCTURE",
+   "results": [
+    {
+     "key": "port-jazan-quay",
+     "query_id": "q",
+     "url": "https://www.adportsgroup.com/en/news/jazan-terminal-quay-wall-complete",
+     "title": "AD Ports Group completes Jazan terminal quay wall",
+     "publisher": "AD Ports Group",
+     "snippet": "AD Ports Group completed the 800-metre quay wall at its Jazan Port container terminal, the main civil works milestone before equipment installation.",
+     "publication_date": "2026-09-15",
+     "extraction": {
+      "headline": "AD Ports Group completes the quay wall at its Jazan container terminal",
+      "summary": "AD Ports Group completed the 800-metre quay wall at its Jazan Port container terminal, the main civil works milestone before equipment installation.",
+      "event_type": "CONSTRUCTION_MILESTONE",
+      "entities": [
+       "AD Ports Group",
+       "Jazan Port"
+      ],
+      "countries": [
+       "Saudi Arabia"
+      ],
+      "business_lines": [
+       "PORTS"
+      ],
+      "corridors": [],
+      "possible_event_date": "2026-09-14"
+     }
+    },
+    {
+     "key": "port-adp-rasalkhair",
+     "query_id": "q",
+     "url": "https://www.adportsgroup.com/en/news/ras-al-khair-bulk-terminal",
+     "title": "AD Ports Group to develop Ras Al-Khair bulk terminal",
+     "publisher": "AD Ports Group",
+     "snippet": "AD Ports Group signed an agreement with Mawani to develop and operate a dry bulk terminal at Ras Al-Khair Port for mining exports.",
+     "publication_date": "2026-09-15",
+     "extraction": {
+      "headline": "AD Ports Group signs agreement to develop a bulk terminal at Ras Al-Khair",
+      "summary": "AD Ports Group signed an agreement with Mawani to develop and operate a dry bulk terminal at Ras Al-Khair Port for mining exports.",
+      "event_type": "NEW_TERMINAL_PROJECT",
+      "entities": [
+       "AD Ports Group",
+       "Mawani",
+       "Ras Al-Khair Port"
+      ],
+      "countries": [
+       "Saudi Arabia"
+      ],
+      "business_lines": [
+       "PORTS"
+      ],
+      "corridors": [],
+      "possible_event_date": "2026-09-15"
+     }
+    }
+   ],
+   "developments": [
+    {
+     "key": "port-jazan-quay",
+     "results": [
+      "port-jazan-quay"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "UPDATE",
+      "report_eligible": true,
+      "should_track": true,
+      "matches": "port-adp-jazan",
+      "confirmed_event_date": "2026-09-14",
+      "new_state": "AD Ports Group completed the 800-metre quay wall at the Jazan terminal."
+     },
+     "expect": {
+      "plan": "UPDATE",
+      "story": "port-adp-jazan"
+     }
+    },
+    {
+     "key": "port-adp-rasalkhair",
+     "results": [
+      "port-adp-rasalkhair"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "NEW",
+      "report_eligible": true,
+      "should_track": true,
+      "confirmed_event_date": "2026-09-15",
+      "new_state": "AD Ports Group agreed with Mawani to develop a Ras Al-Khair bulk terminal.",
+      "verification_notes": "Same operator and country as the Jazan concession; a different terminal."
+     },
+     "expect": {
+      "plan": "CREATE",
+      "story": "port-adp-rasalkhair",
+      "new_status": "ACTIVE"
+     }
+    }
+   ],
+   "note": "Same entity, same geography, different project: two stories."
+  },
+  {
+   "id": "d3-log",
+   "day": "d3",
+   "at": "2026-09-15T05:25:00+04:00",
+   "domain": "LOGISTICS",
+   "results": [
+    {
+     "key": "log-gwc-construction",
+     "query_id": "q",
+     "url": "https://www.gwclogistics.com/news/ras-bu-fontas-construction-start",
+     "title": "GWC starts construction of Ras Bu Fontas park",
+     "publisher": "GWC",
+     "snippet": "Gulf Warehousing Company (GWC Group) began construction of its Ras Bu Fontas logistics park.",
+     "publication_date": "2026-09-15",
+     "extraction": {
+      "headline": "Gulf Warehousing Company (GWC Group) starts construction of Ras Bu Fontas park",
+      "summary": "Gulf Warehousing Company (GWC Group) began construction of its Ras Bu Fontas logistics park.",
+      "event_type": "LOGISTICS_FACILITY_PROJECT",
+      "entities": [
+       "Gulf Warehousing Company (GWC Group)"
+      ],
+      "countries": [
+       "Qatar"
+      ],
+      "business_lines": [
+       "LOGISTICS"
+      ],
+      "corridors": [],
+      "possible_event_date": "2026-09-15"
+     }
+    },
+    {
+     "key": "log-aramex-kuwait",
+     "query_id": "q",
+     "url": "https://www.aramex.com/news/same-day-delivery-kuwait",
+     "title": "Aramex launches same-day delivery across Kuwait",
+     "publisher": "Aramex",
+     "snippet": "Aramex launched same-day parcel delivery across Kuwait for online retailers.",
+     "publication_date": "2026-09-15",
+     "extraction": {
+      "headline": "Aramex launches same-day delivery across Kuwait",
+      "summary": "Aramex launched same-day parcel delivery across Kuwait for online retailers.",
+      "event_type": "LOGISTICS_MARKET_EXPANSION",
+      "entities": [
+       "Aramex"
+      ],
+      "countries": [
+       "Kuwait"
+      ],
+      "business_lines": [
+       "LOGISTICS"
+      ],
+      "corridors": [],
+      "possible_event_date": "2026-09-15"
+     }
+    }
+   ],
+   "developments": [
+    {
+     "key": "log-gwc-construction",
+     "results": [
+      "log-gwc-construction"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "UPDATE",
+      "report_eligible": true,
+      "should_track": true,
+      "matches": "log-gwc-park",
+      "confirmed_event_date": "2026-09-15",
+      "new_state": "GWC began construction of the Ras Bu Fontas logistics park."
+     },
+     "expect": {
+      "plan": "UPDATE",
+      "story": "log-gwc-park"
+     }
+    },
+    {
+     "key": "log-aramex-kuwait",
+     "results": [
+      "log-aramex-kuwait"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "NEW",
+      "report_eligible": true,
+      "should_track": false,
+      "confirmed_event_date": "2026-09-15",
+      "new_state": "Aramex launched same-day delivery across Kuwait.",
+      "tracking_rationale": "A one-off service launch with no further milestones expected."
+     },
+     "expect": {
+      "plan": "NONE"
+     }
+    }
+   ]
+  },
+  {
+   "id": "d3-mac",
+   "day": "d3",
+   "at": "2026-09-15T05:30:00+04:00",
+   "domain": "MACROECONOMICS_TRADE",
+   "results": [
+    {
+     "key": "mac-q26-imf-f",
+     "query_id": "q",
+     "url": "https://www.imf.org/en/News/Articles/2026/09/14/qatar-2026-outlook",
+     "title": "IMF projects Qatar growth of 3.4% in 2026",
+     "publisher": "International Monetary Fund",
+     "snippet": "The IMF projects Qatar's real GDP growth at 3.4% for calendar year 2026.",
+     "publication_date": "2026-09-14",
+     "extraction": {
+      "headline": "IMF projects Qatar real GDP growth of 3.4% for 2026",
+      "summary": "The IMF projects Qatar's real GDP growth at 3.4% for calendar year 2026.",
+      "event_type": "INDICATOR_FORECAST",
+      "entities": [
+       "International Monetary Fund"
+      ],
+      "countries": [
+       "Qatar"
+      ],
+      "business_lines": [
+       "CROSS_BUSINESS"
+      ],
+      "corridors": [],
+      "release": {
+       "indicator": "qatar-gdp",
+       "issuer": "imf",
+       "reference_period": "2026",
+       "figures": [
+        {
+         "measure": "real-growth-yoy-pct",
+         "value": 3.4
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "developments": [
+    {
+     "key": "mac-q26-imf-f",
+     "results": [
+      "mac-q26-imf-f"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "NEW",
+      "report_eligible": true,
+      "should_track": true,
+      "confirmed_event_date": "2026-09-14",
+      "new_state": "The IMF projected Qatar's 2026 growth at 3.4%."
+     },
+     "expect": {
+      "plan": "CREATE",
+      "story": "mac-qatar-2026",
+      "new_status": "ACTIVE"
+     }
+    }
+   ],
+   "note": "A new reference period of the same indicator: a separate release story."
+  },
+  {
+   "id": "d3-port-rerun",
+   "day": "d3",
+   "at": "2026-09-15T05:40:00+04:00",
+   "domain": "COMPETITORS_INFRASTRUCTURE",
+   "results": [
+    {
+     "key": "port-jazan-quay",
+     "query_id": "q",
+     "url": "https://www.adportsgroup.com/en/news/jazan-terminal-quay-wall-complete",
+     "title": "AD Ports Group completes Jazan terminal quay wall",
+     "publisher": "AD Ports Group",
+     "snippet": "AD Ports Group completed the 800-metre quay wall at its Jazan Port container terminal, the main civil works milestone before equipment installation.",
+     "publication_date": "2026-09-15",
+     "extraction": {
+      "headline": "AD Ports Group completes the quay wall at its Jazan container terminal",
+      "summary": "AD Ports Group completed the 800-metre quay wall at its Jazan Port container terminal, the main civil works milestone before equipment installation.",
+      "event_type": "CONSTRUCTION_MILESTONE",
+      "entities": [
+       "AD Ports Group",
+       "Jazan Port"
+      ],
+      "countries": [
+       "Saudi Arabia"
+      ],
+      "business_lines": [
+       "PORTS"
+      ],
+      "corridors": [],
+      "possible_event_date": "2026-09-14"
+     }
+    },
+    {
+     "key": "port-adp-rasalkhair",
+     "query_id": "q",
+     "url": "https://www.adportsgroup.com/en/news/ras-al-khair-bulk-terminal",
+     "title": "AD Ports Group to develop Ras Al-Khair bulk terminal",
+     "publisher": "AD Ports Group",
+     "snippet": "AD Ports Group signed an agreement with Mawani to develop and operate a dry bulk terminal at Ras Al-Khair Port for mining exports.",
+     "publication_date": "2026-09-15",
+     "extraction": {
+      "headline": "AD Ports Group signs agreement to develop a bulk terminal at Ras Al-Khair",
+      "summary": "AD Ports Group signed an agreement with Mawani to develop and operate a dry bulk terminal at Ras Al-Khair Port for mining exports.",
+      "event_type": "NEW_TERMINAL_PROJECT",
+      "entities": [
+       "AD Ports Group",
+       "Mawani",
+       "Ras Al-Khair Port"
+      ],
+      "countries": [
+       "Saudi Arabia"
+      ],
+      "business_lines": [
+       "PORTS"
+      ],
+      "corridors": [],
+      "possible_event_date": "2026-09-15"
+     }
+    }
+   ],
+   "developments": [
+    {
+     "key": "port-jazan-quay-rerun",
+     "results": [
+      "port-jazan-quay"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "should_track": false,
+      "matches": "port-adp-jazan",
+      "verification_notes": "The same announcement already recorded today."
+     },
+     "expect": {
+      "plan": "NONE",
+      "story": "port-adp-jazan"
+     }
+    },
+    {
+     "key": "port-adp-rasalkhair-rerun",
+     "results": [
+      "port-adp-rasalkhair"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "should_track": false,
+      "matches": "port-adp-rasalkhair",
+      "verification_notes": "The same announcement already recorded today."
+     },
+     "expect": {
+      "plan": "NONE",
+      "story": "port-adp-rasalkhair"
+     }
+    }
+   ],
+   "rerun_of": "d3-port",
+   "note": "The same run re-executed on identical inputs: nothing may change."
+  },
+  {
+   "id": "d4-port",
+   "day": "d4",
+   "at": "2026-09-16T05:10:00+04:00",
+   "domain": "COMPETITORS_INFRASTRUCTURE",
+   "results": [
+    {
+     "key": "port-asyad-ended",
+     "query_id": "q",
+     "url": "https://www.asyad.om/en/media/duqm-bulk-terminal-talks-concluded",
+     "title": "Asyad ends talks on Duqm Bulk Terminal stake",
+     "publisher": "Asyad Group",
+     "snippet": "Asyad Group said its talks to acquire a 40% stake in Duqm Bulk Terminal Company ended without an agreement. The acquisition will not proceed.",
+     "publication_date": "2026-09-16",
+     "extraction": {
+      "headline": "Asyad Group ends talks on a Duqm Bulk Terminal Company stake without agreement",
+      "summary": "Asyad Group said its talks to acquire a 40% stake in Duqm Bulk Terminal Company ended without an agreement. The acquisition will not proceed.",
+      "event_type": "OWNERSHIP_TRANSACTION",
+      "entities": [
+       "Asyad Group",
+       "Duqm Bulk Terminal Company"
+      ],
+      "countries": [
+       "Oman"
+      ],
+      "business_lines": [
+       "PORTS"
+      ],
+      "corridors": [],
+      "possible_event_date": "2026-09-16"
+     }
+    }
+   ],
+   "developments": [
+    {
+     "key": "port-asyad-ended",
+     "results": [
+      "port-asyad-ended"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "UPDATE",
+      "report_eligible": true,
+      "should_track": true,
+      "matches": "port-asyad-dbt",
+      "confirmed_event_date": "2026-09-16",
+      "new_state": "Asyad Group ended the talks without agreement; the acquisition will not proceed.",
+      "previous_state": "Asyad Group was in talks on a 40% stake.",
+      "reporting_rationale": "Resolves a developing signal reported earlier."
+     },
+     "expect": {
+      "plan": "UPDATE",
+      "story": "port-asyad-dbt"
+     }
+    }
+   ]
+  },
+  {
+   "id": "d4-tc",
+   "day": "d4",
+   "at": "2026-09-16T05:15:00+04:00",
+   "domain": "TRADE_CORRIDORS",
+   "results": [
+    {
+     "key": "tc-hafeet-a",
+     "query_id": "q",
+     "url": "https://www.hafeetrail.com/en/media/main-track-laying-complete",
+     "title": "Hafeet Rail completes main track-laying",
+     "publisher": "Hafeet Rail",
+     "snippet": "Hafeet Rail completed laying the main track of the 238-kilometre rail line between Sohar and Abu Dhabi.",
+     "publication_date": "2026-09-16",
+     "extraction": {
+      "headline": "Hafeet Rail completes main track-laying on the Sohar-Abu Dhabi line",
+      "summary": "Hafeet Rail completed laying the main track of the 238-kilometre rail line between Sohar and Abu Dhabi.",
+      "event_type": "CORRIDOR_INFRASTRUCTURE_MILESTONE",
+      "entities": [
+       "Hafeet Rail"
+      ],
+      "countries": [
+       "Oman",
+       "United Arab Emirates"
+      ],
+      "business_lines": [
+       "LOGISTICS"
+      ],
+      "corridors": [
+       "Hafeet Rail"
+      ],
+      "possible_event_date": "2026-09-16"
+     }
+    },
+    {
+     "key": "tc-hafeet-b",
+     "query_id": "q",
+     "url": "https://www.example-railgazette.com/uae-oman-rail-link-track-done",
+     "title": "UAE-Oman rail link finishes track works",
+     "publisher": "Example Rail Gazette",
+     "snippet": "Main track works on the Mubadala-backed UAE-Oman rail link are finished, opening the way to systems installation.",
+     "publication_date": "2026-09-16",
+     "extraction": {
+      "headline": "Mubadala-backed UAE-Oman rail link finishes main track works",
+      "summary": "Main track works on the Mubadala-backed UAE-Oman rail link are finished, opening the way to systems installation.",
+      "event_type": "CORRIDOR_INFRASTRUCTURE_MILESTONE",
+      "entities": [],
+      "countries": [
+       "Oman",
+       "United Arab Emirates"
+      ],
+      "business_lines": [
+       "LOGISTICS"
+      ],
+      "corridors": [
+       "UAE-Oman rail link"
+      ],
+      "possible_event_date": "2026-09-16"
+     }
+    },
+    {
+     "key": "tc-imec-committee-a",
+     "query_id": "q",
+     "url": "https://www.spa.gov.sa/en/imec-joint-technical-committee",
+     "title": "IMEC rail partners form joint technical committee",
+     "publisher": "Saudi Press Agency",
+     "snippet": "Saudi Arabia and the United Arab Emirates formed a joint technical committee to implement their IMEC rail interconnection protocol.",
+     "publication_date": "2026-09-16",
+     "extraction": {
+      "headline": "Saudi Arabia and the UAE form an IMEC joint rail technical committee",
+      "summary": "Saudi Arabia and the United Arab Emirates formed a joint technical committee to implement their IMEC rail interconnection protocol.",
+      "event_type": "CORRIDOR_AGREEMENT",
+      "entities": [
+       "Saudi Arabia Railways",
+       "Etihad Rail"
+      ],
+      "countries": [
+       "Saudi Arabia",
+       "United Arab Emirates"
+      ],
+      "business_lines": [
+       "LOGISTICS"
+      ],
+      "corridors": [
+       "IMEC"
+      ],
+      "possible_event_date": "2026-09-16"
+     }
+    }
+   ],
+   "developments": [
+    {
+     "key": "tc-hafeet-a",
+     "results": [
+      "tc-hafeet-a"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "NEW",
+      "report_eligible": true,
+      "should_track": true,
+      "confirmed_event_date": "2026-09-16",
+      "new_state": "Hafeet Rail completed main track-laying on the Sohar-Abu Dhabi line."
+     },
+     "expect": {
+      "plan": "CREATE",
+      "story": "tc-hafeet-track"
+     }
+    },
+    {
+     "key": "tc-hafeet-b",
+     "results": [
+      "tc-hafeet-b"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "NEW",
+      "report_eligible": true,
+      "should_track": true,
+      "confirmed_event_date": "2026-09-16",
+      "new_state": "Main track works on the UAE-Oman rail link are finished."
+     },
+     "expect": {
+      "plan": "CREATE",
+      "story": "tc-hafeet-track"
+     }
+    },
+    {
+     "key": "tc-imec-committee-a",
+     "results": [
+      "tc-imec-committee-a"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "UPDATE",
+      "report_eligible": true,
+      "should_track": true,
+      "matches": "tc-imec",
+      "confirmed_event_date": "2026-09-16",
+      "new_state": "Saudi Arabia and the UAE formed a joint IMEC rail technical committee."
+     },
+     "expect": {
+      "plan": "UPDATE",
+      "story": "tc-imec"
+     }
+    }
+   ],
+   "blocked": true,
+   "note": "Two copies of one milestone survive consolidation; the preflight refuses the whole batch, including a legitimate UPDATE."
+  },
+  {
+   "id": "d4-ez",
+   "day": "d4",
+   "at": "2026-09-16T05:20:00+04:00",
+   "domain": "ECONOMIC_ZONES_INDUSTRIAL_CITIES",
+   "results": [
+    {
+     "key": "ez-voltra-recycling",
+     "query_id": "q",
+     "url": "https://www.kezadgroup.com/media/voltra-cells-recycling-facility",
+     "title": "Voltra Cells plans battery recycling facility in KEZAD",
+     "publisher": "KEZAD Group",
+     "snippet": "Voltra Cells signed a second land lease with KEZAD for a separate AED 300 million battery recycling facility, unrelated to its cell plant.",
+     "publication_date": "2026-09-16",
+     "extraction": {
+      "headline": "Voltra Cells to build a separate AED 300 million battery recycling facility in KEZAD",
+      "summary": "Voltra Cells signed a second land lease with KEZAD for a separate AED 300 million battery recycling facility, unrelated to its cell plant.",
+      "event_type": "TENANT_INVESTMENT",
+      "entities": [
+       "Voltra Cells",
+       "KEZAD"
+      ],
+      "countries": [
+       "United Arab Emirates"
+      ],
+      "business_lines": [
+       "PARKS_AND_ZONES"
+      ],
+      "corridors": [],
+      "possible_event_date": "2026-09-16"
+     }
+    }
+   ],
+   "developments": [
+    {
+     "key": "ez-voltra-recycling",
+     "results": [
+      "ez-voltra-recycling"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "NEW",
+      "report_eligible": true,
+      "should_track": true,
+      "confirmed_event_date": "2026-09-16",
+      "new_state": "Voltra Cells committed to a separate AED 300 million recycling facility in KEZAD.",
+      "verification_notes": "Same tenant and zone as the cell plant; a different investment."
+     },
+     "expect": {
+      "plan": "CREATE",
+      "story": "ez-voltra-recycling",
+      "new_status": "ACTIVE"
+     }
+    }
+   ],
+   "note": "Same tenant, same zone, different investment: a separate story."
+  },
+  {
+   "id": "d4-mac",
+   "day": "d4",
+   "at": "2026-09-16T05:30:00+04:00",
+   "domain": "MACROECONOMICS_TRADE",
+   "results": [
+    {
+     "key": "mac-q25-npc-actual-a",
+     "query_id": "q",
+     "url": "https://www.npc.qa/en/news/qatar-gdp-2025-official",
+     "title": "NPC: Qatar's economy grew 2.7% in 2025",
+     "publisher": "National Planning Council",
+     "snippet": "Qatar's National Planning Council reported official real GDP growth of 2.7% for calendar year 2025, after 1.7% in 2024.",
+     "publication_date": "2026-09-16",
+     "extraction": {
+      "headline": "NPC reports Qatar's 2025 real GDP growth at 2.7%",
+      "summary": "Qatar's National Planning Council reported official real GDP growth of 2.7% for calendar year 2025, after 1.7% in 2024.",
+      "event_type": "INDICATOR_ACTUAL",
+      "entities": [
+       "National Planning Council"
+      ],
+      "countries": [
+       "Qatar"
+      ],
+      "business_lines": [
+       "CROSS_BUSINESS"
+      ],
+      "corridors": [],
+      "release": {
+       "indicator": "qatar-gdp",
+       "issuer": "npc",
+       "reference_period": "2025",
+       "figures": [
+        {
+         "measure": "real-growth-yoy-pct",
+         "value": 2.7,
+         "previous_value": 1.7,
+         "previous_period": "2024"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "key": "mac-q25-npc-actual-b",
+     "query_id": "q",
+     "url": "https://www.example-gulfwire.com/qatar-economy-grew-2-7-pct-2025",
+     "title": "Qatar economy grew 2.7% last year, NPC says",
+     "publisher": "Example Gulf Wire",
+     "snippet": "Qatar's economy grew 2.7% in 2025, according to official figures from the National Planning Council.",
+     "publication_date": "2026-09-16",
+     "extraction": {
+      "headline": "Qatar's economy grew 2.7% in 2025, National Planning Council says",
+      "summary": "Qatar's economy grew 2.7% in 2025, according to official figures from the National Planning Council.",
+      "event_type": "INDICATOR_ACTUAL",
+      "entities": [
+       "National Planning Council"
+      ],
+      "countries": [
+       "Qatar"
+      ],
+      "business_lines": [
+       "CROSS_BUSINESS"
+      ],
+      "corridors": [],
+      "release": {
+       "indicator": "qatar-gdp",
+       "issuer": "npc",
+       "reference_period": "2025",
+       "figures": [
+        {
+         "measure": "real-growth-yoy-pct",
+         "value": 2.7
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "developments": [
+    {
+     "key": "mac-q25-npc-actual",
+     "results": [
+      "mac-q25-npc-actual-a",
+      "mac-q25-npc-actual-b"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "UPDATE",
+      "report_eligible": true,
+      "should_track": true,
+      "matches": "mac-qatar-2025",
+      "confirmed_event_date": "2026-09-16",
+      "new_state": "NPC reported official 2025 growth of 2.7%, after 1.7% in 2024."
+     },
+     "expect": {
+      "plan": "UPDATE",
+      "story": "mac-qatar-2025"
+     }
+    }
+   ]
+  },
+  {
+   "id": "d5-gov",
+   "day": "d5",
+   "at": "2026-09-17T05:05:00+04:00",
+   "domain": "GOVERNMENT_REGULATION",
+   "results": [
+    {
+     "key": "gov-zatca-adopted",
+     "query_id": "q",
+     "url": "https://zatca.gov.sa/en/MediaCenter/News/Pages/bonded-reexport-adopted.aspx",
+     "title": "ZATCA adopts bonded re-export zone rules",
+     "publisher": "ZATCA",
+     "snippet": "ZATCA adopted the bonded re-export zone rules it consulted on. They take effect on 1 January 2027.",
+     "publication_date": "2026-09-17",
+     "extraction": {
+      "headline": "ZATCA adopts bonded re-export zone rules taking effect on 1 January 2027",
+      "summary": "ZATCA adopted the bonded re-export zone rules it consulted on. They take effect on 1 January 2027.",
+      "event_type": "REGULATION_ADOPTED",
+      "entities": [
+       "ZATCA"
+      ],
+      "countries": [
+       "Saudi Arabia"
+      ],
+      "business_lines": [
+       "PARKS_AND_ZONES",
+       "LOGISTICS"
+      ],
+      "corridors": [],
+      "possible_event_date": "2026-09-17"
+     }
+    }
+   ],
+   "developments": [
+    {
+     "key": "gov-zatca-adopted",
+     "results": [
+      "gov-zatca-adopted"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "UPDATE",
+      "report_eligible": true,
+      "should_track": true,
+      "matches": "gov-zatca-bonded",
+      "confirmed_event_date": "2026-09-17",
+      "new_state": "ZATCA adopted the bonded re-export zone rules, effective 1 January 2027.",
+      "previous_state": "The rules were a draft under consultation.",
+      "verification_notes": "Adopted: established although it takes effect later."
+     },
+     "expect": {
+      "plan": "UPDATE",
+      "story": "gov-zatca-bonded"
+     }
+    }
+   ]
+  },
+  {
+   "id": "d5-port",
+   "day": "d5",
+   "at": "2026-09-17T05:10:00+04:00",
+   "domain": "COMPETITORS_INFRASTRUCTURE",
+   "results": [
+    {
+     "key": "port-jazan-ops",
+     "query_id": "q",
+     "url": "https://www.adportsgroup.com/en/news/jazan-terminal-first-vessel",
+     "title": "Jazan container terminal welcomes first vessel",
+     "publisher": "AD Ports Group",
+     "snippet": "AD Ports Group's Jazan Port container terminal handled its first vessel and began commercial operations.",
+     "publication_date": "2026-09-17",
+     "extraction": {
+      "headline": "AD Ports Group's Jazan container terminal starts operations with its first vessel",
+      "summary": "AD Ports Group's Jazan Port container terminal handled its first vessel and began commercial operations.",
+      "event_type": "OPERATIONS_START",
+      "entities": [
+       "AD Ports Group",
+       "Jazan Port"
+      ],
+      "countries": [
+       "Saudi Arabia"
+      ],
+      "business_lines": [
+       "PORTS"
+      ],
+      "corridors": [],
+      "possible_event_date": "2026-09-16"
+     }
+    }
+   ],
+   "developments": [
+    {
+     "key": "port-jazan-ops",
+     "results": [
+      "port-jazan-ops"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "UPDATE",
+      "report_eligible": true,
+      "should_track": true,
+      "matches": "port-adp-jazan",
+      "confirmed_event_date": "2026-09-16",
+      "new_state": "The Jazan container terminal began commercial operations."
+     },
+     "expect": {
+      "plan": "UPDATE",
+      "story": "port-adp-jazan"
+     }
+    }
+   ]
+  },
+  {
+   "id": "d5-tc",
+   "day": "d5",
+   "at": "2026-09-17T05:15:00+04:00",
+   "domain": "TRADE_CORRIDORS",
+   "results": [
+    {
+     "key": "tc-hafeet-track",
+     "query_id": "q",
+     "url": "https://www.example-omanobserver.com/hafeet-rail-track-complete",
+     "title": "Hafeet Rail track-laying complete",
+     "publisher": "Example Oman Observer",
+     "snippet": "Hafeet Rail completed laying the main track of the 238-kilometre rail line between Sohar and Abu Dhabi.",
+     "publication_date": "2026-09-16",
+     "extraction": {
+      "headline": "Hafeet Rail completes main track-laying on the Sohar-Abu Dhabi line",
+      "summary": "Hafeet Rail completed laying the main track of the 238-kilometre rail line between Sohar and Abu Dhabi.",
+      "event_type": "CORRIDOR_INFRASTRUCTURE_MILESTONE",
+      "entities": [
+       "Hafeet Rail"
+      ],
+      "countries": [
+       "Oman",
+       "United Arab Emirates"
+      ],
+      "business_lines": [
+       "LOGISTICS"
+      ],
+      "corridors": [
+       "Hafeet Rail"
+      ],
+      "possible_event_date": "2026-09-16"
+     }
+    },
+    {
+     "key": "tc-imec-committee",
+     "query_id": "q",
+     "url": "https://www.wam.ae/en/article/imec-joint-rail-committee",
+     "title": "UAE and Saudi Arabia form IMEC rail committee",
+     "publisher": "WAM",
+     "snippet": "Saudi Arabia and the United Arab Emirates formed a joint technical committee to implement their IMEC rail interconnection protocol.",
+     "publication_date": "2026-09-16",
+     "extraction": {
+      "headline": "Saudi Arabia and the UAE form an IMEC joint rail technical committee",
+      "summary": "Saudi Arabia and the United Arab Emirates formed a joint technical committee to implement their IMEC rail interconnection protocol.",
+      "event_type": "CORRIDOR_AGREEMENT",
+      "entities": [
+       "Saudi Arabia Railways",
+       "Etihad Rail"
+      ],
+      "countries": [
+       "Saudi Arabia",
+       "United Arab Emirates"
+      ],
+      "business_lines": [
+       "LOGISTICS"
+      ],
+      "corridors": [
+       "IMEC"
+      ],
+      "possible_event_date": "2026-09-16"
+     }
+    },
+    {
+     "key": "tc-landbridge-shortlist",
+     "query_id": "q",
+     "url": "https://www.sar.com.sa/en/media/landbridge-prequalification",
+     "title": "SAR shortlists three consortia for Saudi Landbridge",
+     "publisher": "Saudi Arabia Railways",
+     "snippet": "Saudi Arabia Railways shortlisted three consortia to bid for the Saudi Landbridge rail PPP. No preferred bidder has been named.",
+     "publication_date": "2026-09-17",
+     "extraction": {
+      "headline": "Saudi Arabia Railways shortlists three consortia for the Saudi Landbridge PPP",
+      "summary": "Saudi Arabia Railways shortlisted three consortia to bid for the Saudi Landbridge rail PPP. No preferred bidder has been named.",
+      "event_type": "CORRIDOR_INFRASTRUCTURE_MILESTONE",
+      "entities": [
+       "Saudi Arabia Railways"
+      ],
+      "countries": [
+       "Saudi Arabia"
+      ],
+      "business_lines": [
+       "LOGISTICS"
+      ],
+      "corridors": [
+       "Saudi Landbridge"
+      ]
+     }
+    }
+   ],
+   "developments": [
+    {
+     "key": "tc-hafeet-track",
+     "results": [
+      "tc-hafeet-track"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "NEW",
+      "report_eligible": true,
+      "should_track": true,
+      "confirmed_event_date": "2026-09-16",
+      "new_state": "Hafeet Rail completed main track-laying on the Sohar-Abu Dhabi line."
+     },
+     "expect": {
+      "plan": "CREATE",
+      "story": "tc-hafeet-track",
+      "new_status": "ACTIVE"
+     }
+    },
+    {
+     "key": "tc-imec-committee",
+     "results": [
+      "tc-imec-committee"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "UPDATE",
+      "report_eligible": true,
+      "should_track": true,
+      "matches": "tc-imec",
+      "confirmed_event_date": "2026-09-16",
+      "new_state": "Saudi Arabia and the UAE formed a joint IMEC rail technical committee."
+     },
+     "expect": {
+      "plan": "UPDATE",
+      "story": "tc-imec"
+     }
+    },
+    {
+     "key": "tc-landbridge-shortlist",
+     "results": [
+      "tc-landbridge-shortlist"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "MONITOR",
+      "report_eligible": true,
+      "should_track": true,
+      "new_state": "SAR shortlisted three consortia for the Landbridge PPP; no award yet.",
+      "reporting_rationale": "A formal step towards a strategic corridor award.",
+      "tracking_rationale": "A preferred bidder and award will follow."
+     },
+     "expect": {
+      "plan": "CREATE",
+      "story": "tc-landbridge",
+      "new_status": "MONITORING"
+     }
+    }
+   ],
+   "note": "After the refused batch: the milestone is created once and the update applied."
+  },
+  {
+   "id": "d5-ez",
+   "day": "d5",
+   "at": "2026-09-17T05:20:00+04:00",
+   "domain": "ECONOMIC_ZONES_INDUSTRIAL_CITIES",
+   "results": [
+    {
+     "key": "ez-voltra-production",
+     "query_id": "q",
+     "url": "https://www.example-wam-business.com/voltra-cells-kezad-production",
+     "title": "Voltra Cells starts production at KEZAD plant",
+     "publisher": "Example Emirates Business",
+     "snippet": "Voltra Cells started trial production at the first line of its battery cell plant in Khalifa Economic Zones Abu Dhabi (KEZAD), ahead of schedule.",
+     "publication_date": "2026-09-17",
+     "extraction": {
+      "headline": "Voltra Cells starts trial production at its Khalifa Economic Zones Abu Dhabi plant",
+      "summary": "Voltra Cells started trial production at the first line of its battery cell plant in Khalifa Economic Zones Abu Dhabi (KEZAD), ahead of schedule.",
+      "event_type": "TENANT_INVESTMENT",
+      "entities": [
+       "Voltra Cells",
+       "Khalifa Economic Zones Abu Dhabi (KEZAD)"
+      ],
+      "countries": [
+       "United Arab Emirates"
+      ],
+      "business_lines": [
+       "PARKS_AND_ZONES"
+      ],
+      "corridors": [],
+      "possible_event_date": "2026-09-17"
+     }
+    }
+   ],
+   "developments": [
+    {
+     "key": "ez-voltra-production",
+     "results": [
+      "ez-voltra-production"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "UPDATE",
+      "report_eligible": true,
+      "should_track": true,
+      "matches": "ez-voltra-plant",
+      "confirmed_event_date": "2026-09-17",
+      "new_state": "Voltra Cells started trial production at its KEZAD cell plant."
+     },
+     "expect": {
+      "plan": "UPDATE",
+      "story": "ez-voltra-plant"
+     }
+    }
+   ]
+  },
+  {
+   "id": "d5-mac",
+   "day": "d5",
+   "at": "2026-09-17T05:30:00+04:00",
+   "domain": "MACROECONOMICS_TRADE",
+   "results": [
+    {
+     "key": "mac-q26q2-npc-actual",
+     "query_id": "q",
+     "url": "https://www.npc.qa/en/news/qatar-gdp-q2-2026",
+     "title": "Qatar's GDP grew 3.1% in Q2 2026",
+     "publisher": "National Planning Council",
+     "snippet": "Qatar's real GDP grew 3.1% year on year in the second quarter of 2026, after 2.9% in the second quarter of 2025, the National Planning Council said.",
+     "publication_date": "2026-09-17",
+     "extraction": {
+      "headline": "NPC reports Qatar's real GDP grew 3.1% in the second quarter of 2026",
+      "summary": "Qatar's real GDP grew 3.1% year on year in the second quarter of 2026, after 2.9% in the second quarter of 2025, the National Planning Council said.",
+      "event_type": "INDICATOR_ACTUAL",
+      "entities": [
+       "National Planning Council"
+      ],
+      "countries": [
+       "Qatar"
+      ],
+      "business_lines": [
+       "CROSS_BUSINESS"
+      ],
+      "corridors": [],
+      "release": {
+       "indicator": "qatar-gdp",
+       "issuer": "npc",
+       "reference_period": "2026-Q2",
+       "figures": [
+        {
+         "measure": "real-growth-yoy-pct",
+         "value": 3.1,
+         "previous_value": 2.9,
+         "previous_period": "2025-Q2"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "key": "mac-q25-npc-revision",
+     "query_id": "q",
+     "url": "https://www.npc.qa/en/news/qatar-gdp-2025-revised",
+     "title": "NPC revises Qatar 2025 growth to 2.8%",
+     "publisher": "National Planning Council",
+     "snippet": "The National Planning Council revised Qatar's 2025 real GDP growth to 2.8%.",
+     "publication_date": "2026-09-17",
+     "extraction": {
+      "headline": "NPC revises Qatar's 2025 real GDP growth to 2.8%",
+      "summary": "The National Planning Council revised Qatar's 2025 real GDP growth to 2.8%.",
+      "event_type": "INDICATOR_REVISION",
+      "entities": [
+       "National Planning Council"
+      ],
+      "countries": [
+       "Qatar"
+      ],
+      "business_lines": [
+       "CROSS_BUSINESS"
+      ],
+      "corridors": [],
+      "release": {
+       "indicator": "qatar-gdp",
+       "issuer": "npc",
+       "reference_period": "2025",
+       "figures": [
+        {
+         "measure": "real-growth-yoy-pct",
+         "value": 2.8
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "developments": [
+    {
+     "key": "mac-q26q2-npc-actual",
+     "results": [
+      "mac-q26q2-npc-actual"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "NEW",
+      "report_eligible": true,
+      "should_track": true,
+      "confirmed_event_date": "2026-09-17",
+      "new_state": "NPC reported 3.1% growth for the second quarter of 2026, after 2.9% a year earlier."
+     },
+     "expect": {
+      "plan": "CREATE",
+      "story": "mac-qatar-2026q2",
+      "new_status": "ACTIVE"
+     }
+    },
+    {
+     "key": "mac-q25-npc-revision",
+     "results": [
+      "mac-q25-npc-revision"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "UPDATE",
+      "report_eligible": true,
+      "should_track": true,
+      "matches": "mac-qatar-2025",
+      "confirmed_event_date": "2026-09-17",
+      "new_state": "NPC revised Qatar's 2025 growth to 2.8%."
+     },
+     "expect": {
+      "plan": "UPDATE",
+      "story": "mac-qatar-2025"
+     }
+    }
+   ],
+   "note": "Quarterly figure is its own story; the annual figure is revised in place."
+  },
+  {
+   "id": "d6-ship",
+   "day": "d6",
+   "at": "2026-09-18T05:00:00+04:00",
+   "domain": "SHIPPING_MARITIME",
+   "results": [
+    {
+     "key": "ship-msc-dup",
+     "query_id": "q",
+     "url": "https://www.example-portnews.com/msc-gulf-red-sea-express-launched",
+     "title": "MSC's new Gulf-Red Sea Express to start on 18 September",
+     "publisher": "Example Port News",
+     "snippet": "MSC's new weekly Gulf-Red Sea Express links Jebel Ali, Dammam and Jeddah, with a first sailing on 18 September 2026.",
+     "publication_date": "2026-09-17",
+     "extraction": {
+      "headline": "MSC's Gulf-Red Sea Express will start from Jebel Ali on 18 September",
+      "summary": "MSC's new weekly Gulf-Red Sea Express links Jebel Ali, Dammam and Jeddah, with a first sailing on 18 September 2026.",
+      "event_type": "SERVICE_LAUNCH",
+      "entities": [
+       "MSC"
+      ],
+      "countries": [
+       "United Arab Emirates",
+       "Saudi Arabia"
+      ],
+      "business_lines": [
+       "PORTS"
+      ],
+      "corridors": [
+       "Red Sea-Suez"
+      ],
+      "possible_event_date": "2026-09-14"
+     }
+    },
+    {
+     "key": "ship-stale",
+     "query_id": "q",
+     "url": "https://www.example-seatrade.com/maersk-suez-suspension-look-back",
+     "title": "Maersk's July Suez suspension, revisited",
+     "publisher": "Example Seatrade",
+     "snippet": "An analysis piece recalls Maersk's suspension of Suez transits on its ME11 service in July 2026.",
+     "publication_date": "2026-09-17",
+     "extraction": {
+      "headline": "Maersk suspended ME11 Suez transits in July",
+      "summary": "An analysis piece recalls Maersk's suspension of Suez transits on its ME11 service in July 2026.",
+      "event_type": "SERVICE_SUSPENSION",
+      "entities": [
+       "Maersk"
+      ],
+      "countries": [
+       "Egypt"
+      ],
+      "business_lines": [
+       "PORTS"
+      ],
+      "corridors": [
+       "Red Sea-Suez"
+      ],
+      "possible_event_date": "2026-07-08"
+     }
+    },
+    {
+     "key": "ship-noise",
+     "query_id": "q",
+     "url": "https://www.example-maritimeblog.net/weekly-podcast-episode-212",
+     "title": "Weekly maritime podcast episode 212",
+     "publisher": "Example Maritime Blog",
+     "snippet": "Weekly maritime podcast episode 212",
+     "publication_date": "2026-09-17"
+    }
+   ],
+   "developments": [
+    {
+     "key": "ship-msc-dup",
+     "results": [
+      "ship-msc-dup"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "should_track": false,
+      "matches": "ship-msc-gre",
+      "verification_notes": "Repeats the carrier's announcement; nothing new."
+     },
+     "expect": {
+      "plan": "NONE",
+      "story": "ship-msc-gre"
+     }
+    },
+    {
+     "key": "ship-stale",
+     "results": [
+      "ship-stale"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "STALE",
+      "report_eligible": false,
+      "should_track": false,
+      "confirmed_event_date": "2026-07-08",
+      "verification_notes": "Fresh coverage of a July event with no new development."
+     },
+     "expect": {
+      "plan": "NONE"
+     }
+    }
+   ]
+  },
+  {
+   "id": "d6-gov",
+   "day": "d6",
+   "at": "2026-09-18T05:05:00+04:00",
+   "domain": "GOVERNMENT_REGULATION",
+   "results": [
+    {
+     "key": "gov-kpa-repeat",
+     "query_id": "q",
+     "url": "https://www.example-arabtimes.com/kpa-tariff-consultation-continues",
+     "title": "KPA tariff consultation continues",
+     "publisher": "Example Arab Times",
+     "snippet": "The Kuwait Ports Authority's consultation with shipping lines on a possible tariff review continues. No proposal has been published.",
+     "publication_date": "2026-09-17",
+     "extraction": {
+      "headline": "Kuwait Ports Authority continues its consultation on port tariffs",
+      "summary": "The Kuwait Ports Authority's consultation with shipping lines on a possible tariff review continues. No proposal has been published.",
+      "event_type": "REGULATION_PROPOSED",
+      "entities": [
+       "Kuwait Ports Authority"
+      ],
+      "countries": [
+       "Kuwait"
+      ],
+      "business_lines": [
+       "PORTS"
+      ],
+      "corridors": []
+     }
+    }
+   ],
+   "developments": [
+    {
+     "key": "gov-kpa-repeat",
+     "results": [
+      "gov-kpa-repeat"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "should_track": false,
+      "matches": "gov-kpa-tariff",
+      "verification_notes": "The tracked, non-reportable signal, repeated."
+     },
+     "expect": {
+      "plan": "NONE",
+      "story": "gov-kpa-tariff"
+     }
+    }
+   ]
+  },
+  {
+   "id": "d7-ship",
+   "day": "d7",
+   "at": "2026-09-19T05:00:00+04:00",
+   "domain": "SHIPPING_MARITIME",
+   "results": [
+    {
+     "key": "ship-msc-first-sailing",
+     "query_id": "q",
+     "url": "https://www.msc.com/en/newsroom/news/2026/september/gre-first-sailing",
+     "title": "Gulf-Red Sea Express makes first sailing",
+     "publisher": "MSC",
+     "snippet": "MSC's Gulf-Red Sea Express made its first sailing from Jebel Ali on 18 September 2026.",
+     "publication_date": "2026-09-18",
+     "extraction": {
+      "headline": "MSC's Gulf-Red Sea Express makes its first sailing from Jebel Ali",
+      "summary": "MSC's Gulf-Red Sea Express made its first sailing from Jebel Ali on 18 September 2026.",
+      "event_type": "SERVICE_LAUNCH",
+      "entities": [
+       "MSC"
+      ],
+      "countries": [
+       "United Arab Emirates",
+       "Saudi Arabia"
+      ],
+      "business_lines": [
+       "PORTS"
+      ],
+      "corridors": [
+       "Red Sea-Suez"
+      ],
+      "possible_event_date": "2026-09-18"
+     }
+    }
+   ],
+   "developments": [
+    {
+     "key": "ship-msc-first-sailing",
+     "results": [
+      "ship-msc-first-sailing"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "UPDATE",
+      "report_eligible": true,
+      "should_track": true,
+      "matches": "ship-msc-gre",
+      "confirmed_event_date": "2026-09-18",
+      "new_state": "The Gulf-Red Sea Express made its first sailing from Jebel Ali on 18 September 2026.",
+      "previous_state": "The service had been announced to start on 18 September."
+     },
+     "expect": {
+      "plan": "UPDATE",
+      "story": "ship-msc-gre"
+     }
+    }
+   ]
+  },
+  {
+   "id": "d8-log",
+   "day": "d8",
+   "at": "2026-09-20T05:25:00+04:00",
+   "domain": "LOGISTICS",
+   "results": [
+    {
+     "key": "log-gwc-opening",
+     "query_id": "q",
+     "url": "https://www.gwclogistics.com/news/ras-bu-fontas-phase-one-open",
+     "title": "GWC opens first phase of Ras Bu Fontas park",
+     "publisher": "GWC",
+     "snippet": "GWC opened the first 40,000 square metre phase of its Ras Bu Fontas logistics park.",
+     "publication_date": "2026-09-20",
+     "extraction": {
+      "headline": "GWC opens the first phase of its Ras Bu Fontas logistics park",
+      "summary": "GWC opened the first 40,000 square metre phase of its Ras Bu Fontas logistics park.",
+      "event_type": "LOGISTICS_FACILITY_OPENING",
+      "entities": [
+       "GWC"
+      ],
+      "countries": [
+       "Qatar"
+      ],
+      "business_lines": [
+       "LOGISTICS"
+      ],
+      "corridors": [],
+      "possible_event_date": "2026-09-20"
+     }
+    },
+    {
+     "key": "log-gac-doha",
+     "query_id": "q",
+     "url": "https://www.example-peninsula.com/gac-doha-contract-logistics-warehouse",
+     "title": "GAC opens Doha contract logistics warehouse",
+     "publisher": "Example Peninsula",
+     "snippet": "Gulf Agency Company (GAC) opened a 15,000 square metre contract logistics warehouse in Doha.",
+     "publication_date": "2026-09-20",
+     "extraction": {
+      "headline": "Gulf Agency Company (GAC) opens a contract logistics warehouse in Doha",
+      "summary": "Gulf Agency Company (GAC) opened a 15,000 square metre contract logistics warehouse in Doha.",
+      "event_type": "LOGISTICS_FACILITY_OPENING",
+      "entities": [
+       "Gulf Agency Company (GAC)"
+      ],
+      "countries": [
+       "Qatar"
+      ],
+      "business_lines": [
+       "LOGISTICS"
+      ],
+      "corridors": [],
+      "possible_event_date": "2026-09-19"
+     }
+    }
+   ],
+   "developments": [
+    {
+     "key": "log-gwc-opening",
+     "results": [
+      "log-gwc-opening"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "UPDATE",
+      "report_eligible": true,
+      "should_track": true,
+      "matches": "log-gwc-park",
+      "confirmed_event_date": "2026-09-20",
+      "new_state": "GWC opened the first 40,000 square metre phase of the Ras Bu Fontas park."
+     },
+     "expect": {
+      "plan": "UPDATE",
+      "story": "log-gwc-park"
+     }
+    },
+    {
+     "key": "log-gac-doha",
+     "results": [
+      "log-gac-doha"
+     ],
+     "evidence": [],
+     "verdict": {
+      "decision": "NEW",
+      "report_eligible": true,
+      "should_track": true,
+      "confirmed_event_date": "2026-09-19",
+      "new_state": "GAC opened a 15,000 square metre Doha warehouse.",
+      "verification_notes": "A different company from Gulf Warehousing Company."
+     },
+     "expect": {
+      "plan": "CREATE",
+      "story": "log-gac-doha",
+      "new_status": "ACTIVE"
+     }
+    }
+   ],
+   "note": "Recorded after the week: must never leak into the week's digest."
+  }
+ ],
+ "dailies": [
+  {
+   "id": "daily-d0",
+   "end": "2026-09-12T07:00:00+04:00",
+   "runs": [
+    "d0-gov",
+    "d0-ez",
+    "d0-mac"
+   ],
+   "omit": [],
+   "status": "PUBLISHED",
+   "sections": {
+    "gov-zatca-draft": "WATCHLIST",
+    "ez-sezad-talks": "WATCHLIST",
+    "mac-q25-wb-f": "MACRO_TRADE_PULSE"
+   },
+   "excluded": {}
+  },
+  {
+   "id": "daily-d1",
+   "end": "2026-09-13T07:00:00+04:00",
+   "runs": [
+    "d0-gov",
+    "d0-ez",
+    "d0-mac",
+    "d1-ship",
+    "d1-port",
+    "d1-ez",
+    "d1-log",
+    "d1-mac"
+   ],
+   "omit": [],
+   "status": "PUBLISHED",
+   "sections": {
+    "ship-cma-report": "WATCHLIST",
+    "port-asyad-talks": "WATCHLIST",
+    "ez-voltra-plant": "NEW_DEVELOPMENTS",
+    "log-gwc-park": "NEW_DEVELOPMENTS",
+    "log-dsv-dammam": "NEW_DEVELOPMENTS",
+    "log-kn-tihama": "NEW_DEVELOPMENTS",
+    "mac-q25-imf-f2": "MACRO_TRADE_PULSE"
+   },
+   "excluded": {
+    "ship-rumour": "DECISION_NOT_REPORTABLE",
+    "gov-zatca-draft": "OUTSIDE_WINDOW",
+    "ez-sezad-talks": "OUTSIDE_WINDOW",
+    "mac-q25-wb-f": "OUTSIDE_WINDOW"
+   }
+  },
+  {
+   "id": "daily-d2",
+   "end": "2026-09-14T07:00:00+04:00",
+   "runs": [
+    "d2-ship",
+    "d2-gov",
+    "d2-tc",
+    "d2-log",
+    "d2-mac"
+   ],
+   "omit": [],
+   "status": "PUBLISHED",
+   "sections": {
+    "ship-msc-announce": "NEW_DEVELOPMENTS",
+    "tc-imec-protocol": "NEW_DEVELOPMENTS",
+    "log-dhl-riyadh": "NEW_DEVELOPMENTS",
+    "mac-q25-npc-est": "MACRO_TRADE_PULSE"
+   },
+   "excluded": {
+    "gov-kpa-consult": "NOT_REPORT_ELIGIBLE"
+   }
+  },
+  {
+   "id": "daily-d3",
+   "end": "2026-09-15T07:00:00+04:00",
+   "runs": [
+    "d3-ship",
+    "d3-gov",
+    "d3-port",
+    "d3-log",
+    "d3-mac",
+    "d3-port-rerun"
+   ],
+   "omit": [
+    "log-aramex-kuwait"
+   ],
+   "status": "PUBLISHED",
+   "sections": {
+    "ship-cma-confirm": "UPDATES",
+    "gov-uae-ecom": "NEW_DEVELOPMENTS",
+    "port-jazan-quay": "UPDATES",
+    "port-adp-rasalkhair": "NEW_DEVELOPMENTS",
+    "log-gwc-construction": "UPDATES",
+    "log-aramex-kuwait": "NEW_DEVELOPMENTS",
+    "mac-q26-imf-f": "MACRO_TRADE_PULSE"
+   },
+   "excluded": {
+    "port-jazan-quay-rerun": "DECISION_NOT_REPORTABLE",
+    "port-adp-rasalkhair-rerun": "DECISION_NOT_REPORTABLE"
+   }
+  },
+  {
+   "id": "daily-d4",
+   "end": "2026-09-16T07:00:00+04:00",
+   "runs": [
+    "d4-port",
+    "d4-ez",
+    "d4-mac"
+   ],
+   "omit": [],
+   "status": "PUBLISHED",
+   "sections": {
+    "port-asyad-ended": "UPDATES",
+    "ez-voltra-recycling": "NEW_DEVELOPMENTS",
+    "mac-q25-npc-actual": "MACRO_TRADE_PULSE"
+   },
+   "excluded": {}
+  },
+  {
+   "id": "daily-d5",
+   "end": "2026-09-17T07:00:00+04:00",
+   "runs": [
+    "d5-gov",
+    "d5-port",
+    "d5-tc",
+    "d5-ez",
+    "d5-mac"
+   ],
+   "omit": [],
+   "status": "PUBLISHED",
+   "sections": {
+    "gov-zatca-adopted": "UPDATES",
+    "port-jazan-ops": "UPDATES",
+    "tc-hafeet-track": "NEW_DEVELOPMENTS",
+    "tc-imec-committee": "UPDATES",
+    "tc-landbridge-shortlist": "WATCHLIST",
+    "ez-voltra-production": "UPDATES",
+    "mac-q26q2-npc-actual": "MACRO_TRADE_PULSE",
+    "mac-q25-npc-revision": "MACRO_TRADE_PULSE"
+   },
+   "excluded": {}
+  },
+  {
+   "id": "daily-d6",
+   "end": "2026-09-18T07:00:00+04:00",
+   "runs": [
+    "d6-ship",
+    "d6-gov"
+   ],
+   "omit": [],
+   "status": "LOW_NEWS",
+   "sections": {},
+   "excluded": {
+    "ship-msc-dup": "DECISION_NOT_REPORTABLE",
+    "ship-stale": "DECISION_NOT_REPORTABLE",
+    "gov-kpa-repeat": "DECISION_NOT_REPORTABLE"
+   }
+  },
+  {
+   "id": "daily-d7",
+   "end": "2026-09-19T07:00:00+04:00",
+   "runs": [
+    "d7-ship"
+   ],
+   "omit": [],
+   "status": "PUBLISHED",
+   "sections": {
+    "ship-msc-first-sailing": "UPDATES"
+   },
+   "excluded": {}
+  },
+  {
+   "id": "daily-d8",
+   "end": "2026-09-20T07:00:00+04:00",
+   "runs": [
+    "d8-log"
+   ],
+   "omit": [],
+   "status": "PUBLISHED",
+   "sections": {
+    "log-gwc-opening": "UPDATES",
+    "log-gac-doha": "NEW_DEVELOPMENTS"
+   },
+   "excluded": {}
+  }
+ ],
+ "weeklies": [
+  {
+   "id": "week-1",
+   "start": "2026-09-13T00:00:00+04:00",
+   "end": "2026-09-20T00:00:00+04:00",
+   "runs": [
+    "pre-port",
+    "pre-mac",
+    "d0-gov",
+    "d0-ez",
+    "d0-mac",
+    "d1-ship",
+    "d1-port",
+    "d1-ez",
+    "d1-log",
+    "d1-mac",
+    "d2-ship",
+    "d2-gov",
+    "d2-tc",
+    "d2-log",
+    "d2-mac",
+    "d3-ship",
+    "d3-gov",
+    "d3-port",
+    "d3-log",
+    "d3-mac",
+    "d3-port-rerun",
+    "d4-port",
+    "d4-ez",
+    "d4-mac",
+    "d5-gov",
+    "d5-port",
+    "d5-tc",
+    "d5-ez",
+    "d5-mac",
+    "d6-ship",
+    "d6-gov",
+    "d7-ship",
+    "d8-log"
+   ],
+   "status": "PUBLISHED",
+   "bundles": {
+    "ship-cma-shuttle": {
+     "section": "NEW_DEVELOPMENTS",
+     "lifecycle": "ESTABLISHED",
+     "developments": [
+      "ship-cma-report",
+      "ship-cma-confirm"
+     ],
+     "latest": "ship-cma-confirm"
+    },
+    "ship-msc-gre": {
+     "section": "NEW_DEVELOPMENTS",
+     "lifecycle": "ESTABLISHED",
+     "developments": [
+      "ship-msc-announce",
+      "ship-msc-first-sailing"
+     ],
+     "latest": "ship-msc-first-sailing"
+    },
+    "port-asyad-dbt": {
+     "section": "NEW_DEVELOPMENTS",
+     "lifecycle": "ESTABLISHED",
+     "developments": [
+      "port-asyad-talks",
+      "port-asyad-ended"
+     ],
+     "latest": "port-asyad-ended"
+    },
+    "port-adp-jazan": {
+     "section": "STORY_PROGRESSION",
+     "lifecycle": "ESTABLISHED",
+     "developments": [
+      "port-jazan-quay",
+      "port-jazan-ops"
+     ],
+     "latest": "port-jazan-ops",
+     "start": "port-jazan-award"
+    },
+    "port-adp-rasalkhair": {
+     "section": "NEW_DEVELOPMENTS",
+     "lifecycle": "ESTABLISHED",
+     "developments": [
+      "port-adp-rasalkhair"
+     ],
+     "latest": "port-adp-rasalkhair"
+    },
+    "gov-zatca-bonded": {
+     "section": "STORY_PROGRESSION",
+     "lifecycle": "ESTABLISHED",
+     "developments": [
+      "gov-zatca-adopted"
+     ],
+     "latest": "gov-zatca-adopted",
+     "start": "gov-zatca-draft"
+    },
+    "gov-uae-ecom": {
+     "section": "NEW_DEVELOPMENTS",
+     "lifecycle": "ESTABLISHED",
+     "developments": [
+      "gov-uae-ecom"
+     ],
+     "latest": "gov-uae-ecom"
+    },
+    "log-gwc-park": {
+     "section": "NEW_DEVELOPMENTS",
+     "lifecycle": "ESTABLISHED",
+     "developments": [
+      "log-gwc-park",
+      "log-gwc-construction"
+     ],
+     "latest": "log-gwc-construction"
+    },
+    "log-dsv-dammam": {
+     "section": "NEW_DEVELOPMENTS",
+     "lifecycle": "ESTABLISHED",
+     "developments": [
+      "log-dsv-dammam"
+     ],
+     "latest": "log-dsv-dammam"
+    },
+    "log-kn-tihama": {
+     "section": "NEW_DEVELOPMENTS",
+     "lifecycle": "ESTABLISHED",
+     "developments": [
+      "log-kn-tihama"
+     ],
+     "latest": "log-kn-tihama"
+    },
+    "log-dhl-riyadh": {
+     "section": "NEW_DEVELOPMENTS",
+     "lifecycle": "ESTABLISHED",
+     "developments": [
+      "log-dhl-riyadh"
+     ],
+     "latest": "log-dhl-riyadh"
+    },
+    "log-aramex-kuwait": {
+     "section": "NEW_DEVELOPMENTS",
+     "lifecycle": "ESTABLISHED",
+     "developments": [
+      "log-aramex-kuwait"
+     ],
+     "latest": "log-aramex-kuwait"
+    },
+    "ez-voltra-plant": {
+     "section": "NEW_DEVELOPMENTS",
+     "lifecycle": "ESTABLISHED",
+     "developments": [
+      "ez-voltra-plant",
+      "ez-voltra-production"
+     ],
+     "latest": "ez-voltra-production"
+    },
+    "ez-voltra-recycling": {
+     "section": "NEW_DEVELOPMENTS",
+     "lifecycle": "ESTABLISHED",
+     "developments": [
+      "ez-voltra-recycling"
+     ],
+     "latest": "ez-voltra-recycling"
+    },
+    "ez-sezad-steel": {
+     "section": "WATCH_AHEAD",
+     "lifecycle": "DEVELOPING",
+     "developments": [
+      "ez-sezad-talks"
+     ],
+     "latest": "ez-sezad-talks",
+     "start": "ez-sezad-talks",
+     "carry_forward": true
+    },
+    "tc-imec": {
+     "section": "NEW_DEVELOPMENTS",
+     "lifecycle": "ESTABLISHED",
+     "developments": [
+      "tc-imec-protocol",
+      "tc-imec-committee"
+     ],
+     "latest": "tc-imec-committee"
+    },
+    "tc-hafeet-track": {
+     "section": "NEW_DEVELOPMENTS",
+     "lifecycle": "ESTABLISHED",
+     "developments": [
+      "tc-hafeet-track"
+     ],
+     "latest": "tc-hafeet-track"
+    },
+    "tc-landbridge": {
+     "section": "WATCH_AHEAD",
+     "lifecycle": "DEVELOPING",
+     "developments": [
+      "tc-landbridge-shortlist"
+     ],
+     "latest": "tc-landbridge-shortlist"
+    },
+    "mac-qatar-2025": {
+     "section": "MACRO_TRADE_PULSE",
+     "lifecycle": "ESTABLISHED",
+     "developments": [
+      "mac-q25-imf-f2",
+      "mac-q25-npc-est",
+      "mac-q25-npc-actual",
+      "mac-q25-npc-revision"
+     ],
+     "latest": "mac-q25-npc-revision",
+     "start": "mac-q25-wb-f"
+    },
+    "mac-qatar-2026": {
+     "section": "MACRO_TRADE_PULSE",
+     "lifecycle": "ESTABLISHED",
+     "developments": [
+      "mac-q26-imf-f"
+     ],
+     "latest": "mac-q26-imf-f"
+    },
+    "mac-qatar-2026q2": {
+     "section": "MACRO_TRADE_PULSE",
+     "lifecycle": "ESTABLISHED",
+     "developments": [
+      "mac-q26q2-npc-actual"
+     ],
+     "latest": "mac-q26q2-npc-actual"
+    }
+   },
+   "excluded_stories": [
+    "gov-kpa-tariff"
+   ],
+   "never_seen": [
+    "log-gwc-opening",
+    "log-gac-doha"
+   ]
+  },
+  {
+   "id": "week-2-quiet",
+   "start": "2026-09-20T00:00:00+04:00",
+   "end": "2026-09-27T00:00:00+04:00",
+   "runs": [
+    "d8-log"
+   ],
+   "status": "PUBLISHED",
+   "bundles": {
+    "log-gwc-park": {
+     "section": "STORY_PROGRESSION",
+     "lifecycle": "ESTABLISHED",
+     "developments": [
+      "log-gwc-opening"
+     ],
+     "latest": "log-gwc-opening",
+     "start": "log-gwc-construction"
+    },
+    "log-gac-doha": {
+     "section": "NEW_DEVELOPMENTS",
+     "lifecycle": "ESTABLISHED",
+     "developments": [
+      "log-gac-doha"
+     ],
+     "latest": "log-gac-doha"
+    }
+   }
+  },
+  {
+   "id": "week-3-empty",
+   "start": "2026-09-27T00:00:00+04:00",
+   "end": "2026-10-04T00:00:00+04:00",
+   "runs": [
+    "d8-log"
+   ],
+   "status": "LOW_NEWS"
+  }
+ ],
+ "stories": [
+  {
+   "key": "port-adp-jazan",
+   "domain": "PORTS_TERMINALS",
+   "status": "ACTIVE",
+   "milestones": [
+    "port-jazan-award",
+    "port-jazan-quay",
+    "port-jazan-ops"
+   ],
+   "event_date": "2026-08-13"
+  },
+  {
+   "key": "mac-qatar-2025",
+   "domain": "MACROECONOMICS_TRADE",
+   "status": "ACTIVE",
+   "milestones": [
+    "mac-q25-imf-f1",
+    "mac-q25-wb-f",
+    "mac-q25-imf-f2",
+    "mac-q25-npc-est",
+    "mac-q25-npc-actual",
+    "mac-q25-npc-revision"
+   ],
+   "event_date": "2026-08-13",
+   "release": [
+    {
+     "kind": "FORECAST",
+     "issuer": "imf",
+     "measure": "real-growth-yoy-pct",
+     "value": 2.4
+    },
+    {
+     "kind": "FORECAST",
+     "issuer": "world-bank",
+     "measure": "real-growth-yoy-pct",
+     "value": 2.1
+    },
+    {
+     "kind": "FORECAST",
+     "issuer": "imf",
+     "measure": "real-growth-yoy-pct",
+     "value": 2.6
+    },
+    {
+     "kind": "ESTIMATE",
+     "issuer": "npc",
+     "measure": "real-growth-yoy-pct",
+     "value": 2.5
+    },
+    {
+     "kind": "ACTUAL",
+     "issuer": "npc",
+     "measure": "real-growth-yoy-pct",
+     "value": 2.7,
+     "previous_value": 1.7
+    },
+    {
+     "kind": "REVISION",
+     "issuer": "npc",
+     "measure": "real-growth-yoy-pct",
+     "value": 2.8
+    }
+   ]
+  },
+  {
+   "key": "gov-zatca-bonded",
+   "domain": "GOVERNMENT_REGULATION",
+   "status": "MONITORING",
+   "milestones": [
+    "gov-zatca-draft",
+    "gov-zatca-adopted"
+   ],
+   "event_date": "2026-09-17"
+  },
+  {
+   "key": "ez-sezad-steel",
+   "domain": "ECONOMIC_ZONES_INDUSTRIAL_CITIES",
+   "status": "MONITORING",
+   "milestones": [
+    "ez-sezad-talks"
+   ]
+  },
+  {
+   "key": "ship-cma-shuttle",
+   "domain": "OCEAN_CARRIERS",
+   "status": "MONITORING",
+   "milestones": [
+    "ship-cma-report",
+    "ship-cma-confirm"
+   ],
+   "event_date": "2026-09-15"
+  },
+  {
+   "key": "port-asyad-dbt",
+   "domain": "PORTS_TERMINALS",
+   "status": "MONITORING",
+   "milestones": [
+    "port-asyad-talks",
+    "port-asyad-ended"
+   ],
+   "event_date": "2026-09-16"
+  },
+  {
+   "key": "ez-voltra-plant",
+   "domain": "ECONOMIC_ZONES_INDUSTRIAL_CITIES",
+   "status": "ACTIVE",
+   "milestones": [
+    "ez-voltra-plant",
+    "ez-voltra-production"
+   ],
+   "event_date": "2026-09-12"
+  },
+  {
+   "key": "log-gwc-park",
+   "domain": "LOGISTICS",
+   "status": "ACTIVE",
+   "milestones": [
+    "log-gwc-park",
+    "log-gwc-construction",
+    "log-gwc-opening"
+   ],
+   "event_date": "2026-09-12"
+  },
+  {
+   "key": "log-dsv-dammam",
+   "domain": "LOGISTICS",
+   "status": "ACTIVE",
+   "milestones": [
+    "log-dsv-dammam"
+   ],
+   "event_date": "2026-09-12"
+  },
+  {
+   "key": "log-kn-tihama",
+   "domain": "LOGISTICS",
+   "status": "ACTIVE",
+   "milestones": [
+    "log-kn-tihama"
+   ],
+   "event_date": "2026-09-12"
+  },
+  {
+   "key": "ship-msc-gre",
+   "domain": "OCEAN_CARRIERS",
+   "status": "ACTIVE",
+   "milestones": [
+    "ship-msc-announce",
+    "ship-msc-first-sailing"
+   ],
+   "event_date": "2026-09-14"
+  },
+  {
+   "key": "gov-kpa-tariff",
+   "domain": "GOVERNMENT_REGULATION",
+   "status": "MONITORING",
+   "milestones": [
+    "gov-kpa-consult"
+   ]
+  },
+  {
+   "key": "tc-imec",
+   "domain": "TRADE_CORRIDORS",
+   "status": "ACTIVE",
+   "milestones": [
+    "tc-imec-protocol",
+    "tc-imec-committee"
+   ],
+   "event_date": "2026-09-13"
+  },
+  {
+   "key": "log-dhl-riyadh",
+   "domain": "LOGISTICS",
+   "status": "ACTIVE",
+   "milestones": [
+    "log-dhl-riyadh"
+   ],
+   "event_date": "2026-09-14",
+   "source_urls": [
+    "https://www.dhl.com/sa-en/home/press/riyadh-cold-chain-hub.html",
+    "https://www.example-arabnews.com/business/dhl-riyadh-cold-chain",
+    "https://www.example-logisticsmiddleeast.com/dhl-riyadh-cold-chain-hub"
+   ]
+  },
+  {
+   "key": "gov-uae-ecom",
+   "domain": "GOVERNMENT_REGULATION",
+   "status": "ACTIVE",
+   "milestones": [
+    "gov-uae-ecom"
+   ],
+   "event_date": "2026-09-15"
+  },
+  {
+   "key": "port-adp-rasalkhair",
+   "domain": "PORTS_TERMINALS",
+   "status": "ACTIVE",
+   "milestones": [
+    "port-adp-rasalkhair"
+   ],
+   "event_date": "2026-09-15"
+  },
+  {
+   "key": "mac-qatar-2026",
+   "domain": "MACROECONOMICS_TRADE",
+   "status": "ACTIVE",
+   "milestones": [
+    "mac-q26-imf-f"
+   ],
+   "event_date": "2026-09-14",
+   "release": [
+    {
+     "kind": "FORECAST",
+     "issuer": "imf",
+     "measure": "real-growth-yoy-pct",
+     "value": 3.4
+    }
+   ]
+  },
+  {
+   "key": "ez-voltra-recycling",
+   "domain": "ECONOMIC_ZONES_INDUSTRIAL_CITIES",
+   "status": "ACTIVE",
+   "milestones": [
+    "ez-voltra-recycling"
+   ],
+   "event_date": "2026-09-16"
+  },
+  {
+   "key": "tc-hafeet-track",
+   "domain": "TRADE_CORRIDORS",
+   "status": "ACTIVE",
+   "milestones": [
+    "tc-hafeet-track"
+   ],
+   "event_date": "2026-09-16"
+  },
+  {
+   "key": "tc-landbridge",
+   "domain": "TRADE_CORRIDORS",
+   "status": "MONITORING",
+   "milestones": [
+    "tc-landbridge-shortlist"
+   ]
+  },
+  {
+   "key": "mac-qatar-2026q2",
+   "domain": "MACROECONOMICS_TRADE",
+   "status": "ACTIVE",
+   "milestones": [
+    "mac-q26q2-npc-actual"
+   ],
+   "event_date": "2026-09-17",
+   "release": [
+    {
+     "kind": "ACTUAL",
+     "issuer": "npc",
+     "measure": "real-growth-yoy-pct",
+     "value": 3.1,
+     "previous_value": 2.9
+    }
+   ]
+  },
+  {
+   "key": "log-gac-doha",
+   "domain": "LOGISTICS",
+   "status": "ACTIVE",
+   "milestones": [
+    "log-gac-doha"
+   ],
+   "event_date": "2026-09-19"
+  }
+ ],
+ "untracked": [
+  "log-aramex-kuwait"
+ ],
+ "alias_probes": [
+  {
+   "name": "Gulf Warehousing Company (GWC Group)",
+   "same_as": "Gulf Warehousing Company"
+  },
+  {
+   "name": "GWC",
+   "same_as": "Gulf Warehousing Company"
+  },
+  {
+   "name": "Khalifa Economic Zones Abu Dhabi (KEZAD)",
+   "same_as": "KEZAD"
+  },
+  {
+   "name": "DHL Supply Chain",
+   "same_as": "DHL"
+  },
+  {
+   "name": "Gulf Agency Company (GAC)",
+   "not_same_as": [
+    "Gulf Warehousing Company",
+    "GWC"
+   ]
+  },
+  {
+   "name": "GWC (Agility)",
+   "not_same_as": [
+    "Gulf Warehousing Company",
+    "Agility"
+   ]
+  },
+  {
+   "name": "Gulf Warehousing (Qatar)",
+   "not_same_as": [
+    "Gulf Warehousing Company"
+   ]
+  },
+  {
+   "name": "Voltra Cells (KEZAD)",
+   "not_same_as": [
+    "KEZAD",
+    "Voltra Cells"
+   ]
+  }
+ ],
+ "ledger_after": {
+  "pre-port": {
+   "stories": 1,
+   "milestones": 1
+  },
+  "pre-mac": {
+   "stories": 2,
+   "milestones": 2
+  },
+  "d0-gov": {
+   "stories": 3,
+   "milestones": 3
+  },
+  "d0-ez": {
+   "stories": 4,
+   "milestones": 4
+  },
+  "d0-mac": {
+   "stories": 4,
+   "milestones": 5
+  },
+  "d1-ship": {
+   "stories": 5,
+   "milestones": 6
+  },
+  "d1-port": {
+   "stories": 6,
+   "milestones": 7
+  },
+  "d1-ez": {
+   "stories": 7,
+   "milestones": 8
+  },
+  "d1-log": {
+   "stories": 10,
+   "milestones": 11
+  },
+  "d1-mac": {
+   "stories": 10,
+   "milestones": 12
+  },
+  "d2-ship": {
+   "stories": 11,
+   "milestones": 13
+  },
+  "d2-gov": {
+   "stories": 12,
+   "milestones": 14
+  },
+  "d2-tc": {
+   "stories": 13,
+   "milestones": 15
+  },
+  "d2-log": {
+   "stories": 14,
+   "milestones": 16
+  },
+  "d2-mac": {
+   "stories": 14,
+   "milestones": 17
+  },
+  "d3-ship": {
+   "stories": 14,
+   "milestones": 18
+  },
+  "d3-gov": {
+   "stories": 15,
+   "milestones": 19
+  },
+  "d3-port": {
+   "stories": 16,
+   "milestones": 21
+  },
+  "d3-log": {
+   "stories": 16,
+   "milestones": 22
+  },
+  "d3-mac": {
+   "stories": 17,
+   "milestones": 23
+  },
+  "d3-port-rerun": {
+   "stories": 17,
+   "milestones": 23
+  },
+  "d4-port": {
+   "stories": 17,
+   "milestones": 24
+  },
+  "d4-tc": {
+   "stories": 17,
+   "milestones": 24
+  },
+  "d4-ez": {
+   "stories": 18,
+   "milestones": 25
+  },
+  "d4-mac": {
+   "stories": 18,
+   "milestones": 26
+  },
+  "d5-gov": {
+   "stories": 18,
+   "milestones": 27
+  },
+  "d5-port": {
+   "stories": 18,
+   "milestones": 28
+  },
+  "d5-tc": {
+   "stories": 20,
+   "milestones": 31
+  },
+  "d5-ez": {
+   "stories": 20,
+   "milestones": 32
+  },
+  "d5-mac": {
+   "stories": 21,
+   "milestones": 34
+  },
+  "d6-ship": {
+   "stories": 21,
+   "milestones": 34
+  },
+  "d6-gov": {
+   "stories": 21,
+   "milestones": 34
+  },
+  "d7-ship": {
+   "stories": 21,
+   "milestones": 35
+  },
+  "d8-log": {
+   "stories": 22,
+   "milestones": 37
+  }
+ }
+}

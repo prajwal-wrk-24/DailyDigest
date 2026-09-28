@@ -216,7 +216,9 @@ def apply_plans(
     """Apply a run's plans in order, pairing each with its verdict.
 
     The whole batch is checked first, and refused whole: either every plan is
-    applied or nothing is written. A batch is refused when two plans name one
+    applied or nothing is written. That holds after the checks too: the batch
+    is applied inside :meth:`StoryLedger.atomic`, so a plan that fails
+    part-way leaves the ledger exactly as it was. A batch is refused when two plans name one
     candidate, or when two CREATE plans may be the same development
     (:func:`~daily_digest.verification.preflight.find_create_collisions`) -
     opening two stories for one development cannot be undone by a later run,
@@ -244,8 +246,12 @@ def apply_plans(
         )
         raise CreateCollisionError(collisions)
     by_candidate = {event.candidate.candidate_id: event for event in events}
-    return tuple(
-        apply_plan(plan, by_candidate[plan.candidate_id], ledger)
-        for plan in plans
-        if plan.candidate_id in by_candidate
-    )
+    # One write for the whole batch: a plan that fails part-way - a missing
+    # target, an invalid story, a full disk - leaves nothing of the batch in
+    # the file or in the ledger (Milestone 8).
+    with ledger.atomic():
+        return tuple(
+            apply_plan(plan, by_candidate[plan.candidate_id], ledger)
+            for plan in plans
+            if plan.candidate_id in by_candidate
+        )

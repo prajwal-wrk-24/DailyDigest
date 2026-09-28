@@ -44,7 +44,13 @@ from daily_digest.providers.errors import ProviderError, ProviderNotConfiguredEr
 from daily_digest.providers.openai import OpenAIProvider
 from daily_digest.reporting.artifacts import WEEKLY_DIRNAME, write_weekly_artifacts
 from daily_digest.reporting.assembler import DigestInputError
-from daily_digest.reporting.daily import EXIT_FAILED, EXIT_OK, EXIT_USAGE, read_verified
+from daily_digest.reporting.daily import (
+    EXIT_FAILED,
+    EXIT_OK,
+    EXIT_USAGE,
+    BlockedRunError,
+    read_verified,
+)
 from daily_digest.reporting.render import word_count
 from daily_digest.reporting.weekly_assembler import assemble_weekly_input
 from daily_digest.reporting.weekly_compose import generate_weekly_digest
@@ -126,7 +132,7 @@ def main(argv: list[str] | None = None) -> int:
             indicators=load_economic_indicators_config(settings.config_dir),
             limits=limits,
         )
-    except (FileNotFoundError, DigestInputError, ValidationError) as exc:
+    except (BlockedRunError, FileNotFoundError, DigestInputError, ValidationError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return EXIT_FAILED
     _report(packet)

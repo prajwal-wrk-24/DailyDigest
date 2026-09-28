@@ -13,11 +13,14 @@ Decision history: `docs/decisions/`.
 
 **V1 domain scope is frozen (ADR-0023). Milestone 5.7, the Macroeconomic & Trade Release
 Tracker, was the last domain milestone. Milestone 6, the Daily Executive Digest, added the
-reporting layer (ADR-0025). Milestone 7, the Weekly Executive Digest, adds the second
-report (ADR-0027). The next milestone is M8, End-to-End Digest Evaluation**, then M9
-Scheduled Shadow Operation and M10 V1 Production.
-- Do not start M8 work (broad end-to-end evaluation suites, multi-day live cycles) inside
-  M7 follow-ups.
+reporting layer (ADR-0025). Milestone 7, the Weekly Executive Digest, added the second
+report (ADR-0027). Milestone 8 is Objective End-to-End System Validation (ADR-0028). The
+next milestone is M9, Scheduled Shadow Operation + Human Product Review**, then M10 V1
+Production.
+- **M8 validates machine and system correctness only. Subjective editorial and
+  executive-usefulness review is deferred to M9, on real shadow output.** Never add a
+  MUST_INCLUDE, length, tone or preference gate to the M8 matrix, and never change a
+  writer prompt for a subjective reason. M6/M7 editorial baselines stay historical.
 - Do not add scheduling, delivery or notifications before M9.
 - Do not start another domain.
 - Do not start structured market data (time series, economic-data APIs, freight indices).
@@ -171,6 +174,26 @@ What does not exist, by design:
 - not in V1: structured market data, Geopolitics & Security, Marine Services and further
   domains;
 - an Anthropic provider - V1 serves both model stages from OpenAI (ADR-0013).
+
+**Milestone 8 validates the whole system objectively** (ADR-0028,
+`docs/evaluations/milestone_8_end_to_end_validation.md`).
+- **Harness.** `daily_digest.e2e` runs the frozen scenario `evals/cases/e2e_week_v1.json`
+  across a simulated week on one scratch Story Ledger, through the real extraction,
+  consolidation, shortlist, evidence, verification, mutation, preflight, ledger and
+  reporting code. Only search results, evidence and model answers are frozen. A
+  replayed verdict names its story by key; the harness resolves it to the id minted
+  earlier in the run.
+- **Boundaries.** Nothing in the product imports `daily_digest.e2e`; the harness writes
+  the ledger only through `apply_plans`, and refuses the canonical state directory.
+- **Gates** (`e2e/gates.py`) are objective only and grouped A-E. A gate with nothing to
+  measure fails. Every gate has a negative control (`tests/test_e2e_gates.py`).
+- **`apply_plans` is all-or-nothing** through `StoryLedger.atomic()`: one write per batch,
+  memory and file restored on any failure, no write when nothing changed.
+- **A run the preflight refused is not reportable.** `read_verified` raises
+  `BlockedRunError`; leave the run out until it is reviewed.
+- **Known M9 prerequisites:** exhausted OpenAI credit (`insufficient_quota`) is still a
+  retryable rate limit (pinned by a test); `apply_plans` is not idempotent across a
+  retried job, so M9 needs a run-completion marker.
 
 **The test suite makes no external API calls** and must stay that way.
 

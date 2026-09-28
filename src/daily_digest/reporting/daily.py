@@ -17,6 +17,7 @@ run applied its plans to. Scheduling and delivery are later milestones.
 """
 
 import argparse
+import json
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
@@ -49,11 +50,19 @@ from daily_digest.reporting.writer import (
     DraftValidationError,
     InvalidPacketError,
 )
-from daily_digest.verification.artifacts import RESULTS_FILENAME
+from daily_digest.verification.artifacts import PREFLIGHT_FILENAME, RESULTS_FILENAME
 
 EXIT_OK = 0
 EXIT_FAILED = 1
 EXIT_USAGE = 2
+
+
+class BlockedRunError(Exception):
+    """A run whose mutation batch the CREATE-collision preflight refused.
+
+    Nothing from it reached the ledger; it waits for a person to review it
+    (ADR-0019). Reporting its verdicts would publish each colliding
+    development more than once, and updates the ledger never recorded."""
 
 
 def read_verified(run_dirs: list[Path]) -> tuple[VerifiedEvent, ...]:
@@ -61,12 +70,23 @@ def read_verified(run_dirs: list[Path]) -> tuple[VerifiedEvent, ...]:
 
     Raises:
         FileNotFoundError: a run directory has no verification results.
+        BlockedRunError: a run's batch was refused by the CREATE-collision
+            preflight; leave it out until it has been reviewed.
     """
     events: list[VerifiedEvent] = []
     for run_dir in run_dirs:
         path = run_dir / RESULTS_FILENAME
         if not path.exists():
             raise FileNotFoundError(f"{path} does not exist; is {run_dir} a verified run?")
+        preflight = run_dir / PREFLIGHT_FILENAME
+        if (
+            preflight.exists()
+            and json.loads(preflight.read_text(encoding="utf-8")).get("status") == "blocked"
+        ):
+            raise BlockedRunError(
+                f"{run_dir} was refused by the CREATE-collision preflight: nothing from it "
+                "reached the Story Ledger, and it cannot be reported until it is reviewed"
+            )
         for line in path.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 events.append(VerifiedEvent.model_validate_json(line))
@@ -135,7 +155,7 @@ def main(argv: list[str] | None = None) -> int:
             indicators=load_economic_indicators_config(settings.config_dir),
             limits=reporting.daily,
         )
-    except (FileNotFoundError, DigestInputError, ValidationError) as exc:
+    except (BlockedRunError, FileNotFoundError, DigestInputError, ValidationError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return EXIT_FAILED
     _report(packet)

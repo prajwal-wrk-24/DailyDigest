@@ -16,7 +16,8 @@ Single-process use is assumed. There is no file locking in this milestone.
 
 import json
 import os
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Iterator, Sequence
+from contextlib import contextmanager
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Final
@@ -88,6 +89,8 @@ class StoryLedger:
         self.path = Path(path)
         self._event_types = event_types
         self._stories: dict[str, StoryEvent] = self._read()
+        self._deferred = False
+        self._dirty = False
 
     # ------------------------------------------------------------------
     # Persistence
@@ -143,7 +146,12 @@ class StoryLedger:
         ``os.replace`` makes the swap atomic on POSIX, so a reader - or an
         interrupted run - sees either the complete old file or the complete new
         one, never a torn one.
+
+        Inside :meth:`atomic` the write is deferred to the end of the block.
         """
+        if self._deferred:
+            self._dirty = True
+            return
         self.path.parent.mkdir(parents=True, exist_ok=True)
         temp_path = self.path.with_name(self.path.name + ".tmp")
 
@@ -159,6 +167,35 @@ class StoryLedger:
         except OSError:
             temp_path.unlink(missing_ok=True)
             raise
+
+    @contextmanager
+    def atomic(self) -> Iterator["StoryLedger"]:
+        """Make every operation inside the block one write: all of it or none.
+
+        Each operation still validates and updates the ledger as it runs, but
+        nothing reaches the file until the block ends, when the whole ledger is
+        written once, atomically (:meth:`_write`) - or not at all when nothing
+        changed. If anything raises - an
+        operation inside the block, or that final write - the ledger's stories
+        are restored to what they were and the file is untouched, so neither
+        the file nor this object ever holds part of a batch. A block inside a
+        block belongs to the outer one.
+        """
+        if self._deferred:
+            yield self
+            return
+        snapshot = dict(self._stories)
+        self._deferred, self._dirty = True, False
+        try:
+            yield self
+            self._deferred = False
+            if self._dirty:
+                self._write()
+        except BaseException:
+            self._stories = snapshot
+            raise
+        finally:
+            self._deferred = self._dirty = False
 
     # ------------------------------------------------------------------
     # Reads

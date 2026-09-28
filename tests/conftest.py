@@ -58,6 +58,26 @@ def _canonical_ledger_untouched(repo_root: Path) -> Iterator[None]:
     assert after == before, f"a test modified the canonical ledger at {path}"
 
 
+@pytest.fixture(autouse=True, scope="session")
+def _runtime_artefacts_stay_out_of_the_repo(repo_root: Path) -> Iterator[None]:
+    """Fail the session if any test wrote run or digest artefacts into the
+    repository's own ``runs/`` or ``digests/`` (Milestone 8). Tests write to
+    ``tmp_path``; those directories belong to deliberate manual runs."""
+
+    def entries() -> set[Path]:
+        return {
+            path
+            for name in ("runs", "digests")
+            if (repo_root / name).exists()
+            for path in (repo_root / name).rglob("*")
+        }
+
+    before = entries()
+    yield
+    added = sorted(str(p) for p in entries() - before)
+    assert not added, f"tests wrote runtime artefacts into the repository: {added[:5]}"
+
+
 @pytest.fixture
 def clean_env(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     """Remove settings-related variables from the environment for one test."""
