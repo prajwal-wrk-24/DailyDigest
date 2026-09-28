@@ -535,7 +535,12 @@ def run_weekly(
         return refused
     records = load_records(ctx.state_dir)
     existing = records.get(run_id)
-    if waiting := blocked_dailies(records, other_than=run_id):
+    # Only a blocked day the week covers (or an earlier one) leaves its picture
+    # incomplete; a day blocked after the week's end is the next week's concern.
+    waiting = [
+        r for r in blocked_dailies(records, other_than=run_id) if r.run_date < window.digest_date
+    ]
+    if waiting:
         return RunResult(
             Outcome.WAITING_ON_BLOCKED,
             run_id,

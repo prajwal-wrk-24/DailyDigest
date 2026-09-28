@@ -553,6 +553,9 @@ class TestBlocked:
         clock.at(dubai(date(2026, 10, 4)))
         weekly = run_weekly(ctx, world.providers, week_ending=date(2026, 10, 4))
         assert weekly.outcome is Outcome.WAITING_ON_BLOCKED
+        # A week that ended before the blocked day does not wait on it.
+        earlier = run_weekly(ctx, world.providers, week_ending=date(2026, 9, 27))
+        assert earlier.outcome is Outcome.COMPLETED
 
         # An operator abandons it: nothing was applied, so continuing is safe.
         closed = abandon(ctx, blocked.run_id, reason="Duplicate release forecasts reviewed.")

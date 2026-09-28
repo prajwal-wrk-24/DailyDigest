@@ -78,8 +78,9 @@ twice. It is deliberately conservative and is **never** weakened to get a run th
 
 1. **How you know.** The workflow fails with `BLOCKED_COLLISION` (exit 3); the job
    summary and `shadow_runs/<run_id>/review.md` say so; `record.json` has
-   `status: BLOCKED`. Every later daily and weekly run fails with
-   `WAITING_ON_BLOCKED` (exit 4) naming the blocked run.
+   `status: BLOCKED`. Every later daily run, and every weekly run whose week covers
+   or follows the blocked day, fails with `WAITING_ON_BLOCKED` (exit 4) naming the
+   blocked run.
 2. **Where the details are.** `review.md` lists each suspected pair: both group ids,
    both headlines and the reasons. The blocked domain's
    `runs/<id>/mutation_preflight.json` holds the full collision records; the same run's
