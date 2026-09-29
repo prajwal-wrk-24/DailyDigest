@@ -7,7 +7,7 @@ in the environment and are modelled by :mod:`daily_digest.config.settings`.
 import re
 from collections.abc import Callable, Iterable
 from pathlib import Path
-from typing import Literal
+from typing import Literal, get_args
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -218,6 +218,38 @@ class ReportingConfig(_StrictModel):
         return value
 
 
+Weekday = Literal["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+WEEKDAYS: tuple[Weekday, ...] = get_args(Weekday)
+
+
+class ShadowConfig(_StrictModel):
+    """Scheduled shadow operation (Milestone 9A, ADR-0029).
+
+    Shadow state lives on its own Git branch, never on ``main`` and never in
+    ``paths.state_dir``: the canonical Story Ledger is not a shadow run's to
+    touch. Windows are read in ``reporting.timezone``.
+    """
+
+    state_branch: str = Field(default="shadow-state", pattern=r"^[a-z0-9][a-z0-9._/-]*$")
+    """The branch holding the shadow Story Ledger, run records and artefacts."""
+
+    week_ends_on: Weekday = "sunday"
+    """The weekly window ends at local midnight starting this day, and covers
+    the seven days before it: Sunday means Sunday 00:00 to Sunday 00:00."""
+
+    first_window_hours: int = Field(default=24, ge=1, le=168)
+    """A daily run with no completed daily before it reports this many hours
+    before its end. Every later window starts where the last completed one
+    ended, so coverage has no gaps and no overlaps."""
+
+    @field_validator("state_branch")
+    @classmethod
+    def _not_main(cls, value: str) -> str:
+        if value in {"main", "master"}:
+            raise ValueError("shadow state must never live on the production branch")
+        return value
+
+
 class AppConfig(_StrictModel):
     """Root schema for ``config/app.yaml``."""
 
@@ -227,6 +259,7 @@ class AppConfig(_StrictModel):
     collection: CollectionConfig = Field(default_factory=CollectionConfig)
     verification: VerificationConfig = Field(default_factory=VerificationConfig)
     reporting: ReportingConfig = Field(default_factory=ReportingConfig)
+    shadow: ShadowConfig = Field(default_factory=ShadowConfig)
 
 
 class StageModelConfig(_StrictModel):

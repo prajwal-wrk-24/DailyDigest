@@ -51,11 +51,15 @@ UPDATE plans are not examined. Two real milestones may update one story in
 one run.
 """
 
+import hashlib
 from collections.abc import Mapping, Sequence
+from datetime import date
+from enum import StrEnum
 from typing import Final
 
 from daily_digest.config.schema import CorridorsConfig
 from daily_digest.models.events import VerifiedEvent
+from daily_digest.models.search import canonical_url
 from daily_digest.models.verification import (
     CreateCollision,
     LedgerMutationPlan,
@@ -80,6 +84,23 @@ MIN_COLLISION_EVIDENCE: Final = 3
 """Shared identities + same event type + shared distinctive words a pair of
 CREATEs needs to be refused together. The same total consolidation requires,
 but with the event type counted as evidence rather than required."""
+
+
+class CollisionPolicy(StrEnum):
+    """Which collisions refuse a mutation batch (ADR-0030).
+
+    ``REFUSE_ALL`` is ADR-0019's original rule: any plausible duplicate CREATE
+    pair stops automation for a person. It stays the default for every
+    caller - the smoke command, the M8 harness, evaluation.
+
+    ``REFUSE_HARD_ONLY`` is the shadow/production path, where deterministic
+    consolidation and model adjudication have already settled what they can:
+    a remaining plausible duplicate is applied as separate stories and
+    reported as a diagnostic, and only a *hard* collision
+    (:func:`is_hard_collision`) refuses the batch."""
+
+    REFUSE_ALL = "refuse_all"
+    REFUSE_HARD_ONLY = "refuse_hard_only"
 
 
 class CreateCollisionError(Exception):
@@ -107,10 +128,17 @@ def _loosely_mentioned(name: str, other: _Profile, *, geography: set[str]) -> bo
     )
 
 
-def _collision_reasons(
-    a: _Profile, b: _Profile, a_event: VerifiedEvent, b_event: VerifiedEvent
+def possible_duplicate_reasons(
+    a: _Profile, b: _Profile, *, left_date: date | None, right_date: date | None
 ) -> tuple[str, ...] | None:
-    """The signals that make this pair a possible duplicate, or ``None``."""
+    """The signals that make this pair a possible duplicate, or ``None``.
+
+    The rule the module docstring describes, over two candidate profiles and
+    the best occurrence date known for each. The preflight passes the
+    verifier's confirmed dates; duplicate adjudication
+    (:mod:`daily_digest.verification.adjudication`) applies the same rule
+    before verification, with the extractor's dates, to decide which pairs of
+    consolidated groups are ambiguous enough to ask a model about."""
     left, right = a.candidate, b.candidate
     if left.intelligence_domain != right.intelligence_domain:
         return None
@@ -122,10 +150,7 @@ def _collision_reasons(
             f"same release: {left.release.identity.key}",
         )
 
-    gap = date_gap(
-        a_event.confirmed_event_date or left.possible_event_date,
-        b_event.confirmed_event_date or right.possible_event_date,
-    )
+    gap = date_gap(left_date, right_date)
     if gap is not None and gap > DATE_TOLERANCE_DAYS:
         return None
     if a.countries and b.countries and not a.countries & b.countries:
@@ -177,6 +202,25 @@ def _collision_reasons(
     return tuple(reasons)
 
 
+def collision_fingerprint(collision: CreateCollision, events: Sequence[VerifiedEvent]) -> str:
+    """A stable identity for one collision pair, for an audited human decision.
+
+    Built only from the two sides' canonical source URLs - each side's full set,
+    order-insensitive within and between sides - so the same two reports get
+    the same fingerprint on any later run, whatever candidate, group or run ids
+    were minted. A pair that differs by any source is a different fingerprint.
+    Never an entity, a word or a domain: nothing here can name more than the one
+    reviewed pair.
+    """
+    by_id = {event.candidate.candidate_id: event for event in events}
+    sides = sorted(
+        "\n".join(sorted({canonical_url(str(s.url)) for s in by_id[cid].candidate.sources}))
+        for cid in collision.candidate_ids
+    )
+    digest = hashlib.sha256("\x1f".join(sides).encode("utf-8")).hexdigest()
+    return f"cfp_{digest[:32]}"
+
+
 def find_create_collisions(
     plans: Sequence[LedgerMutationPlan],
     events: Sequence[VerifiedEvent],
@@ -217,7 +261,12 @@ def find_create_collisions(
     for i, left_id in enumerate(creates):
         for right_id in creates[i + 1 :]:
             left, right = by_id[left_id], by_id[right_id]
-            reasons = _collision_reasons(profiles[left_id], profiles[right_id], left, right)
+            reasons = possible_duplicate_reasons(
+                profiles[left_id],
+                profiles[right_id],
+                left_date=left.confirmed_event_date or left.candidate.possible_event_date,
+                right_date=right.confirmed_event_date or right.candidate.possible_event_date,
+            )
             if reasons is None:
                 continue
             collisions.append(
@@ -237,3 +286,21 @@ def find_create_collisions(
                 )
             )
     return tuple(collisions)
+
+
+def is_hard_collision(collision: CreateCollision, events: Sequence[VerifiedEvent]) -> bool:
+    """Whether opening both sides would break a ledger invariant, not merely
+    risk a duplicate story.
+
+    Exactly one case today: two CREATEs for one indicator release identity.
+    One indicator and reference period is one story by definition (ADR-0024);
+    verification already refuses a second story beside an existing one, and
+    a batch must not open two. Every other collision is a *possible*
+    duplicate, which a run may record and continue past (ADR-0030)."""
+    by_id = {event.candidate.candidate_id: event.candidate for event in events}
+    left, right = (by_id[cid] for cid in collision.candidate_ids)
+    return (
+        left.release is not None
+        and right.release is not None
+        and left.release.identity == right.release.identity
+    )

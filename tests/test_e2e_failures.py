@@ -15,26 +15,20 @@ import httpx
 import pytest
 from pydantic import BaseModel
 
-from daily_digest.e2e.harness import (
-    CanonicalStateError,
-    Harness,
-    Models,
-    Registries,
-    load_registries,
-    replay_models,
-)
+from daily_digest.e2e.harness import CanonicalStateError, Harness, Models, replay_models
 from daily_digest.e2e.replay import FrozenSearchProvider, ReplayModelProvider, result_url
 from daily_digest.e2e.scenario import Scenario, load_scenario
 from daily_digest.models.digest import DailyDigestInput, DigestStatus
 from daily_digest.models.weekly import WeeklyDigestInput
 from daily_digest.providers.errors import (
     ProviderError,
-    ProviderRateLimitError,
+    ProviderQuotaExhaustedError,
     ProviderTransientError,
 )
 from daily_digest.providers.model import ModelRequest, ModelResponse
 from daily_digest.reporting.schema import DailyDigestDraft
 from daily_digest.reporting.weekly_schema import WeeklyDigestDraft
+from daily_digest.shadow.pipeline import Registries, load_registries
 from daily_digest.verification.consolidation import ConsolidationInvariantError
 from daily_digest.verification.evidence import EvidenceGatherer
 from tests.factories import FIXED_NOW, make_candidate
@@ -321,20 +315,20 @@ def test_the_harness_refuses_the_canonical_state_directory(
         Harness(scenario, workdir=REPO, registries=registries, canonical_state_dir=REPO / "state")
 
 
-def test_exhausted_openai_credit_is_still_classified_as_a_retryable_rate_limit() -> None:
-    """Documents current behaviour, an M9 prerequisite (BUILD_BRIEF.md, M9): an
-    ``insufficient_quota`` 429 is retried as if it were transient throttling.
-    A scheduled run should fail fast on it instead. When M9 fixes this, this
-    test is expected to change."""
+def test_exhausted_openai_credit_fails_fast_instead_of_being_retried() -> None:
+    """The M8 prerequisite, fixed in M9A: an ``insufficient_quota`` 429 is a
+    spent balance, not throttling. It is raised on the first attempt as a
+    non-retryable ``ProviderQuotaExhaustedError``."""
     body = json.dumps(
         {"error": {"message": "You exceeded your current quota", "code": "insufficient_quota"}}
     )
     provider, requests = mock_model_provider(httpx.Response(429, text=body), max_attempts=3)
 
-    with pytest.raises(ProviderRateLimitError):
+    with pytest.raises(ProviderQuotaExhaustedError) as caught:
         provider.generate(
             ModelRequest(instructions="x", input="y"), response_model=DailyDigestDraft, call_id="q"
         )
 
-    assert ProviderRateLimitError.retryable
-    assert len(requests) == 3  # every attempt spent on a balance that will not recover
+    assert not ProviderQuotaExhaustedError.retryable
+    assert caught.value.attempts == 1
+    assert len(requests) == 1

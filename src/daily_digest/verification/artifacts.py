@@ -49,6 +49,7 @@ def write_verification_artifacts(
     packets: tuple[EvidencePacket, ...] = (),
     run_id: str | None = None,
     collisions: tuple[CreateCollision, ...] | None = None,
+    possible_duplicates: tuple[CreateCollision, ...] = (),
 ) -> Path:
     """Persist a verification run's transient output and return its directory.
 
@@ -64,6 +65,9 @@ def write_verification_artifacts(
             ran. Written next to ``ledger_mutations.jsonl`` as
             ``mutation_preflight.json``: ``blocked`` with every possible
             duplicate CREATE pair and why, or ``clear``.
+        possible_duplicates: collisions a backstop policy let through as
+            separate stories (ADR-0030). Listed under ``possible_duplicates``
+            with status ``flagged`` when nothing refused the batch.
     """
     directory = run_directory(runs_dir, run_id or result.run_id)
     directory.mkdir(parents=True, exist_ok=True)
@@ -73,12 +77,17 @@ def write_verification_artifacts(
     _write_lines(directory / ERRORS_FILENAME, result.errors)
     _write_lines(directory / MUTATIONS_FILENAME, result.plans)
     if collisions is not None:
+        record: dict[str, object] = {
+            "status": "blocked" if collisions else "flagged" if possible_duplicates else "clear",
+            "collisions": [json.loads(c.model_dump_json()) for c in collisions],
+        }
+        if possible_duplicates:
+            record["possible_duplicates"] = [
+                json.loads(c.model_dump_json()) for c in possible_duplicates
+            ]
         (directory / PREFLIGHT_FILENAME).write_text(
             json.dumps(
-                {
-                    "status": "blocked" if collisions else "clear",
-                    "collisions": [json.loads(c.model_dump_json()) for c in collisions],
-                },
+                record,
                 indent=2,
                 sort_keys=True,
             )

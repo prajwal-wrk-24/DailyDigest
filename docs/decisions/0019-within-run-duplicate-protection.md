@@ -247,3 +247,31 @@ consolidation → shortlist → verifier → plan → **preflight** → apply.
   strings). It would catch a few more repeats, and would sometimes collapse two
   different pages. The shadow tool's `normalise_url` does this for overlap statistics,
   where a wrong merge is harmless. Here it is not.
+
+## Amendment (Milestone 9A, ADR-0029): an audited decision for one reviewed pair
+
+The preflight's rule is unchanged, and so is its behaviour for every caller that passes
+nothing new. In shadow operation only, a person may record that **one exact collision
+pair a BLOCKED run reported** is two distinct developments. The pair is identified by
+`collision_fingerprint`: a hash of both sides' canonical source URLs, never an entity, a
+word or a domain. `apply_plans(..., allowed_collisions=...)` then stops refusing for that
+fingerprint alone; every other collision, including a near variant of the same pair with
+any different source, still refuses the batch. The decision is written by
+`python -m daily_digest.shadow allow-distinct` with a reviewer and a reason, committed to
+the shadow state branch, and every run that relies on it records the fact. Nothing
+decides a pair automatically.
+
+## Amendment (Milestone 9A closeout, ADR-0030): model adjudication of the ambiguous tail; the preflight as a backstop
+
+Consolidation (`consolidation.py`) is unchanged and still has no model. A separate stage,
+`verification/adjudication.py`, runs between consolidation and verification in shadow
+operation. It asks a cheap configured model (`duplicate_adjudication`, Luna) about each
+pair of groups this ADR's *preflight* rule calls a possible duplicate, and nothing else;
+it merges only SAME_DEVELOPMENT, by complete linkage. This reverses the "ask a model"
+alternative above for that ambiguous tail only.
+
+The preflight's rule is unchanged. `apply_plans` gained `collision_policy`: the default
+`REFUSE_ALL` is this ADR's behaviour for every caller. The shadow orchestrator passes
+`REFUSE_HARD_ONLY`: a possible duplicate is applied as separate stories and reported
+(`mutation_preflight.json` status `flagged`), and only a hard collision - two CREATEs for
+one indicator release identity (ADR-0024) - refuses the batch.

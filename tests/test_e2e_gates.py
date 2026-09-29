@@ -15,7 +15,7 @@ from typing import Any
 import pytest
 
 from daily_digest.e2e.gates import Gate, evaluate, failed
-from daily_digest.e2e.harness import Harness, Registries, ScenarioTrace, load_registries
+from daily_digest.e2e.harness import Harness, ScenarioTrace
 from daily_digest.e2e.scenario import Scenario, load_scenario
 from daily_digest.models.digest import (
     DailyDigest,
@@ -33,6 +33,7 @@ from daily_digest.models.verification import (
     VerificationError,
 )
 from daily_digest.models.weekly import WeeklyDigest, WeeklyDigestInput, WeeklySection
+from daily_digest.shadow.pipeline import Registries, load_registries
 
 REPO = Path(__file__).resolve().parent.parent
 FIXTURE = REPO / "evals" / "cases" / "e2e_week_v1.json"

@@ -180,6 +180,99 @@ class CreateCollision(DomainModel):
     """The deterministic signals that made the pair a possible duplicate."""
 
 
+class AdjudicationVerdict(StrEnum):
+    """A cheap model's answer to one narrow question (ADR-0030): do these two
+    groups of reports describe the same real-world development?"""
+
+    SAME_DEVELOPMENT = "SAME_DEVELOPMENT"
+    DIFFERENT_DEVELOPMENT = "DIFFERENT_DEVELOPMENT"
+    UNCERTAIN = "UNCERTAIN"
+
+
+class DuplicateAdjudication(DomainModel):
+    """One ambiguous pair of consolidated groups, and what was decided about it.
+
+    Written to the run's artefacts and, in shadow operation, kept as a cache
+    record keyed by ``fingerprint`` so the exact same pair of pages is never
+    asked about twice. Only ``SAME_DEVELOPMENT`` ever merges; an error is
+    recorded as ``UNCERTAIN`` and never cached."""
+
+    fingerprint: str = Field(pattern=r"^dfp_[0-9a-f]{32}$")
+    """Both sides' canonical page URLs, hashed - never an entity or a word."""
+
+    verdict: AdjudicationVerdict
+    reason: str = Field(min_length=1)
+    group_ids: tuple[str, str]
+    headlines: tuple[str, str]
+    urls: tuple[tuple[str, ...], tuple[str, ...]]
+    """Every page each side was found at, canonicalised and sorted."""
+
+    signals: tuple[str, ...] = ()
+    """The deterministic signals that made the pair ambiguous."""
+
+    model: str = Field(min_length=1)
+    prompt_sha256: str = Field(min_length=1)
+    cached: bool = False
+    """Whether this run reused an earlier decision instead of calling the model."""
+
+    error: str | None = None
+    """Why no valid answer was obtained; the verdict is then UNCERTAIN."""
+
+    input_tokens: int = Field(default=0, ge=0)
+    output_tokens: int = Field(default=0, ge=0)
+
+
+class AdjudicationResult(DomainModel):
+    """What duplicate adjudication did to one run's consolidated groups."""
+
+    consolidation: ConsolidationResult
+    """The groups verification receives: consolidation's, with every cluster
+    adjudicated SAME_DEVELOPMENT merged into one group."""
+
+    adjudications: tuple[DuplicateAdjudication, ...] = ()
+    merged: tuple[tuple[str, ...], ...] = ()
+    """The original group ids of each merged cluster."""
+
+    not_merged: tuple[str, ...] = ()
+    """SAME_DEVELOPMENT pairs left apart because another pair in the would-be
+    cluster was not SAME (complete linkage), with why."""
+
+    usage: ProviderUsage
+
+    def count(self, verdict: AdjudicationVerdict) -> int:
+        return sum(1 for a in self.adjudications if a.verdict is verdict)
+
+    @property
+    def model_calls(self) -> int:
+        return self.usage.model_calls
+
+    @property
+    def cache_hits(self) -> int:
+        return sum(1 for a in self.adjudications if a.cached)
+
+    @property
+    def errors(self) -> int:
+        return sum(1 for a in self.adjudications if a.error is not None)
+
+    @property
+    def uncertain(self) -> tuple[DuplicateAdjudication, ...]:
+        return tuple(a for a in self.adjudications if a.verdict is AdjudicationVerdict.UNCERTAIN)
+
+    def metrics(self) -> dict[str, int]:
+        return {
+            "ambiguous_pairs": len(self.adjudications),
+            "adjudicator_calls": self.model_calls,
+            "cache_hits": self.cache_hits,
+            "same": self.count(AdjudicationVerdict.SAME_DEVELOPMENT),
+            "different": self.count(AdjudicationVerdict.DIFFERENT_DEVELOPMENT),
+            "uncertain": self.count(AdjudicationVerdict.UNCERTAIN),
+            "errors": self.errors,
+            "merged_clusters": len(self.merged),
+            "input_tokens": self.usage.input_tokens,
+            "output_tokens": self.usage.output_tokens,
+        }
+
+
 class MutationAction(StrEnum):
     """What the application decided to do to the Story Ledger.
 

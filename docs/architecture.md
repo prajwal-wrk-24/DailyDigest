@@ -4,16 +4,17 @@ Companion to the specification in [`BUILD_BRIEF.md`](BUILD_BRIEF.md). This docum
 records what exists today, what the end state looks like, and the conventions that get
 us from one to the other.
 
-**Current state: Milestone 8 (Objective End-to-End System Validation, section 13,
-ADR-0028)** validates the whole system across consecutive runs on one ledger, on top of
-the Weekly (section 12, ADR-0027) and Daily (section 11, ADR-0025) Executive Digests and
-the MONITOR semantics (section 9.5a, ADR-0026). V1 domain scope is frozen (ADR-0023): V1
-monitors seven domains through one shared pipeline (section 10). **M8 validates machine
-and system correctness; subjective editorial and executive-usefulness review is deferred
-to M9, Scheduled Shadow Operation + Human Product Review**, then M10 V1 Production
-(section 15). Structured market data and further domains are in the V2 / Later
+**Current state: Milestone 9A (Shadow Operation Readiness, section 14, ADR-0029)**
+prepares the whole system for a scheduled 7-14 day shadow period: one orchestration runs
+all seven domains into an isolated, persistent shadow Story Ledger on the `shadow-state`
+branch, writes the Daily Digest and a durable run record, and builds the Weekly Digest from
+the retained runs. It sits on M8's objective end-to-end validation (section 13,
+ADR-0028), the Weekly (section 12, ADR-0027) and Daily (section 11, ADR-0025) Executive
+Digests and the MONITOR semantics (section 9.5a, ADR-0026). V1 domain scope is frozen
+(ADR-0023): V1 monitors seven domains through one shared pipeline (section 10). **Nothing
+runs on a schedule yet; M9B enables it and adds human product review**, then M10 V1
+Production (section 16). Structured market data and further domains are in the V2 / Later
 Backlog (`BUILD_BRIEF.md` section 18). Baselines are listed in the README.
-
 ---
 
 ## 1. System overview
@@ -165,6 +166,8 @@ src/daily_digest/
 │   ├── verifier.py                CandidateVerifier - judge, validate, repair once
 │   ├── mutations.py               LedgerMutationPlan: derive, preflight, then apply
 │   ├── preflight.py               Refuse a batch whose CREATEs may be one development (M5.4.1)
+│   ├── adjudication.py            Cheap-model SAME/DIFFERENT/UNCERTAIN for ambiguous groups (M9A)
+│   ├── adjudication_eval.py       Frozen live duplicate cases and traps, run live (M9A)
 │   ├── artifacts.py                Transient run output, completes the trail
 │   ├── evaluation.py               Frozen-fixture loading and gate scoring
 │   ├── evaluate.py                 Manual evaluation harness command
@@ -193,7 +196,15 @@ src/daily_digest/
     ├── weekly_evaluation.py       Weekly frozen-fixture scoring and gates (unit-tested)
     ├── weekly_evaluate.py         Manual weekly evaluation harness command
     └── weekly.py                  Developer command: verified runs + ledger -> weekly digest
-└── e2e/                          M8 objective end-to-end validation (ADR-0028); nothing imports it
+├── e2e/                          M8 objective end-to-end validation (ADR-0028); nothing imports it
+└── shadow/                       M9A shadow operation (ADR-0029); nothing in the product imports it
+    ├── pipeline.py                One domain's live run: the existing stages, full queries; Registries
+    ├── providers.py               Fail-fast wrappers: abort the run on a non-item provider failure
+    ├── records.py                 Run identity, windows, durable run records, sequencing
+    ├── gitstate.py                The shadow-state branch: verify, commit, push without force
+    ├── orchestrator.py            Daily and Weekly runs: stage, promote, record; abandon
+    ├── review.py                  Run summary and the human review packet
+    └── __main__.py                Command: init, daily, weekly, status, resolve
     ├── scenario.py                The frozen scenario schema and loader (referential checks)
     ├── replay.py                  Replayed model and search providers; deterministic writer drafts
     ├── harness.py                 Runs the scenario through the real pipeline on one scratch ledger
@@ -204,10 +215,12 @@ runs/                           Transient run artefacts (gitignored)
 digests/                        Generated digests (gitignored)
 tests/                          Test suite for the above
 .github/workflows/ci.yml        Lint, format, types, tests
+.github/workflows/shadow.yml    Shadow run: manual only in M9A, serialised on shadow-state
 ```
 
-The Daily Digest (Milestone 6) and the Weekly Digest (Milestone 7) exist. No
-orchestration, scheduling or delivery code (M9) exists yet, and there is no Anthropic provider: V1 serves every model
+The Daily Digest (Milestone 6) and the Weekly Digest (Milestone 7) exist, and so does the
+shadow orchestration M9B will schedule (Milestone 9A, section 14). Nothing is scheduled and
+nothing is delivered yet, and there is no Anthropic provider: V1 serves every model
 stage from OpenAI (ADR-0013). There is no market-data
 code, and there will be none in V1 (ADR-0023). Collection, extraction and
 verification reach the network only when run deliberately; the test suite never does.
@@ -238,7 +251,7 @@ From brief section 10. Each package arrives with its first real implementation.
 | `verification/` | Verification, deduplication, lifecycle decisions | **Milestone 4 - exists** |
 | `reporting/` | Daily and weekly digest generation | **Milestones 6-7 - both exist** |
 | `market_data/` | Structured numeric indicator observations | V2 / Later Backlog (ADR-0023); V1 tracks releases in the ledger (ADR-0024) |
-| `orchestration/` | Run sequencing, budgets, failure handling | Milestone 6-10 (scheduling from M9) |
+| `orchestration/` | Run sequencing, budgets, failure handling | Milestone 9A as `shadow/` (shadow runs); production scheduling and delivery M10 |
 
 Top-level directories `prompts/`, `evals/`, `state/`, `runs/` and `digests/` follow the
 same rule. The last three are runtime artefacts and are gitignored.
@@ -757,6 +770,18 @@ call failing at the provider) reports `NOT_MEASURABLE` rather than a silent 100%
 never counts as passing. Results are written to `evals/results/` (gitignored -
 reproducible by rerunning, not a repository archive).
 
+**Early-signal readiness (Milestone 9A).** `evals/cases/early_signal_extraction_v1.jsonl`
+(26 cases across all seven domains) asks one question before verification: does
+extraction admit a credible developing signal (a draft, tender, preferred bidder, filing,
+confirmed or credibly reported talks, a stated consideration, a commissioned study, an
+unfolding disruption) and an established future action, while declining rumour,
+speculation, commentary, opinion, social posts and calendar notices? Only a candidate
+can become a MONITOR (ADR-0026). `python -m daily_digest.extraction.early_signal` scores
+it against gates frozen before its first run. Its one calibration round added a shared
+"credible developing signals are candidates" rule to the Shipping, Competitors &
+Infrastructure, Trade Corridors, Economic Zones and Logistics prompts; extraction still
+never decides MONITOR, NEW, eligibility or tracking.
+
 **`evals/cases/shipping_extraction_regression_v1.jsonl`** (Milestone 3.1) is a separate,
 small (5-case) fixture targeting exactly the failure modes a live baseline run surfaced:
 a carrier's own suspension/reroute versus a corridor-wide disruption, an alliance's own
@@ -790,6 +815,7 @@ deliberately linear, and Python owns every step except the judgement itself:
 ```text
 SearchResults  -> canonical-URL dedup (Python; one extraction per page, §9.7)
                -> CandidateEvents -> within-run consolidation (Python, §9.7)
+               -> duplicate adjudication of the ambiguous tail (gpt-6-luna; shadow, ADR-0030)
 CandidateGroup representative
                -> historical shortlist (Python, deterministic)
                -> verification evidence (Brave, 1-3 targeted queries)
@@ -797,7 +823,8 @@ CandidateGroup representative
                -> gpt-6-sol  (the only model step)
                -> VerificationOutcome -> semantic validation -> VerifiedEvent
                -> LedgerMutationPlan (Python, deterministic)
-               -> CREATE-collision preflight (Python; refuses the batch, §9.7)
+               -> CREATE-collision preflight (Python; refuses the batch, or in shadow
+                  operation flags possible duplicates and refuses only hard ones, §9.7)
                -> StoryLedger
 ```
 
@@ -986,6 +1013,20 @@ plan. `check_group_plans` enforces this before anything is applied.
    - If two CREATEs may be one development, the whole batch is refused
      (`CreateCollisionError`, `mutation_preflight.json`) and nothing is written.
    - Nothing is ever merged or dropped here. UPDATE plans are not examined.
+
+4. **Duplicate adjudication and the backstop (M9A closeout, ADR-0030; shadow operation).**
+   Between consolidation and verification, `verification/adjudication.py` finds pairs of
+   groups the preflight's rule calls possible duplicates (`find_ambiguous_pairs`; never
+   release pairs) and asks `gpt-6-luna` one question per pair: SAME_DEVELOPMENT,
+   DIFFERENT_DEVELOPMENT or UNCERTAIN, with a reason.
+   - Only SAME merges, by complete linkage, through consolidation's own group builder;
+     failures are UNCERTAIN.
+   - Decisions are cached by `dfp_` fingerprint (both sides' canonical URLs).
+   - Zero calls for everything deterministic code settles.
+   - `apply_plans(collision_policy=REFUSE_HARD_ONLY)` then applies a remaining possible
+     duplicate as separate stories and reports it (`flagged`). Only a hard collision, two
+     stories for one release identity, refuses the batch.
+   - Every other caller keeps `REFUSE_ALL`.
 
 Each run writes `consolidation.jsonl` (members, queries, URLs, reasons, verdict, plan) and
 `consolidation_summary.json` (before/after counts). The frozen fixture is
@@ -1220,7 +1261,7 @@ render_markdown           (Python: deterministic layout)
 - **Window.** `ReportingWindow(start, end, timezone)` is explicit; nothing reads the clock.
   A development belongs to the digest when it was *verified* in `[start, end)`. The
   timezone is `reporting.timezone` (`Asia/Dubai`). The digest date is the local date at the
-  window's end. M9 will choose the production run time.
+  window's end. The shadow Daily window is set by the orchestrator (section 14).
 - **Eligibility.** A development is excluded, with its reason recorded, when:
   - it was verified outside the window;
   - it is REJECT, STALE or DUPLICATE (whatever its flag says);
@@ -1513,7 +1554,8 @@ per week:  read_verified ─► assemble_weekly_input ─► WeeklyDigestWriter 
   - Across runs: the shortlist and the verifier's DUPLICATE.
   - Reporting is read-only. `add_sources` and `record_digest_appearance` are idempotent.
   - `apply_plans` replaying the same verdict batch is not idempotent, and never was
-    promised to be. M9 needs a run-completion marker.
+    promised to be. M9A adds the run-completion record that makes a retried window a
+    no-op (section 14).
 - **Atomicity.** `apply_plans` applies a batch inside `StoryLedger.atomic()`: one write,
   memory and file restored on any failure, no write when nothing changed. A run the
   preflight refused is not reportable (`read_verified` raises `BlockedRunError`).
@@ -1527,7 +1569,65 @@ Results: [`evaluations/milestone_8_end_to_end_validation.md`](evaluations/milest
 
 ---
 
-## 14. Quality gates
+## 14. Shadow operation (Milestone 9A)
+
+The production-intended orchestration, run by hand in M9A and on a schedule in M9B
+(ADR-0029). It composes the existing stages; it adds no pipeline logic.
+
+```text
+daily:  identity -> refuse if settled / waiting on BLOCKED -> stage the shadow ledger
+        -> 7 x run_domain (collection -> extraction -> consolidation -> duplicate
+           adjudication -> evidence -> verification -> preflight backstop ->
+           apply_plans on the STAGED ledger)
+        -> window -> read_verified -> assemble -> writer -> validate -> render
+        -> digest artefacts -> promote the staged ledger -> record.json (last)
+        -> one commit, pushed without force to shadow-state
+weekly: identity -> refuse if settled / waiting -> read the retained COMPLETED dailies
+        -> assemble -> writer -> validate -> render -> record -> commit + push
+```
+
+- **Where state lives.** An orphan branch, `shadow-state`, never merged into `main`:
+  the shadow ledger (same format and operations as the canonical one), run records,
+  review packets and the existing run and digest artefacts. A run refuses a directory
+  that is, contains or sits inside the canonical state directory, and checks the
+  canonical ledger's checksum around every run.
+- **Identity and windows.** `shadow-daily-<D>-asia-dubai` reports the completed day
+  `[D-1 00:00, D 00:00)` Asia/Dubai; `shadow-weekly-<start>-<end>-asia-dubai` is
+  `[Sunday, Sunday)`, exactly its seven daily windows. Windows follow from the run id
+  alone. Verdicts are stamped with the run's logical time (the last hour of its window,
+  as the M8 harness stamps scenario time), so they fall inside the window whenever the
+  run executes; real execution times are in the record.
+- **Collision decisions.** A person may record ALLOW_DISTINCT for one exact pair a
+  BLOCKED run reported, by the fingerprint of both sides' source URLs;
+  `apply_plans(allowed_collisions=...)` then lets only that pair through (ADR-0019
+  amendment).
+- **Lifecycle.** Durable statuses COMPLETED, BLOCKED, FAILED, ABANDONED. A completed or
+  abandoned window is a no-op (`ALREADY_COMPLETED`, `ABANDONED`); a FAILED one may be
+  retried from the untouched state; a BLOCKED one only with `--retry-blocked`. While a
+  daily is BLOCKED, later runs return `WAITING_ON_BLOCKED`; a weekly waits for its seven
+  days (`WAITING_ON_DAILY`).
+- **Atomic completion.** Only a COMPLETED run promotes the staged ledger, and only after
+  the digest is validated and written. A BLOCKED or FAILED run writes its record and
+  diagnostics, never a digest, never the ledger.
+- **Concurrency.** The workflow's concurrency group serialises runs; the push is a
+  compare-and-swap and is refused if the branch moved (`FAILED_STATE_PERSISTENCE`).
+- **Provider failures.** The orchestrator's fail-fast wrappers abort the run on any
+  provider failure other than an item-level response error; `insufficient_quota` is a
+  non-retryable `ProviderQuotaExhaustedError`. A stage that attempted three or more
+  items and failed on all is a failed run, never a quiet day.
+- **Outcomes and exit codes.** 0 COMPLETED / ALREADY_COMPLETED / ABANDONED,
+  1 FAILED_PIPELINE, 2 FAILED_CONFIG, 3 BLOCKED_COLLISION, 4 WAITING_ON_BLOCKED,
+  5 FAILED_PROVIDER, 6 FAILED_VALIDATION, 7 FAILED_STATE_PERSISTENCE, 8 WAITING_ON_DAILY
+  (and 0 DECISION_RECORDED for `allow-distinct`). Each run prints a
+  summary (also written to the Actions job summary) and writes
+  `shadow_runs/<run_id>/review.md` for the human reviewer.
+
+Operations: [`operations/shadow_runbook.md`](operations/shadow_runbook.md). Results:
+[`evaluations/milestone_9a_shadow_readiness.md`](evaluations/milestone_9a_shadow_readiness.md).
+
+---
+
+## 15. Quality gates
 
 `ruff check` (lint), `ruff format --check` (formatting), `mypy` in strict mode (static
 types), and `pytest` with coverage. CI runs exactly these four on pull requests and on
@@ -1535,7 +1635,7 @@ pushes to `main`, with no credentials and no external calls.
 
 ---
 
-## 15. V1 roadmap and scope (ADR-0023)
+## 16. V1 roadmap and scope (ADR-0023)
 
 V1 domain scope froze after Milestone 5.7. The seven V1 domains are those in section 10.
 The remaining V1 milestones build and prove the product:
@@ -1549,9 +1649,11 @@ M6    Daily Executive Digest                  (complete)
       ↓
 M7    Weekly Executive Digest                 (complete)
       ↓
-M8    Objective End-to-End System Validation  (this milestone)
+M8    Objective End-to-End System Validation  (complete)
       ↓
-M9    Scheduled Shadow Operation + Human Product Review   (next)
+M9A   Shadow Operation Readiness              (this milestone)
+      ↓
+M9B   7-14 Day Scheduled Shadow Operation + Human Product Review   (next)
       ↓
 M10   V1 Production
 ```

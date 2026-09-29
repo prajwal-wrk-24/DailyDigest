@@ -464,12 +464,15 @@ class TestShippingInputsAreUnchanged:
         )
 
     def test_shipping_extraction_prompt_is_untouched(self, repo_root: Path) -> None:
+        """Moved once, deliberately, by the Milestone 9A early-signal calibration
+        (the shared "credible developing signals" rule), with the Shipping
+        extraction baselines rerun against their accepted gates."""
         import hashlib
 
         digest = hashlib.sha256((repo_root / "prompts" / "shipping_extraction.md").read_bytes())
 
         assert digest.hexdigest() == (
-            "11eaf560e4166da5d4a1bd09e3df2ab2da305fa385a888d9e3998cab7e7baa36"
+            "c9567554d409253efaf20a4a1ec4eb5cff4563b4b153efd26849b202df229d4d"
         )
 
     def test_shipping_verification_input(self, config_dir: Path, repo_root: Path) -> None:

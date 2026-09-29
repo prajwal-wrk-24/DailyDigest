@@ -27,6 +27,15 @@ stages:
     provider: openai
     model: gpt-6-luna
 
+  # duplicate_adjudication (Milestone 9A, ADR-0030) is Luna, like extraction: a
+  # narrow, high-volume-class classification of an ambiguous pair of
+  # consolidated groups (same development / different / uncertain), called
+  # only for the small tail deterministic consolidation cannot settle, and
+  # always before the expensive Sol verification.
+  duplicate_adjudication:
+    provider: openai
+    model: gpt-6-luna
+
   verification:
     provider: openai
     model: gpt-6-sol

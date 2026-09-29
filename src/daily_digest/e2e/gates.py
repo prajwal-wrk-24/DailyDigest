@@ -27,7 +27,7 @@ from typing import Final
 
 from pydantic import Field
 
-from daily_digest.e2e.harness import DigestTrace, Registries, ScenarioTrace
+from daily_digest.e2e.harness import DigestTrace, ScenarioTrace
 from daily_digest.e2e.scenario import FrozenDevelopment, ReleaseStageExpectation, Scenario
 from daily_digest.models.common import DomainModel
 from daily_digest.models.digest import (
@@ -56,6 +56,7 @@ from daily_digest.reporting.daily import read_verified
 from daily_digest.reporting.grounding import Support, unsupported_dates, unsupported_numbers
 from daily_digest.reporting.validation import reads_as_developing
 from daily_digest.reporting.weekly_context import bundle_support
+from daily_digest.shadow.pipeline import Registries
 
 
 class GateGroup(StrEnum):

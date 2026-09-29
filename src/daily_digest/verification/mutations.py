@@ -34,7 +34,13 @@ from daily_digest.models.verification import (
     LedgerMutationPlan,
     MutationAction,
 )
-from daily_digest.verification.preflight import CreateCollisionError, find_create_collisions
+from daily_digest.verification.preflight import (
+    CollisionPolicy,
+    CreateCollisionError,
+    collision_fingerprint,
+    find_create_collisions,
+    is_hard_collision,
+)
 from daily_digest.verification.shortlist import EntityKey
 
 logger = get_logger(__name__)
@@ -212,6 +218,8 @@ def apply_plans(
     *,
     entity_key: EntityKey | None = None,
     corridor_keys: CorridorsConfig | None = None,
+    allowed_collisions: frozenset[str] = frozenset(),
+    collision_policy: CollisionPolicy = CollisionPolicy.REFUSE_ALL,
 ) -> tuple[AppliedMutation, ...]:
     """Apply a run's plans in order, pairing each with its verdict.
 
@@ -227,6 +235,20 @@ def apply_plans(
     ``entity_key`` and ``corridor_keys`` are the identity keys the collision
     check compares by - pass the run's configured ones, as consolidation used.
 
+    ``allowed_collisions`` holds the fingerprints
+    (:func:`~daily_digest.verification.preflight.collision_fingerprint`) of
+    pairs a person reviewed and recorded as distinct developments (M9A shadow
+    operation, ADR-0019 amendment). Only those exact pairs stop refusing the
+    batch; every other collision still does. Empty by default, which is every
+    caller but the shadow orchestrator.
+
+    ``collision_policy`` decides which of the remaining collisions refuse the
+    batch. The default, ``REFUSE_ALL``, is ADR-0019's rule. The shadow
+    orchestrator passes ``REFUSE_HARD_ONLY`` (ADR-0030): after deterministic
+    consolidation and duplicate adjudication, a possible duplicate is applied
+    as separate stories and reported by the caller, and only a hard collision
+    (two stories for one indicator release) still refuses the batch.
+
     Raises:
         ValueError: two plans name the same candidate.
         CreateCollisionError: CREATE plans may duplicate one development; the
@@ -236,8 +258,13 @@ def apply_plans(
     repeated = sorted({c for c in candidate_ids if candidate_ids.count(c) > 1})
     if repeated:
         raise ValueError(f"more than one plan for candidate(s): {', '.join(repeated)}")
-    collisions = find_create_collisions(
-        plans, events, entity_key=entity_key, corridor_keys=corridor_keys
+    collisions = tuple(
+        c
+        for c in find_create_collisions(
+            plans, events, entity_key=entity_key, corridor_keys=corridor_keys
+        )
+        if collision_fingerprint(c, events) not in allowed_collisions
+        and (collision_policy is CollisionPolicy.REFUSE_ALL or is_hard_collision(c, events))
     )
     if collisions:
         logger.warning(

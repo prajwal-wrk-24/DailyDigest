@@ -14,14 +14,15 @@ Decision history: `docs/decisions/`.
 **V1 domain scope is frozen (ADR-0023). Milestone 5.7, the Macroeconomic & Trade Release
 Tracker, was the last domain milestone. Milestone 6, the Daily Executive Digest, added the
 reporting layer (ADR-0025). Milestone 7, the Weekly Executive Digest, added the second
-report (ADR-0027). Milestone 8 is Objective End-to-End System Validation (ADR-0028). The
-next milestone is M9, Scheduled Shadow Operation + Human Product Review**, then M10 V1
-Production.
+report (ADR-0027). Milestone 8 is Objective End-to-End System Validation (ADR-0028).
+Milestone 9A is Shadow Operation Readiness (ADR-0029, ADR-0030). The next milestone is M9B, 7-14
+Day Scheduled Shadow Operation + Human Product Review**, then M10 V1 Production.
 - **M8 validates machine and system correctness only. Subjective editorial and
-  executive-usefulness review is deferred to M9, on real shadow output.** Never add a
+  executive-usefulness review is deferred to M9B, on real shadow output.** Never add a
   MUST_INCLUDE, length, tone or preference gate to the M8 matrix, and never change a
   writer prompt for a subjective reason. M6/M7 editorial baselines stay historical.
-- Do not add scheduling, delivery or notifications before M9.
+- Do not enable the shadow schedule before M9B starts, and do not add delivery or
+  notifications to anyone before M10.
 - Do not start another domain.
 - Do not start structured market data (time series, economic-data APIs, freight indices).
 - Do not start any other V2 / Later Backlog item (`docs/BUILD_BRIEF.md` section 18)
@@ -141,6 +142,43 @@ recommendation is more shadow data before any provider decision.
 - **Baselines:** `docs/evaluations/milestone_5_7_macro_trade_extraction.md`,
   `..._verification.md` and `..._retrieval.md`.
 
+**Milestone 9A adds Shadow Operation Readiness** (ADR-0029,
+`docs/evaluations/milestone_9a_shadow_readiness.md`, `docs/operations/shadow_runbook.md`).
+- **One command**, `python -m daily_digest.shadow {init,daily,weekly,status,resolve}`,
+  composes the existing stages: all seven domains into a staged copy of an isolated
+  shadow Story Ledger, the Daily Digest, then promotion and a durable record; the Weekly
+  Digest from the retained completed daily runs. Never rebuild a stage inside it.
+- **Shadow state lives on the orphan `shadow-state` branch**, never on `main` and never
+  in `state/`. One commit per run outcome, pushed without force; refused if the branch
+  moved. A run refuses any directory touching the canonical state directory.
+- **Identity and windows:** `shadow-daily-<D>-asia-dubai` reports the completed day
+  `[D-1 00:00, D 00:00)` Asia/Dubai; `shadow-weekly-<start>-<end>-asia-dubai` is exactly
+  its seven daily windows. Windows follow from the run id alone, never from runtime;
+  verdicts carry the run's logical time (last hour of the window), real times are in the
+  record. A completed window is never processed again (`ALREADY_COMPLETED`). While a
+  daily is BLOCKED, later runs return `WAITING_ON_BLOCKED`; only a person retries
+  (`--retry-blocked`) or abandons it. A weekly waits (`WAITING_ON_DAILY`) until its seven
+  days are settled.
+- **Collision decisions:** a person may record `ALLOW_DISTINCT` for one exact pair a
+  BLOCKED run reported (`allow-distinct`, fingerprint of both sides' source URLs). Never
+  waive by entity, domain or wildcard, never decide automatically, and never weaken the
+  preflight itself (ADR-0019 amendment).
+- **Fail fast:** `insufficient_quota` is a non-retryable `ProviderQuotaExhaustedError`;
+  the orchestrator's wrappers abort a run on any non-item provider failure.
+- **Early signals:** extraction admits credible developing signals
+  (`early_signal_extraction_v1.jsonl`); it still never decides MONITOR.
+- **Workflow:** `.github/workflows/shadow.yml`, manual only, concurrency group
+  `shadow-state`. No schedule until M9B.
+- **Duplicates (closeout, ADR-0030):** a cheap model (Luna) adjudicates the ambiguous
+  group pairs consolidation leaves; SAME merges before Sol. The preflight is a backstop
+  that flags, and only a release-identity collision still blocks a day.
+- **Status: can close.** Every readiness gate holds. The live all-seven-domain daily on
+  the fixed window completed: 27 stories, digest published, and the L'IMAD and Dunkirk
+  duplicates merged automatically (26 adjudicator calls, 0 false merges found). The
+  same-window rerun was ALREADY_COMPLETED with zero calls, and the canonical ledger was
+  unchanged. The early-signal invented date is an approved stochastic-variance exception,
+  not a passed gate. The evaluation's section 16 lists the M9B observations.
+
 What exists: packaging, configuration, logging, the `daily_digest.models` data
 contracts, the JSONL Story Ledger, collection (Brave), candidate extraction
 (`gpt-6-luna`) and verification (`gpt-6-sol`), for the seven V1 monitoring domains:
@@ -170,7 +208,7 @@ evolved across the week, where the Daily Digest says what changed today.
 - **Status:** it can close.
 
 What does not exist, by design:
-- yet (M9-M10): scheduled runs and delivery;
+- yet: an enabled schedule (M9B) and delivery (M10);
 - not in V1: structured market data, Geopolitics & Security, Marine Services and further
   domains;
 - an Anthropic provider - V1 serves both model stages from OpenAI (ADR-0013).
@@ -191,9 +229,8 @@ What does not exist, by design:
   memory and file restored on any failure, no write when nothing changed.
 - **A run the preflight refused is not reportable.** `read_verified` raises
   `BlockedRunError`; leave the run out until it is reviewed.
-- **Known M9 prerequisites:** exhausted OpenAI credit (`insufficient_quota`) is still a
-  retryable rate limit (pinned by a test); `apply_plans` is not idempotent across a
-  retried job, so M9 needs a run-completion marker.
+- **M8's M9 prerequisites are resolved in M9A:** `insufficient_quota` is non-retryable,
+  and the shadow run record makes a retried window a no-op.
 
 **The test suite makes no external API calls** and must stay that way.
 
@@ -388,6 +425,24 @@ The CREATE-collision preflight is the second, deliberately broader layer. It may
 refuse a batch; it never merges, picks, downgrades or drops a plan. It never examines
 UPDATEs, and it never limits a run to one CREATE. Keep `apply_plans` all-or-nothing.
 
+**The ambiguous duplicate tail is adjudicated by a cheap model** (ADR-0030, shadow
+operation). `verification/adjudication.py` runs after consolidation and before Sol.
+- Only pairs of groups the preflight's rule (`possible_duplicate_reasons`) calls possible
+  duplicates are asked, never release pairs; everything code settles costs zero calls.
+- The model (`duplicate_adjudication`, Luna) answers SAME_DEVELOPMENT,
+  DIFFERENT_DEVELOPMENT or UNCERTAIN with a reason, and nothing else.
+- Only SAME merges, by complete linkage, through `_build_group`. UNCERTAIN, DIFFERENT and
+  any failure keep groups apart; never merge on UNCERTAIN.
+- Decisions are cached by `dfp_` fingerprint (both sides' canonical URLs), per model and
+  prompt; errors are never cached.
+- Never move this into `consolidation.py`, never widen what the model decides, and never
+  add embeddings or a second adjudicator.
+- `apply_plans(collision_policy=)`: `REFUSE_ALL` (default, every non-shadow caller) or
+  `REFUSE_HARD_ONLY` (shadow). Under the latter a possible duplicate is applied as
+  separate stories and flagged; only a hard collision (two stories for one release
+  identity, `is_hard_collision`) refuses the batch. Do not add another hard condition
+  without an ADR.
+
 **Event types are configuration, not an enum.** Models validate the shape; membership is
 checked against `config/event_types.yaml` at the boundary holding the registry. Each
 type's `description` (semantics distinguishing it from adjacent types) lives there too,
@@ -550,6 +605,22 @@ never from Daily Digests** (ADR-0027).
     earlier state the bundle does not supply.
   - Fail, never coerce, with one repair.
 - **Source conflicts** are passed as the verifier recorded them, never parsed.
+
+**Shadow operation is isolated, recorded and never delivered** (ADR-0029).
+- Never point a shadow run at `state/`; the shadow ledger is `state/story_ledger.jsonl`
+  on the `shadow-state` branch. Never merge that branch into `main`.
+- Never hand-edit a shadow ledger or `shadow_runs/*/record.json`; act only through
+  `python -m daily_digest.shadow`. Never force-push the shadow branch.
+- Only a COMPLETED run promotes its staged ledger, and only after its digest validates.
+  A BLOCKED or FAILED run writes its record and diagnostics, never a digest.
+- Never weaken the CREATE-collision preflight to unblock a day; follow the runbook. A day
+  blocks only on a hard (release-identity) collision; possible duplicates are flagged in
+  `review.md`, and adjudication decisions live in `duplicate_adjudications/` on the
+  shadow branch (never hand-edited).
+- Keep stage per-item failure contracts; run-level fail-fast lives in
+  `shadow/providers.py`.
+- Record operational metrics in the run summary; never add subjective scoring fields to
+  the pipeline. M9B feedback categories are for people, in `review.md`.
 
 ## Logging
 

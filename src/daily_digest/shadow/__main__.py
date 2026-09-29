@@ -1,0 +1,310 @@
+"""The shadow operation command (Milestone 9A, ADR-0029).
+
+    python -m daily_digest.shadow init    --state-dir shadow-state
+    python -m daily_digest.shadow daily   --state-dir shadow-state [--date D]
+                                          [--retry-blocked]
+        # reports [D-1 00:00, D 00:00) Asia/Dubai; D defaults to today
+    python -m daily_digest.shadow weekly  --state-dir shadow-state [--week-ending YYYY-MM-DD]
+    python -m daily_digest.shadow status  --state-dir shadow-state
+    python -m daily_digest.shadow resolve --state-dir shadow-state --run <run_id>
+                                          --abandon --reason "..."
+    python -m daily_digest.shadow allow-distinct --state-dir shadow-state --run <run_id>
+                                          --fingerprint cfp_... --reviewer NAME --reason "..."
+
+``--state-dir`` is a checkout of the shadow state branch (``shadow.state_branch``
+in ``config/app.yaml``); every outcome is committed and pushed from it.
+``--local-only`` runs on a plain directory and pushes nothing - development
+only, never the scheduled path.
+
+Exit codes: 0 COMPLETED, ALREADY_COMPLETED, ABANDONED or DECISION_RECORDED;
+1 FAILED_PIPELINE; 2 FAILED_CONFIG; 3 BLOCKED_COLLISION; 4 WAITING_ON_BLOCKED;
+5 FAILED_PROVIDER; 6 FAILED_VALIDATION; 7 FAILED_STATE_PERSISTENCE;
+8 WAITING_ON_DAILY. Nothing is delivered to
+anyone: digests are written for human review only.
+"""
+
+import argparse
+import json
+import os
+from collections.abc import Callable
+from datetime import date
+from pathlib import Path
+
+from pydantic import SecretStr, ValidationError
+
+from daily_digest.config import Settings
+from daily_digest.config.errors import ConfigError
+from daily_digest.extraction.extractor import EXTRACTION_STAGE
+from daily_digest.ledger.store import default_ledger_path
+from daily_digest.logging_setup import configure_logging
+from daily_digest.providers.brave import BraveSearchProvider
+from daily_digest.providers.openai import OpenAIProvider
+from daily_digest.reporting.context import PROMPT_FILENAME
+from daily_digest.reporting.weekly_context import WEEKLY_PROMPT_FILENAME
+from daily_digest.reporting.weekly_writer import WEEKLY_WRITER_STAGE
+from daily_digest.reporting.writer import DAILY_WRITER_STAGE
+from daily_digest.shadow.gitstate import (
+    GitStateStore,
+    LocalStateStore,
+    StatePersistenceError,
+    StateStore,
+    write_layout,
+)
+from daily_digest.shadow.orchestrator import (
+    Providers,
+    RunResult,
+    ShadowContext,
+    abandon,
+    allow_distinct,
+    code_version,
+    config_fingerprint,
+    run_daily,
+    run_weekly,
+)
+from daily_digest.shadow.pipeline import Registries, load_registries
+from daily_digest.shadow.records import EXIT_CODES, Outcome, load_records
+from daily_digest.verification.adjudication import ADJUDICATION_STAGE
+from daily_digest.verification.adjudication import PROMPT_FILENAME as ADJUDICATION_PROMPT_FILENAME
+from daily_digest.verification.verifier import VERIFICATION_STAGE
+
+SOL_TIMEOUT_SECONDS = 300.0
+"""Per-request timeout for every Sol stage: verification at high reasoning effort
+and both writers. The provider default (30 s) is sized for Luna; the M9A live
+readiness run showed one verification call exceed it three times. The Daily
+and Weekly commands already give their Sol writer the same 300 s."""
+REQUIRED_STAGES = (
+    EXTRACTION_STAGE,
+    ADJUDICATION_STAGE,
+    VERIFICATION_STAGE,
+    DAILY_WRITER_STAGE,
+    WEEKLY_WRITER_STAGE,
+)
+
+
+def _set(secret: SecretStr | None) -> bool:
+    return secret is not None and bool(secret.get_secret_value())
+
+
+def preflight(kind: str, settings: Settings, registries: Registries) -> list[str]:
+    """What a run lacks, checked locally before any paid call. Secrets are
+    checked for presence only and never printed."""
+    problems = []
+    if kind == "daily" and not _set(settings.brave_search_api_key):
+        problems.append("BRAVE_SEARCH_API_KEY is not set")
+    if not _set(settings.openai_api_key):
+        problems.append("OPENAI_API_KEY is not set")
+    app = registries.app
+    if kind == "daily" and app.collection.search_provider != "brave":
+        problems.append(
+            f"collection.search_provider is {app.collection.search_provider!r}; shadow runs "
+            "use the production default, brave"
+        )
+    for stage in REQUIRED_STAGES:
+        configured = registries.models.stages.get(stage)
+        if configured is None:
+            problems.append(f"config/models.yaml has no {stage!r} stage")
+        elif configured.provider != "openai":
+            problems.append(f"stage {stage!r} is not served by openai (ADR-0013)")
+    prompts = Path(app.paths.prompts_dir)
+    needed = [PROMPT_FILENAME, WEEKLY_PROMPT_FILENAME, "verification.md"]
+    needed.append(ADJUDICATION_PROMPT_FILENAME)
+    needed += [profile.extraction_prompt for profile in registries.domains.domains.values()]
+    problems += [
+        f"prompt {prompts / name} is missing" for name in needed if not (prompts / name).exists()
+    ]
+    return problems
+
+
+def live_providers(settings: Settings, registries: Registries) -> Callable[[], Providers]:
+    """Build the real providers, only when a run needs them."""
+
+    def build() -> Providers:
+        app, stages = registries.app, registries.models.stages
+        verification = stages[VERIFICATION_STAGE]
+        daily, weekly = stages[DAILY_WRITER_STAGE], stages[WEEKLY_WRITER_STAGE]
+        return Providers(
+            search=BraveSearchProvider(
+                settings.brave_search_api_key,
+                timeout_seconds=app.collection.request_timeout_seconds,
+                max_attempts=app.collection.max_retry_attempts,
+            ),
+            extraction=OpenAIProvider(
+                settings.openai_api_key, model=stages[EXTRACTION_STAGE].model
+            ),
+            adjudication=OpenAIProvider(
+                settings.openai_api_key, model=stages[ADJUDICATION_STAGE].model
+            ),
+            verification=OpenAIProvider(
+                settings.openai_api_key,
+                model=verification.model,
+                reasoning_effort=verification.reasoning_effort,
+                timeout_seconds=SOL_TIMEOUT_SECONDS,
+            ),
+            daily_writer=OpenAIProvider(
+                settings.openai_api_key,
+                model=daily.model,
+                reasoning_effort=daily.reasoning_effort,
+                timeout_seconds=SOL_TIMEOUT_SECONDS,
+            ),
+            weekly_writer=OpenAIProvider(
+                settings.openai_api_key,
+                model=weekly.model,
+                reasoning_effort=weekly.reasoning_effort,
+                timeout_seconds=SOL_TIMEOUT_SECONDS,
+            ),
+        )
+
+    return build
+
+
+def summary_markdown(result: RunResult) -> str:
+    """The run summary a person reads first: in the job summary and on stdout."""
+    s = result.summary
+    lines = [
+        f"## Shadow run `{result.run_id}`: **{result.outcome}** (exit {result.exit_code})",
+        "",
+        result.message,
+        "",
+    ]
+    record = result.record
+    if record is not None and record.window is not None:
+        w = record.window
+        lines.append(
+            f"- window ({w.timezone}): {w.local(w.start):%Y-%m-%d %H:%M} to "
+            f"{w.local(w.end):%Y-%m-%d %H:%M}"
+        )
+    for key in (
+        "domains_run", "domains_not_run", "searches", "raw_results", "luna_candidates",
+        "developments_verified", "verdicts", "plans", "ledger_created", "ledger_updated",
+        "reportable", "errors", "collision", "duplicate_adjudication", "retries", "usage",
+        "daily_runs_read",
+        "daily", "weekly", "runtime_seconds",
+    ):  # fmt: skip
+        if key in s:
+            lines.append(f"- {key}: {json.dumps(s[key], sort_keys=True)}")
+    if record is not None:
+        lines.append(f"- record: `shadow_runs/{record.run_id}/record.json`")
+        lines.append(f"- review: `shadow_runs/{record.run_id}/review.md`")
+        if record.digest_dir:
+            lines.append(f"- digest: `{record.digest_dir}/`")
+    return "\n".join(lines) + "\n"
+
+
+def _report(result: RunResult) -> int:
+    text = summary_markdown(result)
+    print(text)
+    if path := os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(path, "a", encoding="utf-8") as handle:
+            handle.write(text)
+    if path := os.environ.get("GITHUB_OUTPUT"):
+        with open(path, "a", encoding="utf-8") as handle:
+            handle.write(f"outcome={result.outcome}\nrun_id={result.run_id}\n")
+    return result.exit_code
+
+
+def _failed(outcome: Outcome, run_id: str, message: str) -> int:
+    return _report(RunResult(outcome, run_id, message))
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="python -m daily_digest.shadow",
+        description="Scheduled shadow operation: persistent shadow state, never delivered.",
+    )
+    commands = parser.add_subparsers(dest="command", required=True)
+    for name in ("init", "daily", "weekly", "status", "resolve", "allow-distinct"):
+        sub = commands.add_parser(name)
+        sub.add_argument("--state-dir", type=Path, required=True)
+        sub.add_argument(
+            "--local-only",
+            action="store_true",
+            help="a plain directory, nothing pushed: development only",
+        )
+        if name == "init":
+            sub.add_argument("--remote", default="origin")
+        if name in ("daily", "weekly", "resolve", "allow-distinct"):
+            sub.add_argument("--remote", default="origin")
+        if name == "daily":
+            sub.add_argument("--date", type=date.fromisoformat, default=None)
+            sub.add_argument("--retry-blocked", action="store_true")
+        if name == "weekly":
+            sub.add_argument("--week-ending", type=date.fromisoformat, default=None)
+        if name == "resolve":
+            sub.add_argument("--run", required=True)
+            sub.add_argument("--abandon", action="store_true", required=True)
+            sub.add_argument("--reason", required=True)
+        if name == "allow-distinct":
+            sub.add_argument("--run", required=True)
+            sub.add_argument("--fingerprint", required=True)
+            sub.add_argument("--reviewer", required=True)
+            sub.add_argument("--reason", required=True)
+    args = parser.parse_args(argv)
+
+    settings = Settings()
+    try:
+        registries = load_registries(settings.config_dir)
+    except (ConfigError, ValidationError, OSError) as exc:
+        return _failed(Outcome.FAILED_CONFIG, args.command, f"configuration: {exc}")
+    app = registries.app
+    configure_logging(app.logging.level, app.logging.format)
+
+    remote = getattr(args, "remote", "origin")
+    store: StateStore = (
+        LocalStateStore(args.state_dir)
+        if args.local_only
+        else GitStateStore(args.state_dir, branch=app.shadow.state_branch, remote=remote)
+    )
+    if args.command == "init":
+        try:
+            if isinstance(store, GitStateStore):
+                commit = store.initialise()
+            else:
+                write_layout(args.state_dir, branch=app.shadow.state_branch)
+                commit = None
+        except StatePersistenceError as exc:
+            return _failed(Outcome.FAILED_STATE_PERSISTENCE, "init", str(exc))
+        print(f"shadow state initialised in {args.state_dir} ({commit or 'local only'})")
+        return 0
+
+    ctx = ShadowContext(
+        registries=registries,
+        store=store,
+        canonical_ledger=default_ledger_path(app.paths.state_dir),
+        config_fingerprint=config_fingerprint(
+            Path(settings.config_dir), Path(app.paths.prompts_dir)
+        ),
+        code_version=code_version(Path.cwd()),
+    )
+    if args.command == "status":
+        for record in sorted(load_records(args.state_dir).values(), key=lambda r: r.run_id):
+            last = record.attempts[-1].outcome if record.attempts else "-"
+            print(f"{record.run_id:48} {record.status:10} attempts={len(record.attempts)} "
+                  f"last={last}")  # fmt: skip
+        return 0
+    if args.command == "resolve":
+        return _report(abandon(ctx, args.run, reason=args.reason))
+    if args.command == "allow-distinct":
+        return _report(
+            allow_distinct(
+                ctx,
+                args.run,
+                fingerprint=args.fingerprint,
+                reviewer=args.reviewer,
+                reason=args.reason,
+            )
+        )
+
+    if problems := preflight(args.command, settings, registries):
+        return _failed(Outcome.FAILED_CONFIG, args.command, "; ".join(problems))
+    providers = live_providers(settings, registries)
+    if args.command == "daily":
+        result = run_daily(ctx, providers, run_date=args.date, retry_blocked=args.retry_blocked)
+    else:
+        result = run_weekly(ctx, providers, week_ending=args.week_ending)
+    return _report(result)
+
+
+assert set(EXIT_CODES) == set(Outcome)
+
+if __name__ == "__main__":  # pragma: no cover - manual entry point
+    raise SystemExit(main())
