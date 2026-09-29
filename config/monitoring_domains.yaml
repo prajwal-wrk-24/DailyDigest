@@ -45,9 +45,13 @@ domains:
       - Bahrain
       - Kuwait
       - GCC
+    # "restrictions" (Milestone 9A): operational rules - truck movement,
+    # road and freight-operating restrictions - carry none of the legal-
+    # instrument words, so a Dubai Media Office release announcing them was
+    # never retrieved (M9A evaluation, section 14, case A).
     source_sweep_terms: >-
       (regulation OR decree OR law OR resolution OR customs OR tariff OR
-      "free zone" OR investment OR incentive OR trade)
+      "free zone" OR investment OR incentive OR trade OR restrictions)
     # Ten themes, one query each. UAE depth comes from its eleven source sweeps
     # plus the dedicated Cabinet/decree-law theme.
     thematic_queries:
