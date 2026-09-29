@@ -1,0 +1,34 @@
+{
+  "candidates": 18,
+  "duplicate_adjudication": {
+    "adjudicator_calls": 10,
+    "ambiguous_pairs": 10,
+    "cache_hits": 0,
+    "different": 1,
+    "errors": 0,
+    "input_tokens": 14322,
+    "merged_clusters": 2,
+    "output_tokens": 1235,
+    "same": 9,
+    "uncertain": 0
+  },
+  "event_type_disagreements": [],
+  "groups": 9,
+  "issues": [],
+  "merged_clusters": [
+    [
+      "grp_01a0ed1c-e848-7250-8950-560128cf0921",
+      "grp_01a0ed1d-54e3-73b5-99d0-0aec482f3d03",
+      "grp_01a0ed1d-4258-73d8-9f85-5ad4d6b4004c",
+      "grp_01a0ed1d-782f-7310-88a3-ab4a0fdd58ba"
+    ],
+    [
+      "grp_01a0ed21-68d3-728b-aab9-9f16ea3d5d86",
+      "grp_01a0ed21-f674-73be-9cae-2c05170101fe"
+    ]
+  ],
+  "not_merged": [
+    "grp_01a0ed1d-54e3-73b5-99d0-0aec482f3d03 and grp_01a0ed1d-8e7b-7124-9b9c-2daffed0efa1 judged SAME_DEVELOPMENT but kept apart: grp_01a0ed1c-e848-7250-8950-560128cf0921 vs grp_01a0ed1d-8e7b-7124-9b9c-2daffed0efa1 is not a possible duplicate",
+    "grp_01a0ed1d-782f-7310-88a3-ab4a0fdd58ba and grp_01a0ed1d-8e7b-7124-9b9c-2daffed0efa1 judged SAME_DEVELOPMENT but kept apart: grp_01a0ed1c-e848-7250-8950-560128cf0921 vs grp_01a0ed1d-8e7b-7124-9b9c-2daffed0efa1 is not a possible duplicate"
+  ]
+}

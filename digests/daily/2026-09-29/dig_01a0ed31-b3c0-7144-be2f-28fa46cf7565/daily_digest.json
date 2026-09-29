@@ -1,0 +1,517 @@
+{
+  "digest_id": "dig_01a0ed31-b3c0-7144-be2f-28fa46cf7565",
+  "digest_date": "2026-09-29",
+  "window": {
+    "start": "2026-09-27T20:00:00Z",
+    "end": "2026-09-28T20:00:00Z",
+    "timezone": "Asia/Dubai"
+  },
+  "generated_at": "2026-09-29T12:44:12.608128Z",
+  "status": "PUBLISHED",
+  "executive_summary": [
+    {
+      "text": "Hapag-Lloyd identified initial SE1 sailings via the Red Sea and Suez Canal, while a COSCO Shipping Lines vessel completed a southbound Suez transit. Neither establishes a wider return to normal service.",
+      "entry_refs": [
+        "E04",
+        "E03"
+      ]
+    },
+    {
+      "text": "A Fujairah–ICAD rail freight service began operating. Agreements for logistics facilities at KEZAD and Sokhna Port add commitments to regional logistics capacity.",
+      "entry_refs": [
+        "E11",
+        "E13",
+        "E15"
+      ]
+    },
+    {
+      "text": "Reported tanker insurance quotes rose for calls at Saudi ports south of Yanbu. India extended an anti-dumping duty affecting Gulf exporters, while Oman specified goods subject to zero-percent VAT.",
+      "entry_refs": [
+        "E02",
+        "E06",
+        "E05"
+      ]
+    },
+    {
+      "text": "L’IMAD increased its indirect stake in AD Ports Group. Separately, Terminal Investment Limited was reportedly selected for Dunkirk’s second container terminal, but a concession award or signing is not established.",
+      "entry_refs": [
+        "E07",
+        "E20"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "entry_ref": "E04",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "Hapag-Lloyd confirms initial SE1 sailings planned via the Red Sea and Suez Canal",
+      "development": "Hapag-Lloyd confirmed a decision to route selected Gemini SE1 services via the Red Sea and Suez Canal instead of the Cape of Good Hope, identifying initial westbound and eastbound sailings aboard Umm Qarn. Those sailings have not been confirmed as completed.",
+      "why_it_matters": "The planned carrier-network change could affect traffic through the Suez corridor and regional routing decisions.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E04-S1",
+          "url": "https://container-news.com/hapag-lloyd-confirms-first-se1-sailings-via-red-sea-and-suez-canal/",
+          "publisher": "Container News",
+          "title": "Hapag-Lloyd confirms first SE1 sailings via Red Sea and Suez Canal - Container News"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a0ed01-5eb8-7236-a9c9-e9557b0fa63f",
+          "story_id": "evt_01a0ed05-8da2-70b6-abcf-dd97516903a5",
+          "milestone_id": "mst_01a0ed05-8da2-70b7-b735-d6e12c21d02a",
+          "decision": "NEW",
+          "verified_at": "2026-09-28T19:00:13Z",
+          "source_urls": [
+            "https://container-news.com/hapag-lloyd-confirms-first-se1-sailings-via-red-sea-and-suez-canal/"
+          ]
+        }
+      ],
+      "selection_rationale": "A confirmed service-routing decision is a material step for carrier networks using the Red Sea and Suez corridor."
+    },
+    {
+      "entry_ref": "E11",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "Etihad Rail Freight and AD Ports Group launch Fujairah–ICAD freight service",
+      "development": "A roughly 200-kilometre freight service began operating between Fujairah Terminals and the Industrial City of Abu Dhabi (ICAD). Trains are scheduled to run three times a week, with a customs-enabled inland gateway.",
+      "why_it_matters": "The direct port-to-industrial-hub connection may strengthen rail-based cargo options within the UAE.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E11-S3",
+          "url": "https://www.maritimegateway.com/etihad-rail-fujairah-abu-dhabi/",
+          "publisher": "Maritime Gateway",
+          "title": "Etihad Rail launches Fujairah-Abu Dhabi container service with AD Ports"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a0ed17-3c93-7130-b97e-8cf37419d26e",
+          "story_id": null,
+          "milestone_id": null,
+          "decision": "NEW",
+          "verified_at": "2026-09-28T19:00:41Z",
+          "source_urls": [
+            "https://meobserver.news/transport/2026/09/23/uae-builds-fujairah-icad-rail-corridor-to-strengthen-trade-resilience/",
+            "https://www.arabianbusiness.com/business/transport/etihad-rail-dubai-abu-dhabi-ticket",
+            "https://www.maritimegateway.com/etihad-rail-fujairah-abu-dhabi/",
+            "https://www.shipmanagementinternational.com/news/p9k6pbgd2839skn-lmjs8-k8dew-dnp9c-bkzn8-jnyjx-kx57m-sm8rz-4h3np-sbw5e-96ph6-f6aec-8952z-yaypg",
+            "https://www.semafor.com/article/09/24/2026/uae-launches-new-freight-rail-service-connecting-fujairah-with-abu-dhabi"
+          ]
+        }
+      ],
+      "selection_rationale": "The operating rail service creates a direct UAE port-to-hinterland cargo connection."
+    },
+    {
+      "entry_ref": "E02",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "Quoted tanker insurance premiums rise for Saudi ports south of Yanbu",
+      "development": "Quoted premiums for oil-tanker calls at ports south of Yanbu, including Jizan, reportedly rose from around 1% in early July to as high as 7%. Hormuz transit premiums were also reported at 6%–9%.",
+      "why_it_matters": "Higher quoted premiums may affect the economics of tanker voyages using Saudi Red Sea ports and the Strait of Hormuz.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E02-S1",
+          "url": "https://www.marinelink.com/news/oil-tanker-insurance-triples-amidst-543249",
+          "publisher": "MarineLink",
+          "title": "Oil Tanker Insurance Triples Amidst Global Shipping Tensions"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a0ecff-95b6-73c8-9bc4-9534874fca9c",
+          "story_id": "evt_01a0ed05-8da1-7207-a0de-eb86efe8ded5",
+          "milestone_id": "mst_01a0ed05-8da1-7208-a4cd-2e7b97f6f3ab",
+          "decision": "NEW",
+          "verified_at": "2026-09-28T19:00:06Z",
+          "source_urls": [
+            "https://www.marinelink.com/news/oil-tanker-insurance-triples-amidst-543249"
+          ]
+        }
+      ],
+      "selection_rationale": "The reported insurance increase directly concerns voyage costs on two routes relevant to Gulf and Red Sea shipping."
+    },
+    {
+      "entry_ref": "E13",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "JINGDONG Property signs agreement for logistics facility at KEZAD Al Ma’mourah",
+      "development": "JINGDONG Property signed an agreement with KEZAD Group to establish a 150,000-square-metre logistics facility in KEZAD Area A – KEZAD Al Ma’mourah. Completion is expected in 2028.",
+      "why_it_matters": "The committed facility may affect competition for logistics tenants and warehousing activity in UAE economic zones.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E13-S3",
+          "url": "https://www.gdnonline.com/Details/1407916",
+          "publisher": "Gulf Digital News",
+          "title": "UAE Business: Jindong Property in deal to launch key logistics facility at Kezad"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a0ed1d-54e3-73b5-99d0-0aec482f3d03",
+          "story_id": "evt_01a0ed25-59f9-707c-b4cf-f811721a09f4",
+          "milestone_id": "mst_01a0ed25-59f9-707d-9ab5-2ddb8a7d554e",
+          "decision": "NEW",
+          "verified_at": "2026-09-28T19:00:46Z",
+          "source_urls": [
+            "https://businessnewsthisweek.com/business/jingdong-property-to-establish-advanced-logistics-facility-in-kezad/",
+            "https://inxen.news/news/radar-35fe50d2-c7af-4c74-a12d-d36418138617",
+            "https://www.gdnonline.com/Details/1407916",
+            "https://gulftime.ae/jingdong-property-to-build-logistics-facility-in-kezad/",
+            "https://www.cbnme.com/logistics-news/kezad-group-and-jingdong-property-join-forces-to-develop-advanced-logistics-facility-in-abu-dhabi/"
+          ]
+        }
+      ],
+      "selection_rationale": "A signed agreement for a substantial logistics facility is a material UAE zone-tenant investment."
+    },
+    {
+      "entry_ref": "E15",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "SCZone signs contract for digitally managed truck yard at Sokhna Port",
+      "development": "The General Authority for the Suez Canal Economic Zone signed a contract worth over EGP 1bn to develop and operate a digitally managed truck yard at Sokhna Port.",
+      "why_it_matters": "The project commits investment to landside logistics capacity at a port on the Suez corridor.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E15-S1",
+          "url": "https://www.dailynewsegypt.com/2026/09/26/suez-canal-economic-zone-signs-egp-1bn-contract-for-digital-truck-yard-at-sokhna-port/",
+          "publisher": "Dailynews Egypt",
+          "title": "Suez Canal Economic Zone signs EGP 1bn contract for digital truck yard at Sokhna Port - Dailynewsegypt"
+        },
+        {
+          "ref": "E15-S2",
+          "url": "https://see.news/sczone-signs-contract-to-develop-truck-yard-at-sokhna-worth-egp-1-bln",
+          "publisher": "Sada Elbalad",
+          "title": "SCZone Signs Contract to Develop Truck Yard at Sokhna worth EGP 1 Bln"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a0ed21-68d3-728b-aab9-9f16ea3d5d86",
+          "story_id": "evt_01a0ed25-59fa-710a-9aba-9b2df46bb393",
+          "milestone_id": "mst_01a0ed25-59fa-710b-a5a3-99f13d784707",
+          "decision": "NEW",
+          "verified_at": "2026-09-28T19:00:52Z",
+          "source_urls": [
+            "https://www.dailynewsegypt.com/2026/09/26/suez-canal-economic-zone-signs-egp-1bn-contract-for-digital-truck-yard-at-sokhna-port/",
+            "https://see.news/sczone-signs-contract-to-develop-truck-yard-at-sokhna-worth-egp-1-bln"
+          ]
+        }
+      ],
+      "selection_rationale": "The signed truck-yard contract is a substantial port-logistics commitment on the Suez corridor."
+    },
+    {
+      "entry_ref": "E07",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "L’IMAD increases its indirect stake in AD Ports Group",
+      "development": "L’IMAD Holding Company increased its indirect stake in AD Ports Group following a cash buyout involving minority shareholder Al Seer Marine Supplies and Equipment (ASM). ASM’s shares were reportedly transferred to ADQ; the resulting stake percentage is not confirmed.",
+      "why_it_matters": "A completed ownership change at a regional port operator is relevant to the competitive landscape, although its operational implications are not established.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E07-S1",
+          "url": "https://meconstructionnews.com/69153/limad-increases-its-ownership-stake-in-ad-ports-group",
+          "publisher": "Meconstructionnews",
+          "title": "L’imad increases its ownership stake in AD Ports Group"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a0ed0b-7828-71e5-affb-7c3085757e17",
+          "story_id": "evt_01a0ed14-fc60-7384-9530-13cdda9c3796",
+          "milestone_id": "mst_01a0ed14-fc60-7385-9e16-40a7e8089149",
+          "decision": "NEW",
+          "verified_at": "2026-09-28T19:00:25Z",
+          "source_urls": [
+            "https://meconstructionnews.com/69153/limad-increases-its-ownership-stake-in-ad-ports-group",
+            "https://eng.pressbee.net/show4899841.html"
+          ]
+        }
+      ],
+      "selection_rationale": "The completed ownership transaction concerns a port operator directly relevant to the UAE competitive landscape."
+    },
+    {
+      "entry_ref": "E03",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "OOCL Portugal completes COSCO Shipping Lines’ first southbound Suez transit since Red Sea disruption",
+      "development": "On 16 September 2026, the 24,188-TEU OOCL Portugal transited the Suez Canal southbound on a voyage from Belgium to China. It was COSCO Shipping Lines’ first southbound canal transit since the Red Sea disruption; the single voyage does not establish regular service resumption.",
+      "why_it_matters": "The completed transit is a corridor-use milestone, but it is not evidence of a wider carrier-network return.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E03-S1",
+          "url": "https://container-news.com/the-suez-route-is-returning-the-voyage-is-not-yet-normal/",
+          "publisher": "Container News",
+          "title": "The Suez Route Is Returning. The Voyage Is Not Yet Normal. - Container News"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a0ed01-46ee-729c-9f81-d63767b4d21a",
+          "story_id": null,
+          "milestone_id": null,
+          "decision": "NEW",
+          "verified_at": "2026-09-28T19:00:12Z",
+          "source_urls": [
+            "https://container-news.com/the-suez-route-is-returning-the-voyage-is-not-yet-normal/"
+          ]
+        }
+      ],
+      "selection_rationale": "The completed voyage is a notable, if limited, milestone in use of the disrupted Suez route."
+    },
+    {
+      "entry_ref": "E06",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "India extends calcined gypsum powder anti-dumping duty on Gulf exporters",
+      "development": "An Indian government department extended the anti-dumping duty on calcined gypsum powder exported from Iran, Oman, Saudi Arabia and the UAE until 16 March 2027. The duty was already in place before the extension.",
+      "why_it_matters": "The extension preserves a trade cost for affected exporters on the Gulf–India corridor.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E06-S1",
+          "url": "https://www.moneycontrol.com/news/india/india-extends-anti-dumping-duty-on-chinese-decor-paper-14036580.html/amp",
+          "publisher": "Moneycontrol",
+          "title": "India extends anti-dumping duty on Chinese decor paper"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a0ed06-68a6-71b0-a854-b793ce533eb3",
+          "story_id": "evt_01a0ed0a-6bdc-73e6-b7f8-57008c44414d",
+          "milestone_id": "mst_01a0ed0a-6bdc-73e7-a50b-f92f095c8f86",
+          "decision": "NEW",
+          "verified_at": "2026-09-28T19:00:16Z",
+          "source_urls": [
+            "https://www.moneycontrol.com/news/india/india-extends-anti-dumping-duty-on-chinese-decor-paper-14036580.html/amp"
+          ]
+        }
+      ],
+      "selection_rationale": "The adopted extension affects exports from several Gulf countries to India."
+    },
+    {
+      "entry_ref": "E05",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "Oman Tax Authority specifies goods subject to zero-percent VAT",
+      "development": "The Oman Tax Authority issued three administrative decisions specifying goods subject to zero-percent VAT, including basic food commodities, human medicines and medical equipment, and veterinary medicines and medical equipment.",
+      "why_it_matters": "The decisions specify the VAT treatment of goods categories relevant to import and distribution activity in Oman.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E05-S1",
+          "url": "https://omannews.gov.om/topics/en/80/show/130978",
+          "publisher": "Oman News Agency",
+          "title": "Tax Authority Specifies Goods Subject to Zero-Percent VAT"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a0ed06-2410-71c2-bafd-aeb2ba1babc5",
+          "story_id": null,
+          "milestone_id": null,
+          "decision": "NEW",
+          "verified_at": "2026-09-28T19:00:15Z",
+          "source_urls": [
+            "https://omannews.gov.om/topics/en/80/show/130978"
+          ]
+        }
+      ],
+      "selection_rationale": "The issued tax decisions affect substantial categories of goods moving through Omani supply chains."
+    },
+    {
+      "entry_ref": "E18",
+      "section": "WATCHLIST",
+      "headline": "UAE and Argentina reportedly begin CEPA negotiations; agreement remains unsigned",
+      "development": "ARN News Centre reports that the UAE and Argentina launched negotiations for a Comprehensive Economic Partnership Agreement. An agreement has not been concluded; conclusion or signing would establish whether the proposed trade framework proceeds.",
+      "why_it_matters": "A concluded agreement could affect future trade and investment links involving the UAE, but its terms and outcome remain open.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E18-S1",
+          "url": "https://www.arnnewscentre.ae/en/news/business/uae-argentina-launch-cepa-negotiations/",
+          "publisher": "ARN News Centre",
+          "title": "UAE, Argentina launch CEPA negotiations - ARN News Centre- Trending News, Sports News, Business News, Dubai News, UAE News, Gulf, News, Latest news, Arab news, Sharjah News, Gulf News, Jobs in Dubai, Dubai Labour News, Khaleej News"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a0ed08-5272-7188-967b-01c8380a3437",
+          "story_id": "evt_01a0ed0a-6bdc-73ea-9a28-00e3010b50fb",
+          "milestone_id": "mst_01a0ed0a-6bdc-73eb-a7de-7d65c2023e30",
+          "decision": "MONITOR",
+          "verified_at": "2026-09-28T19:00:22Z",
+          "source_urls": [
+            "https://www.arnnewscentre.ae/en/news/business/uae-argentina-launch-cepa-negotiations/",
+            "https://www.dubai92.com/news/business/uae-argentina-launch-cepa-negotiations/"
+          ]
+        }
+      ],
+      "selection_rationale": "The reported launch of talks is a material UAE trade-policy signal, while the agreement remains unresolved."
+    },
+    {
+      "entry_ref": "E22",
+      "section": "WATCHLIST",
+      "headline": "Saudi July 2026 trade surplus of $3.8bn reported; GASTAT release unconfirmed",
+      "development": "Arab News reports a Saudi merchandise-trade surplus of $3.8bn for July 2026 and attributes to GASTAT an oil-export share of total exports of 71.0% in July 2026 versus 67.4% in July 2025. GASTAT’s July publication and the release stage remain unconfirmed; the issuer’s publication would establish the figures and their status.",
+      "why_it_matters": "The reported figures are relevant to Saudi trade flows, but their official status remains unresolved.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E22-S1",
+          "url": "https://www.arabnews.com/business/saudi-arabias-trade-surplus-reaches-38bn-despite-export-decline-3002894",
+          "publisher": "Arab News",
+          "title": "Arab News | Saudi Arabia’s trade surplus reaches $3.8bn despite export decline"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a0ed2d-a086-731e-8a98-2fcf8e1565da",
+          "story_id": "evt_01a0ed31-b3b7-7024-b244-265a6a179314",
+          "milestone_id": "mst_01a0ed31-b3b7-7025-b447-dadd5ee168d3",
+          "decision": "MONITOR",
+          "verified_at": "2026-09-28T19:01:01Z",
+          "source_urls": [
+            "https://www.arabnews.com/business/saudi-arabias-trade-surplus-reaches-38bn-despite-export-decline-3002894"
+          ]
+        }
+      ],
+      "selection_rationale": "A reported national merchandise-trade release warrants attention given its Gulf relevance, with its unconfirmed status made explicit."
+    },
+    {
+      "entry_ref": "E20",
+      "section": "WATCHLIST",
+      "headline": "Terminal Investment Limited reportedly selected for Dunkirk’s second container terminal",
+      "development": "WorldCargo News reports that the Port of Dunkirk Authority selected Terminal Investment Limited (TiL) to develop and operate its second container terminal. A concession award or signing is not established; an authority announcement of an award or a signed concession would confirm the next step.",
+      "why_it_matters": "The reported selection signals a prospective competitor terminal project, although the operating rights have not been established.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E20-S1",
+          "url": "https://www.worldcargonews.com/news/2026/09/til-selected-to-operate-dunkirks-second-container-terminal/",
+          "publisher": "WorldCargo News",
+          "title": "TiL selected to operate Dunkirk’s second container terminal"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a0ed0e-69a4-7138-bac3-c80b35f2553e",
+          "story_id": "evt_01a0ed14-fc61-70ad-9ff7-06681be28af2",
+          "milestone_id": "mst_01a0ed14-fc61-70ae-a03e-7ae4baeea988",
+          "decision": "MONITOR",
+          "verified_at": "2026-09-28T19:00:38Z",
+          "source_urls": [
+            "https://www.worldcargonews.com/news/2026/09/til-selected-to-operate-dunkirks-second-container-terminal/",
+            "https://allaboutshipping.co.uk/2026/09/25/cap-2020-the-supervisory-board-welcomes-the-progress-of-the-project-and-the-selection-of-til-for-the-second-container-terminal/"
+          ]
+        }
+      ],
+      "selection_rationale": "The reported selection concerns a new container terminal and a prospective operator, despite its distance from the Gulf."
+    }
+  ],
+  "omitted": [
+    {
+      "entry_ref": "E01",
+      "development_ids": [
+        "cnd_01a0ecff-3306-7359-a7f8-7959c6403129"
+      ],
+      "reason": "The surcharge announcement lacks an amount and effective date, making it less consequential than the selected shipping developments."
+    },
+    {
+      "entry_ref": "E08",
+      "development_ids": [
+        "cnd_01a0ed0b-eef7-71f1-9ed3-290d8953fecf"
+      ],
+      "reason": "It covers the Fujairah–ICAD rail launch already represented by the more detailed corridor-service entry."
+    },
+    {
+      "entry_ref": "E09",
+      "development_ids": [
+        "cnd_01a0ed0d-3f4b-7167-95fa-467062d24356"
+      ],
+      "reason": "The agreed Texas terminal acquisition has less direct relevance to Gulf operations and corridors than the selected items."
+    },
+    {
+      "entry_ref": "E10",
+      "development_ids": [
+        "cnd_01a0ed0d-f0b0-7117-9d71-efbfa20fb220"
+      ],
+      "reason": "ICTSI’s financing supports terminal projects outside the Gulf and has less direct relevance than the selected regional developments."
+    },
+    {
+      "entry_ref": "E12",
+      "development_ids": [
+        "cnd_01a0ed19-00bb-7319-a5f7-ed7d156cc2c9"
+      ],
+      "reason": "It describes the Fujairah–ICAD freight launch already covered by the more detailed corridor-service entry."
+    },
+    {
+      "entry_ref": "E14",
+      "development_ids": [
+        "cnd_01a0ed1d-8e7b-7124-9b9c-2daffed0efa1"
+      ],
+      "reason": "It describes the same KEZAD logistics-facility agreement as the selected entry."
+    },
+    {
+      "entry_ref": "E16",
+      "development_ids": [
+        "cnd_01a0ecff-ac57-708e-87ba-28ff70e71e33"
+      ],
+      "reason": "The reported insurance rise overlaps the selected entry, which provides quoted levels for the affected routes."
+    },
+    {
+      "entry_ref": "E17",
+      "development_ids": [
+        "cnd_01a0ed08-3c1d-73c6-99cd-d60cae887082"
+      ],
+      "reason": "It covers the same UAE–Argentina CEPA negotiations as the selected Watchlist entry."
+    },
+    {
+      "entry_ref": "E19",
+      "development_ids": [
+        "cnd_01a0ed0b-b88a-7341-93f5-21e65354e060"
+      ],
+      "reason": "The ownership development overlaps the selected entry covering L’IMAD’s completed transaction."
+    },
+    {
+      "entry_ref": "E21",
+      "development_ids": [
+        "cnd_01a0ed1d-0cdd-7146-a9c7-87387764520f"
+      ],
+      "reason": "The reported production start has limited operational detail and earns less space than the selected regional zone and corridor developments."
+    }
+  ],
+  "writer_model": "gpt-6-sol",
+  "writer_usage": {
+    "run_id": "run_01a0ed32-e55f-72de-95ef-3a74627bb50c",
+    "provider": "openai",
+    "model": "gpt-6-sol",
+    "stage": "daily_writer",
+    "input_tokens": 10448,
+    "output_tokens": 5596,
+    "cached_tokens": 0,
+    "reasoning_tokens": 3106,
+    "reasoning_effort": "high",
+    "search_requests": 0,
+    "model_calls": 1,
+    "retry_count": 0,
+    "estimated_cost_usd": 0.0,
+    "duration_seconds": 78.25611788000015
+  },
+  "record": {
+    "digest_id": "dig_01a0ed31-b3c0-7144-be2f-28fa46cf7565",
+    "digest_type": "DAILY",
+    "digest_date": "2026-09-29",
+    "generated_at": "2026-09-29T12:44:12.608128Z",
+    "story_ids": [
+      "evt_01a0ed05-8da2-70b6-abcf-dd97516903a5",
+      "evt_01a0ed05-8da1-7207-a0de-eb86efe8ded5",
+      "evt_01a0ed25-59f9-707c-b4cf-f811721a09f4",
+      "evt_01a0ed25-59fa-710a-9aba-9b2df46bb393",
+      "evt_01a0ed14-fc60-7384-9530-13cdda9c3796",
+      "evt_01a0ed0a-6bdc-73e6-b7f8-57008c44414d",
+      "evt_01a0ed0a-6bdc-73ea-9a28-00e3010b50fb",
+      "evt_01a0ed31-b3b7-7024-b244-265a6a179314",
+      "evt_01a0ed14-fc61-70ad-9ff7-06681be28af2"
+    ]
+  }
+}

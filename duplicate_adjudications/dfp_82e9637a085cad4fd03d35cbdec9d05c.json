@@ -1,0 +1,35 @@
+{
+  "cached": false,
+  "error": null,
+  "fingerprint": "dfp_82e9637a085cad4fd03d35cbdec9d05c",
+  "group_ids": [
+    "grp_01a0ed0b-7828-71e5-affb-7c3085757e17",
+    "grp_01a0ed0b-9348-7384-aa61-0ed9c0d0f508"
+  ],
+  "headlines": [
+    "L\u2019IMAD increases its ownership stake in AD Ports Group",
+    "L\u2019imad increases its ownership stake in AD Ports Group"
+  ],
+  "input_tokens": 1036,
+  "model": "gpt-6-luna",
+  "output_tokens": 72,
+  "prompt_sha256": "3d2c06cf72301d2ef6a4649b43887bcb9f56f3322dd4b2213c3a8e03d0862b8a",
+  "reason": "Both reports describe L\u2019imad\u2019s increased ownership stake in AD Ports Group following completion of the same cash buyout of minority shareholder Al Seer Marine Supplies and Equipment (ASM). The wording and entity detail differ, but no event facts conflict.",
+  "signals": [
+    "same intelligence domain: PORTS_TERMINALS",
+    "same event type: OWNERSHIP_TRANSACTION",
+    "shared entity: ad ports group",
+    "shared entity: al seer marine supplies and equipment (asm)",
+    "shared words: buyout, cash, imad, increased, increases, minority, ownership, shareholder, stake",
+    "event dates unknown"
+  ],
+  "urls": [
+    [
+      "https://meconstructionnews.com/69153/limad-increases-its-ownership-stake-in-ad-ports-group"
+    ],
+    [
+      "https://eng.pressbee.net/show4899841.html"
+    ]
+  ],
+  "verdict": "SAME_DEVELOPMENT"
+}

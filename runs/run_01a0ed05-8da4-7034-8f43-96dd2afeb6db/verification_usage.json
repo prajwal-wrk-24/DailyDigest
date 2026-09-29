@@ -1,0 +1,16 @@
+{
+  "cached_tokens": 19993,
+  "duration_seconds": 105.62442324799997,
+  "estimated_cost_usd": 0.0,
+  "input_tokens": 45544,
+  "model": "gpt-6-sol",
+  "model_calls": 9,
+  "output_tokens": 5963,
+  "provider": "openai",
+  "reasoning_effort": "high",
+  "reasoning_tokens": 3701,
+  "retry_count": 0,
+  "run_id": "run_01a0ed08-cf3b-7339-9d96-66efda63ba5a",
+  "search_requests": 0,
+  "stage": "verification"
+}

@@ -1,0 +1,51 @@
+{
+  "collisions": [],
+  "possible_duplicates": [
+    {
+      "candidate_ids": [
+        "cnd_01a0ed1d-54e3-73b5-99d0-0aec482f3d03",
+        "cnd_01a0ed1d-8e7b-7124-9b9c-2daffed0efa1"
+      ],
+      "corridors": [
+        [],
+        []
+      ],
+      "entities": [
+        [
+          "JINGDONG Property",
+          "KEZAD Area A \u2013 KEZAD Al Ma\u2019mourah",
+          "KEZAD Group"
+        ],
+        [
+          "Jingdong Property",
+          "Kezad Al Mamourah",
+          "Khalifa Economic Zones Abu Dhabi Group"
+        ]
+      ],
+      "event_dates": [
+        "2026-09-28",
+        null
+      ],
+      "event_types": [
+        "TENANT_INVESTMENT",
+        "TENANT_INVESTMENT"
+      ],
+      "group_ids": [
+        "grp_01a0ed1d-54e3-73b5-99d0-0aec482f3d03",
+        "grp_01a0ed1d-8e7b-7124-9b9c-2daffed0efa1"
+      ],
+      "headlines": [
+        "JINGDONG Property to establish 150,000-square-metre logistics facility in KEZAD Al Ma\u2019mourah",
+        "Jingdong Property to develop a 150,000-square-metre logistics hub at Kezad Al Mamourah"
+      ],
+      "reasons": [
+        "same intelligence domain: ECONOMIC_ZONES_INDUSTRIAL_CITIES",
+        "same event type: TENANT_INVESTMENT",
+        "shared entity: jingdong property",
+        "shared words: 000, 150, kezad, metre, square",
+        "event dates unknown"
+      ]
+    }
+  ],
+  "status": "flagged"
+}
