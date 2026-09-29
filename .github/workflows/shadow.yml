@@ -6,16 +6,19 @@
 # shadow.state_branch), never on main and never in state/. Nothing is delivered to
 # anyone: digests are for human review only (M10 decides distribution).
 #
-# M9A: manual trigger only. The recurring schedule is deliberately NOT enabled.
-# M9B will add, once M9A has closed (Asia/Dubai is UTC+4 all year, no DST):
-#   schedule:
-#     - cron: "0 1 * * *"    # Daily: 05:00 Asia/Dubai, reports the previous calendar day
-#     - cron: "30 3 * * 0"   # Weekly: Sunday 07:30 Asia/Dubai, after Sunday's daily
-# and derive the kind from github.event.schedule. See docs/operations/shadow_runbook.md.
+# M9B: scheduled (Asia/Dubai is UTC+4 all year, no DST), and still runnable by hand.
+#   Daily   "0 1 * * *"   05:00 Asia/Dubai every day; reports the previous calendar day.
+#   Weekly  "30 3 * * 0"  Sunday 07:30 Asia/Dubai, after Sunday's daily.
+# A scheduled event carries no workflow_dispatch inputs, so the kind is derived once,
+# in the job's KIND, from the exact cron string; a manual run uses the selected input.
+# See docs/operations/shadow_runbook.md.
 
 name: Shadow run
 
 on:
+  schedule:
+    - cron: "0 1 * * *"    # Daily: 05:00 Asia/Dubai
+    - cron: "30 3 * * 0"   # Weekly: Sunday 07:30 Asia/Dubai
   workflow_dispatch:
     inputs:
       kind:
@@ -50,20 +53,32 @@ concurrency:
 
 jobs:
   shadow:
-    name: Shadow ${{ inputs.kind }}
+    # The same mapping as KIND below (a job name cannot read the env context).
+    name: >-
+      Shadow ${{ github.event_name == 'workflow_dispatch' && inputs.kind
+      || github.event.schedule == '0 1 * * *' && 'daily'
+      || github.event.schedule == '30 3 * * 0' && 'weekly'
+      || 'unknown' }}
     runs-on: ubuntu-latest
     timeout-minutes: 240
 
     env:
       SHADOW_BRANCH: shadow-state
       STATE_DIR: shadow-state
+      # What to run. Manual: the selected input. Scheduled: the cron that fired. Anything
+      # else is empty, and the Run step refuses it rather than guessing.
+      KIND: >-
+        ${{ github.event_name == 'workflow_dispatch' && inputs.kind
+        || github.event.schedule == '0 1 * * *' && 'daily'
+        || github.event.schedule == '30 3 * * 0' && 'weekly'
+        || '' }}
 
     steps:
       - name: Check out the code (main)
         uses: actions/checkout@v4
 
       - name: Check out the shadow state branch
-        if: inputs.kind != 'init'
+        if: env.KIND != 'init'
         uses: actions/checkout@v4
         with:
           ref: shadow-state
@@ -86,7 +101,6 @@ jobs:
         env:
           BRAVE_SEARCH_API_KEY: ${{ secrets.BRAVE_SEARCH_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          KIND: ${{ inputs.kind }}
           RUN_DATE: ${{ inputs.date }}
           WEEK_ENDING: ${{ inputs.week_ending }}
           RETRY_BLOCKED: ${{ inputs.retry_blocked }}
@@ -104,14 +118,20 @@ jobs:
             weekly)
               if [ -n "$WEEK_ENDING" ]; then args+=(--week-ending "$WEEK_ENDING"); fi
               ;;
+            status)
+              ;;
+            *)
+              echo "unknown kind '$KIND' (event: $GITHUB_EVENT_NAME)" >&2
+              exit 2
+              ;;
           esac
           python -m daily_digest.shadow "$KIND" "${args[@]}"
 
       - name: Keep the run's review artefacts
-        if: always() && inputs.kind != 'init' && inputs.kind != 'status'
+        if: always() && env.KIND != 'init' && env.KIND != 'status'
         uses: actions/upload-artifact@v4
         with:
-          name: shadow-${{ inputs.kind }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: shadow-${{ env.KIND }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             shadow-state/shadow_runs/
             shadow-state/digests/

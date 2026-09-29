@@ -167,8 +167,9 @@ recommendation is more shadow data before any provider decision.
   the orchestrator's wrappers abort a run on any non-item provider failure.
 - **Early signals:** extraction admits credible developing signals
   (`early_signal_extraction_v1.jsonl`); it still never decides MONITOR.
-- **Workflow:** `.github/workflows/shadow.yml`, manual only, concurrency group
-  `shadow-state`. No schedule until M9B.
+- **Workflow:** `.github/workflows/shadow.yml`, concurrency group `shadow-state`.
+  Scheduled since M9B (daily `0 1 * * *` = 05:00, weekly `30 3 * * 0` = Sunday 07:30
+  Asia/Dubai; the job derives `KIND` from the cron) and still runnable by hand.
 - **Duplicates (closeout, ADR-0030):** a cheap model (Luna) adjudicates the ambiguous
   group pairs consolidation leaves; SAME merges before Sol. The preflight is a backstop
   that flags, and only a release-identity collision still blocks a day.
@@ -208,7 +209,7 @@ evolved across the week, where the Daily Digest says what changed today.
 - **Status:** it can close.
 
 What does not exist, by design:
-- yet: an enabled schedule (M9B) and delivery (M10);
+- yet: delivery (M10);
 - not in V1: structured market data, Geopolitics & Security, Marine Services and further
   domains;
 - an Anthropic provider - V1 serves both model stages from OpenAI (ADR-0013).

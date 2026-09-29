@@ -1,4 +1,4 @@
-# Shadow operation runbook (M9A prepares it; M9B runs it)
+# Shadow operation runbook (M9A prepared it; M9B runs it on a schedule)
 
 How to run, read and recover the scheduled shadow operation. The design is ADR-0029.
 Nothing here delivers a digest to anyone: shadow digests are for human review only,
@@ -174,20 +174,40 @@ Both kinds share the workflow concurrency group `shadow-state` with
 - If two runs ever did start from the same commit, the second push is refused
   (`FAILED_STATE_PERSISTENCE`) and the first run's state stands.
 
-## 7. Planned M9B cadence (not enabled in M9A)
+## 7. M9B schedule (enabled)
 
-Asia/Dubai is UTC+4 all year (no daylight saving).
+Asia/Dubai is UTC+4 all year (no daylight saving). The **Shadow run** workflow runs on
+this schedule from the default branch, and stays runnable by hand (section 3).
 
-| Run | Local time | Cron (UTC) |
-|---|---|---|
-| Daily (run date D, reports D-1) | 05:00 every day | `0 1 * * *` |
-| Weekly (week ending that Sunday 00:00) | Sunday 07:30, after Sunday's daily (which reports Saturday) | `30 3 * * 0` |
+| Run | Local time | Cron (UTC) | Kind |
+|---|---|---|---|
+| Daily (run date D, reports D-1) | 05:00 every day | `0 1 * * *` | `daily` |
+| Weekly (week ending that Sunday 00:00) | Sunday 07:30, after Sunday's daily (which reports Saturday) | `30 3 * * 0` | `weekly` |
 
-M9B enables it by adding the `schedule:` block (commented in the workflow) and mapping
-`github.event.schedule` to the kind. The final times may be adjusted at activation.
-Because windows are fixed by the run id, a slow or late run still reports its own day.
-If the weekly starts while Sunday's daily is still running it queues behind it
-(concurrency group); if Sunday's daily has not completed it returns `WAITING_ON_DAILY`.
+- **How the kind is chosen.** A scheduled event carries no `workflow_dispatch` inputs.
+  The job therefore derives `KIND` once:
+  - a manual run uses the selected `kind`;
+  - a scheduled run maps the exact cron that fired (`0 1 * * *` → `daily`,
+    `30 3 * * 0` → `weekly`).
+
+  Anything else leaves `KIND` empty, and the Run step fails with "unknown kind" (exit 2)
+  rather than guessing. A scheduled run passes no `--date` or `--week-ending`, so it uses
+  the defaults: today (Asia/Dubai) for a daily, and the last closed Sunday for a weekly.
+- **Late runs.** Windows are fixed by the run id, so a slow or late run still reports its
+  own day. GitHub may start a scheduled run late.
+- **Overlap.** If the weekly starts while Sunday's daily is still running, it queues
+  behind it (concurrency group). If Sunday's daily has not completed, the weekly returns
+  `WAITING_ON_DAILY`.
+- **Missed days.** GitHub may occasionally skip a scheduled run. A missed day is never
+  backfilled automatically. Run it by hand (`kind: daily`, `date: D`) before any later
+  day completes, or abandon it locally (`resolve --abandon`). Until then, the weekly for
+  its week returns `WAITING_ON_DAILY`.
+- **The first week.** A weekly needs all seven of its days (run dates Monday to Sunday)
+  COMPLETED or ABANDONED. Days of that week before the shadow started must be run by
+  hand in date order, or abandoned locally. Only `init`, `daily`, `weekly` and `status`
+  are available in the workflow.
+- **Stopping.** Disable the workflow in the Actions tab (or revert the `schedule:`
+  block); shadow state is unaffected.
 
 ## 8. Human review in M9B
 
