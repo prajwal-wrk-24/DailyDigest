@@ -166,6 +166,8 @@ src/daily_digest/
 │   ├── verifier.py                CandidateVerifier - judge, validate, repair once
 │   ├── mutations.py               LedgerMutationPlan: derive, preflight, then apply
 │   ├── preflight.py               Refuse a batch whose CREATEs may be one development (M5.4.1)
+│   ├── adjudication.py            Cheap-model SAME/DIFFERENT/UNCERTAIN for ambiguous groups (M9A)
+│   ├── adjudication_eval.py       Frozen live duplicate cases and traps, run live (M9A)
 │   ├── artifacts.py                Transient run output, completes the trail
 │   ├── evaluation.py               Frozen-fixture loading and gate scoring
 │   ├── evaluate.py                 Manual evaluation harness command
@@ -813,6 +815,7 @@ deliberately linear, and Python owns every step except the judgement itself:
 ```text
 SearchResults  -> canonical-URL dedup (Python; one extraction per page, §9.7)
                -> CandidateEvents -> within-run consolidation (Python, §9.7)
+               -> duplicate adjudication of the ambiguous tail (gpt-6-luna; shadow, ADR-0030)
 CandidateGroup representative
                -> historical shortlist (Python, deterministic)
                -> verification evidence (Brave, 1-3 targeted queries)
@@ -820,7 +823,8 @@ CandidateGroup representative
                -> gpt-6-sol  (the only model step)
                -> VerificationOutcome -> semantic validation -> VerifiedEvent
                -> LedgerMutationPlan (Python, deterministic)
-               -> CREATE-collision preflight (Python; refuses the batch, §9.7)
+               -> CREATE-collision preflight (Python; refuses the batch, or in shadow
+                  operation flags possible duplicates and refuses only hard ones, §9.7)
                -> StoryLedger
 ```
 
@@ -1009,6 +1013,20 @@ plan. `check_group_plans` enforces this before anything is applied.
    - If two CREATEs may be one development, the whole batch is refused
      (`CreateCollisionError`, `mutation_preflight.json`) and nothing is written.
    - Nothing is ever merged or dropped here. UPDATE plans are not examined.
+
+4. **Duplicate adjudication and the backstop (M9A closeout, ADR-0030; shadow operation).**
+   Between consolidation and verification, `verification/adjudication.py` finds pairs of
+   groups the preflight's rule calls possible duplicates (`find_ambiguous_pairs`; never
+   release pairs) and asks `gpt-6-luna` one question per pair: SAME_DEVELOPMENT,
+   DIFFERENT_DEVELOPMENT or UNCERTAIN, with a reason.
+   - Only SAME merges, by complete linkage, through consolidation's own group builder;
+     failures are UNCERTAIN.
+   - Decisions are cached by `dfp_` fingerprint (both sides' canonical URLs).
+   - Zero calls for everything deterministic code settles.
+   - `apply_plans(collision_policy=REFUSE_HARD_ONLY)` then applies a remaining possible
+     duplicate as separate stories and reports it (`flagged`). Only a hard collision, two
+     stories for one release identity, refuses the batch.
+   - Every other caller keeps `REFUSE_ALL`.
 
 Each run writes `consolidation.jsonl` (members, queries, URLs, reasons, verdict, plan) and
 `consolidation_summary.json` (before/after counts). The frozen fixture is
@@ -1558,8 +1576,9 @@ The production-intended orchestration, run by hand in M9A and on a schedule in M
 
 ```text
 daily:  identity -> refuse if settled / waiting on BLOCKED -> stage the shadow ledger
-        -> 7 x run_domain (collection -> extraction -> consolidation -> evidence ->
-           verification -> preflight -> apply_plans on the STAGED ledger)
+        -> 7 x run_domain (collection -> extraction -> consolidation -> duplicate
+           adjudication -> evidence -> verification -> preflight backstop ->
+           apply_plans on the STAGED ledger)
         -> window -> read_verified -> assemble -> writer -> validate -> render
         -> digest artefacts -> promote the staged ledger -> record.json (last)
         -> one commit, pushed without force to shadow-state

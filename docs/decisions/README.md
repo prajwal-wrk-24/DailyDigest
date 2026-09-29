@@ -45,3 +45,4 @@ design lives in [`../architecture.md`](../architecture.md).
 | [0027](0027-weekly-digest-story-centric-aggregation.md) | The Weekly Digest aggregates verified developments by story, from the ledger, never from Daily Digests | Accepted |
 | [0028](0028-objective-system-validation-before-subjective-review.md) | M8 validates system correctness objectively; subjective product review is M9's | Accepted |
 | [0029](0029-shadow-state-on-a-git-branch-with-durable-run-records.md) | Shadow state lives on a dedicated Git branch, with durable run records and fail-safe sequencing | Accepted |
+| [0030](0030-model-assisted-duplicate-adjudication-and-backstop-preflight.md) | A cheap model adjudicates the ambiguous duplicate tail; the CREATE-collision preflight becomes a backstop | Accepted |

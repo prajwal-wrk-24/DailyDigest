@@ -34,6 +34,7 @@ from daily_digest.shadow import orchestrator
 from daily_digest.shadow.gitstate import GitStateStore, LocalStateStore, StateStore, write_layout
 from daily_digest.shadow.orchestrator import Providers, ShadowContext
 from daily_digest.shadow.pipeline import Registries
+from daily_digest.verification.adjudication import DuplicateAdjudicationOutcome
 from daily_digest.verification.schema import VerificationOutcome
 
 DUBAI = ZoneInfo("Asia/Dubai")
@@ -84,6 +85,10 @@ class World:
     writer_calls: int = 0
     verifier_calls: int = 0
     extraction_calls: int = 0
+    adjudicator_calls: int = 0
+    adjudications: dict[frozenset[str], Mapping[str, Any]] = field(default_factory=dict)
+    """Headline pair -> the adjudicator's scripted answer. A pair asked about
+    without one is answered DIFFERENT_DEVELOPMENT."""
     daily_packet: DailyDigestInput | None = None
     weekly_packet: WeeklyDigestInput | None = None
     matches: dict[str, str] = field(default_factory=dict)
@@ -115,6 +120,7 @@ class World:
         return Providers(
             search=ScriptedSearch(self),
             extraction=ScriptedModel(self, "extraction"),
+            adjudication=ScriptedModel(self, "duplicate_adjudication"),
             verification=ScriptedModel(self, "verification"),
             daily_writer=ScriptedModel(self, "daily_writer"),
             weekly_writer=ScriptedModel(self, "weekly_writer"),
@@ -186,6 +192,9 @@ class ScriptedModel(ModelProvider):
             payload = weekly_draft(
                 self.world.weekly_packet, limits=self.world.registries.app.reporting.weekly
             )
+        elif response_model is DuplicateAdjudicationOutcome:
+            self.world.adjudicator_calls += 1
+            payload = self._adjudication(request)
         elif response_model is VerificationOutcome:
             self.world.verifier_calls += 1
             payload = self._verdict(request)
@@ -206,6 +215,17 @@ class ScriptedModel(ModelProvider):
         if page is None or page.extraction is None:
             return not_a_candidate(with_release=with_release)
         return page.extraction.outcome(with_release=with_release)
+
+    def _adjudication(self, request: ModelRequest) -> Mapping[str, Any]:
+        headlines = frozenset(
+            line.removeprefix("  Headline: ")
+            for line in request.input.splitlines()
+            if line.startswith("  Headline: ")
+        )
+        for pair, answer in self.world.adjudications.items():
+            if pair <= headlines:
+                return answer
+        return {"verdict": "DIFFERENT_DEVELOPMENT", "reason": "unscripted pair"}
 
     def _verdict(self, request: ModelRequest) -> VerificationOutcome:
         page = next(
@@ -296,7 +316,7 @@ def context(
 
 def extraction(headline: str, event_type: str, **fields: Any) -> FrozenExtraction:
     return FrozenExtraction(
-        headline=headline, summary=f"{headline}.", event_type=event_type, **fields
+        **({"headline": headline, "summary": f"{headline}.", "event_type": event_type} | fields)
     )
 
 

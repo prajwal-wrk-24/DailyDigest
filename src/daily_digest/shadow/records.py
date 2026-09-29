@@ -235,7 +235,9 @@ class DomainRunRef(DomainModel):
     run_dir: str = Field(min_length=1)
     """Relative to the shadow state directory: ``runs/<run_id>``."""
 
-    preflight: Literal["clear", "blocked"]
+    preflight: Literal["clear", "flagged", "blocked"]
+    """``flagged``: possible duplicates were applied as separate stories and
+    reported, not refused (ADR-0030)."""
 
 
 class Attempt(DomainModel):

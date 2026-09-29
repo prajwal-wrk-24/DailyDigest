@@ -406,16 +406,28 @@ def _representative_rank(position: int, candidate: CandidateEvent) -> tuple[int,
 
 
 def _bundle_sources(
-    representative: CandidateEvent, others: Sequence[tuple[int, CandidateEvent]]
+    representative: CandidateEvent,
+    others: Sequence[tuple[int, CandidateEvent]],
+    *,
+    leads: frozenset[int] = frozenset(),
 ) -> tuple[Source, ...]:
     """The representative's sources, then the other members' by tier and order,
-    without repeats and capped at :data:`MAX_GROUP_SOURCES`."""
+    without repeats and capped at :data:`MAX_GROUP_SOURCES`.
+
+    ``leads`` are members whose sources go first: the representatives of
+    groups merged by duplicate adjudication (ADR-0030), so every merged group
+    keeps its attribution in the bundle. Empty for consolidation's own groups,
+    whose bundles are therefore exactly as before."""
     ranked = sorted(
-        ((_TIER_RANK[s.tier], position, s) for position, c in others for s in c.sources),
-        key=lambda row: (row[0], row[1]),
+        (
+            (0 if position in leads else 1, _TIER_RANK[s.tier], position, s)
+            for position, c in others
+            for s in c.sources
+        ),
+        key=lambda row: (row[0], row[1], row[2]),
     )
     bundled: dict[str, Source] = {s.dedupe_key: s for s in representative.sources}
-    for _tier, _position, source in ranked:
+    for _lead, _tier, _position, source in ranked:
         if len(bundled) >= MAX_GROUP_SOURCES:
             break
         bundled.setdefault(source.dedupe_key, source)
@@ -512,6 +524,7 @@ def _build_group(
     *,
     origins: Mapping[str, tuple[ResultOrigin, ...]],
     reasons: Mapping[int, tuple[str, ...]],
+    leads: frozenset[int] = frozenset(),
 ) -> CandidateGroup:
     lead = min(members, key=lambda i: _representative_rank(i, candidates[i]))
     ordered = [lead, *(i for i in members if i != lead)]
@@ -520,7 +533,9 @@ def _build_group(
     # A group of one keeps its candidate object exactly as extracted, so a
     # development reported once is verified exactly as it was before.
     representative = (
-        chosen.model_copy(update={"sources": _bundle_sources(chosen, others)}) if others else chosen
+        chosen.model_copy(update={"sources": _bundle_sources(chosen, others, leads=leads)})
+        if others
+        else chosen
     )
 
     def member(i: int) -> GroupMember:

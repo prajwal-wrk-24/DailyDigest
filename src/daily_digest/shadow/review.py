@@ -100,6 +100,7 @@ def pipeline_summary(runs: Sequence[DomainRun]) -> dict[str, Any]:
             "verification": sum(r.verification_errors for r in runs),
         },
         "collision": _collision(runs),
+        "duplicate_adjudication": _adjudication(runs),
         "usage": {stage: usage_totals(items) for stage, items in sorted(by_stage.items())},
         "retries": sum(u.retry_count for items in by_stage.values() for u in items),
         "per_domain": [
@@ -112,7 +113,12 @@ def pipeline_summary(runs: Sequence[DomainRun]) -> dict[str, Any]:
                 "verdicts": r.decisions,
                 "created": r.created,
                 "updated": r.updated,
-                "preflight": "blocked" if r.blocked else "clear",
+                "preflight": (
+                    "blocked" if r.blocked else "flagged" if r.possible_duplicates else "clear"
+                ),
+                "duplicate_adjudication": (
+                    r.adjudication.metrics() if r.adjudication is not None else None
+                ),
                 "seconds": round(r.seconds, 1),
             }
             for r in runs
@@ -137,7 +143,34 @@ def _collision(runs: Sequence[DomainRun]) -> dict[str, Any]:
             for c, fp in zip(blocked.collisions, blocked.fingerprints, strict=True)
         ]
     result["waived"] = [fp for r in runs for fp in r.waived]
+    flagged = [
+        {
+            "domain": str(r.domain),
+            "fingerprint": fp,
+            "headlines": list(c.headlines),
+            "reasons": list(c.reasons),
+            "sources": [list(side) for side in r.sources[fp]],
+        }
+        for r in runs
+        for c, fp in zip(r.possible_duplicates, r.possible_fingerprints, strict=True)
+    ]
+    if flagged:
+        result["possible_duplicates"] = flagged
     return result
+
+
+def _adjudication(runs: Sequence[DomainRun]) -> dict[str, int]:
+    """Duplicate adjudication across the run's domains (ADR-0030): how many
+    ambiguous pairs reached the cheap model, and what it said."""
+    totals: Counter[str] = Counter()
+    for run in runs:
+        if run.adjudication is not None:
+            totals.update(run.adjudication.metrics())
+    keys = (
+        "ambiguous_pairs", "adjudicator_calls", "cache_hits", "same", "different",
+        "uncertain", "errors", "merged_clusters", "input_tokens", "output_tokens",
+    )  # fmt: skip
+    return {key: totals[key] for key in keys}
 
 
 def daily_digest_summary(
@@ -199,7 +232,7 @@ def _metrics(summary: dict[str, Any]) -> list[str]:
     keys = (
         "searches", "raw_results", "unique_pages", "luna_candidates", "developments_verified",
         "verdicts", "plans", "ledger_created", "ledger_updated", "reportable", "errors",
-        "collision", "retries", "runtime_seconds",
+        "collision", "duplicate_adjudication", "retries", "runtime_seconds",
     )  # fmt: skip
     lines = ["## Metrics", "", "| | |", "|---|---|"]
     lines += [f"| {key} | {summary[key]} |" for key in keys if key in summary]
@@ -268,6 +301,44 @@ def daily_review(
             lines += [f"    - {url}" for url in run.sources[fp][1]]
             lines.append(f"  - because: {'; '.join(collision.reasons)}")
         lines += ["", "Follow docs/operations/shadow_runbook.md before retrying.", ""]
+    adjudicated = [(r, a) for r in runs if r.adjudication for a in r.adjudication.adjudications]
+    if adjudicated:
+        lines += ["## Duplicate adjudication (automatic; ADR-0030)", ""]
+        for run, a in adjudicated:
+            flag = " **(flag: kept separate)**" if a.verdict == "UNCERTAIN" else ""
+            cached = ", cached" if a.cached else ""
+            lines.append(f"- {run.domain}: `{a.fingerprint}` **{a.verdict}**{cached}{flag}")
+            lines.append(f"  - `{a.group_ids[0]}` {a.headlines[0]}")
+            lines.append(f"  - vs `{a.group_ids[1]}` {a.headlines[1]}")
+            lines.append(f"  - reason: {a.reason}")
+            if a.error:
+                lines.append(f"  - error: {a.error}")
+        for run in runs:
+            if run.adjudication is not None:
+                lines += [f"- {run.domain}: {note}" for note in run.adjudication.not_merged]
+        lines.append("")
+    possible = [
+        (r, c, fp)
+        for r in runs
+        for c, fp in zip(r.possible_duplicates, r.possible_fingerprints, strict=True)
+    ]
+    if possible:
+        lines += [
+            "## Possible duplicate stories (flagged by the preflight backstop, not blocked)",
+            "",
+            "Each pair was applied as separate stories. Review whether they are one "
+            "development (M9B product review).",
+            "",
+        ]
+        for run, collision, fp in possible:
+            left, right = collision.headlines
+            lines.append(f"- {run.domain}: pair `{fp}`")
+            lines.append(f"  - {left}")
+            lines += [f"    - {url}" for url in run.sources[fp][0]]
+            lines.append(f"  - vs {right}")
+            lines += [f"    - {url}" for url in run.sources[fp][1]]
+            lines.append(f"  - because: {'; '.join(collision.reasons)}")
+        lines.append("")
     waived = [fp for r in runs for fp in r.waived]
     if waived:
         lines += ["## Reviewed collision decisions used (ALLOW_DISTINCT)", ""]

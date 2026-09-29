@@ -25,9 +25,11 @@ def test_real_app_config_loads(config_dir: Path) -> None:
 def test_real_models_config_loads(config_dir: Path) -> None:
     config = load_models_config(config_dir)
 
-    # The four stages named in build brief section 4.1.
+    # The four stages named in build brief section 4.1, plus duplicate
+    # adjudication (ADR-0030).
     assert set(config.stages) == {
         "candidate_extraction",
+        "duplicate_adjudication",
         "verification",
         "daily_writer",
         "weekly_writer",
@@ -35,6 +37,11 @@ def test_real_models_config_loads(config_dir: Path) -> None:
     # V1 serves every pinned stage from OpenAI (ADR-0013). The Daily Digest
     # writer is Sol (ADR-0025), and so is the weekly writer (ADR-0027).
     assert config.stages["candidate_extraction"].provider == "openai"
+    # The adjudicator is the cheap extraction model, never Sol.
+    assert config.stages["duplicate_adjudication"].provider == "openai"
+    assert (
+        config.stages["duplicate_adjudication"].model == config.stages["candidate_extraction"].model
+    )
     assert config.stages["verification"].provider == "openai"
     assert config.stages["daily_writer"].provider == "openai"
     assert config.stages["daily_writer"].model == config.stages["verification"].model
@@ -52,6 +59,7 @@ def test_only_the_extraction_stage_skips_reasoning_effort(config_dir: Path) -> N
     assert stages["daily_writer"].reasoning_effort == "high"
     assert stages["weekly_writer"].reasoning_effort == "high"
     assert stages["candidate_extraction"].reasoning_effort is None
+    assert stages["duplicate_adjudication"].reasoning_effort is None
 
 
 def test_real_reporting_config_loads(config_dir: Path) -> None:

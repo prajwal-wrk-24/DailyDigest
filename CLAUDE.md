@@ -423,6 +423,24 @@ The CREATE-collision preflight is the second, deliberately broader layer. It may
 refuse a batch; it never merges, picks, downgrades or drops a plan. It never examines
 UPDATEs, and it never limits a run to one CREATE. Keep `apply_plans` all-or-nothing.
 
+**The ambiguous duplicate tail is adjudicated by a cheap model** (ADR-0030, shadow
+operation). `verification/adjudication.py` runs after consolidation and before Sol.
+- Only pairs of groups the preflight's rule (`possible_duplicate_reasons`) calls possible
+  duplicates are asked, never release pairs; everything code settles costs zero calls.
+- The model (`duplicate_adjudication`, Luna) answers SAME_DEVELOPMENT,
+  DIFFERENT_DEVELOPMENT or UNCERTAIN with a reason, and nothing else.
+- Only SAME merges, by complete linkage, through `_build_group`. UNCERTAIN, DIFFERENT and
+  any failure keep groups apart; never merge on UNCERTAIN.
+- Decisions are cached by `dfp_` fingerprint (both sides' canonical URLs), per model and
+  prompt; errors are never cached.
+- Never move this into `consolidation.py`, never widen what the model decides, and never
+  add embeddings or a second adjudicator.
+- `apply_plans(collision_policy=)`: `REFUSE_ALL` (default, every non-shadow caller) or
+  `REFUSE_HARD_ONLY` (shadow). Under the latter a possible duplicate is applied as
+  separate stories and flagged; only a hard collision (two stories for one release
+  identity, `is_hard_collision`) refuses the batch. Do not add another hard condition
+  without an ADR.
+
 **Event types are configuration, not an enum.** Models validate the shape; membership is
 checked against `config/event_types.yaml` at the boundary holding the registry. Each
 type's `description` (semantics distinguishing it from adjacent types) lives there too,
@@ -593,7 +611,10 @@ never from Daily Digests** (ADR-0027).
   `python -m daily_digest.shadow`. Never force-push the shadow branch.
 - Only a COMPLETED run promotes its staged ledger, and only after its digest validates.
   A BLOCKED or FAILED run writes its record and diagnostics, never a digest.
-- Never weaken the CREATE-collision preflight to unblock a day; follow the runbook.
+- Never weaken the CREATE-collision preflight to unblock a day; follow the runbook. A day
+  blocks only on a hard (release-identity) collision; possible duplicates are flagged in
+  `review.md`, and adjudication decisions live in `duplicate_adjudications/` on the
+  shadow branch (never hand-edited).
 - Keep stage per-item failure contracts; run-level fail-fast lives in
   `shadow/providers.py`.
 - Record operational metrics in the run summary; never add subjective scoring fields to

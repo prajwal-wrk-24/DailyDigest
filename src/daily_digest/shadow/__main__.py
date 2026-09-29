@@ -63,6 +63,8 @@ from daily_digest.shadow.orchestrator import (
 )
 from daily_digest.shadow.pipeline import Registries, load_registries
 from daily_digest.shadow.records import EXIT_CODES, Outcome, load_records
+from daily_digest.verification.adjudication import ADJUDICATION_STAGE
+from daily_digest.verification.adjudication import PROMPT_FILENAME as ADJUDICATION_PROMPT_FILENAME
 from daily_digest.verification.verifier import VERIFICATION_STAGE
 
 SOL_TIMEOUT_SECONDS = 300.0
@@ -70,7 +72,13 @@ SOL_TIMEOUT_SECONDS = 300.0
 and both writers. The provider default (30 s) is sized for Luna; the M9A live
 readiness run showed one verification call exceed it three times. The Daily
 and Weekly commands already give their Sol writer the same 300 s."""
-REQUIRED_STAGES = (EXTRACTION_STAGE, VERIFICATION_STAGE, DAILY_WRITER_STAGE, WEEKLY_WRITER_STAGE)
+REQUIRED_STAGES = (
+    EXTRACTION_STAGE,
+    ADJUDICATION_STAGE,
+    VERIFICATION_STAGE,
+    DAILY_WRITER_STAGE,
+    WEEKLY_WRITER_STAGE,
+)
 
 
 def _set(secret: SecretStr | None) -> bool:
@@ -99,6 +107,7 @@ def preflight(kind: str, settings: Settings, registries: Registries) -> list[str
             problems.append(f"stage {stage!r} is not served by openai (ADR-0013)")
     prompts = Path(app.paths.prompts_dir)
     needed = [PROMPT_FILENAME, WEEKLY_PROMPT_FILENAME, "verification.md"]
+    needed.append(ADJUDICATION_PROMPT_FILENAME)
     needed += [profile.extraction_prompt for profile in registries.domains.domains.values()]
     problems += [
         f"prompt {prompts / name} is missing" for name in needed if not (prompts / name).exists()
@@ -121,6 +130,9 @@ def live_providers(settings: Settings, registries: Registries) -> Callable[[], P
             ),
             extraction=OpenAIProvider(
                 settings.openai_api_key, model=stages[EXTRACTION_STAGE].model
+            ),
+            adjudication=OpenAIProvider(
+                settings.openai_api_key, model=stages[ADJUDICATION_STAGE].model
             ),
             verification=OpenAIProvider(
                 settings.openai_api_key,
@@ -164,7 +176,8 @@ def summary_markdown(result: RunResult) -> str:
     for key in (
         "domains_run", "domains_not_run", "searches", "raw_results", "luna_candidates",
         "developments_verified", "verdicts", "plans", "ledger_created", "ledger_updated",
-        "reportable", "errors", "collision", "retries", "usage", "daily_runs_read",
+        "reportable", "errors", "collision", "duplicate_adjudication", "retries", "usage",
+        "daily_runs_read",
         "daily", "weekly", "runtime_seconds",
     ):  # fmt: skip
         if key in s:

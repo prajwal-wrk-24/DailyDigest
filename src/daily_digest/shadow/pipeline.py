@@ -6,8 +6,9 @@ every consolidated development verified instead of a capped few, and the
 mutation plans applied to the ledger it is given:
 
     build_domain_queries -> Collector -> CandidateExtractor.extract_all
-      -> consolidate -> EvidenceGatherer -> CandidateVerifier.verify_all
-      -> check_group_plans -> find_create_collisions -> apply_plans
+      -> consolidate -> DuplicateAdjudicator -> EvidenceGatherer
+      -> CandidateVerifier.verify_all -> check_group_plans
+      -> find_create_collisions -> apply_plans (hard collisions only)
       -> the existing run artefact writers
 
 Nothing here decides anything a stage decides. It adds only two run-level
@@ -15,6 +16,11 @@ checks the stages were never asked to make, because they only matter when a
 job runs unattended: a stage that attempted work and failed on every item is
 a failed run, not an empty one (:class:`StageFailedError`), and a batch the
 preflight refused is reported as ``blocked`` with its artefacts written.
+
+The CREATE-collision preflight is a backstop here (ADR-0030): after
+deterministic consolidation and duplicate adjudication, a remaining possible
+duplicate is applied as separate stories and reported (``flagged``). Only a
+hard collision - two stories for one indicator release - refuses the batch.
 """
 
 import json
@@ -61,9 +67,21 @@ from daily_digest.ledger.store import StoryLedger
 from daily_digest.models.enums import MonitoringDomain
 from daily_digest.models.events import VerifiedEvent
 from daily_digest.models.operations import ProviderUsage
-from daily_digest.models.verification import AppliedMutation, CreateCollision, MutationAction
+from daily_digest.models.search import canonical_url
+from daily_digest.models.verification import (
+    AdjudicationResult,
+    AppliedMutation,
+    CreateCollision,
+    MutationAction,
+)
 from daily_digest.providers.base import SearchProvider
 from daily_digest.providers.model import ModelProvider
+from daily_digest.verification.adjudication import (
+    ADJUDICATION_FILENAME,
+    ADJUDICATION_STAGE,
+    AdjudicationCache,
+    DuplicateAdjudicator,
+)
 from daily_digest.verification.artifacts import (
     write_consolidation_artifacts,
     write_verification_artifacts,
@@ -76,9 +94,11 @@ from daily_digest.verification.consolidation import (
 from daily_digest.verification.evidence import EvidenceGatherer
 from daily_digest.verification.mutations import apply_plans
 from daily_digest.verification.preflight import (
+    CollisionPolicy,
     CreateCollisionError,
     collision_fingerprint,
     find_create_collisions,
+    is_hard_collision,
 )
 from daily_digest.verification.shortlist import EntityKey
 from daily_digest.verification.verifier import VERIFICATION_STAGE, CandidateVerifier
@@ -157,7 +177,7 @@ class DomainRun:
     verification_errors: int
     evidence_searches: int
     collisions: tuple[CreateCollision, ...]
-    """The collisions that still refuse the batch (not waived)."""
+    """The collisions that refuse the batch: hard, and not waived."""
 
     fingerprints: tuple[str, ...]
     """Their fingerprints, in the same order."""
@@ -177,6 +197,16 @@ class DomainRun:
 
     usage: dict[str, ProviderUsage] = field(default_factory=dict)
     seconds: float = 0.0
+
+    possible_duplicates: tuple[CreateCollision, ...] = ()
+    """Collisions the backstop reported but let through as separate stories
+    (ADR-0030), for review."""
+
+    possible_fingerprints: tuple[str, ...] = ()
+    """Their fingerprints, in the same order."""
+
+    adjudication: AdjudicationResult | None = None
+    """What duplicate adjudication asked and merged in this domain."""
 
     @property
     def decisions(self) -> dict[str, int]:
@@ -215,6 +245,8 @@ def run_domain(
     runs_dir: Path,
     stamps: Iterator[datetime],
     allowed: frozenset[str] = frozenset(),
+    adjudication_model: ModelProvider | None = None,
+    adjudication_cache: AdjudicationCache | None = None,
 ) -> DomainRun:
     """Run one domain end to end and apply its plans to ``ledger``.
 
@@ -222,7 +254,13 @@ def run_domain(
     ``StoryLedger.atomic()``): a refused batch leaves ``ledger`` untouched
     and returns ``blocked=True``. Verdicts are stamped from ``stamps``, the
     run's logical times; ``allowed`` holds the fingerprints of collision pairs
-    a person recorded as distinct, which alone stop refusing the batch.
+    a person recorded as distinct.
+
+    With ``adjudication_model``, the ambiguous pairs consolidation leaves are
+    adjudicated (cached in ``adjudication_cache``) before verification, and
+    only hard collisions refuse the batch; a remaining possible duplicate is
+    applied as separate stories and reported (ADR-0030). Without it, every
+    collision refuses the batch, as ADR-0019 first specified.
 
     Raises:
         StageFailedError: collection, extraction or verification attempted
@@ -276,6 +314,21 @@ def run_domain(
         entity_key=entity_key,
         corridor_keys=reg.corridors,
     )
+    adjudication: AdjudicationResult | None = None
+    if adjudication_model is not None:
+        adjudication = DuplicateAdjudicator(
+            adjudication_model,
+            prompts_dir=reg.app.paths.prompts_dir,
+            model=stages[ADJUDICATION_STAGE],
+            cache=adjudication_cache,
+        ).adjudicate(
+            consolidation,
+            extraction.candidates,
+            entity_key=entity_key,
+            corridor_keys=reg.corridors,
+            snippets={canonical_url(str(r.url)): r.snippet for r in collection.results},
+        )
+        consolidation = adjudication.consolidation
     groups = consolidation.groups
     gatherer = EvidenceGatherer(
         search,
@@ -324,15 +377,33 @@ def run_domain(
         corridor_keys=reg.corridors,
     )
     fingerprints = tuple(collision_fingerprint(c, verification.verified) for c in found)
-    collisions = tuple(c for c, fp in zip(found, fingerprints, strict=True) if fp not in allowed)
+    policy = (
+        CollisionPolicy.REFUSE_ALL
+        if adjudication_model is None
+        else CollisionPolicy.REFUSE_HARD_ONLY
+    )
     waived = tuple((c, fp) for c, fp in zip(found, fingerprints, strict=True) if fp in allowed)
+    remaining = [(c, fp) for c, fp in zip(found, fingerprints, strict=True) if fp not in allowed]
+    refusing = [
+        (c, fp)
+        for c, fp in remaining
+        if policy is CollisionPolicy.REFUSE_ALL or is_hard_collision(c, verification.verified)
+    ]
+    flagged = [(c, fp) for c, fp in remaining if (c, fp) not in refusing]
+    collisions = tuple(c for c, _ in refusing)
     write_verification_artifacts(
         verification,
         runs_dir=runs_dir,
         packets=packets,
         run_id=collection.run_id,
         collisions=collisions,
+        possible_duplicates=tuple(c for c, _ in flagged),
     )
+    if adjudication is not None:
+        (run_dir / ADJUDICATION_FILENAME).write_text(
+            "".join(a.model_dump_json() + "\n" for a in adjudication.adjudications),
+            encoding="utf-8",
+        )
     if waived:
         (run_dir / WAIVERS_FILENAME).write_text(
             json.dumps(
@@ -344,7 +415,19 @@ def run_domain(
             encoding="utf-8",
         )
     write_consolidation_artifacts(
-        consolidation, runs_dir=runs_dir, run_id=collection.run_id, verification=verification
+        consolidation,
+        runs_dir=runs_dir,
+        run_id=collection.run_id,
+        verification=verification,
+        summary=(
+            {
+                "duplicate_adjudication": adjudication.metrics(),
+                "merged_clusters": [list(ids) for ids in adjudication.merged],
+                "not_merged": list(adjudication.not_merged),
+            }
+            if adjudication is not None
+            else None
+        ),
     )
     _all_failed(domain, "verification", len(groups), [e.message for e in verification.errors])
     check_group_plans(groups, verification.plans)
@@ -359,6 +442,7 @@ def run_domain(
             entity_key=entity_key,
             corridor_keys=reg.corridors,
             allowed_collisions=frozenset(fp for _, fp in waived),
+            collision_policy=policy,
         )
     except CreateCollisionError:
         blocked = True
@@ -381,9 +465,7 @@ def run_domain(
         verification_errors=len(verification.errors),
         evidence_searches=sum(len(p.queries_issued) for p in packets),
         collisions=collisions,
-        fingerprints=tuple(
-            fp for c, fp in zip(found, fingerprints, strict=True) if fp not in allowed
-        ),
+        fingerprints=tuple(fp for _, fp in refusing),
         waived=tuple(fp for _, fp in waived),
         sources={
             fp: tuple(
@@ -402,7 +484,11 @@ def run_domain(
         usage={
             "search": collection.usage,
             "extraction": extraction.usage,
+            **({ADJUDICATION_STAGE: adjudication.usage} if adjudication is not None else {}),
             "verification": verification.usage,
         },
         seconds=time.monotonic() - started,
+        possible_duplicates=tuple(c for c, _ in flagged),
+        possible_fingerprints=tuple(fp for _, fp in flagged),
+        adjudication=adjudication,
     )

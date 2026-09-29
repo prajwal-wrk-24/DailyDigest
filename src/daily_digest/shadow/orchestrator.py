@@ -107,6 +107,8 @@ from daily_digest.shadow.review import (
     weekly_digest_summary,
     weekly_review,
 )
+from daily_digest.verification.adjudication import CACHE_DIRNAME as ADJUDICATION_CACHE_DIRNAME
+from daily_digest.verification.adjudication import DirectoryAdjudicationCache
 from daily_digest.verification.consolidation import ConsolidationInvariantError
 
 DOMAIN_ORDER: Final[tuple[MonitoringDomain, ...]] = tuple(MonitoringDomain)
@@ -127,6 +129,7 @@ class Providers:
 
     search: SearchProvider | None = None
     extraction: ModelProvider | None = None
+    adjudication: ModelProvider | None = None
     verification: ModelProvider | None = None
     daily_writer: ModelProvider | None = None
     weekly_writer: ModelProvider | None = None
@@ -370,7 +373,7 @@ def run_daily(
         DomainRunRef(
             domain=r.domain,
             run_dir=_relative(ctx, r.run_dir),
-            preflight="blocked" if r.blocked else "clear",
+            preflight="blocked" if r.blocked else "flagged" if r.possible_duplicates else "clear",
         )
         for r in work.runs
     )
@@ -434,8 +437,13 @@ def _daily_work(
     reg = ctx.registries
     live = providers()
     assert live.search and live.extraction and live.verification and live.daily_writer
+    assert live.adjudication
     search = FailFastSearchProvider(live.search, stage="search")
     extraction = FailFastModelProvider(live.extraction, stage="extraction")
+    adjudication = FailFastModelProvider(live.adjudication, stage="duplicate_adjudication")
+    # Earlier decisions live on the shadow branch, so the exact same pair of
+    # pages is never adjudicated twice (ADR-0030).
+    cache = DirectoryAdjudicationCache(ctx.state_dir / ADJUDICATION_CACHE_DIRNAME)
     verification = FailFastModelProvider(live.verification, stage="verification")
     ledger = StoryLedger(staged, event_types=reg.event_types)
     runs_dir = ctx.state_dir / RUNS_DIRNAME
@@ -451,6 +459,8 @@ def _daily_work(
             runs_dir=runs_dir,
             stamps=stamps,
             allowed=allowed,
+            adjudication_model=adjudication,
+            adjudication_cache=cache,
         )
         work.runs.append(run)
         if run.blocked:

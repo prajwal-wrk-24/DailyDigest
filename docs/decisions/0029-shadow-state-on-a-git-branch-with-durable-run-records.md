@@ -202,3 +202,12 @@ review and digest as an Actions artifact as well. It delivers nothing.
   the per-item failure contracts of collection, extraction and verification that
   earlier milestones' tests and baselines rest on. The wrapper gives the run fail-fast
   behaviour without moving them.
+
+## Amendment (Milestone 9A closeout, ADR-0030)
+
+A shadow daily no longer blocks on an ordinary possible duplicate. Ambiguous group pairs
+are adjudicated automatically by a cheap model before verification (decisions cached in
+`duplicate_adjudications/` on the shadow branch). A remaining possible duplicate is applied
+as separate stories and flagged in `review.md` and the record (`preflight: flagged`).
+`BLOCKED_COLLISION` now arises only for a hard collision, two stories for one indicator
+release. Decision 6a (ALLOW_DISTINCT) and the BLOCKED procedure are unchanged for it.

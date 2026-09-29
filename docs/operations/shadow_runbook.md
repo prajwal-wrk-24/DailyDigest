@@ -66,7 +66,7 @@ summary's `per_domain`).
 | `DECISION_RECORDED` | 0 | An ALLOW_DISTINCT decision was committed (section 5) | retry the blocked day with `--retry-blocked` |
 | `FAILED_PIPELINE` | 1 | Unexpected error; recorded as FAILED, nothing promoted | read the attempt's error; fix; rerun the same day |
 | `FAILED_CONFIG` | 2 | Preflight failed (key, config, prompt, model stage), a day that has not ended, a day out of window order, or a bad invocation | fix the configuration or the date; rerun |
-| `BLOCKED_COLLISION` | 3 | The CREATE-collision preflight refused a batch | section 5 |
+| `BLOCKED_COLLISION` | 3 | A hard collision: two stories for one indicator release (ADR-0030) | section 5 |
 | `WAITING_ON_BLOCKED` | 4 | An earlier daily is BLOCKED | resolve it (section 5) |
 | `FAILED_PROVIDER` | 5 | Quota, auth, missing key, or a rate limit/transient failure that outlasted 3 attempts; or every item of a stage failed | check the classification in the record; top up / rotate the key / wait; rerun the same day |
 | `FAILED_VALIDATION` | 6 | The draft was refused after its repair, the packet could not be assembled, or a group got two plans | read the error; rerun the same `--date` |
@@ -81,10 +81,30 @@ refused; reset it with `git fetch origin shadow-state && git reset --hard
 origin/shadow-state && git clean -fd` (it is a dedicated checkout; nothing else lives
 there).
 
-## 5. A run refused by CREATE-collision protection (BLOCKED)
+## 5. Duplicates: automatic adjudication, flags, and the one case that still blocks
 
-The preflight (ADR-0019) refuses a batch whose CREATE plans may be one development
-twice. It is deliberately conservative and is **never** weakened to get a run through.
+**Automatic (ADR-0030).** A possible duplicate no longer stops a day.
+- Deterministic consolidation groups what it is sure of.
+- Each remaining *ambiguous* pair of groups (the preflight's plausibility rule) is asked
+  of a cheap model (`duplicate_adjudication`, Luna) before verification:
+  `SAME_DEVELOPMENT` merges them (one Sol call, one story, both outlets' sources);
+  `DIFFERENT_DEVELOPMENT` and `UNCERTAIN` keep them apart.
+- Decisions are cached on the shadow branch under `duplicate_adjudications/<dfp_...>.json`
+  and reused for the same pages, model and prompt. Never edit them by hand.
+- A pair still left as two CREATEs is applied as two stories and **flagged**: the domain
+  run's `preflight` is `flagged`, `mutation_preflight.json` lists it under
+  `possible_duplicates`, and `review.md` has "Duplicate adjudication" (with UNCERTAIN
+  marked "flag: kept separate") and "Possible duplicate stories". Nothing to do during the
+  run; judge these in the M9B product review. Per-run counts are in
+  `summary.duplicate_adjudication`.
+- Exhausted credit or an auth failure in the adjudicator fails the run
+  (`FAILED_PROVIDER`), like any other stage.
+
+**What still blocks.** Only a *hard* collision: two CREATEs for one indicator and
+reference period (for example two issuers' first forecasts of one GDP year on an empty
+ledger). One release is one story by definition (ADR-0024), so this is refused as before,
+and the rest of this section applies to it. The preflight is **never** weakened to get a
+run through.
 
 1. **How you know.** The workflow fails with `BLOCKED_COLLISION` (exit 3); the job
    summary and `shadow_runs/<run_id>/review.md` say so; `record.json` has
