@@ -15,7 +15,7 @@ Decision history: `docs/decisions/`.
 Tracker, was the last domain milestone. Milestone 6, the Daily Executive Digest, added the
 reporting layer (ADR-0025). Milestone 7, the Weekly Executive Digest, added the second
 report (ADR-0027). Milestone 8 is Objective End-to-End System Validation (ADR-0028).
-Milestone 9A is Shadow Operation Readiness (ADR-0029). The next milestone is M9B, 7-14
+Milestone 9A is Shadow Operation Readiness (ADR-0029, ADR-0030). The next milestone is M9B, 7-14
 Day Scheduled Shadow Operation + Human Product Review**, then M10 V1 Production.
 - **M8 validates machine and system correctness only. Subjective editorial and
   executive-usefulness review is deferred to M9B, on real shadow output.** Never add a
@@ -169,13 +169,15 @@ recommendation is more shadow data before any provider decision.
   (`early_signal_extraction_v1.jsonl`); it still never decides MONITOR.
 - **Workflow:** `.github/workflows/shadow.yml`, manual only, concurrency group
   `shadow-state`. No schedule until M9B.
-- **Status: not closed.** Every objective gate holds offline, and every live failure
-  path behaved as designed. No live daily has completed: both attempts on the fixed
-  window were refused by genuine multi-outlet duplicates (one development, two outlets,
-  kept apart by conservative consolidation). ALLOW_DISTINCT cannot apply to a genuine
-  duplicate, and nothing else resolves it except abandoning the day. M9A cannot close
-  until that is decided (evaluation section 15). The early-signal invented date is an
-  approved stochastic-variance exception, not a passed gate.
+- **Duplicates (closeout, ADR-0030):** a cheap model (Luna) adjudicates the ambiguous
+  group pairs consolidation leaves; SAME merges before Sol. The preflight is a backstop
+  that flags, and only a release-identity collision still blocks a day.
+- **Status: can close.** Every readiness gate holds. The live all-seven-domain daily on
+  the fixed window completed: 27 stories, digest published, and the L'IMAD and Dunkirk
+  duplicates merged automatically (26 adjudicator calls, 0 false merges found). The
+  same-window rerun was ALREADY_COMPLETED with zero calls, and the canonical ledger was
+  unchanged. The early-signal invented date is an approved stochastic-variance exception,
+  not a passed gate. The evaluation's section 16 lists the M9B observations.
 
 What exists: packaging, configuration, logging, the `daily_digest.models` data
 contracts, the JSONL Story Ledger, collection (Brave), candidate extraction

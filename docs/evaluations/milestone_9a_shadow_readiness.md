@@ -8,31 +8,34 @@ The design is ADR-0029; operations are in
 
 ## Verdict
 
-**M9A is not closed.** One readiness gate is not met, and it needs your decision.
+**M9A can close** (closeout of 29 September 2026, section 16). Every readiness gate holds.
+The early-signal invented date remains the explicitly approved stochastic-variance
+exception (section 7).
 
 - **Machine and system correctness: every objective gate holds offline.** The suite is
-  network-free at 100% coverage. It covers end-to-end daily and weekly orchestration
-  through the real stages, on a real Git remote.
-- **Deterministic windows (closeout item 1): done.** A daily reports one fixed Asia/Dubai
-  calendar day, derived from its run id alone (section 2).
-- **Audited ALLOW_DISTINCT (closeout item 2): done.** It is narrow, exact-pair and
-  persisted on the shadow branch (section 5).
-- **Live COMPLETED daily with a same-window ALREADY_COMPLETED rerun (closeout item 3):
-  not met.** Two live attempts on the fixed window 2026-09-27 were both refused by the
-  CREATE-collision preflight (section 11).
-  - The pairs were *genuine* duplicates: one development reported by two outlets, which
-    conservative consolidation kept apart.
-  - ALLOW_DISTINCT exists only for pairs that are different developments, so it was
-    correctly not used.
-  - No approved mechanism resolves a genuine duplicate except abandoning the day.
-  - The diagnostic reproduction in section 14 shows the same pattern in Economic Zones.
-    It is the dominant readiness risk for M9B: **MUST_FIX_BEFORE_M9B, pending your
-    decision** (section 15).
-- **Early signal: an explicitly approved exception**, not a passed gate (section 7).
-- **Forensic diagnosis of the three live misses (closeout item 4): done**, on a
-  separately labelled diagnostic reproduction. The original run's artefacts are not
-  available (section 14).
+  network-free at 100% coverage (2,323 tests).
+- **Deterministic windows** (closeout item 1): done (section 2).
+- **Audited ALLOW_DISTINCT** (closeout item 2): done (section 5). It is now needed only
+  for a hard collision.
+- **Genuine multi-outlet duplicates no longer block a day.** The product owner decided
+  section 15's question: fully automatic.
+  - A cheap model (Luna) adjudicates only the ambiguous tail deterministic consolidation
+    leaves.
+  - The CREATE-collision preflight is now a backstop that flags. Only two stories for one
+    indicator release still block.
+  - See ADR-0030 and sections 16.2-16.4.
+- **G&R retrieval fix** (case A): implemented and regression-clean; not re-observed live
+  (section 16.1).
+- **Live COMPLETED all-seven-domain daily with a same-window ALREADY_COMPLETED rerun**
+  (closeout item 3): **met**, on the same fixed window that blocked twice (sections
+  16.5-16.7).
+  - L'IMAD and Dunkirk were each merged automatically into one story.
+  - 26 adjudicator calls, 0 false merges found.
+  - The rerun made zero calls of any kind.
+- **Forensic diagnosis of the three live misses** (closeout item 4): done (section 14).
 - **M9B has not started, and no recurring schedule is enabled.**
+
+Sections 11 and 15 below are kept as the record of how the blocker was found and decided.
 
 ## Frozen objective gates
 
@@ -54,9 +57,10 @@ before its first run (`8d033a4`).
 | Collision | ALLOW_DISTINCT: exact pair only, audited, persisted, near-different pair still blocks | **pass** (tests; section 5) |
 | Early warning | early-signal gates | **approved exception**: 5 of 6 on the run of record; invented dates 1 (section 7) |
 | Early warning | touched extraction baselines still pass | **pass** (section 8) |
-| Reporting | Daily and Weekly complete; Weekly reads retained dailies; review artefacts | **pass** offline. Live: a weekly completed; no daily completed |
+| Reporting | Daily and Weekly complete; Weekly reads retained dailies; review artefacts | **pass** offline. Live: a weekly completed; a daily completed at closeout (section 16.5) |
 | Workflow | manual workflow exists; no schedule | **pass** (a test asserts no `schedule:`) |
-| Live smoke | a live daily COMPLETED, then the same window rerun is `ALREADY_COMPLETED` | **not met**: genuine-duplicate collisions (section 11) |
+| Live smoke | a live daily COMPLETED, then the same window rerun is `ALREADY_COMPLETED` | **pass** at closeout: COMPLETED (7 domains, 27 stories, digest published), then ALREADY_COMPLETED with 0 calls (section 16.5-16.6). Earlier: blocked on genuine duplicates (section 11) |
+| Duplicates (closeout) | ambiguous pairs adjudicated automatically; SAME merges, nothing blocks on UNCERTAIN; traps not merged | **pass**: fixture 4/4 live, 0 false merges; live daily 26 calls, 7 merges, 0 false merges found (section 16) |
 
 ## 1. Provider error handling and retry policy
 
@@ -652,3 +656,315 @@ matches the superseded rolling-window design (section 2). The historical run was
 
 **M9B has not started. No recurring schedule is enabled. Nothing was delivered to
 anyone.**
+
+## 16. Closeout decisions implemented (29 September 2026)
+
+The product owner decided section 15's question:
+- no human SAME_DEVELOPMENT workflow;
+- the system runs fully automatically;
+- a cheap model settles the ambiguous duplicate tail;
+- the CREATE-collision preflight becomes a backstop;
+- the G&R sweep word is approved.
+
+### 16.1 Government & Regulation retrieval fix (case A)
+
+**Change** (`8598c23`): `restrictions` appended to G&R's `source_sweep_terms`. The terms
+are per profile, so every G&R `site:` sweep carries the word, `mediaoffice.ae` included:
+exactly the change the section 14 probe tested. No other query, domain or golden input
+moved, and no ALIF or ad-hoc query was added.
+
+**Live retrieval regression** (29 Sep, Brave, `freshness=pw`). All 20 G&R source sweeps
+ran with the old vocabulary and the new one, and real G&R Luna extraction ran over every
+page only the new vocabulary returned.
+
+| | Old terms | New terms |
+|---|---|---|
+| Results / unique pages | 12 / 12 | 13 / 13 |
+| Errors | 0 | 0 |
+| Pages lost | - | 0 |
+| Pages added | - | 1 (gulfnews.com), Luna: not a candidate (1 call, 2,260 / 119 tokens) |
+| `mediaoffice.ae` results | 0 | 0 |
+
+- **No regression.** Nothing was lost, and the one added page added no candidate or noise
+  downstream.
+- **The Dubai truck-restrictions release was not re-observable today.** Brave returned no
+  `mediaoffice.ae` page under either vocabulary with the 7-day filter (or with 31 days),
+  and without a filter the release was not in the top 10 for either.
+- The positive evidence remains the 28 Sep probe (section 14): the same sweep with
+  `restrictions` returned the release, and the unchanged sweep did not in 3 runs.
+- Brave's page-age coverage of official sites is the known limit recorded in the M5
+  retrieval-noise evaluation. The fix is therefore **implemented, regression-clean and
+  probe-supported, but not re-proven live today**. Watch in M9B whether G&R retrieves
+  Dubai Media Office operational rules.
+
+### 16.2 Duplicate adjudication and the preflight backstop (ADR-0030, `dce3b4d`)
+
+```text
+extract -> consolidate (deterministic, unchanged)
+        -> find_ambiguous_pairs (deterministic: the preflight's plausibility rule)
+        -> gpt-6-luna per ambiguous pair (cache first)
+        -> SAME_DEVELOPMENT clusters merged (complete linkage)
+        -> evidence -> Sol -> plans -> preflight backstop -> apply
+```
+
+- **When the model is called.** Only for a pair of consolidated groups whose
+  representatives the preflight's own rule (`possible_duplicate_reasons`) calls a
+  possible duplicate:
+  - same intelligence domain;
+  - no conflicting dates;
+  - no disjoint countries;
+  - a shared canonical identity;
+  - no unrelated entity on both sides;
+  - enough shared evidence.
+
+  Release pairs are never asked. A deterministic merge or a deterministic difference
+  costs zero calls.
+- **Model and schema.** Stage `duplicate_adjudication`: `gpt-6-luna`, no reasoning
+  effort, the existing `OpenAIProvider`. `DuplicateAdjudicationOutcome` = `verdict`
+  (`SAME_DEVELOPMENT` | `DIFFERENT_DEVELOPMENT` | `UNCERTAIN`) + `reason`, strict
+  Structured Outputs.
+- **Prompt.** `prompts/duplicate_adjudication.md`. It compares both groups report by
+  report: headline, summary, event type, entities, countries, corridors, extracted date,
+  source and snippet, up to 6 per side. SAME means one action by the same parties on the
+  same object. Related-but-distinct is DIFFERENT. Cannot tell is UNCERTAIN.
+- **SAME** merges through consolidation's own `_build_group`: the same representative
+  rule, with the source bundle led by each merged group's representative so every outlet
+  stays attributed. Every member keeps its queries and URLs, and absorbed members record
+  the adjudication. The result is one Sol call and at most one plan.
+- **DIFFERENT** leaves the groups exactly as consolidated.
+- **UNCERTAIN** keeps them apart, is flagged in `review.md`, and the run continues.
+- **Failures.** A malformed or refused answer, or an empty reason, is UNCERTAIN: recorded,
+  never cached, never merged. Quota or auth aborts the run (`FAILED_PROVIDER`), as for
+  every stage.
+- **Cache.** `dfp_` + hash of both sides' canonical URLs. Stored in
+  `duplicate_adjudications/<fp>.json` on the shadow branch, and reused only for the same
+  model and prompt hash.
+- **Backstop.** `apply_plans(collision_policy=REFUSE_HARD_ONLY)` in shadow runs only (the
+  default `REFUSE_ALL` is unchanged for the smoke command, the M8 harness and
+  evaluation).
+  - A remaining possible duplicate is applied as separate stories and flagged:
+    `mutation_preflight.json` status `flagged` with `possible_duplicates`; the record's
+    `preflight: flagged`; `summary.collision.possible_duplicates`; `review.md`.
+  - **Only a hard collision still blocks:** two CREATEs for one indicator release
+    identity, an existing ledger invariant (ADR-0024).
+
+### 16.3 Frozen duplicate cases, run live
+
+`evals/cases/duplicate_adjudication_v1.jsonl`, 4 cases, run with
+`python -m daily_digest.verification.adjudication_eval`.
+
+- **Where the cases come from.** The two SAME cases are reconstructed from the section 11
+  records: headlines, entity strings, event types and outlets. The run artefacts were not
+  retained. The tanker case is the section 14 pair. The MSC case is a synthetic trap.
+- **Offline gate** (`TestFrozenFixture`): consolidation keeps every case apart, and every
+  pair is ambiguous, so every case reaches the model.
+
+| Case | Expected | Pairs | Live verdicts | Groups after | Result |
+|---|---|---|---|---|---|
+| L'IMAD / AD Ports stake (meconstructionnews, pressbee) | SAME | 1 | SAME | 1 | **pass** |
+| TiL / Dunkirk second terminal (worldcargonews, allaboutshipping, lavoixdunord) | SAME | 3 | SAME, SAME, SAME | 1 | **pass** |
+| Tanker war-risk premiums vs Gulf cargo insurance (trap) | DIFFERENT | 1 | DIFFERENT | 2 | **pass**, no false merge |
+| MSC India-Gulf service vs MSC Red Sea feeder, both Jebel Ali (trap) | DIFFERENT | 1 | DIFFERENT | 2 | **pass**, no false merge |
+
+Usage: 6 calls, 5,884 input and 539 output tokens (about 980 in and 90 out per call).
+The reasons name the deciding facts. For example, on the tanker trap: "a different insured
+object and measure".
+
+### 16.4 Tests
+
+`tests/test_duplicate_adjudication.py` (28 tests, network-free):
+- **When the model is called:** deterministic same gives 0 calls; deterministic different
+  gives 0 calls; releases are never asked; an ambiguous pair costs exactly 1 call; the
+  model sees both groups' full material.
+- **The three verdicts:**
+  - SAME merges with every outlet's provenance and sources;
+  - DIFFERENT leaves consolidation's groups byte-identical;
+  - UNCERTAIN keeps both and flags them;
+  - a malformed answer or an empty reason is UNCERTAIN, uncached, and asked again next
+    time.
+- **Complete linkage:** a SAME pair never merges across a DIFFERENT or unadjudicated pair.
+- **Cache:** a repeated pair is a cache hit with 0 calls; another model or prompt is asked
+  again; an unreadable or mismatched record is ignored; the fingerprint is order- and
+  id-independent.
+- **Backstop:** the default still refuses; the backstop applies two stories; a release
+  collision still refuses.
+- **Shadow daily** (real stages, Git remote):
+  - SAME gives 1 adjudicator call, 1 Sol call, 1 story with both outlets' sources, and a
+    cached decision on the branch;
+  - the same-window rerun is ALREADY_COMPLETED with 0 extraction, adjudicator or Sol
+    calls and the head unchanged;
+  - UNCERTAIN, DIFFERENT or malformed gives COMPLETED, 2 stories, `flagged`, and the pair
+    in `review.md`;
+  - a release collision still BLOCKS with 0 adjudicator calls;
+  - exhausted adjudicator credit is FAILED_PROVIDER with 0 Sol calls;
+  - the canonical ledger is unchanged throughout.
+- **Unchanged:** the existing consolidation fixture (24 scenarios, 0 false merges), the
+  M8 harness, every previous shadow and collision-decision test.
+
+### 16.5 Live all-seven-domain daily (the run of record)
+
+A fresh sandbox, as in section 11: a scratch bare remote, `init`, a separate runner clone,
+then the exact M9B command:
+`python -m daily_digest.shadow daily --state-dir <runner> --date 2026-09-28`.
+- **Stack:** real Brave, real Luna extraction, real Luna adjudication, real Sol
+  verification and writer.
+- **Code:** `dce3b4d`.
+- **Where:** this development container, not GitHub Actions.
+
+**Outcome: COMPLETED (exit 0)**, 29 Sep 07:40-08:42 UTC, 62 minutes (3,729 s).
+
+| | |
+|---|---|
+| Window | `shadow-daily-2026-09-28-asia-dubai`: 2026-09-27 00:00 to 2026-09-28 00:00 Asia/Dubai (the same fixed window as section 11a) |
+| Domains | all seven run, none skipped |
+| Searches / raw results | 178 / 789 |
+| Luna candidates / developments verified | 96 / 66 |
+| Verdicts | NEW 22, MONITOR 9, STALE 30, DUPLICATE 2, REJECT 3 |
+| Plans / ledger | CREATE 27, UPDATE 0, NONE 39; 27 stories created |
+| Reportable | 23 |
+| Errors (collection / extraction / verification) | 0 / 0 / 0; 1 transient Luna retry, recovered |
+| Preflight | `clear` in all seven domains: nothing blocked, nothing flagged |
+| Daily Digest | PUBLISHED: 12 items (9 New Developments, 1 Macro & Trade Pulse, 2 Watchlist), 11 omitted with reasons, 945 words |
+| Usage | Luna extraction 619 calls (2.26M in / 131k out); adjudication 26 calls (37,231 / 4,215); Sol verification 66 calls (364k / 57k, 38k reasoning); writer 1 call (10.5k / 6.9k) |
+
+**Duplicate adjudication, per domain:**
+
+| Domain | Candidates | Groups verified | Ambiguous pairs = calls | SAME / DIFFERENT / UNCERTAIN | Clusters merged | Tokens in / out |
+|---|---|---|---|---|---|---|
+| Shipping & Maritime | 19 | 16 | 6 | 3 / 3 / 0 | 2 | 7,048 / 1,767 |
+| Government & Regulation | 14 | 12 | 6 | 0 / 6 / 0 | 0 | 6,752 / 436 |
+| Competitors & Infrastructure | 20 | 14 | 5 | 4 / 1 / 0 | 2 | 6,207 / 886 |
+| Trade Corridors | 13 | 5 | 5 | 5 / 0 / 0 | 1 | 10,408 / 694 |
+| Economic Zones | 19 | 10 | 4 | 4 / 0 / 0 | 2 | 6,816 / 432 |
+| Logistics | 7 | 6 | 0 | - | 0 | 0 |
+| Macro & Trade | 4 | 3 | 0 | - | 0 | 0 |
+| **Total** | **96** | **66** | **26** | **16 / 10 / 0** | **7** | **37,231 / 4,215** |
+
+- **Cost shape.** The cost is as designed. Two domains needed no call at all, and the
+  whole run made 26 Luna calls, about 1,430 in and 160 out tokens each. That is 4% of
+  extraction's calls and 1.6% of its input tokens, all before any Sol call. Seven merges
+  saved at least seven Sol calls and their evidence searches. There were no errors or
+  UNCERTAINs, and no cache hits, because the cache started empty.
+- **Rerun cost.** The rerun cost nothing: 26 decisions are now cached on the branch.
+
+**The M9A blockers, live.** Both recurred on the same window and were resolved
+automatically:
+- **L'IMAD / AD Ports stake:** SAME. One group of 3 pages (meconstructionnews, its AMP
+  copy, pressbee), 1 Sol call, verdict MONITOR, one story, reported in the Watchlist.
+- **TiL / Dunkirk second terminal:** SAME on all 3 pairs. One group of 3 pages
+  (worldcargonews, allaboutshipping, nordlittoral in French), 1 Sol call, verdict
+  MONITOR, one story. Offered to the writer and omitted as less GCC-relevant.
+
+**Merge audit (every live SAME, checked against its pages).** All seven merges are one
+development:
+- tanker premiums for Saudi ports south of Yanbu: MarineLink, IDN Financials, The New
+  Arab, one Reuters-sourced quote set;
+- Hapag-Lloyd's first SE1 sailings via Suez, and the Loadstar report of Gemini's second
+  Asia-Med service switching to Suez;
+- L'IMAD;
+- Dunkirk;
+- Fujairah-ICAD rail, 8 pages;
+- JD.com's KEZAD hub (The National and a wire);
+- JINGDONG Property's KEZAD facility, 6 pages.
+
+**No false merge was found.**
+
+The 10 DIFFERENT answers were all correct separations. Examples:
+- Maersk/MSC/Hapag service suspensions vs a Maersk emergency surcharge;
+- India's gypsum anti-dumping extension vs three different CEPA milestones;
+- India-UAE CEPA concluded vs India-Oman CEPA in force;
+- ICTSI Brazil concessions vs ICTSI's South African acquisition.
+
+**Residual false duplicates: three, by design, now measured.** Three SAME-judged pairs were
+not merged, because complete linkage found a third group that the deterministic rule
+never called a possible duplicate, so it was never asked:
+- Saudi Red Sea war-risk insurance (Shipping);
+- Fujairah-ICAD vs "Etihad Rail launches Abu Dhabi-Fujairah freight service" (Trade
+  Corridors);
+- "JD.com" vs "JINGDONG Property" (Economic Zones).
+
+Each became a second story, so the shadow ledger holds three duplicate pairs out of 27
+stories.
+- The preflight backstop did not flag them either, because its rule does not match those
+  pairs.
+- They are recorded in `review.md` and `consolidation_summary.json` (`not_merged`: "judged
+  SAME_DEVELOPMENT but kept apart … is not a possible duplicate").
+- **The digest was not affected.** The writer omitted each second copy as "covered by the
+  selected entry".
+
+This is the chosen failure direction: false duplicates over false merges. It is
+**OBSERVE_DURING_M9B**. If it persists, the smallest refinement is to also ask the model
+about a would-be cluster's unadjudicated cross pairs before giving up. That would be a
+further cheap call per blocked merge. It was not built now, to avoid tuning on one day's
+data.
+
+**Case B (SCZone digital truck yard) reached the digest** as a New Development. Section
+14's reproduction predicted this once Economic Zones could run. It remains
+OBSERVE_DURING_M9B, with no change.
+
+### 16.6 Same-window retry
+
+Immediately after, the same command was run again on the same runner.
+
+| Check | Result |
+|---|---|
+| Outcome | **ALREADY_COMPLETED**, exit 0 |
+| Brave / Luna extraction / adjudicator / Sol calls | **0 / 0 / 0 / 0**: no HTTP request of any kind in the log |
+| Shadow ledger | `138bfbb3…` before and after (27 stories) |
+| Digest | still exactly one (`digests/daily/2026-09-28/dig_01a0ec52…`) |
+| Remote head | `a6c8199` before and after; no commit, clean tree |
+
+### 16.7 Shadow-ledger continuity and isolation
+
+The following was verified from a separate fresh clone of the scratch remote.
+- **Commits:** 2 (`939ead8` init, then `a6c8199` COMPLETED).
+- **`record.json`:**
+  - COMPLETED, with 1 attempt;
+  - window as above;
+  - `code_version` `dce3b4d`;
+  - `shadow_ledger_before` `e3b0c442…` (empty) and `shadow_ledger_after` `138bfbb3…`,
+    which equals the file;
+  - all seven domain runs `preflight: clear`.
+- **Cache:** 26 adjudication decisions in `duplicate_adjudications/`.
+- **Canonical `state/story_ledger.jsonl`:** `e3b0c442…` before the live work, in the
+  record, and after the retry.
+- **Scope:** nothing was delivered to anyone, and the recurring schedule stays disabled.
+
+### 16.8 Regression and quality (closeout)
+
+- `ruff check`, `ruff format --check` and strict `mypy` are clean.
+- **2,323 tests pass at 100% coverage** (1 live integration test deselected). They are
+  network-free and never touch the canonical ledger.
+- **Unchanged and passing:**
+  - every earlier M9A decision: windows, weekly composition, quota fail-fast, isolation,
+    atomic staging and promotion, ALLOW_DISTINCT;
+  - the M8 harness;
+  - the consolidation fixture;
+  - every domain's tests.
+- **Deliberate test changes:**
+  - `test_config_loader` names the new stage;
+  - `factories_shadow` serves the adjudicator.
+
+### 16.9 Verdict and remaining M9B prerequisites
+
+**Every M9A readiness gate now holds.** The early-signal invented date remains the
+approved stochastic-variance exception:
+- the run of record was 13/13, 6/6, 0 weak, and 1 invented date;
+- the unchanged repeat had 0 invented dates;
+- there is no further calibration.
+
+The remaining M9B prerequisites are activation only:
+- merge this branch to `main`, so the workflow is dispatchable;
+- set the two repository secrets;
+- run `kind: init` once on the real remote;
+- then enable the commented schedule, which is M9B's first act and not done here.
+
+**Carried into M9B as observations:**
+
+| Observation | Class |
+|---|---|
+| Residual false duplicates from complete linkage (3 of 27 stories on the run of record) | OBSERVE_DURING_M9B |
+| G&R `restrictions`: implemented and regression-clean, not re-observed live (Brave returned no fresh `mediaoffice.ae` pages) | OBSERVE_DURING_M9B |
+| SCZone (case B) and ALIF (case C) | OBSERVE_DURING_M9B, unchanged |
+| Extraction-origin dates | OBSERVE_DURING_M9B, unchanged |
+| Hard collision (two issuers' first forecasts of one release on an empty ledger) still blocks a day | known limit (ADR-0030); watch its frequency |
