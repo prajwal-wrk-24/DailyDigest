@@ -1,0 +1,822 @@
+{
+  "digest_date": "2026-09-30",
+  "window": {
+    "start": "2026-09-28T20:00:00Z",
+    "end": "2026-09-29T20:00:00Z",
+    "timezone": "Asia/Dubai"
+  },
+  "verified_count": 61,
+  "entries": [
+    {
+      "ref": "E01",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a0efe5-7a14-721a-a990-5d5503e327f6",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-09-29T19:00:10Z",
+          "story_id": "evt_01a0efea-6e17-7262-b269-712f68dd3c7f",
+          "milestone_id": "mst_01a0efea-6e17-7263-9762-2fed0196bb2d",
+          "intelligence_domain": "OCEAN_CARRIERS",
+          "monitoring_area": "Shipping & Maritime",
+          "event_type": "SERVICE_ROTATION_CHANGE",
+          "event_type_label": "Service Rotation Change",
+          "headline": "Gemini’s second Asia-Med service returns to the Suez route",
+          "summary": "The result reports that Gemini’s second Asia-Mediterranean service is back to transiting the Suez route. This indicates a routing change to an existing service; the result does not provide further operational details.",
+          "previous_state": null,
+          "new_state": "Gemini announced that Asia-Med Loop 2 will resume Suez transits in both directions from October; commencement is not established.",
+          "event_date": null,
+          "entities": [
+            "Gemini"
+          ],
+          "geographies": [],
+          "corridors": [
+            "Red Sea-Suez"
+          ],
+          "business_lines": [
+            "LOGISTICS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The reported bidirectional Suez routing and October rollout are material to a monitored maritime corridor. The announcement is established, although the transits have not yet begun.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://theloadstar.com/geminis-second-asia-med-service-for-suez-as-cma-tries-to-prop-up-rates/"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a0efea-6e17-7262-b269-712f68dd3c7f",
+        "title": "Gemini’s second Asia-Med service returns to the Suez route",
+        "status": "ACTIVE",
+        "first_seen_on": "2026-09-29",
+        "event_date": null,
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E01-S1",
+          "url": "https://theloadstar.com/geminis-second-asia-med-service-for-suez-as-cma-tries-to-prop-up-rates/",
+          "publisher": "The Loadstar",
+          "title": "Gemini's second Asia-Med service back to Suez, as CMA tries to prop up rates - The Loadstar",
+          "publication_date": "2026-09-28",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E02",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a0efe6-5410-7308-9f3e-f21fc75cf6f8",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-09-29T19:00:14Z",
+          "story_id": "evt_01a0efea-6e18-73b6-8c8b-0eaa2fb99551",
+          "milestone_id": "mst_01a0efea-6e18-73b7-86f4-1a685f93751b",
+          "intelligence_domain": "FREIGHT_SHIPPING_MARKETS",
+          "monitoring_area": "Shipping & Maritime",
+          "event_type": "ROUTE_DISRUPTION",
+          "event_type_label": "Route Disruption",
+          "headline": "Strait of Hormuz remains closed, prompting Iraq to route fuel imports via Syria",
+          "summary": "The result reports that the Strait of Hormuz remains closed amid the war. Iraq has begun importing gasoline via Syria under a three-month agreement; the first shipment arrived at a Syrian port. It also says Iraq has been routing oil exports through Baniyas as a workaround.",
+          "previous_state": null,
+          "new_state": "Iraq has begun importing gasoline via a Syrian port under a reported three-month arrangement while the Strait of Hormuz remains closed.",
+          "event_date": null,
+          "entities": [
+            "Iraq",
+            "Syria",
+            "Strait of Hormuz",
+            "Baniyas port"
+          ],
+          "geographies": [
+            "Iraq",
+            "Syria"
+          ],
+          "corridors": [
+            "Gulf-Indian Subcontinent"
+          ],
+          "business_lines": [
+            "LOGISTICS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The newly operating import route is a material response to the continuing Hormuz disruption. The evidence does not establish a new closure of the strait.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://gulfnews.com/world/mena/trump-rejects-iran-truce-as-us-presses-lebanon-on-hezbollah-funding-saudi-us-stress-hormuz-security-1.500691546"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a0efea-6e18-73b6-8c8b-0eaa2fb99551",
+        "title": "Strait of Hormuz remains closed, prompting Iraq to route fuel imports via Syria",
+        "status": "ACTIVE",
+        "first_seen_on": "2026-09-29",
+        "event_date": null,
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E02-S1",
+          "url": "https://gulfnews.com/world/mena/trump-rejects-iran-truce-as-us-presses-lebanon-on-hezbollah-funding-saudi-us-stress-hormuz-security-1.500691546",
+          "publisher": "Gulf News",
+          "title": "Trump Rejects Iran Truce as US Pressures Lebanon on Hezbollah Funding and Saudi-US Stress Hormuz Security",
+          "publication_date": "2026-09-30",
+          "tier": "TIER_2",
+          "source_type": "NEWS_MEDIA"
+        }
+      ]
+    },
+    {
+      "ref": "E03",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a0efea-db5e-723c-b12e-d1454f6d7e0e",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-09-29T19:00:15Z",
+          "story_id": "evt_01a0efee-e542-7115-8adc-71ed4dd0cd13",
+          "milestone_id": "mst_01a0efee-e542-7116-857c-59e10f2807fb",
+          "intelligence_domain": "GOVERNMENT_REGULATION",
+          "monitoring_area": "Government & Regulation",
+          "event_type": "REGULATION_ADOPTED",
+          "event_type_label": "Regulation Adopted",
+          "headline": "Oman specifies goods eligible for zero-percent VAT",
+          "summary": "Oman's Tax Authority issued three administrative decisions designating basic food commodities, human medicines and medical equipment, and veterinary medicines and medical equipment for zero-percent VAT. The decisions establish specific tax treatment for these goods.",
+          "previous_state": null,
+          "new_state": "Oman's Tax Authority issued decisions specifying goods eligible for zero-percent VAT; the effective date is not established by the supplied evidence.",
+          "event_date": null,
+          "entities": [
+            "Oman Tax Authority"
+          ],
+          "geographies": [
+            "Oman"
+          ],
+          "corridors": [],
+          "business_lines": [],
+          "dpworld_relevance": null,
+          "reporting_rationale": "Official government coverage and corroborating reporting establish a tax change for specified food, medicines and medical equipment, with a direct consequence for businesses trading those goods.",
+          "evidence_conflicts": [
+            "A September 28 Gulf Insider article says the Tax Authority issued the decisions 'today', while September 27 coverage already reports them as issued; the precise issuance date is therefore unresolved."
+          ],
+          "release": null,
+          "source_urls": [
+            "https://omannews.gov.om/topics/en/80/show/130978"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a0efee-e542-7115-8adc-71ed4dd0cd13",
+        "title": "Oman specifies goods eligible for zero-percent VAT",
+        "status": "ACTIVE",
+        "first_seen_on": "2026-09-29",
+        "event_date": null,
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E03-S1",
+          "url": "https://omannews.gov.om/topics/en/80/show/130978",
+          "publisher": "Oman News Agency",
+          "title": "Tax Authority Specifies Goods Subject to Zero-Percent VAT",
+          "publication_date": "2026-09-27",
+          "tier": "TIER_1",
+          "source_type": "GOVERNMENT"
+        }
+      ]
+    },
+    {
+      "ref": "E04",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a0effb-569e-7020-8a58-fc6cd052cb53",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-09-29T19:00:44Z",
+          "story_id": null,
+          "milestone_id": null,
+          "intelligence_domain": "ECONOMIC_ZONES_INDUSTRIAL_CITIES",
+          "monitoring_area": "Economic Zones & Industrial Cities",
+          "event_type": "ZONE_INFRASTRUCTURE_MILESTONE",
+          "event_type_label": "Zone Infrastructure Milestone",
+          "headline": "RTA unveils autonomous mobility testing ground at Dubai Silicon Oasis",
+          "summary": "RTA unveiled an autonomous mobility testing ground at Dubai Silicon Oasis, adding dedicated testing infrastructure for the mobility sector.",
+          "previous_state": null,
+          "new_state": "Dubai Mobility Labs inaugurated at Dubai Silicon Oasis, providing dedicated tracks and a controlled area for autonomous-mobility testing.",
+          "event_date": null,
+          "entities": [
+            "RTA",
+            "Dubai Silicon Oasis"
+          ],
+          "geographies": [
+            "United Arab Emirates"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "PARKS_AND_ZONES"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The government announcement and corroborating coverage establish a specialised testing facility that materially expands Dubai Silicon Oasis’s infrastructure offering. The evidence does not state the inauguration date separately from publication.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://mediaoffice.ae/en/news/2026/september/27-09/rta-unveils-region-smartest-autonomous-mobility-testing-ground-at-dubai-silicon-oasis"
+          ]
+        }
+      ],
+      "story": null,
+      "release": null,
+      "sources": [
+        {
+          "ref": "E04-S1",
+          "url": "https://mediaoffice.ae/en/news/2026/september/27-09/rta-unveils-region-smartest-autonomous-mobility-testing-ground-at-dubai-silicon-oasis",
+          "publisher": "Dubai Media Office",
+          "title": "RTA Unveils Region’s Smartest Autonomous Mobility Testing Ground at Dubai Silicon Oasis",
+          "publication_date": "2026-09-27",
+          "tier": "TIER_1",
+          "source_type": "GOVERNMENT"
+        }
+      ]
+    },
+    {
+      "ref": "E05",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a0f003-2c1a-7298-8c9e-5bc25ad00b53",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-09-29T19:00:55Z",
+          "story_id": "evt_01a0f006-3b45-7297-9aa7-a562c7be807a",
+          "milestone_id": "mst_01a0f006-3b45-7298-9508-0d16aac008a4",
+          "intelligence_domain": "LOGISTICS",
+          "monitoring_area": "Logistics",
+          "event_type": "LOGISTICS_CONTRACT",
+          "event_type_label": "Logistics Contract",
+          "headline": "Kuehne+Nagel expands its logistics role in Amazon’s retail and data center supply chains",
+          "summary": "Kuehne+Nagel signed a long-term agreement with Amazon, expanding the provider’s role in the retailer’s supply chain and its growing data center business.",
+          "previous_state": null,
+          "new_state": "Kuehne+Nagel entered a long-term collaboration with Amazon to expand logistics support for its supply chains and data center infrastructure.",
+          "event_date": null,
+          "entities": [
+            "Kuehne+Nagel",
+            "Amazon"
+          ],
+          "geographies": [],
+          "corridors": [],
+          "business_lines": [
+            "LOGISTICS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The provider’s announcement and multiple trade reports support a significant expansion of logistics services for a major strategic customer. No GCC-specific scope is established.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://www.logisticsmgmt.com/article/kuehnenagel_takes_on_a_larger_role_in_amazons_supply_chain"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a0f006-3b45-7297-9aa7-a562c7be807a",
+        "title": "Kuehne+Nagel expands its logistics role in Amazon’s retail and data center supply chains",
+        "status": "ACTIVE",
+        "first_seen_on": "2026-09-29",
+        "event_date": null,
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E05-S1",
+          "url": "https://www.logisticsmgmt.com/article/kuehnenagel_takes_on_a_larger_role_in_amazons_supply_chain",
+          "publisher": "Logistics Management",
+          "title": "Kuehne+Nagel takes on a larger role in Amazon’s supply chain - Logistics Management",
+          "publication_date": "2026-09-23",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E06",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a0f003-d3ae-7071-8dc2-34b4ee68b71f",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-09-29T19:00:56Z",
+          "story_id": "evt_01a0f006-3b46-7299-8b0d-50965f458584",
+          "milestone_id": "mst_01a0f006-3b46-729a-a051-2b321683c075",
+          "intelligence_domain": "LOGISTICS",
+          "monitoring_area": "Logistics",
+          "event_type": "LOGISTICS_MARKET_EXPANSION",
+          "event_type_label": "Logistics Market Expansion",
+          "headline": "GWC Group expands logistics operations into the UAE",
+          "summary": "The result reports that GWC Group is expanding its logistics operations into the UAE, but provides no further details on the expansion.",
+          "previous_state": null,
+          "new_state": "GWC reports an expansion of its existing UAE operations involving two subsidiaries, a Meydan Free Zone partnership and a growing Quick-Commerce network.",
+          "event_date": null,
+          "entities": [
+            "GWC Group"
+          ],
+          "geographies": [
+            "United Arab Emirates"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "LOGISTICS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The reported subsidiaries, free-zone partnership and network growth make this a material UAE logistics expansion, rather than a first-time market entry.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://thepeninsulaqatar.com/article/23/09/2026/gwc-group-expands-logistics-operations-to-uae"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a0f006-3b46-7299-8b0d-50965f458584",
+        "title": "GWC Group expands logistics operations into the UAE",
+        "status": "ACTIVE",
+        "first_seen_on": "2026-09-29",
+        "event_date": null,
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E06-S1",
+          "url": "https://thepeninsulaqatar.com/article/23/09/2026/gwc-group-expands-logistics-operations-to-uae",
+          "publisher": "The Peninsula Qatar",
+          "title": "GWC Group expands logistics operations to UAE | The Peninsula Qatar",
+          "publication_date": "2026-09-23",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    }
+  ],
+  "excluded": [
+    {
+      "development_id": "cnd_01a0efe3-32f8-7201-b01e-af5891f4132a",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:00Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Maersk, MSC and Hapag-Lloyd suspended direct Gulf services"
+    },
+    {
+      "development_id": "cnd_01a0efe3-5976-72aa-8def-09e07e53a506",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:01Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Strait of Hormuz reported closed, with cargo routed via Fujairah and Khor Fakkan to Jebel Ali"
+    },
+    {
+      "development_id": "cnd_01a0efe3-7570-724f-8fb7-72ef87cf0e57",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:02Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Maersk reroutes Khor Fakkan-bound shipments via Fujairah and Jebel Ali"
+    },
+    {
+      "development_id": "cnd_01a0efe3-9c99-7061-978d-d51af503d436",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:03Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Maersk sets emergency freight surcharges for Gulf shipments"
+    },
+    {
+      "development_id": "cnd_01a0efe3-bbf9-72de-9dc1-3b5fa22cdcd6",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:04Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "MSC to introduce a Regional Cost Recovery surcharge from Europe to the Middle East"
+    },
+    {
+      "development_id": "cnd_01a0efe3-dc9b-7120-bd61-eaef8fe0e3e0",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:05Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "CMA CGM vessel reportedly struck in the Strait of Hormuz"
+    },
+    {
+      "development_id": "cnd_01a0efe4-73d9-73e3-ba4c-7a3f39b933bd",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:06Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Quoted oil-tanker insurance premiums rise sharply near Saudi Red Sea ports"
+    },
+    {
+      "development_id": "cnd_01a0efe4-8fc9-7112-8a0e-ea3091ddba09",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:07Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Ship insurance surges, Saudi Arabia faces oil export hurdles"
+    },
+    {
+      "development_id": "cnd_01a0efe4-f8ab-70e2-8d27-edd7f610ae3a",
+      "decision": "REJECT",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:08Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Marine war-risk premiums reportedly surge past 20%"
+    },
+    {
+      "development_id": "cnd_01a0efe5-14b0-736f-a46c-0e93d55fb680",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:09Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "War-risk insurance costs for ships crossing the Strait of Hormuz reported far higher"
+    },
+    {
+      "development_id": "cnd_01a0efe5-dcc8-7337-a48f-81e989734645",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:11Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Hapag-Lloyd confirms first SE1 sailings via Red Sea and Suez Canal"
+    },
+    {
+      "development_id": "cnd_01a0efe6-0a29-73bc-a339-b9b7fba33028",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:12Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "COSCO vessel completes southbound Suez transit; further voyages under consideration"
+    },
+    {
+      "development_id": "cnd_01a0efe6-2a83-735e-bc1c-09c285f622af",
+      "decision": "MONITOR",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:13Z",
+      "reason": "NOT_REPORT_ELIGIBLE",
+      "headline": "No VLCCs reported transiting Bab el-Mandeb since September 9"
+    },
+    {
+      "development_id": "cnd_01a0efeb-28a5-72c0-85f8-841618fb2f0a",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:16Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "India extends anti-dumping duty on calcined gypsum powder exported from Iran, Oman, Saudi Arabia and the UAE"
+    },
+    {
+      "development_id": "cnd_01a0efeb-4db6-7190-a469-9997b0f69a06",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:17Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Iran established the Persian Gulf Strait Authority to regulate maritime transit"
+    },
+    {
+      "development_id": "cnd_01a0efeb-9b37-71d6-94d3-fbcc39a235ac",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:18Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "US blockade targets vessels travelling to and from Iranian ports"
+    },
+    {
+      "development_id": "cnd_01a0efeb-dbde-7229-a88f-2b07ce67e38f",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:19Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE issues federal decree laws on the Capital Markets Authority and Regulation of Capital Markets"
+    },
+    {
+      "development_id": "cnd_01a0efec-cb69-7024-8918-d7bc996ed68b",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:20Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE and Argentina launch CEPA negotiations"
+    },
+    {
+      "development_id": "cnd_01a0efec-dbce-7342-b4a9-0e311324abac",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:21Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE and Argentina launch CEPA negotiations"
+    },
+    {
+      "development_id": "cnd_01a0efec-fad4-70db-ab7c-775a0ee35cb5",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:22Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE and Argentina launch CEPA negotiations"
+    },
+    {
+      "development_id": "cnd_01a0efed-2473-708c-a4e4-9ff5a7a8573c",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:23Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "GCC and India commence negotiations on a free trade agreement"
+    },
+    {
+      "development_id": "cnd_01a0efef-9db0-73c6-8ae5-7289ef537a1c",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:24Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "AD Ports Group awards construction contracts at Pointe-Noire"
+    },
+    {
+      "development_id": "cnd_01a0efef-b490-70cc-9a02-df135c0b2db8",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:25Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "L’IMAD increases its ownership stake in AD Ports Group"
+    },
+    {
+      "development_id": "cnd_01a0efef-e9b3-7354-8b13-b7593982d9cf",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:26Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "L’Imad increases its ownership stake in AD Ports Group"
+    },
+    {
+      "development_id": "cnd_01a0eff0-1005-7265-bfa3-f223cacaff45",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:27Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "AD Ports Group and Etihad Rail launch a rail service connecting Fujairah Terminals with ICAD"
+    },
+    {
+      "development_id": "cnd_01a0eff0-8790-7043-971a-edfcba546052",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:28Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Terminal Investment Limited acquires concession for Terminal Portuario Paracas"
+    },
+    {
+      "development_id": "cnd_01a0eff0-b94f-7265-8260-6e20543cf4bf",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:29Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "QSL plans C$145 million Beauport container terminal in Quebec"
+    },
+    {
+      "development_id": "cnd_01a0eff0-f310-7318-a1a2-4fff7c69de5b",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:30Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Gulftainer plans $2bn expansion of Khor Fakkan Container Terminal"
+    },
+    {
+      "development_id": "cnd_01a0eff1-0c47-7052-83fc-c35eadb1ea07",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:31Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Gulftainer invests in Thailand’s Suksawat Terminal"
+    },
+    {
+      "development_id": "cnd_01a0eff1-1a4c-7244-b989-d9c8154e1271",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:32Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Global Ports Holding awarded 30-year concession for Ferrol cruise terminal"
+    },
+    {
+      "development_id": "cnd_01a0eff1-3a1f-730c-bbd7-418ac53db0ca",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:33Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Gate Terminal confirmed plans for additional LNG capacity"
+    },
+    {
+      "development_id": "cnd_01a0eff1-a2cc-70e8-bcf3-ac4c8d96119d",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:34Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "ICTSI secures US$1 billion loan to fund terminal expansion projects"
+    },
+    {
+      "development_id": "cnd_01a0eff1-be0f-702a-af4d-22227b152e91",
+      "decision": "NEW",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:35Z",
+      "reason": "NOT_REPORT_ELIGIBLE",
+      "headline": "ICTSI buys out Brazilian partner in Rio joint venture"
+    },
+    {
+      "development_id": "cnd_01a0eff1-fd3a-711d-afb3-ad2d9ce6ebec",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:36Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "ICTSI acquires South African port and cargo operator"
+    },
+    {
+      "development_id": "cnd_01a0eff2-85b8-7234-a203-704f66d67d11",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:37Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "TIL named operator of Dunkirk’s second container terminal"
+    },
+    {
+      "development_id": "cnd_01a0eff2-665c-7083-90fb-50f4f11d6734",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:38Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Terminal Investment Limited receives concession for Dunkerque container terminal"
+    },
+    {
+      "development_id": "cnd_01a0eff8-0ff0-71de-96b7-52b9e896285d",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:39Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "World Bank proposes a joint logistics operator for the Middle Corridor"
+    },
+    {
+      "development_id": "cnd_01a0eff8-a487-736a-a2f9-d45d5d0cb13b",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:40Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "AD Ports Group and Etihad Rail launch an integrated rail service connecting Fujairah Terminals with Abu Dhabi’s industrial heartland"
+    },
+    {
+      "development_id": "cnd_01a0eff9-03ec-71a6-9250-a2bad892cb76",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:41Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Etihad Rail activated additional freight corridors and expanded services at Al Ghail Dry Port"
+    },
+    {
+      "development_id": "cnd_01a0eff9-c391-70bf-b375-cc7fb753d740",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:42Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Saudi Arabia and Turkey sign agreement to extend Hijaz Railway connectivity to Saudi Gulf ports"
+    },
+    {
+      "development_id": "cnd_01a0effa-09ed-7280-8841-6abba0bf2999",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:43Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Severe truck delays at Turkey–Iran’s Gurbulak border crossing"
+    },
+    {
+      "development_id": "cnd_01a0effb-6e3e-7388-b6e0-94229344750f",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:45Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "JD.com’s new logistics hub at KEZAD is expected to create 1,000 jobs"
+    },
+    {
+      "development_id": "cnd_01a0effc-0145-7231-bd22-1cab99f9af4e",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:46Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Rox vehicle manufacturing moves into production at a facility leased from Kezad Group"
+    },
+    {
+      "development_id": "cnd_01a0effc-6f38-73bc-8a0d-8152d21f5ed7",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:47Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "JINGDONG Property to establish a 150,000-square-metre logistics facility in KEZAD"
+    },
+    {
+      "development_id": "cnd_01a0effc-3f44-73a6-bb82-9c49257565e9",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:48Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Jindong Property deal to launch a logistics facility at Kezad"
+    },
+    {
+      "development_id": "cnd_01a0effe-322c-73ad-ba4d-6f15ae9c8295",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:49Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "OPAZ identifies integrated aluminium cluster under development at Sohar Industrial City"
+    },
+    {
+      "development_id": "cnd_01a0effe-5995-73ee-ae9e-48f8bb1b6a4a",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:50Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Honeywell Technologies signs MoU to develop manufacturing and service hub in Qatar’s free zones"
+    },
+    {
+      "development_id": "cnd_01a0efff-6084-7181-9bd5-ccc3b6b161bd",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:51Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "SCZone signs EGP 1bn contract for digital truck yard at Sokhna Port"
+    },
+    {
+      "development_id": "cnd_01a0efff-87a7-73d0-9891-2ba97d01ef7b",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:52Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Nafith signs a US$19.2 million truck yard deal at Sokhna Port"
+    },
+    {
+      "development_id": "cnd_01a0f000-3ff2-72c6-9473-2df57dbbe4bf",
+      "decision": "MONITOR",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:53Z",
+      "reason": "NOT_REPORT_ELIGIBLE",
+      "headline": "Egypt and Turkey discuss establishing a Turkish industrial zone in the Suez Canal area"
+    },
+    {
+      "development_id": "cnd_01a0f002-9637-7110-aff8-7e56aa4d9d19",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:54Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "JD.com’s new logistics hub at Abu Dhabi’s KEZAD to create 1,000 jobs"
+    },
+    {
+      "development_id": "cnd_01a0f004-297b-70dc-8243-56c347c274c7",
+      "decision": "NEW",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:57Z",
+      "reason": "NOT_REPORT_ELIGIBLE",
+      "headline": "Agility and Parallel Systems agree to bring autonomous freight rail platform to the GCC and EMEA"
+    },
+    {
+      "development_id": "cnd_01a0f004-fe60-7048-8a45-4d030b1afed9",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:58Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "NEXX partners with Zipto to support its expansion into Qatar using NEXX’s fulfillment center"
+    },
+    {
+      "development_id": "cnd_01a0f007-2ad8-7087-b307-5d80f27f289d",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:00:59Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "World Bank forecast: UAE real GDP growth of 5% in 2026"
+    },
+    {
+      "development_id": "cnd_01a0f009-a5c0-70fa-a74e-42cd3aecd0da",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-29T19:01:00Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "GASTAT Saudi merchandise trade: July 2026 release"
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+[
+  {
+    "kind": "CARRIER",
+    "query_id": "carrier:maersk",
+    "subject": "Maersk",
+    "text": "\"Maersk\" container shipping (\"Jebel Ali\" OR \"United Arab Emirates\" OR Gulf OR \"Middle East\")"
+  },
+  {
+    "kind": "CARRIER",
+    "query_id": "carrier:msc",
+    "subject": "MSC",
+    "text": "\"MSC\" container shipping (\"Jebel Ali\" OR \"United Arab Emirates\" OR Gulf OR \"Middle East\")"
+  },
+  {
+    "kind": "CARRIER",
+    "query_id": "carrier:cma-cgm",
+    "subject": "CMA CGM",
+    "text": "\"CMA CGM\" container shipping (\"Jebel Ali\" OR \"United Arab Emirates\" OR Gulf OR \"Middle East\")"
+  },
+  {
+    "kind": "CARRIER",
+    "query_id": "carrier:hapag-lloyd",
+    "subject": "Hapag-Lloyd",
+    "text": "\"Hapag-Lloyd\" container shipping (\"Jebel Ali\" OR \"United Arab Emirates\" OR Gulf OR \"Middle East\")"
+  },
+  {
+    "kind": "CARRIER",
+    "query_id": "carrier:ocean-network-express",
+    "subject": "Ocean Network Express",
+    "text": "\"Ocean Network Express\" container shipping (\"Jebel Ali\" OR \"United Arab Emirates\" OR Gulf OR \"Middle East\")"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:service-change",
+    "subject": "service-change",
+    "text": "container shipping (\"port call\" OR \"service rotation\" OR \"new service\" OR suspended) (\"Jebel Ali\" OR \"United Arab Emirates\" OR Gulf OR \"Middle East\")"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:alliance",
+    "subject": "alliance",
+    "text": "container shipping (alliance OR \"vessel sharing agreement\" OR \"slot charter\") (\"Jebel Ali\" OR \"United Arab Emirates\" OR Gulf OR \"Middle East\")"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:surcharge",
+    "subject": "surcharge",
+    "text": "container shipping (surcharge OR \"peak season surcharge\" OR \"rate increase\") (\"Jebel Ali\" OR \"United Arab Emirates\" OR Gulf OR \"Middle East\")"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:insurance-risk",
+    "subject": "insurance-risk",
+    "text": "shipping (\"war risk\" OR \"marine insurance\" OR premium) (\"Strait of Hormuz\" OR \"Red Sea\" OR Gulf)"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:fleet-capacity",
+    "subject": "fleet-capacity",
+    "text": "container shipping (\"fleet order\" OR newbuilding OR \"vessel delivery\" OR \"capacity deployment\") (\"Jebel Ali\" OR \"United Arab Emirates\" OR Gulf OR \"Middle East\")"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:jebel-ali-port",
+    "subject": "jebel-ali-port",
+    "text": "\"Jebel Ali\" port container shipping (service OR volumes OR terminal OR congestion)"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:jebel-ali-carriers",
+    "subject": "jebel-ali-carriers",
+    "text": "\"Jebel Ali\" (carrier OR liner OR vessel) (schedule OR omission OR \"blank sailing\")"
+  },
+  {
+    "kind": "CORRIDOR",
+    "query_id": "corridor:gulf-north-europe",
+    "subject": "Gulf-North Europe",
+    "text": "\"Jebel Ali\" \"North Europe\" container shipping (service OR route OR transit)"
+  },
+  {
+    "kind": "CORRIDOR",
+    "query_id": "corridor:gulf-indian-subcontinent",
+    "subject": "Gulf-Indian Subcontinent",
+    "text": "\"Jebel Ali\" \"India\" \"Pakistan\" container shipping (service OR route OR transit)"
+  },
+  {
+    "kind": "CORRIDOR",
+    "query_id": "corridor:red-sea-suez",
+    "subject": "Red Sea-Suez",
+    "text": "\"Red Sea\" \"Suez Canal\" \"Bab el-Mandeb\" container shipping (service OR route OR transit)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:wam-ae",
+    "subject": "wam.ae",
+    "text": "site:wam.ae (shipping OR port OR container OR maritime OR logistics)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:mediaoffice-ae",
+    "subject": "mediaoffice.ae",
+    "text": "site:mediaoffice.ae (shipping OR port OR container OR maritime OR logistics)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:thenationalnews-com",
+    "subject": "thenationalnews.com",
+    "text": "site:thenationalnews.com (shipping OR port OR container OR maritime OR logistics)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:gulfnews-com",
+    "subject": "gulfnews.com",
+    "text": "site:gulfnews.com (shipping OR port OR container OR maritime OR logistics)"
+  }
+]

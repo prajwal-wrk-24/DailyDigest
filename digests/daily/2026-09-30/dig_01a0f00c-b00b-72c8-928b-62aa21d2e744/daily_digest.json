@@ -1,0 +1,200 @@
+{
+  "digest_id": "dig_01a0f00c-b00b-72c8-928b-62aa21d2e744",
+  "digest_date": "2026-09-30",
+  "window": {
+    "start": "2026-09-28T20:00:00Z",
+    "end": "2026-09-29T20:00:00Z",
+    "timezone": "Asia/Dubai"
+  },
+  "generated_at": "2026-09-30T02:02:38.475706Z",
+  "status": "PUBLISHED",
+  "executive_summary": [
+    {
+      "text": "Iraq has begun importing gasoline via Syria while the Strait of Hormuz remains closed, establishing an operating route around the disruption.",
+      "entry_refs": [
+        "E02"
+      ]
+    },
+    {
+      "text": "Gemini announced that Asia-Med Loop 2 will resume Suez transits in both directions from October; the transits are not yet established.",
+      "entry_refs": [
+        "E01"
+      ]
+    },
+    {
+      "text": "Oman Tax Authority specified zero-percent VAT treatment for selected food, medicines and medical equipment, a change relevant to traders in those goods.",
+      "entry_refs": [
+        "E03"
+      ]
+    },
+    {
+      "text": "GWC Group expanded its existing UAE logistics operations, including a Meydan Free Zone partnership and growth in its Quick-Commerce network.",
+      "entry_refs": [
+        "E06"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "entry_ref": "E02",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "Iraq begins gasoline imports via Syria as Strait of Hormuz remains closed",
+      "development": "Iraq has begun importing gasoline via a Syrian port under a reported three-month arrangement, and the first shipment has arrived. The Strait of Hormuz remains closed.",
+      "why_it_matters": "The operating import route shows how the continuing Hormuz disruption is changing regional fuel flows.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E02-S1",
+          "url": "https://gulfnews.com/world/mena/trump-rejects-iran-truce-as-us-presses-lebanon-on-hezbollah-funding-saudi-us-stress-hormuz-security-1.500691546",
+          "publisher": "Gulf News",
+          "title": "Trump Rejects Iran Truce as US Pressures Lebanon on Hezbollah Funding and Saudi-US Stress Hormuz Security"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a0efe6-5410-7308-9f3e-f21fc75cf6f8",
+          "story_id": "evt_01a0efea-6e18-73b6-8c8b-0eaa2fb99551",
+          "milestone_id": "mst_01a0efea-6e18-73b7-86f4-1a685f93751b",
+          "decision": "NEW",
+          "verified_at": "2026-09-29T19:00:14Z",
+          "source_urls": [
+            "https://gulfnews.com/world/mena/trump-rejects-iran-truce-as-us-presses-lebanon-on-hezbollah-funding-saudi-us-stress-hormuz-security-1.500691546"
+          ]
+        }
+      ],
+      "selection_rationale": "A newly operating route for fuel imports is a material response to the continuing Hormuz disruption."
+    },
+    {
+      "entry_ref": "E01",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "Gemini announces Suez return for Asia-Med Loop 2 from October",
+      "development": "Gemini announced that Asia-Med Loop 2 will resume Suez transits in both directions from October. The announcement does not establish that the transits have begun.",
+      "why_it_matters": "The planned routing change is relevant to carrier networks using the Red Sea-Suez corridor.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E01-S1",
+          "url": "https://theloadstar.com/geminis-second-asia-med-service-for-suez-as-cma-tries-to-prop-up-rates/",
+          "publisher": "The Loadstar",
+          "title": "Gemini's second Asia-Med service back to Suez, as CMA tries to prop up rates - The Loadstar"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a0efe5-7a14-721a-a990-5d5503e327f6",
+          "story_id": "evt_01a0efea-6e17-7262-b269-712f68dd3c7f",
+          "milestone_id": "mst_01a0efea-6e17-7263-9762-2fed0196bb2d",
+          "decision": "NEW",
+          "verified_at": "2026-09-29T19:00:10Z",
+          "source_urls": [
+            "https://theloadstar.com/geminis-second-asia-med-service-for-suez-as-cma-tries-to-prop-up-rates/"
+          ]
+        }
+      ],
+      "selection_rationale": "The announced bidirectional return concerns a monitored maritime corridor and an existing carrier service."
+    },
+    {
+      "entry_ref": "E03",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "Oman Tax Authority specifies goods eligible for zero-percent VAT",
+      "development": "Oman Tax Authority issued three administrative decisions specifying zero-percent VAT treatment for basic food commodities, human medicines and medical equipment, and veterinary medicines and medical equipment. An effective date is not established.",
+      "why_it_matters": "The decisions set tax treatment relevant to businesses trading these goods in Oman.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E03-S1",
+          "url": "https://omannews.gov.om/topics/en/80/show/130978",
+          "publisher": "Oman News Agency",
+          "title": "Tax Authority Specifies Goods Subject to Zero-Percent VAT"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a0efea-db5e-723c-b12e-d1454f6d7e0e",
+          "story_id": "evt_01a0efee-e542-7115-8adc-71ed4dd0cd13",
+          "milestone_id": "mst_01a0efee-e542-7116-857c-59e10f2807fb",
+          "decision": "NEW",
+          "verified_at": "2026-09-29T19:00:15Z",
+          "source_urls": [
+            "https://omannews.gov.om/topics/en/80/show/130978"
+          ]
+        }
+      ],
+      "selection_rationale": "The official decisions specify tax treatment for traded goods and merit attention from businesses serving Oman."
+    },
+    {
+      "entry_ref": "E06",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "GWC Group expands existing logistics operations in the UAE",
+      "development": "GWC Group reports an expansion of its existing UAE operations involving two subsidiaries, a Meydan Free Zone partnership and a growing Quick-Commerce network.",
+      "why_it_matters": "The expansion may increase competition in UAE logistics and free-zone-linked services.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E06-S1",
+          "url": "https://thepeninsulaqatar.com/article/23/09/2026/gwc-group-expands-logistics-operations-to-uae",
+          "publisher": "The Peninsula Qatar",
+          "title": "GWC Group expands logistics operations to UAE | The Peninsula Qatar"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a0f003-d3ae-7071-8dc2-34b4ee68b71f",
+          "story_id": "evt_01a0f006-3b46-7299-8b0d-50965f458584",
+          "milestone_id": "mst_01a0f006-3b46-729a-a051-2b321683c075",
+          "decision": "NEW",
+          "verified_at": "2026-09-29T19:00:56Z",
+          "source_urls": [
+            "https://thepeninsulaqatar.com/article/23/09/2026/gwc-group-expands-logistics-operations-to-uae"
+          ]
+        }
+      ],
+      "selection_rationale": "The subsidiaries, free-zone partnership and network growth give this UAE logistics expansion direct regional relevance."
+    }
+  ],
+  "omitted": [
+    {
+      "entry_ref": "E04",
+      "development_ids": [
+        "cnd_01a0effb-569e-7020-8a58-fc6cd052cb53"
+      ],
+      "reason": "The autonomous-mobility testing facility adds specialised zone infrastructure but is less directly relevant to ports, cargo flows and logistics than the selected developments."
+    },
+    {
+      "entry_ref": "E05",
+      "development_ids": [
+        "cnd_01a0f003-2c1a-7298-8c9e-5bc25ad00b53"
+      ],
+      "reason": "The logistics agreement has no established GCC-specific scope, making it less relevant to this digest than the selected regional developments."
+    }
+  ],
+  "writer_model": "gpt-6-sol",
+  "writer_usage": {
+    "run_id": "run_01a0f00d-0fd5-7128-a240-96f98575b38d",
+    "provider": "openai",
+    "model": "gpt-6-sol",
+    "stage": "daily_writer",
+    "input_tokens": 4120,
+    "output_tokens": 1852,
+    "cached_tokens": 0,
+    "reasoning_tokens": 1034,
+    "reasoning_effort": "high",
+    "search_requests": 0,
+    "model_calls": 1,
+    "retry_count": 0,
+    "estimated_cost_usd": 0.0,
+    "duration_seconds": 24.52580441200007
+  },
+  "record": {
+    "digest_id": "dig_01a0f00c-b00b-72c8-928b-62aa21d2e744",
+    "digest_type": "DAILY",
+    "digest_date": "2026-09-30",
+    "generated_at": "2026-09-30T02:02:38.475706Z",
+    "story_ids": [
+      "evt_01a0efea-6e18-73b6-8c8b-0eaa2fb99551",
+      "evt_01a0efea-6e17-7262-b269-712f68dd3c7f",
+      "evt_01a0efee-e542-7115-8adc-71ed4dd0cd13",
+      "evt_01a0f006-3b46-7299-8b0d-50965f458584"
+    ]
+  }
+}
