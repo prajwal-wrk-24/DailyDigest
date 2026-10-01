@@ -257,6 +257,22 @@ class Attempt(DomainModel):
     """Reviewed ALLOW_DISTINCT collision fingerprints this attempt relied on."""
 
 
+class CollisionPair(DomainModel):
+    """One pair of CREATE plans a BLOCKED run's preflight refused.
+
+    The structured form of an entry in ``summary["collision"]["pairs"]``, which
+    stays the serialised record as it always was. ``fingerprint`` is
+    ``collision_fingerprint``: the one thing a person may record a decision
+    against (ADR-0029).
+    """
+
+    fingerprint: str = Field(pattern=r"^cfp_[0-9a-f]{32}$")
+    headlines: tuple[str, str]
+    reasons: tuple[str, ...]
+    sources: tuple[tuple[str, ...], tuple[str, ...]]
+    """Each side's source URLs."""
+
+
 class RunRecord(DomainModel):
     """The durable record of one shadow run. Written last, after everything
     it points at."""
@@ -304,6 +320,15 @@ class RunRecord(DomainModel):
         if not self.attempts and self.status is not RunStatus.ABANDONED:
             raise ValueError("only an abandoned run may have no attempts")
         return self
+
+    def collision_pairs(self) -> dict[str, CollisionPair]:
+        """The pairs this run's preflight refused, by fingerprint; empty unless
+        the run reported a collision."""
+        pairs = (
+            CollisionPair.model_validate(p)
+            for p in self.summary.get("collision", {}).get("pairs", [])
+        )
+        return {pair.fingerprint: pair for pair in pairs}
 
 
 def record_path(state_dir: Path, run_id: str) -> Path:

@@ -477,6 +477,10 @@ stored story untouched.
 
 Persistence, determinism and atomic writes: see ADR-0005.
 
+The file I/O sits behind a small `LedgerBackend` (`ledger/backend.py`: `load` and `save` of
+the whole ledger), so these rules are the same over the JSONL file and an in-memory
+ledger. No rule lives in a backend.
+
 ### 6.7 Release stories (Milestone 5.7)
 
 A Macroeconomic & Trade Releases story is **one indicator for one reference period**. The
@@ -1579,10 +1583,11 @@ daily:  identity -> refuse if settled / waiting on BLOCKED -> stage the shadow l
         -> 7 x run_domain (collection -> extraction -> consolidation -> duplicate
            adjudication -> evidence -> verification -> preflight backstop ->
            apply_plans on the STAGED ledger)
-        -> window -> read_verified -> assemble -> writer -> validate -> render
+        -> window -> assemble (from the domain runs' verdicts) -> writer -> validate -> render
         -> digest artefacts -> promote the staged ledger -> record.json (last)
         -> one commit, pushed without force to shadow-state
-weekly: identity -> refuse if settled / waiting -> read the retained COMPLETED dailies
+weekly: identity -> refuse if settled / waiting -> read the retained COMPLETED dailies'
+        verdicts (RuntimeStore.verified_developments)
         -> assemble -> writer -> validate -> render -> record -> commit + push
 ```
 
@@ -1591,6 +1596,23 @@ weekly: identity -> refuse if settled / waiting -> read the retained COMPLETED d
   review packets and the existing run and digest artefacts. A run refuses a directory
   that is, contains or sits inside the canonical state directory, and checks the
   canonical ledger's checksum around every run.
+- **Storage seams.** The orchestrator reaches state only through a `RuntimeStore`
+  (`shadow/runtime.py`), one unit of work per command: `verify` returns the base version,
+  writes in between (records, decisions, the promoted ledger) are provisional, and
+  `persist` is where they become durable. It offers run records and collision decisions,
+  the adjudication cache, a read-only `stories()` snapshot and an opaque `ledger_version()`
+  token, a staged working ledger, and completed runs' verdicts
+  (`verified_developments`, a read that applies no rule). `GitStateStore` and
+  `LocalStateStore` are the one file layout above and differ only in how it is made
+  durable. `StoryLedger` keeps every ledger rule over a `LedgerBackend`
+  (`ledger/backend.py`) that only loads and saves: `JsonlLedgerBackend` is ADR-0005's file
+  and `MemoryLedgerBackend` is an in-process working copy. These are the insertion points
+  ADR-0031 names for a later PostgreSQL store; none exists yet, and behaviour is
+  unchanged. A run's own verdicts go to its Daily Digest in memory, with the same
+  `verification_results.jsonl` files still written as diagnostics and for Weekly. Weekly
+  refuses a run whose record says its batch was blocked (`preflight` on its domain runs),
+  never by reading `mutation_preflight.json`; and the pairs `allow-distinct` accepts come
+  from `RunRecord.collision_pairs()`, whose serialised form is unchanged.
 - **Identity and windows.** `shadow-daily-<D>-asia-dubai` reports the completed day
   `[D-1 00:00, D 00:00)` Asia/Dubai; `shadow-weekly-<start>-<end>-asia-dubai` is
   `[Sunday, Sunday)`, exactly its seven daily windows. Windows follow from the run id

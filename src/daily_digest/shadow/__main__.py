@@ -47,7 +47,6 @@ from daily_digest.shadow.gitstate import (
     GitStateStore,
     LocalStateStore,
     StatePersistenceError,
-    StateStore,
     write_layout,
 )
 from daily_digest.shadow.orchestrator import (
@@ -62,7 +61,8 @@ from daily_digest.shadow.orchestrator import (
     run_weekly,
 )
 from daily_digest.shadow.pipeline import Registries, load_registries
-from daily_digest.shadow.records import EXIT_CODES, Outcome, load_records
+from daily_digest.shadow.records import EXIT_CODES, Outcome
+from daily_digest.shadow.runtime import RuntimeStore
 from daily_digest.verification.adjudication import ADJUDICATION_STAGE
 from daily_digest.verification.adjudication import PROMPT_FILENAME as ADJUDICATION_PROMPT_FILENAME
 from daily_digest.verification.verifier import VERIFICATION_STAGE
@@ -249,7 +249,7 @@ def main(argv: list[str] | None = None) -> int:
     configure_logging(app.logging.level, app.logging.format)
 
     remote = getattr(args, "remote", "origin")
-    store: StateStore = (
+    store: RuntimeStore = (
         LocalStateStore(args.state_dir)
         if args.local_only
         else GitStateStore(args.state_dir, branch=app.shadow.state_branch, remote=remote)
@@ -276,7 +276,7 @@ def main(argv: list[str] | None = None) -> int:
         code_version=code_version(Path.cwd()),
     )
     if args.command == "status":
-        for record in sorted(load_records(args.state_dir).values(), key=lambda r: r.run_id):
+        for record in sorted(store.records().values(), key=lambda r: r.run_id):
             last = record.attempts[-1].outcome if record.attempts else "-"
             print(f"{record.run_id:48} {record.status:10} attempts={len(record.attempts)} "
                   f"last={last}")  # fmt: skip

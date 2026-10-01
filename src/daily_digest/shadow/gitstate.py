@@ -22,19 +22,21 @@ The rules that keep that safe:
 
 :class:`LocalStateStore` is the same contract without Git, for development
 and tests only: it persists nothing beyond the directory itself.
+
+Both are :class:`~daily_digest.shadow.runtime.FileRuntimeStore` directories:
+they inherit where state lives and add only how it is made durable.
 """
 
 import json
 import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Final, Protocol
+from typing import Final
+
+from daily_digest.shadow.runtime import STAGING_DIRNAME, FileRuntimeStore
 
 MARKER_FILENAME: Final = ".shadow-state"
 """Written by ``init``: a directory without it is not shadow state."""
-
-STAGING_DIRNAME: Final = ".staging"
-"""Where a run stages its ledger before promotion. Ignored on the branch."""
 
 BRANCH_GITIGNORE: Final = f"{STAGING_DIRNAME}/\n*.tmp\n"
 
@@ -61,25 +63,8 @@ class StatePersistenceError(Exception):
     """The shadow state could not be read or written safely."""
 
 
-class StateStore(Protocol):
-    """Where a shadow run's state is durable."""
-
-    root: Path
-
-    def verify(self) -> str | None:
-        """Check the state is safe to run on; return the commit it is at."""
-        ...
-
-    def persist(self, message: str, *, base: str | None) -> str | None:
-        """Make the directory's current contents durable; return the commit."""
-        ...
-
-
-class LocalStateStore:
+class LocalStateStore(FileRuntimeStore):
     """A plain directory. Development and tests only: nothing leaves the disk."""
-
-    def __init__(self, root: Path) -> None:
-        self.root = root
 
     def verify(self) -> str | None:
         if not (self.root / MARKER_FILENAME).exists():
@@ -110,11 +95,11 @@ def write_layout(root: Path, *, branch: str) -> None:
     (root / "state" / "story_ledger.jsonl").touch()
 
 
-class GitStateStore:
+class GitStateStore(FileRuntimeStore):
     """A checkout of the shadow state branch that is pushed after every run."""
 
     def __init__(self, root: Path, *, branch: str, remote: str = "origin") -> None:
-        self.root = root
+        super().__init__(root)
         self.branch = branch
         self.remote = remote
 

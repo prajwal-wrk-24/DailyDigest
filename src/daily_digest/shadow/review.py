@@ -27,6 +27,7 @@ from daily_digest.models.digest import (
     DigestSection,
 )
 from daily_digest.models.operations import ProviderUsage
+from daily_digest.models.verification import CreateCollision
 from daily_digest.models.weekly import (
     WEEKLY_SECTION_TITLES,
     WeeklyDigest,
@@ -35,7 +36,7 @@ from daily_digest.models.weekly import (
 )
 from daily_digest.reporting.render import word_count
 from daily_digest.shadow.pipeline import DomainRun
-from daily_digest.shadow.records import RunRecord
+from daily_digest.shadow.records import CollisionPair, RunRecord
 
 FEEDBACK_CATEGORIES: Final[tuple[str, ...]] = (
     "missed important story",
@@ -126,6 +127,21 @@ def pipeline_summary(runs: Sequence[DomainRun]) -> dict[str, Any]:
     }
 
 
+def _pair(
+    collision: CreateCollision, fingerprint: str, sources: Sequence[Sequence[str]]
+) -> dict[str, Any]:
+    """One collision pair as the run summary records it. ``CollisionPair`` is the
+    one definition of its shape, which ``allow-distinct`` reads back."""
+    return CollisionPair.model_validate(
+        {
+            "fingerprint": fingerprint,
+            "headlines": collision.headlines,
+            "reasons": collision.reasons,
+            "sources": sources,
+        }
+    ).model_dump(mode="json")
+
+
 def _collision(runs: Sequence[DomainRun]) -> dict[str, Any]:
     """Whether a batch was refused, each refusing pair (with the fingerprint an
     operator records a decision against), and the reviewed pairs let through."""
@@ -134,23 +150,12 @@ def _collision(runs: Sequence[DomainRun]) -> dict[str, Any]:
     if blocked is not None:
         result["domain"] = str(blocked.domain)
         result["pairs"] = [
-            {
-                "fingerprint": fp,
-                "headlines": list(c.headlines),
-                "reasons": list(c.reasons),
-                "sources": [list(side) for side in blocked.sources[fp]],
-            }
+            _pair(c, fp, blocked.sources[fp])
             for c, fp in zip(blocked.collisions, blocked.fingerprints, strict=True)
         ]
     result["waived"] = [fp for r in runs for fp in r.waived]
     flagged = [
-        {
-            "domain": str(r.domain),
-            "fingerprint": fp,
-            "headlines": list(c.headlines),
-            "reasons": list(c.reasons),
-            "sources": [list(side) for side in r.sources[fp]],
-        }
+        {"domain": str(r.domain), **_pair(c, fp, r.sources[fp])}
         for r in runs
         for c, fp in zip(r.possible_duplicates, r.possible_fingerprints, strict=True)
     ]

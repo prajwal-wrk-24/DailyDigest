@@ -1,21 +1,18 @@
-"""JSONL-backed Story Ledger: the system's persistent memory.
+"""The Story Ledger: the system's persistent memory.
 
-File format: one JSON object per line, one line per story, holding that
-story's current state with its history embedded. Not an append-only event log
-- ``StoryEvent`` already carries milestone, source and digest history, so a
-replay log would store the same facts twice, and because the ledger is
-version-controlled, Git supplies the file-level history. See ADR-0005.
+``StoryLedger`` holds every rule about stories - validation, history that is
+never truncated, source deduplication, fill-only dates, atomic batches - over
+a ``LedgerBackend`` that only loads and saves them (``ledger.backend``). Given a
+path, the backend is ADR-0005's JSONL file: one line per story, current state
+with its history embedded, sorted by ``event_id`` so a given set of stories has
+exactly one byte-for-byte representation. It is not an append-only event log -
+``StoryEvent`` already carries milestone, source and digest history, and because
+the ledger is version-controlled, Git supplies the file-level history.
 
-Lines are written sorted by ``event_id``. Since UUIDv7 sorts by creation time,
-a given set of stories has exactly one byte-for-byte representation, which
-makes the file deterministic and keeps Git diffs to the records that actually
-changed.
-
-Single-process use is assumed. There is no file locking in this milestone.
+Single-process use is assumed. The ledger takes no lock; whoever runs it
+serialises runs (ADR-0029, ADR-0031).
 """
 
-import json
-import os
 from collections.abc import Iterable, Iterator, Sequence
 from contextlib import contextmanager
 from datetime import UTC, date, datetime
@@ -25,11 +22,11 @@ from typing import Final
 from pydantic import ValidationError
 
 from daily_digest.config.schema import EventTypesConfig
+from daily_digest.ledger.backend import JsonlLedgerBackend, LedgerBackend
 from daily_digest.ledger.errors import (
     DuplicateStoryError,
     InvalidStatusTransitionError,
     InvalidStoryError,
-    LedgerCorruptionError,
     StoryNotFoundError,
     UnknownEventTypeError,
 )
@@ -69,116 +66,71 @@ class StoryLedger:
     """Create, query and extend tracked developments.
 
     All mutation goes through the explicit operations below; there is no public
-    way to write the file directly. Every write returns the resulting
+    way to write the stored ledger directly. Every write returns the resulting
     ``StoryEvent``, and no operation truncates history.
     """
 
-    def __init__(self, path: Path | str, *, event_types: EventTypesConfig | None = None) -> None:
-        """Open the ledger at ``path``, loading it if the file exists.
+    def __init__(
+        self, source: Path | str | LedgerBackend, *, event_types: EventTypesConfig | None = None
+    ) -> None:
+        """Open the ledger over ``source``, loading every story.
 
         Args:
-            path: The JSONL file. A missing or empty file is a valid empty ledger.
+            source: where the stories live. A path is the JSONL file of
+                ADR-0005 (a missing or empty file is a valid empty ledger);
+                anything else is a ``LedgerBackend``.
             event_types: When given, ``create_story`` rejects an event type
                 outside the configured taxonomy. Optional so the ledger is
                 usable without loading configuration.
 
         Raises:
-            LedgerCorruptionError: the file exists but is not valid, schema
-                conforming JSONL.
+            LedgerCorruptionError: the backend holds stories that are not
+                valid, schema conforming records.
         """
-        self.path = Path(path)
+        self._backend: LedgerBackend = (
+            JsonlLedgerBackend(source) if isinstance(source, str | Path) else source
+        )
         self._event_types = event_types
-        self._stories: dict[str, StoryEvent] = self._read()
+        self._stories: dict[str, StoryEvent] = self._backend.load()
         self._deferred = False
         self._dirty = False
+
+    @property
+    def path(self) -> Path:
+        """The JSONL file behind this ledger.
+
+        Raises:
+            AttributeError: the ledger is not backed by a file.
+        """
+        if not isinstance(self._backend, JsonlLedgerBackend):
+            raise AttributeError("this ledger is not backed by a file")
+        return self._backend.path
 
     # ------------------------------------------------------------------
     # Persistence
     # ------------------------------------------------------------------
 
-    def _read(self) -> dict[str, StoryEvent]:
-        """Parse the whole file, failing loudly on the first bad record."""
-        try:
-            raw = self.path.read_text(encoding="utf-8")
-        except FileNotFoundError:
-            return {}
-        except OSError as exc:
-            raise LedgerCorruptionError(f"could not read ledger {self.path}: {exc}") from exc
-
-        stories: dict[str, StoryEvent] = {}
-        for number, line in enumerate(raw.splitlines(), start=1):
-            if not line.strip():
-                continue
-            try:
-                payload = json.loads(line)
-            except json.JSONDecodeError as exc:
-                raise LedgerCorruptionError(
-                    f"{self.path} line {number}: not valid JSON: {exc}"
-                ) from exc
-            if not isinstance(payload, dict):
-                raise LedgerCorruptionError(
-                    f"{self.path} line {number}: expected a JSON object, "
-                    f"got {type(payload).__name__}"
-                )
-            try:
-                story = StoryEvent.model_validate(payload)
-            except ValidationError as exc:
-                problems = "; ".join(
-                    f"{'.'.join(str(part) for part in error['loc']) or '<root>'}: {error['msg']}"
-                    for error in exc.errors()
-                )
-                raise LedgerCorruptionError(
-                    f"{self.path} line {number}: not a valid StoryEvent: {problems}"
-                ) from exc
-            if story.event_id in stories:
-                raise LedgerCorruptionError(
-                    f"{self.path} line {number}: duplicate event_id {story.event_id}"
-                )
-            stories[story.event_id] = story
-        return stories
-
     def _write(self) -> None:
-        """Rewrite the whole ledger atomically.
+        """Save every story through the backend.
 
-        A partial write to canonical, version-controlled state would be
-        committed as corruption, and rewriting in place leaves a real window
-        where the file is truncated. Writing a sibling temp file and calling
-        ``os.replace`` makes the swap atomic on POSIX, so a reader - or an
-        interrupted run - sees either the complete old file or the complete new
-        one, never a torn one.
-
-        Inside :meth:`atomic` the write is deferred to the end of the block.
+        Inside :meth:`atomic` the save is deferred to the end of the block.
         """
         if self._deferred:
             self._dirty = True
             return
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        temp_path = self.path.with_name(self.path.name + ".tmp")
-
-        payload = "".join(
-            story.model_dump_json() + "\n" for _, story in sorted(self._stories.items())
-        )
-        try:
-            with temp_path.open("w", encoding="utf-8") as handle:
-                handle.write(payload)
-                handle.flush()
-                os.fsync(handle.fileno())
-            os.replace(temp_path, self.path)
-        except OSError:
-            temp_path.unlink(missing_ok=True)
-            raise
+        self._backend.save(self._stories)
 
     @contextmanager
     def atomic(self) -> Iterator["StoryLedger"]:
         """Make every operation inside the block one write: all of it or none.
 
         Each operation still validates and updates the ledger as it runs, but
-        nothing reaches the file until the block ends, when the whole ledger is
-        written once, atomically (:meth:`_write`) - or not at all when nothing
+        nothing reaches the backend until the block ends, when the whole ledger is
+        saved once (:meth:`_write`) - or not at all when nothing
         changed. If anything raises - an
         operation inside the block, or that final write - the ledger's stories
-        are restored to what they were and the file is untouched, so neither
-        the file nor this object ever holds part of a batch. A block inside a
+        are restored to what they were and the backend is untouched, so neither
+        the backend nor this object ever holds part of a batch. A block inside a
         block belongs to the outer one.
         """
         if self._deferred:

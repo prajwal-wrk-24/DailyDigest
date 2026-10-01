@@ -39,9 +39,10 @@ from daily_digest.providers.errors import (
     ProviderResponseError,
 )
 from daily_digest.providers.model import ModelProvider, ModelRequest, ModelResponse
-from daily_digest.shadow.orchestrator import run_daily, sha256_of
+from daily_digest.shadow.orchestrator import run_daily
 from daily_digest.shadow.pipeline import Registries, load_registries
 from daily_digest.shadow.records import Outcome, RunStatus, load_records
+from daily_digest.shadow.runtime import sha256_of
 from daily_digest.verification.adjudication import (
     ADJUDICATION_FILENAME,
     CACHE_DIRNAME,

@@ -21,7 +21,7 @@ from daily_digest.ledger.store import StoryLedger
 from daily_digest.models.enums import MonitoringDomain
 from daily_digest.models.events import VerifiedEvent
 from daily_digest.shadow.gitstate import GitStateStore, StatePersistenceError
-from daily_digest.shadow.orchestrator import allow_distinct, run_daily, sha256_of
+from daily_digest.shadow.orchestrator import allow_distinct, run_daily
 from daily_digest.shadow.pipeline import Registries, load_registries
 from daily_digest.shadow.records import (
     CollisionDecision,
@@ -31,6 +31,7 @@ from daily_digest.shadow.records import (
     load_decisions,
     load_records,
 )
+from daily_digest.shadow.runtime import sha256_of
 from daily_digest.verification.consolidation import consolidation_entity_key
 from daily_digest.verification.mutations import apply_plans
 from daily_digest.verification.preflight import (

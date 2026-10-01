@@ -12,7 +12,7 @@ Daily::
       -> stage a copy of the shadow ledger
       -> all seven domains (verdicts stamped with the run's logical time;
          plans applied to the staged copy only)
-      -> read_verified -> assemble -> writer -> validate -> render
+      -> assemble (from the domain runs' verdicts) -> writer -> validate -> render
       -> artefacts -> promote the staged ledger -> record (last) -> commit + push
 
 Promotion is the only point the durable ledger changes, and only a COMPLETED
@@ -28,10 +28,9 @@ never reads it.
 
 import hashlib
 import os
-import shutil
 import subprocess
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -39,7 +38,7 @@ from typing import Any, Final
 
 from pydantic import ValidationError
 
-from daily_digest.ledger.store import StoryLedger, default_ledger_path
+from daily_digest.ledger.store import default_ledger_path
 from daily_digest.models.digest import DailyDigest, DailyDigestInput, ReportingWindow
 from daily_digest.models.enums import MonitoringDomain
 from daily_digest.models.identifiers import new_digest_id
@@ -51,7 +50,7 @@ from daily_digest.reporting.artifacts import write_digest_artifacts, write_weekl
 from daily_digest.reporting.assembler import DigestInputError, assemble_daily_input
 from daily_digest.reporting.compose import generate_daily_digest
 from daily_digest.reporting.context import load_instructions
-from daily_digest.reporting.daily import BlockedRunError, read_verified
+from daily_digest.reporting.daily import BlockedRunError
 from daily_digest.reporting.render import render_markdown
 from daily_digest.reporting.weekly_assembler import assemble_weekly_input
 from daily_digest.reporting.weekly_compose import generate_weekly_digest
@@ -64,7 +63,7 @@ from daily_digest.reporting.writer import (
     DraftValidationError,
     InvalidPacketError,
 )
-from daily_digest.shadow.gitstate import STAGING_DIRNAME, StatePersistenceError, StateStore
+from daily_digest.shadow.gitstate import StatePersistenceError
 from daily_digest.shadow.pipeline import DomainRun, Registries, StageFailedError, run_domain
 from daily_digest.shadow.providers import (
     FailFastModelProvider,
@@ -73,7 +72,6 @@ from daily_digest.shadow.providers import (
 )
 from daily_digest.shadow.records import (
     EXIT_CODES,
-    REVIEW_FILENAME,
     STATUS_OF,
     Attempt,
     CollisionDecision,
@@ -88,17 +86,12 @@ from daily_digest.shadow.records import (
     daily_run_id,
     daily_window,
     latest_closed_week_end,
-    load_decisions,
-    load_records,
     local_date,
     logical_stamps,
-    record_path,
     week_days,
     weekly_run_id,
     weekly_window,
     window_for,
-    write_decision,
-    write_record,
 )
 from daily_digest.shadow.review import (
     daily_digest_summary,
@@ -107,14 +100,12 @@ from daily_digest.shadow.review import (
     weekly_digest_summary,
     weekly_review,
 )
-from daily_digest.verification.adjudication import CACHE_DIRNAME as ADJUDICATION_CACHE_DIRNAME
-from daily_digest.verification.adjudication import DirectoryAdjudicationCache
+from daily_digest.shadow.runtime import SHADOW_LEDGER_DIRNAME, RuntimeStore, sha256_of
 from daily_digest.verification.consolidation import ConsolidationInvariantError
 
 DOMAIN_ORDER: Final[tuple[MonitoringDomain, ...]] = tuple(MonitoringDomain)
 """All seven V1 domains, in their configured order, every daily run."""
 
-SHADOW_LEDGER_DIRNAME: Final = "state"
 RUNS_DIRNAME: Final = "runs"
 DIGESTS_DIRNAME: Final = "digests"
 
@@ -140,7 +131,7 @@ class ShadowContext:
     """Everything a run needs that is not a provider."""
 
     registries: Registries
-    store: StateStore
+    store: RuntimeStore
     canonical_ledger: Path
     config_fingerprint: str
     code_version: str | None = None
@@ -187,10 +178,6 @@ class RunResult:
         return EXIT_CODES[self.outcome]
 
 
-def sha256_of(path: Path) -> str | None:
-    return hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else None
-
-
 def config_fingerprint(config_dir: Path, prompts_dir: Path) -> str:
     """One digest over every configuration and prompt file, so a record says
     exactly which behaviour produced it."""
@@ -217,7 +204,7 @@ def _relative(ctx: ShadowContext, path: Path) -> str:
 
 def _refusal(ctx: ShadowContext, run_id: str) -> RunResult | None:
     """The no-op or refusal a settled or waiting run gets, before any work."""
-    records = load_records(ctx.state_dir)
+    records = ctx.store.records()
     existing = records.get(run_id)
     if existing is not None and existing.status is RunStatus.COMPLETED:
         return RunResult(
@@ -249,6 +236,27 @@ def _persist(ctx: ShadowContext, result: RunResult, base: str | None) -> RunResu
             result.summary,
         )
     return result
+
+
+def _refuse_blocked(records: Sequence[RunRecord]) -> None:
+    """Refuse to report a run whose mutation batch the CREATE-collision preflight
+    refused (ADR-0019). The run record's domain runs say so; the diagnostic
+    ``mutation_preflight.json`` beside the artefacts is never consulted.
+
+    A COMPLETED run cannot have a blocked domain run, so this only fires on a
+    record that was altered; it keeps Weekly from reporting such a run.
+
+    Raises:
+        BlockedRunError: a run's batch was refused.
+    """
+    for record in records:
+        for ref in record.domain_runs:
+            if ref.preflight == "blocked":
+                raise BlockedRunError(
+                    f"{ref.run_dir} was refused by the CREATE-collision preflight: nothing "
+                    "from it reached the Story Ledger, and it cannot be reported until it "
+                    "is reviewed"
+                )
 
 
 def _attempts(existing: RunRecord | None) -> tuple[Attempt, ...]:
@@ -297,7 +305,7 @@ def run_daily(
 
     if (refused := _refusal(ctx, run_id)) is not None:
         return refused
-    records = load_records(ctx.state_dir)
+    records = ctx.store.records()
     existing = records.get(run_id)
     if existing is not None and existing.status is RunStatus.BLOCKED and not retry_blocked:
         return RunResult(
@@ -322,23 +330,16 @@ def run_daily(
             f"{run_id} is out of order: {later[-1].run_id} already completed, and the shadow "
             "ledger's history must stay in window order",
         )
-    allowed = frozenset(load_decisions(ctx.state_dir))
+    allowed = frozenset(ctx.store.decisions())
 
     canonical = sha256_of(ctx.canonical_ledger)
-    ledger_before = sha256_of(ctx.shadow_ledger)
-    staging = ctx.state_dir / STAGING_DIRNAME
-    shutil.rmtree(staging, ignore_errors=True)
-    staging.mkdir(parents=True)
-    staged = default_ledger_path(staging)
-    if ctx.shadow_ledger.exists():
-        shutil.copy2(ctx.shadow_ledger, staged)
+    ledger_before = ctx.store.ledger_version()
+    ctx.store.stage_ledger()
 
     work = _DailyWork()
     outcome, error, classification = Outcome.COMPLETED, None, None
     try:
-        outcome, error = _daily_work(
-            ctx, providers, work, staged=staged, window=window, allowed=allowed
-        )
+        outcome, error = _daily_work(ctx, providers, work, window=window, allowed=allowed)
         classification = "collision" if outcome is Outcome.BLOCKED_COLLISION else None
     except RunAbortedError as exc:
         outcome, error, classification = Outcome.FAILED_PROVIDER, str(exc), exc.classification
@@ -360,11 +361,10 @@ def run_daily(
             "isolation",
         )
     if outcome is Outcome.COMPLETED:
-        if staged.exists():
-            os.replace(staged, ctx.shadow_ledger)
+        ctx.store.promote_staged_ledger()
     else:
         work.digest_dir = None
-    shutil.rmtree(staging, ignore_errors=True)
+    ctx.store.discard_staged_ledger()
     if outcome not in STATUS_OF:
         return RunResult(outcome, run_id, error or str(outcome))
 
@@ -408,7 +408,7 @@ def run_daily(
         code_version=ctx.code_version,
         config_fingerprint=ctx.config_fingerprint,
         shadow_ledger_before=ledger_before,
-        shadow_ledger_after=sha256_of(ctx.shadow_ledger),
+        shadow_ledger_after=ctx.store.ledger_version(),
         canonical_ledger=canonical,
         summary=summary,
         attempts=(*_attempts(existing), attempt),
@@ -416,10 +416,7 @@ def run_daily(
     review = daily_review(
         record, outcome=str(outcome), packet=work.packet, digest=work.digest, runs=work.runs
     )
-    path = record_path(ctx.state_dir, run_id)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    (path.parent / REVIEW_FILENAME).write_text(review, encoding="utf-8")
-    write_record(ctx.state_dir, record)
+    ctx.store.save_record(record, review=review)
     message = error or f"{run_id} completed"
     return _persist(ctx, RunResult(outcome, run_id, message, record, summary), base)
 
@@ -429,7 +426,6 @@ def _daily_work(
     providers: Callable[[], Providers],
     work: _DailyWork,
     *,
-    staged: Path,
     window: ReportingWindow,
     allowed: frozenset[str],
 ) -> tuple[Outcome, str | None]:
@@ -443,9 +439,9 @@ def _daily_work(
     adjudication = FailFastModelProvider(live.adjudication, stage="duplicate_adjudication")
     # Earlier decisions live on the shadow branch, so the exact same pair of
     # pages is never adjudicated twice (ADR-0030).
-    cache = DirectoryAdjudicationCache(ctx.state_dir / ADJUDICATION_CACHE_DIRNAME)
+    cache = ctx.store.adjudication_cache()
     verification = FailFastModelProvider(live.verification, stage="verification")
-    ledger = StoryLedger(staged, event_types=reg.event_types)
+    ledger = ctx.store.open_staged_ledger(reg.event_types)
     runs_dir = ctx.state_dir / RUNS_DIRNAME
     stamps: Iterator[datetime] = logical_stamps(window)
     for domain in DOMAIN_ORDER:
@@ -470,7 +466,7 @@ def _daily_work(
                 f"({len(run.collisions)} possible duplicate pair(s)); nothing was applied",
             )
 
-    verified = read_verified([r.run_dir for r in work.runs])
+    verified = tuple(event for run in work.runs for event in run.verified)
     try:
         packet = assemble_daily_input(
             verified,
@@ -553,7 +549,7 @@ def run_weekly(
         return RunResult(Outcome.FAILED_STATE_PERSISTENCE, run_id, str(exc))
     if (refused := _refusal(ctx, run_id)) is not None:
         return refused
-    records = load_records(ctx.state_dir)
+    records = ctx.store.records()
     existing = records.get(run_id)
     # A blocked day the week covers, or an earlier one, leaves its picture
     # incomplete; a day blocked after the week's end is the next week's concern.
@@ -579,9 +575,8 @@ def run_weekly(
             "completed: run or retry it, or abandon it (runbook section 5)",
         )
     dailies = [r for r in completed_dailies(records) if r.run_date <= end_day]
-    run_dirs = [ctx.state_dir / ref.run_dir for r in dailies for ref in r.domain_runs]
     canonical = sha256_of(ctx.canonical_ledger)
-    ledger_hash = sha256_of(ctx.shadow_ledger)
+    ledger_hash = ctx.store.ledger_version()
 
     packet: WeeklyDigestInput | None = None
     digest: WeeklyDigest | None = None
@@ -589,9 +584,10 @@ def run_weekly(
     digest_dir: Path | None = None
     outcome, error, classification = Outcome.COMPLETED, None, None
     try:
+        _refuse_blocked(dailies)
         packet = assemble_weekly_input(
-            read_verified(run_dirs),
-            stories=StoryLedger(ctx.shadow_ledger).list_stories(),
+            ctx.store.verified_developments(dailies),
+            stories=ctx.store.stories(),
             window=window,
             event_types=reg.event_types,
             domains=reg.domains,
@@ -636,7 +632,7 @@ def run_weekly(
         outcome, error = Outcome.FAILED_PIPELINE, f"{type(exc).__name__}: {exc}"
         classification = "pipeline"
 
-    if sha256_of(ctx.canonical_ledger) != canonical or sha256_of(ctx.shadow_ledger) != ledger_hash:
+    if sha256_of(ctx.canonical_ledger) != canonical or ctx.store.ledger_version() != ledger_hash:
         return RunResult(
             Outcome.FAILED_STATE_PERSISTENCE,
             run_id,
@@ -651,7 +647,7 @@ def run_weekly(
             for day, record in days.items()
         },
         "daily_runs_read": [r.run_id for r in dailies],
-        "domain_runs_read": len(run_dirs),
+        "domain_runs_read": sum(len(r.domain_runs) for r in dailies),
     }
     if packet is not None and digest is not None and markdown is not None:
         summary["weekly"] = weekly_digest_summary(packet, digest, markdown)
@@ -682,10 +678,7 @@ def run_weekly(
         attempts=(*_attempts(existing), attempt),
     )
     review = weekly_review(record, outcome=str(outcome), packet=packet, digest=digest)
-    path = record_path(ctx.state_dir, run_id)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    (path.parent / REVIEW_FILENAME).write_text(review, encoding="utf-8")
-    write_record(ctx.state_dir, record)
+    ctx.store.save_record(record, review=review)
     return _persist(
         ctx, RunResult(outcome, run_id, error or f"{run_id} completed", record, summary), base
     )
@@ -723,7 +716,7 @@ def abandon(ctx: ShadowContext, run_id: str, *, reason: str) -> RunResult:
         return RunResult(Outcome.FAILED_CONFIG, run_id, "only a daily run can be abandoned")
     if not reason.strip():
         return RunResult(Outcome.FAILED_CONFIG, run_id, "an abandonment needs a reason")
-    record = load_records(ctx.state_dir).get(run_id)
+    record = ctx.store.records().get(run_id)
     now = ctx.clock()
     if record is not None and record.status in (RunStatus.COMPLETED, RunStatus.ABANDONED):
         return RunResult(
@@ -745,7 +738,7 @@ def abandon(ctx: ShadowContext, run_id: str, *, reason: str) -> RunResult:
     closed = record.model_copy(
         update={"status": RunStatus.ABANDONED, "resolution": reason, "resolved_at": now}
     )
-    write_record(ctx.state_dir, closed)
+    ctx.store.save_record(closed)
     return _persist(
         ctx, RunResult(Outcome.ABANDONED, run_id, f"{run_id} abandoned: {reason}", closed), base
     )
@@ -765,13 +758,13 @@ def allow_distinct(
     base, refused = _operator_base(ctx, run_id)
     if refused is not None:
         return refused
-    record = load_records(ctx.state_dir).get(run_id)
+    record = ctx.store.records().get(run_id)
     if record is None or record.status is not RunStatus.BLOCKED:
         status = record.status if record else "no record"
         return RunResult(
             Outcome.FAILED_CONFIG, run_id, f"only a BLOCKED run's pair can be decided ({status})"
         )
-    pairs = {p["fingerprint"]: p for p in record.summary.get("collision", {}).get("pairs", [])}
+    pairs = record.collision_pairs()
     pair = pairs.get(fingerprint)
     if pair is None:
         return RunResult(
@@ -781,7 +774,7 @@ def allow_distinct(
         )
     if not reviewer.strip() or not reason.strip():
         return RunResult(Outcome.FAILED_CONFIG, run_id, "a decision needs a reviewer and a reason")
-    if fingerprint in load_decisions(ctx.state_dir):
+    if fingerprint in ctx.store.decisions():
         return RunResult(Outcome.FAILED_CONFIG, run_id, f"{fingerprint} is already decided")
     decision = CollisionDecision(
         fingerprint=fingerprint,
@@ -789,11 +782,11 @@ def allow_distinct(
         reviewer=reviewer,
         reason=reason,
         decided_at=ctx.clock(),
-        headlines=tuple(pair["headlines"]),
-        sources=tuple(tuple(side) for side in pair["sources"]),
-        collision_reasons=tuple(pair["reasons"]),
+        headlines=pair.headlines,
+        sources=pair.sources,
+        collision_reasons=pair.reasons,
     )
-    write_decision(ctx.state_dir, decision)
+    ctx.store.save_decision(decision)
     result = RunResult(
         Outcome.DECISION_RECORDED,
         run_id,
