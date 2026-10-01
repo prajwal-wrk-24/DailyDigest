@@ -61,3 +61,15 @@ untyped model-output boundaries that section 4.3 is trying to eliminate.
 
 **structlog.** Better ergonomics for structured logging, but not enough better to
 justify a runtime dependency for the formatting this project needs.
+
+## Amendment (V2 runtime, ADR-0031): the runtime dependency count
+
+The sentence "Runtime dependencies are limited to three" no longer describes the
+project:
+- ADR-0007 added `httpx` as a fourth runtime dependency;
+- ADR-0031 authorises `psycopg` 3 as a fifth, for V2's PostgreSQL runtime store only.
+
+It is added to `pyproject.toml` when V2 implementation begins, not before. It brings no
+ORM and no migration framework: migrations are ordered SQL files run by a small
+project-owned runner. The principle stands: every runtime dependency needs an ADR that
+justifies it.

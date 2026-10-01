@@ -211,3 +211,20 @@ are adjudicated automatically by a cheap model before verification (decisions ca
 as separate stories and flagged in `review.md` and the record (`preflight: flagged`).
 `BLOCKED_COLLISION` now arises only for a hard collision, two stories for one indicator
 release. Decision 6a (ALLOW_DISTINCT) and the BLOCKED procedure are unchanged for it.
+
+## Amendment (V2 runtime, ADR-0031)
+
+This decision stays in force for M9B, and `shadow-state` is not changed during the M9B
+evaluation. For the V2 VPS runtime, ADR-0031 replaces:
+- the Git branch, with PostgreSQL databases per mode;
+- the workflow concurrency group, with a session-scoped PostgreSQL advisory lock;
+- the push compare-and-swap, with an optimistic version check in one short completion
+  transaction.
+
+Unchanged:
+- run identity, fixed windows and logical time;
+- the retry contract, staging then promotion, and fail-safe sequencing;
+- ALLOW_DISTINCT.
+
+After V2 cutover the `shadow-state` branch is frozen as historical evidence and never
+written again.
