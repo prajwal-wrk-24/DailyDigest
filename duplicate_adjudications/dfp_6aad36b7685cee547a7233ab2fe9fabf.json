@@ -1,0 +1,33 @@
+{
+  "cached": false,
+  "error": null,
+  "fingerprint": "dfp_6aad36b7685cee547a7233ab2fe9fabf",
+  "group_ids": [
+    "grp_01a0f50a-3cfd-7095-87e6-5bee4c81d281",
+    "grp_01a0f50a-a4dd-7058-864a-fdbcd4161115"
+  ],
+  "headlines": [
+    "Maersk, MSC and Hapag-Lloyd suspend direct Gulf services",
+    "MSC service rotation includes Jebel Ali and other ports"
+  ],
+  "input_tokens": 1177,
+  "model": "gpt-6-luna",
+  "output_tokens": 142,
+  "prompt_sha256": "3d2c06cf72301d2ef6a4649b43887bcb9f56f3322dd4b2213c3a8e03d0862b8a",
+  "reason": "Group A reports Maersk, MSC and Hapag-Lloyd suspending direct Gulf services and rerouting Jebel Ali cargo. Group B reports an MSC port rotation that includes Jebel Ali, a different service change with no evidence it describes that suspension.",
+  "signals": [
+    "same intelligence domain: OCEAN_CARRIERS",
+    "shared entity: msc",
+    "shared words: ali, including, jebel, reports, result",
+    "event dates unknown"
+  ],
+  "urls": [
+    [
+      "https://www.logisticsmiddleeast.com/analysis/how-uae-logistics-is-rerouting-90-of-jebel-ali-cargo"
+    ],
+    [
+      "https://www.chrobinson.com/en-us/resources/insights-and-advisories/north-america-freight-insights/mar-2025-freight-market-update/key-freight-service-updates/ocean"
+    ]
+  ],
+  "verdict": "DIFFERENT_DEVELOPMENT"
+}

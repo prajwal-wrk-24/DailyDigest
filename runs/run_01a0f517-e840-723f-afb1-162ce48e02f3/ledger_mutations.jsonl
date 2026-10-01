@@ -1,0 +1,12 @@
+{"candidate_id":"cnd_01a0f518-bdbe-73b0-9483-2095b7216481","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}
+{"candidate_id":"cnd_01a0f518-ed05-701a-acf6-50b7d1412eb8","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a0f519-0c96-7330-af90-706c4cfbdec9","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a0f519-3c02-73ff-a8ac-5a9ac8728e3d","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a0f519-8143-711b-97ea-161eebabc2b4","action":"CREATE","target_event_id":null,"new_status":"MONITORING","reason":"MONITOR judged worth tracking; opens as MONITORING"}
+{"candidate_id":"cnd_01a0f519-feaf-7129-b031-b6735035ae7a","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a0f51a-59f6-7032-b1da-36965ea13b4a","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}
+{"candidate_id":"cnd_01a0f51a-e6cd-72f5-b8d8-af45ae3e3f32","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}
+{"candidate_id":"cnd_01a0f51b-aa4a-7305-bc3b-4b6b6425b9fd","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}
+{"candidate_id":"cnd_01a0f51b-cd7b-714d-88c4-555ddee47ff1","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a0f51c-2891-70ed-a25d-4e461a18afc1","action":"CREATE","target_event_id":null,"new_status":"MONITORING","reason":"MONITOR judged worth tracking; opens as MONITORING"}
+{"candidate_id":"cnd_01a0f51c-3b8c-709c-9804-5e274b200e3c","action":"UPDATE","target_event_id":"evt_01a0ed14-fc61-70ad-9ff7-06681be28af2","new_status":null,"reason":"a developing signal on an already tracked development; extends it"}

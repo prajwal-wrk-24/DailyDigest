@@ -1,0 +1,20 @@
+{
+  "candidates": 15,
+  "duplicate_adjudication": {
+    "adjudicator_calls": 4,
+    "ambiguous_pairs": 4,
+    "cache_hits": 0,
+    "different": 1,
+    "errors": 0,
+    "input_tokens": 4608,
+    "merged_clusters": 0,
+    "output_tokens": 2665,
+    "same": 0,
+    "uncertain": 3
+  },
+  "event_type_disagreements": [],
+  "groups": 12,
+  "issues": [],
+  "merged_clusters": [],
+  "not_merged": []
+}

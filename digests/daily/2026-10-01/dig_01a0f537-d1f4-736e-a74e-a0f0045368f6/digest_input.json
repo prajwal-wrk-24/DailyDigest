@@ -1,0 +1,970 @@
+{
+  "digest_date": "2026-10-01",
+  "window": {
+    "start": "2026-09-29T20:00:00Z",
+    "end": "2026-09-30T20:00:00Z",
+    "timezone": "Asia/Dubai"
+  },
+  "verified_count": 58,
+  "entries": [
+    {
+      "ref": "E01",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a0f514-8e17-72d0-a24e-7c892592d62c",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-09-30T19:00:23Z",
+          "story_id": "evt_01a0f517-e83d-71d6-af5a-b1589ded73f3",
+          "milestone_id": "mst_01a0f517-e83d-71d7-9eb0-be2fbbe90e2e",
+          "intelligence_domain": "GOVERNMENT_REGULATION",
+          "monitoring_area": "Government & Regulation",
+          "event_type": "OTHER_REGULATORY_DEVELOPMENT",
+          "event_type_label": "Other Regulatory Development",
+          "headline": "UAE suspends flights operated by Iranian airlines",
+          "summary": "The UAE General Civil Aviation Authority announced that flights operated by Iranian airlines to and from the UAE were suspended, citing a US ban on those airlines using airports in various countries. This is a concrete restriction on airline operations; the result does not specify an impact on air cargo.",
+          "previous_state": null,
+          "new_state": "Flights operated by Iranian airlines to and from the UAE suspended until further notice.",
+          "event_date": "2026-09-24",
+          "entities": [
+            "General Civil Aviation Authority",
+            "Iranian airlines"
+          ],
+          "geographies": [
+            "United Arab Emirates",
+            "Iran"
+          ],
+          "corridors": [],
+          "business_lines": [],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The reported GCAA suspension restricts airline access to the UAE, a material operating condition for regional aviation. The evidence does not establish an air-cargo impact.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://gulfbusiness.com/en/2026/logistics/maritime-trade-resilience-under-pressure-as-global-routes-shift-dp-world-report/"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a0f517-e83d-71d6-af5a-b1589ded73f3",
+        "title": "UAE suspends flights operated by Iranian airlines",
+        "status": "ACTIVE",
+        "first_seen_on": "2026-09-30",
+        "event_date": "2026-09-24",
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E01-S1",
+          "url": "https://gulfbusiness.com/en/2026/logistics/maritime-trade-resilience-under-pressure-as-global-routes-shift-dp-world-report/",
+          "publisher": "Gulf Business",
+          "title": "Maritime trade resilience under pressure as global routes shift: DP World",
+          "publication_date": "2026-09-25",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E02",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a0f515-1591-7224-8622-48da50c43f3b",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-09-30T19:00:24Z",
+          "story_id": "evt_01a0f517-e83d-71d8-b699-8a07cd7523a0",
+          "milestone_id": "mst_01a0f517-e83d-71d9-b91f-f27b594cee2d",
+          "intelligence_domain": "GOVERNMENT_REGULATION",
+          "monitoring_area": "Government & Regulation",
+          "event_type": "REGULATION_ADOPTED",
+          "event_type_label": "Regulation Adopted",
+          "headline": "Oman issues securities regulation covering funds, investment banking and investor protections",
+          "summary": "Oman issued a securities regulation under Decision No. E/11/2026, setting provisions to implement its Securities Law and covering 11 fund categories, investment banking and investor protections. The regulation establishes rules relevant to investment and business operating conditions.",
+          "previous_state": null,
+          "new_state": "ACTIVE",
+          "event_date": null,
+          "entities": [],
+          "geographies": [
+            "Oman"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "CROSS_BUSINESS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The FSA confirms a substantive new framework for investment banking and 11 fund categories, materially changing Oman's investment operating conditions. The supplied evidence does not establish a direct logistics-specific effect.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://economymiddleeast.com/news/oman-reveals-securities-regulation-covering-11-fund-categories-investment-banking-and-investor-protections/"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a0f517-e83d-71d8-b699-8a07cd7523a0",
+        "title": "Oman issues securities regulation covering funds, investment banking and investor protections",
+        "status": "ACTIVE",
+        "first_seen_on": "2026-09-30",
+        "event_date": null,
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E02-S1",
+          "url": "https://economymiddleeast.com/news/oman-reveals-securities-regulation-covering-11-fund-categories-investment-banking-and-investor-protections/",
+          "publisher": "Economy Middle East",
+          "title": "Oman reveals securities regulation covering 11 fund categories, investment banking and investor protections",
+          "publication_date": "2026-09-24",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E03",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a0f525-6583-73a4-95b3-1316ad60e237",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-09-30T19:00:45Z",
+          "story_id": null,
+          "milestone_id": null,
+          "intelligence_domain": "ECONOMIC_ZONES_INDUSTRIAL_CITIES",
+          "monitoring_area": "Economic Zones & Industrial Cities",
+          "event_type": "ZONE_INFRASTRUCTURE_MILESTONE",
+          "event_type_label": "Zone Infrastructure Milestone",
+          "headline": "Autonomous mobility testing ground unveiled at Dubai Silicon Oasis",
+          "summary": "RTA unveiled an autonomous mobility testing ground at Dubai Silicon Oasis, adding dedicated mobility-testing infrastructure to the zone.",
+          "previous_state": null,
+          "new_state": "Dubai Mobility Labs inaugurated at Dubai Silicon Oasis",
+          "event_date": null,
+          "entities": [
+            "RTA",
+            "Dubai Silicon Oasis",
+            "Dubai Mobility Labs",
+            "Dubai Economic Zones Authority (DIEZ)"
+          ],
+          "geographies": [
+            "United Arab Emirates"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "PARKS_AND_ZONES"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The inaugurated testing ground adds dedicated autonomous-mobility testing tracks to Dubai Silicon Oasis, materially expanding the zone’s facilities.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://mediaoffice.ae/en/news/2026/september/27-09/rta-unveils-region-smartest-autonomous-mobility-testing-ground-at-dubai-silicon-oasis"
+          ]
+        }
+      ],
+      "story": null,
+      "release": null,
+      "sources": [
+        {
+          "ref": "E03-S1",
+          "url": "https://mediaoffice.ae/en/news/2026/september/27-09/rta-unveils-region-smartest-autonomous-mobility-testing-ground-at-dubai-silicon-oasis",
+          "publisher": "Dubai Media Office",
+          "title": "RTA Unveils Region’s Smartest Autonomous Mobility Testing Ground at Dubai Silicon Oasis",
+          "publication_date": "2026-09-27",
+          "tier": "TIER_1",
+          "source_type": "GOVERNMENT"
+        }
+      ]
+    },
+    {
+      "ref": "E04",
+      "section": "UPDATES",
+      "developments": [
+        {
+          "development_id": "cnd_01a0f50c-029d-72ec-9672-39846a0d4358",
+          "decision": "UPDATE",
+          "report_eligible": true,
+          "verified_at": "2026-09-30T19:00:09Z",
+          "story_id": "evt_01a0ed05-8da2-70b4-b226-f4c39b8555ec",
+          "milestone_id": "mst_01a0f512-f1d2-70fa-9627-d67cda64c574",
+          "intelligence_domain": "FREIGHT_SHIPPING_MARKETS",
+          "monitoring_area": "Shipping & Maritime",
+          "event_type": "INSURANCE_CHANGE",
+          "event_type_label": "Insurance Change",
+          "headline": "Ship insurance premiums surge, adding pressure to Saudi oil exports",
+          "summary": "The result reports that ship insurance premiums have risen from below 1% at the beginning of July, increasing costs for Saudi Arabia as it seeks alternative export routes amid Strait of Hormuz disruptions. The current premium level and the date of the increase are not established in the supplied text.",
+          "previous_state": "Ship insurance premiums had reportedly risen from below 1% in early July; the current level and affected port were unspecified.",
+          "new_state": "Industry sources cited by Reuters put quoted war-risk premiums for Saudi-linked tankers calling at Yanbu at around 3% of vessel value, up from below 1% in early July. Agreed insurance rates are not established.",
+          "event_date": null,
+          "entities": [],
+          "geographies": [
+            "Saudi Arabia"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "LOGISTICS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The newly specified tripling of quoted Yanbu premiums is a material insurance-cost change affecting Saudi Red Sea oil exports. The figures are reported market quotes, not verified agreed rates.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://www.idnfinancials.com/news/69413/ship-insurance-surges-saudi-arabia-faces-oil-export-hurdles"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a0ed05-8da2-70b4-b226-f4c39b8555ec",
+        "title": "Ship insurance premiums rise, adding pressure to Saudi Arabia’s oil exports",
+        "status": "MONITORING",
+        "first_seen_on": "2026-09-28",
+        "event_date": null,
+        "tracked_before_window": true,
+        "prior_milestones": [
+          {
+            "milestone_id": "mst_01a0ed05-8da2-70b5-9284-fa2886f0c98a",
+            "occurred_on": null,
+            "recorded_on": "2026-09-28",
+            "description": "Ship insurance premiums rise, adding pressure to Saudi Arabia’s oil exports",
+            "decision": "MONITOR"
+          }
+        ],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E04-S1",
+          "url": "https://www.idnfinancials.com/news/69413/ship-insurance-surges-saudi-arabia-faces-oil-export-hurdles",
+          "publisher": "Indonesia Finance Market",
+          "title": "Ship insurance surges, Saudi Arabia faces oil export hurdles | IDNFinancials",
+          "publication_date": "2026-09-25",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E05",
+      "section": "WATCHLIST",
+      "developments": [
+        {
+          "development_id": "cnd_01a0f519-8143-711b-97ea-161eebabc2b4",
+          "decision": "MONITOR",
+          "report_eligible": true,
+          "verified_at": "2026-09-30T19:00:33Z",
+          "story_id": "evt_01a0f520-a629-7232-ae70-a81e280d26ec",
+          "milestone_id": "mst_01a0f520-a629-7233-b1f8-0965fd841a5e",
+          "intelligence_domain": "PORTS_TERMINALS",
+          "monitoring_area": "Competitors & Infrastructure",
+          "event_type": "OWNERSHIP_TRANSACTION",
+          "event_type_label": "Ownership Transaction",
+          "headline": "Compulsory acquisition of all AD Ports shares",
+          "summary": "The result reports a compulsory acquisition of all AD Ports shares, indicating an ownership transaction involving the port operator. It does not identify the acquirer or provide further transaction details.",
+          "previous_state": null,
+          "new_state": "An ADX document refers to compulsory acquisition of all AD Ports shares, but the acquisition stage, acquirer and outcome are not established.",
+          "event_date": null,
+          "entities": [
+            "AD Ports"
+          ],
+          "geographies": [],
+          "corridors": [],
+          "business_lines": [
+            "PORTS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The ADX document title is a concrete signal, but its snippet does not establish that a compulsory acquisition was initiated or completed. A full buyout of a port operator would be material; the filing's operative terms or a confirmation of the acquisition would settle its status.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://apigateway.adx.ae/adx/cdn/1.0/content/download/5532358"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a0f520-a629-7232-ae70-a81e280d26ec",
+        "title": "Compulsory acquisition of all AD Ports shares",
+        "status": "MONITORING",
+        "first_seen_on": "2026-09-30",
+        "event_date": null,
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E05-S1",
+          "url": "https://apigateway.adx.ae/adx/cdn/1.0/content/download/5532358",
+          "publisher": "Adx",
+          "title": "PO Box 164, Abu Dhabi, United Arab Emirates 164 . Tel. +971 2 204 0000 1",
+          "publication_date": "2026-09-25",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E06",
+      "section": "WATCHLIST",
+      "developments": [
+        {
+          "development_id": "cnd_01a0f51c-2891-70ed-a25d-4e461a18afc1",
+          "decision": "MONITOR",
+          "report_eligible": true,
+          "verified_at": "2026-09-30T19:00:39Z",
+          "story_id": "evt_01a0f520-a629-7234-9ddc-a7de5598a286",
+          "milestone_id": "mst_01a0f520-a62a-737a-bd75-682befbddf47",
+          "intelligence_domain": "PORTS_TERMINALS",
+          "monitoring_area": "Competitors & Infrastructure",
+          "event_type": "CONCESSION_TENDER",
+          "event_type_label": "Concession Tender",
+          "headline": "Terminal Investment Limited submits offer for a container terminal at the Port of Gdynia",
+          "summary": "Terminal Investment Limited submitted an offer for a container-terminal project at the Port of Gdynia, estimated at PLN 5 billion. The proposed public-private partnership would provide for 44 years of terminal operation; no award is reported.",
+          "previous_state": null,
+          "new_state": "Sole offer opened; private-partner selection and concession award pending.",
+          "event_date": "2026-09-30",
+          "entities": [
+            "Terminal Investment Limited",
+            "Port of Gdynia"
+          ],
+          "geographies": [
+            "Poland"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "PORTS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "Port Gdynia confirms a bid was opened, not that a partner was selected or a concession awarded. The proposed PLN 5 billion terminal and long operating term make the bid material now; an official selection or concession award would settle its outcome.",
+          "evidence_conflicts": [
+            "Puls Biznesu describes TiL as set to carry out the project, whereas the port authority establishes only bid opening, with no selection or award reported."
+          ],
+          "release": null,
+          "source_urls": [
+            "https://www.pb.pl/miedzynarodowy-gigant-chce-inwestowac-w-porcie-gdynia-til-zamierza-zbudowac-terminal-w-ppp-1267951"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a0f520-a629-7234-9ddc-a7de5598a286",
+        "title": "Terminal Investment Limited submits offer for a container terminal at the Port of Gdynia",
+        "status": "MONITORING",
+        "first_seen_on": "2026-09-30",
+        "event_date": "2026-09-30",
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E06-S1",
+          "url": "https://www.pb.pl/miedzynarodowy-gigant-chce-inwestowac-w-porcie-gdynia-til-zamierza-zbudowac-terminal-w-ppp-1267951",
+          "publisher": "Puls Biznesu",
+          "title": "Międzynarodowy gigant chce inwestować w Porcie Gdynia. TIL złożył ofertę na terminal - Puls Biznesu - pb.pl",
+          "publication_date": "2026-09-30",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E07",
+      "section": "WATCHLIST",
+      "developments": [
+        {
+          "development_id": "cnd_01a0f51c-3b8c-709c-9804-5e274b200e3c",
+          "decision": "MONITOR",
+          "report_eligible": true,
+          "verified_at": "2026-09-30T19:00:40Z",
+          "story_id": "evt_01a0ed14-fc61-70ad-9ff7-06681be28af2",
+          "milestone_id": "mst_01a0f520-a62a-737b-b386-fec311d844fb",
+          "intelligence_domain": "PORTS_TERMINALS",
+          "monitoring_area": "Competitors & Infrastructure",
+          "event_type": "CONCESSION_AWARDED",
+          "event_type_label": "Concession Awarded",
+          "headline": "Terminal Investment Limited receives the concession for Dunkerque’s container terminal",
+          "summary": "The Grand Port Maritime de Dunkerque confirmed on 25 September that it had awarded the container-terminal concession to Terminal Investment Limited, a subsidiary of MSC Group.",
+          "previous_state": "TiL selected for Dunkirk’s second container terminal; concession award not established.",
+          "new_state": "A specialist report says the port authority confirmed the concession on 25 September, but an award remains unverified; other coverage describes selection and an earlier protocol anticipating a terminal agreement.",
+          "event_date": "2026-09-25",
+          "entities": [
+            "Terminal Investment Limited",
+            "Dunkerque container terminal",
+            "GPM de Dunkerque"
+          ],
+          "geographies": [
+            "France"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "PORTS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The reported move from selection to concession is material for a competing terminal operator, but the supplied evidence does not establish a formal award. A port-authority award announcement or executed concession would settle it.",
+          "evidence_conflicts": [
+            "Ports et corridors describes confirmation of a concession, whereas WorldCargo News and La Voix du Nord describe TiL’s selection; Splash247 says a July protocol anticipated a terminal agreement."
+          ],
+          "release": null,
+          "source_urls": [
+            "https://portsetcorridors.com/2026/til-entre-a-dunkerque-port/"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a0ed14-fc61-70ad-9ff7-06681be28af2",
+        "title": "Port of Dunkirk Authority selects Terminal Investment Limited to develop and operate a second container terminal",
+        "status": "MONITORING",
+        "first_seen_on": "2026-09-28",
+        "event_date": "2026-09-25",
+        "tracked_before_window": true,
+        "prior_milestones": [
+          {
+            "milestone_id": "mst_01a0ed14-fc61-70ae-a03e-7ae4baeea988",
+            "occurred_on": null,
+            "recorded_on": "2026-09-28",
+            "description": "Port of Dunkirk Authority selects Terminal Investment Limited to develop and operate a second container terminal",
+            "decision": "MONITOR"
+          }
+        ],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E07-S1",
+          "url": "https://portsetcorridors.com/2026/til-entre-a-dunkerque-port/",
+          "publisher": "Ports et corridors",
+          "title": "TIL entre à Dunkerque Port - Ports et corridors",
+          "publication_date": "2026-09-29",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E08",
+      "section": "WATCHLIST",
+      "developments": [
+        {
+          "development_id": "cnd_01a0f535-9ac0-728d-bc64-37c132e98882",
+          "decision": "MONITOR",
+          "report_eligible": true,
+          "verified_at": "2026-09-30T19:00:57Z",
+          "story_id": "evt_01a0f537-d1ed-70f3-9105-d30da72a9017",
+          "milestone_id": "mst_01a0f537-d1ed-70f4-9b9e-d908ab4b301e",
+          "intelligence_domain": "MACROECONOMICS_TRADE",
+          "monitoring_area": "Macroeconomic & Trade Releases",
+          "event_type": "INDICATOR_ACTUAL",
+          "event_type_label": "Indicator Actual",
+          "headline": "NPC Qatar GDP: non-hydrocarbon real GDP grew 2.6% year on year in Q2 2026",
+          "summary": "Qatar’s non-hydrocarbon GDP grew 2.6% year on year in Q2 2026, according to the National Planning Council (NPC).",
+          "previous_state": null,
+          "new_state": null,
+          "event_date": null,
+          "entities": [
+            "National Planning Council (NPC)"
+          ],
+          "geographies": [
+            "Qatar"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "CROSS_BUSINESS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "Multiple outlets attribute a 2.6% Q2 2026 non-hydrocarbon GDP figure to NPC, making this a concrete signal about a reportable indicator. No Q2 2026 NPC release or direct official news-agency item is supplied to confirm the figure and release stage; either would settle it.",
+          "evidence_conflicts": [],
+          "release": {
+            "indicator_id": "qatar-gdp",
+            "reference_period": "2026-Q2",
+            "kind": "ACTUAL",
+            "issuer_id": "npc",
+            "figures": [
+              {
+                "measure": "non-oil-real-growth-yoy-pct",
+                "value": 2.6,
+                "previous_value": null,
+                "previous_period": null
+              }
+            ]
+          },
+          "source_urls": [
+            "https://www.qatar-tribune.com/article/256849/latest-news/qatars-non-hydrocarbon-economy-expands-26-in-q2-2026",
+            "https://www.indexbox.io/blog/qatar-non-hydrocarbon-gdp-grows-26-in-q2-2026-despite-regional-challenges/"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a0f537-d1ed-70f3-9105-d30da72a9017",
+        "title": "NPC Qatar GDP: non-hydrocarbon real GDP grew 2.6% year on year in Q2 2026",
+        "status": "MONITORING",
+        "first_seen_on": "2026-09-30",
+        "event_date": null,
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": {
+        "indicator_id": "qatar-gdp",
+        "indicator_name": "Qatar GDP",
+        "geography": "Qatar",
+        "reference_period": "2026-Q2",
+        "latest_kind": "ACTUAL",
+        "stages": [
+          {
+            "kind": "ACTUAL",
+            "issuer_id": "npc",
+            "issuer_name": "National Planning Council",
+            "recorded_on": "2026-09-30",
+            "occurred_on": null,
+            "reported_today": true,
+            "figures": [
+              {
+                "measure": "non-oil-real-growth-yoy-pct",
+                "label": "Non-hydrocarbon real GDP growth, year on year",
+                "unit": "percent",
+                "value": 2.6,
+                "previous_value": null,
+                "previous_period": null
+              }
+            ]
+          }
+        ],
+        "comparisons": []
+      },
+      "sources": [
+        {
+          "ref": "E08-S1",
+          "url": "https://www.qatar-tribune.com/article/256849/latest-news/qatars-non-hydrocarbon-economy-expands-26-in-q2-2026",
+          "publisher": "Qatar Tribune",
+          "title": "Qatar's non-hydrocarbon economy expands 2.6% in Q2 2026 - Read Qatar Tribune on the go for unrivalled news coverage",
+          "publication_date": "2026-09-30",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        },
+        {
+          "ref": "E08-S2",
+          "url": "https://www.indexbox.io/blog/qatar-non-hydrocarbon-gdp-grows-26-in-q2-2026-despite-regional-challenges/",
+          "publisher": "IndexBox",
+          "title": "Qatar Non-Hydrocarbon GDP Up 2.6% in Q2 2026 as Hydrocarbon GDP Falls 50.7% - News and Statistics - IndexBox",
+          "publication_date": "2026-09-30",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    }
+  ],
+  "excluded": [
+    {
+      "development_id": "cnd_01a0f50a-3cfd-7095-87e6-5bee4c81d281",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:00Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Maersk, MSC and Hapag-Lloyd suspend direct Gulf services"
+    },
+    {
+      "development_id": "cnd_01a0f50a-5d1c-7078-b522-526bd6cce2a7",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:01Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Maersk sets emergency freight surcharges for Gulf shipments"
+    },
+    {
+      "development_id": "cnd_01a0f50a-791e-73fb-92f5-59d812f1b0a5",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:02Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Hormuz Strait closure continues to threaten Gulf transshipment volumes"
+    },
+    {
+      "development_id": "cnd_01a0f50a-a4dd-7058-864a-fdbcd4161115",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:03Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "MSC service rotation includes Jebel Ali and other ports"
+    },
+    {
+      "development_id": "cnd_01a0f50a-babc-732d-bd25-a309b1090de8",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:04Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "MSC to introduce Regional Cost Recovery surcharge from Europe to the Middle East"
+    },
+    {
+      "development_id": "cnd_01a0f50a-fb10-7375-83b4-2f20afe4226c",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:05Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "CMA CGM vessel reportedly struck by a missile in the Strait of Hormuz"
+    },
+    {
+      "development_id": "cnd_01a0f50b-3809-7236-b5a4-1a0da5bdca6a",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:06Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Carriers defer GRIs and peak-season surcharges until December 15, 2025"
+    },
+    {
+      "development_id": "cnd_01a0f50b-a847-7385-b0d7-d8bac20e649c",
+      "decision": "REJECT",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:07Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Marine war-risk premiums reportedly rise above 20% amid Strait of Hormuz tensions"
+    },
+    {
+      "development_id": "cnd_01a0f50c-2c95-7056-8abf-5c593fb9f7df",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:08Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Quoted oil-tanker insurance premiums rise sharply for ports south of Yanbu"
+    },
+    {
+      "development_id": "cnd_01a0f50c-4ade-71e9-bf9b-9af0267562b0",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:10Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "War-risk insurance costs for Saudi oil exports via the Red Sea surge"
+    },
+    {
+      "development_id": "cnd_01a0f50c-744e-7113-a6e5-7f455555dce0",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:11Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "War-risk insurance costs for Strait of Hormuz transit reported to be sharply higher"
+    },
+    {
+      "development_id": "cnd_01a0f50c-87bc-71ef-9dd4-69277e7bd6ce",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:12Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Shipping insurance costs for Gulf-bound cargo rise sharply"
+    },
+    {
+      "development_id": "cnd_01a0f50c-af8e-71fc-8a91-30c710562a2b",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:13Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Insurance premiums for voyages exporting Saudi oil reportedly reach up to nearly $7 million"
+    },
+    {
+      "development_id": "cnd_01a0f50c-e0ec-7211-a661-c470624c999e",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:14Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Red Sea disruption contributes to congestion at Jebel Ali and Salalah"
+    },
+    {
+      "development_id": "cnd_01a0f50d-1cd5-7121-8986-647093badb35",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:15Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Strait of Hormuz closure continues to disrupt shipping"
+    },
+    {
+      "development_id": "cnd_01a0f50d-66fe-7062-8673-a688b44a3bad",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:16Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Gemini’s second Asia-Mediterranean service returns to Suez"
+    },
+    {
+      "development_id": "cnd_01a0f50d-c426-7044-bd81-fa565b91f70c",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:17Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Hapag-Lloyd confirms first SE1 sailings via the Red Sea and Suez Canal"
+    },
+    {
+      "development_id": "cnd_01a0f50d-f75e-7388-b156-1704206f5548",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:18Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "No VLCCs reported transiting Bab el-Mandeb since September 9"
+    },
+    {
+      "development_id": "cnd_01a0f50e-1730-71ab-9f22-cab8920c9dc8",
+      "decision": "MONITOR",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:19Z",
+      "reason": "NOT_REPORT_ELIGIBLE",
+      "headline": "COSCO Shipping Lines considers further Suez voyages after OOCL Portugal transit"
+    },
+    {
+      "development_id": "cnd_01a0f50e-48af-7311-8118-4536d47abafd",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:20Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Attacks on regional oil shipping routes and US blockade of Iranian ports"
+    },
+    {
+      "development_id": "cnd_01a0f513-8bb6-71b1-880d-554115ab80cb",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:21Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Oman Tax Authority specifies goods subject to zero-percent VAT"
+    },
+    {
+      "development_id": "cnd_01a0f514-2387-73e5-98b8-0569546a2f9d",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:22Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Iran establishes authority to regulate maritime transit"
+    },
+    {
+      "development_id": "cnd_01a0f515-c49b-730d-8d58-ff4fec454ad0",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:25Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE and Argentina launch CEPA negotiations"
+    },
+    {
+      "development_id": "cnd_01a0f515-e4a2-7342-8e1a-dc841f1bcb1f",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:26Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE and Argentina launch CEPA negotiations"
+    },
+    {
+      "development_id": "cnd_01a0f515-f5e5-70f4-950c-301e7ec7ea57",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:27Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE and Argentina launch CEPA negotiations"
+    },
+    {
+      "development_id": "cnd_01a0f516-0b6d-73e0-8a0c-c05afbe83286",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:28Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "GCC–India free trade agreement negotiations commence"
+    },
+    {
+      "development_id": "cnd_01a0f518-bdbe-73b0-9483-2095b7216481",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:29Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "AD Ports Group awards AED 735 million in construction contracts at Pointe-Noire"
+    },
+    {
+      "development_id": "cnd_01a0f518-ed05-701a-acf6-50b7d1412eb8",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:30Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "L’IMAD increases its ownership stake in AD Ports Group"
+    },
+    {
+      "development_id": "cnd_01a0f519-0c96-7330-af90-706c4cfbdec9",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:31Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "L’imad increases its ownership stake in AD Ports Group"
+    },
+    {
+      "development_id": "cnd_01a0f519-3c02-73ff-a8ac-5a9ac8728e3d",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:32Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "L’imad increases its ownership stake in AD Ports Group"
+    },
+    {
+      "development_id": "cnd_01a0f519-feaf-7129-b031-b6735035ae7a",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:34Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "QSL plans C$145 million investment to develop a container terminal in Beauport, Quebec"
+    },
+    {
+      "development_id": "cnd_01a0f51a-59f6-7032-b1da-36965ea13b4a",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:35Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Gulftainer plans phased capacity expansion at Khor Fakkan"
+    },
+    {
+      "development_id": "cnd_01a0f51a-e6cd-72f5-b8d8-af45ae3e3f32",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:36Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Global Ports Holding to build and operate Ferrol cruise terminal under a 30-year concession"
+    },
+    {
+      "development_id": "cnd_01a0f51b-aa4a-7305-bc3b-4b6b6425b9fd",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:37Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Terminal Investment Limited acquired the concession for Terminal Portuario Paracas"
+    },
+    {
+      "development_id": "cnd_01a0f51b-cd7b-714d-88c4-555ddee47ff1",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:38Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "TiL selected to develop and operate Dunkirk’s second container terminal"
+    },
+    {
+      "development_id": "cnd_01a0f521-a182-72f9-aea5-c7f262432845",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:41Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "World Bank proposes a joint logistics operator for the Middle Corridor"
+    },
+    {
+      "development_id": "cnd_01a0f522-83c1-726d-9244-c6d4c6b685ad",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:42Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "AD Ports Group and Etihad Rail launch an integrated rail service connecting Fujairah Terminals with Abu Dhabi’s industrial heartland"
+    },
+    {
+      "development_id": "cnd_01a0f523-f209-712e-8344-d84a1409969b",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:43Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Severe truck delays at the Türkiye–Iran border stretch a 24-hour route to a week"
+    },
+    {
+      "development_id": "cnd_01a0f524-08fa-7131-9ffc-af243f5e7cc2",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:44Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Severe congestion delays trucks at the Türkiye-Iran border"
+    },
+    {
+      "development_id": "cnd_01a0f525-7edd-71af-85e5-9d92ae08aaa7",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:46Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "JD.com to establish a logistics hub at Kezad, creating 1,000 jobs"
+    },
+    {
+      "development_id": "cnd_01a0f526-0378-707b-9c59-3b211fdde555",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:47Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Vehicle manufacturing moves into production at a Rox-linked facility in KEZAD"
+    },
+    {
+      "development_id": "cnd_01a0f526-6dc8-72de-b726-125717cce6db",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:48Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "JINGDONG Property agrees to establish a 150,000-square-metre logistics facility in KEZAD"
+    },
+    {
+      "development_id": "cnd_01a0f528-8684-703b-a588-ddfbbc16b34d",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:49Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "OPAZ identifies an integrated aluminium cluster under development in Sohar Industrial City"
+    },
+    {
+      "development_id": "cnd_01a0f528-a60a-71b3-9c8c-62ad39c4d864",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:50Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "QFZ plans new manufacturing and service hub"
+    },
+    {
+      "development_id": "cnd_01a0f529-5a57-72bd-ad1d-20c71f5ab548",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:51Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "SCZone signs EGP 1bn contract for digital truck yard at Sokhna Port"
+    },
+    {
+      "development_id": "cnd_01a0f529-7166-726d-8416-b0cdf607b586",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:52Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Nafith commits US$19.2 million to a truck yard at Sokhna Port in SCZONE"
+    },
+    {
+      "development_id": "cnd_01a0f52c-7734-7362-b811-5491291c357b",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:53Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "JD.com’s new logistics hub at KEZAD to create 1,000 jobs"
+    },
+    {
+      "development_id": "cnd_01a0f52e-8520-7208-99d1-b9cc31601ee7",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:54Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Agility and Parallel Systems agree to bring an autonomous freight rail platform to the GCC and EMEA"
+    },
+    {
+      "development_id": "cnd_01a0f531-7b0f-730d-a667-66ca32798a2d",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:55Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "World Bank forecast: UAE GDP to grow 5% in 2026"
+    },
+    {
+      "development_id": "cnd_01a0f534-4a3d-70dc-9ac1-880836fe60cc",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-09-30T19:00:56Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "GASTAT Saudi merchandise trade: July 2026 trade surplus reaches $3.8bn"
+    }
+  ]
+}

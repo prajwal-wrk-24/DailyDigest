@@ -1,0 +1,51 @@
+{
+  "candidates": 23,
+  "duplicate_adjudication": {
+    "adjudicator_calls": 2,
+    "ambiguous_pairs": 4,
+    "cache_hits": 2,
+    "different": 4,
+    "errors": 0,
+    "input_tokens": 2515,
+    "merged_clusters": 0,
+    "output_tokens": 221,
+    "same": 0,
+    "uncertain": 0
+  },
+  "event_type_disagreements": [
+    {
+      "candidate_ids": [
+        "cnd_01a0f50a-3cfd-7095-87e6-5bee4c81d281",
+        "cnd_01a0f50a-5d1c-7078-b522-526bd6cce2a7"
+      ],
+      "event_types": [
+        "SERVICE_SUSPENSION",
+        "SURCHARGE_CHANGE"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a0f50a-3cfd-7095-87e6-5bee4c81d281",
+        "cnd_01a0f50a-a4dd-7058-864a-fdbcd4161115"
+      ],
+      "event_types": [
+        "SERVICE_SUSPENSION",
+        "SERVICE_ROTATION_CHANGE"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a0f50a-a4dd-7058-864a-fdbcd4161115",
+        "cnd_01a0f50d-1cd5-7121-8986-647093badb35"
+      ],
+      "event_types": [
+        "SERVICE_ROTATION_CHANGE",
+        "ROUTE_DISRUPTION"
+      ]
+    }
+  ],
+  "groups": 21,
+  "issues": [],
+  "merged_clusters": [],
+  "not_merged": []
+}

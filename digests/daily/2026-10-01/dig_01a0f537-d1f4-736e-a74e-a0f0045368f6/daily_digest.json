@@ -1,0 +1,188 @@
+{
+  "digest_id": "dig_01a0f537-d1f4-736e-a74e-a0f0045368f6",
+  "digest_date": "2026-10-01",
+  "window": {
+    "start": "2026-09-29T20:00:00Z",
+    "end": "2026-09-30T20:00:00Z",
+    "timezone": "Asia/Dubai"
+  },
+  "generated_at": "2026-10-01T02:07:51.284383Z",
+  "status": "PUBLISHED",
+  "executive_summary": [
+    {
+      "text": "War-risk insurance quotes for Saudi-linked tankers calling at Yanbu are around 3% of vessel value, potentially adding pressure to Red Sea oil-export routing; agreed rates are not established.",
+      "entry_refs": [
+        "E04"
+      ]
+    },
+    {
+      "text": "An ADX document refers to a reported compulsory acquisition of all AD Ports shares. Its transaction stage and outcome remain unconfirmed, making it an ownership signal to watch.",
+      "entry_refs": [
+        "E05"
+      ]
+    },
+    {
+      "text": "Qatar's non-hydrocarbon real GDP growth was reported at 2.6 percent year on year in Q2 2026, but a direct National Planning Council release remains unavailable.",
+      "entry_refs": [
+        "E08"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "entry_ref": "E04",
+      "section": "UPDATES",
+      "headline": "War-risk premiums quoted for Saudi-linked tankers at Yanbu reach around 3% of vessel value",
+      "development": "Industry sources cited by Reuters put quoted war-risk premiums for Saudi-linked tankers calling at Yanbu at around 3% of vessel value, up from below 1% in early July. Agreed insurance rates are not established.",
+      "why_it_matters": "Higher insurance quotes may add pressure to Saudi Red Sea oil-export routing amid Strait of Hormuz disruptions.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E04-S1",
+          "url": "https://www.idnfinancials.com/news/69413/ship-insurance-surges-saudi-arabia-faces-oil-export-hurdles",
+          "publisher": "Indonesia Finance Market",
+          "title": "Ship insurance surges, Saudi Arabia faces oil export hurdles | IDNFinancials"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a0f50c-029d-72ec-9672-39846a0d4358",
+          "story_id": "evt_01a0ed05-8da2-70b4-b226-f4c39b8555ec",
+          "milestone_id": "mst_01a0f512-f1d2-70fa-9627-d67cda64c574",
+          "decision": "UPDATE",
+          "verified_at": "2026-09-30T19:00:09Z",
+          "source_urls": [
+            "https://www.idnfinancials.com/news/69413/ship-insurance-surges-saudi-arabia-faces-oil-export-hurdles"
+          ]
+        }
+      ],
+      "selection_rationale": "The newly specified quotes directly concern the cost of Saudi Red Sea export routing."
+    },
+    {
+      "entry_ref": "E05",
+      "section": "WATCHLIST",
+      "headline": "Compulsory acquisition of all AD Ports shares referenced in ADX document, awaiting confirmation",
+      "development": "An ADX document refers to a reported compulsory acquisition of all AD Ports shares, but the acquirer, transaction stage and outcome remain unconfirmed. The filing's operative terms or confirmation of an acquisition would settle its status.",
+      "why_it_matters": "A confirmed ownership change involving a port operator could affect DP World GCC's competitive landscape.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E05-S1",
+          "url": "https://apigateway.adx.ae/adx/cdn/1.0/content/download/5532358",
+          "publisher": "Adx",
+          "title": "PO Box 164, Abu Dhabi, United Arab Emirates 164 . Tel. +971 2 204 0000 1"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a0f519-8143-711b-97ea-161eebabc2b4",
+          "story_id": "evt_01a0f520-a629-7232-ae70-a81e280d26ec",
+          "milestone_id": "mst_01a0f520-a629-7233-b1f8-0965fd841a5e",
+          "decision": "MONITOR",
+          "verified_at": "2026-09-30T19:00:33Z",
+          "source_urls": [
+            "https://apigateway.adx.ae/adx/cdn/1.0/content/download/5532358"
+          ]
+        }
+      ],
+      "selection_rationale": "The document raises a potentially material competitor-ownership question despite the transaction's unconfirmed status."
+    },
+    {
+      "entry_ref": "E08",
+      "section": "WATCHLIST",
+      "headline": "Qatar's non-hydrocarbon real GDP reportedly grew 2.6 percent year on year in Q2 2026",
+      "development": "Qatar Tribune attributes reported non-hydrocarbon real GDP growth of 2.6 percent year on year in Q2 2026 to the National Planning Council. A direct National Planning Council release or official news-agency item remains unavailable to confirm the figure and release stage.",
+      "why_it_matters": "The reported reading offers a signal on Qatar's non-hydrocarbon economy relevant to assessing potential demand for GCC logistics and trade services.",
+      "figures": [
+        "Non-hydrocarbon real GDP growth, year on year: 2.6% (Q2 2026, official figure, National Planning Council)"
+      ],
+      "sources": [
+        {
+          "ref": "E08-S1",
+          "url": "https://www.qatar-tribune.com/article/256849/latest-news/qatars-non-hydrocarbon-economy-expands-26-in-q2-2026",
+          "publisher": "Qatar Tribune",
+          "title": "Qatar's non-hydrocarbon economy expands 2.6% in Q2 2026 - Read Qatar Tribune on the go for unrivalled news coverage"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a0f535-9ac0-728d-bc64-37c132e98882",
+          "story_id": "evt_01a0f537-d1ed-70f3-9105-d30da72a9017",
+          "milestone_id": "mst_01a0f537-d1ed-70f4-9b9e-d908ab4b301e",
+          "decision": "MONITOR",
+          "verified_at": "2026-09-30T19:00:57Z",
+          "source_urls": [
+            "https://www.qatar-tribune.com/article/256849/latest-news/qatars-non-hydrocarbon-economy-expands-26-in-q2-2026",
+            "https://www.indexbox.io/blog/qatar-non-hydrocarbon-gdp-grows-26-in-q2-2026-despite-regional-challenges/"
+          ]
+        }
+      ],
+      "selection_rationale": "The reported reading is a GCC non-hydrocarbon growth indicator, although its release stage remains unconfirmed."
+    }
+  ],
+  "omitted": [
+    {
+      "entry_ref": "E01",
+      "development_ids": [
+        "cnd_01a0f514-8e17-72d0-a24e-7c892592d62c"
+      ],
+      "reason": "The flight restriction is material to aviation, but the entry establishes no air-cargo impact or direct connection to DP World GCC's trade flows."
+    },
+    {
+      "entry_ref": "E02",
+      "development_ids": [
+        "cnd_01a0f515-1591-7224-8622-48da50c43f3b"
+      ],
+      "reason": "Oman's securities framework changes investment conditions but has no established logistics-specific effect."
+    },
+    {
+      "entry_ref": "E03",
+      "development_ids": [
+        "cnd_01a0f525-6583-73a4-95b3-1316ad60e237"
+      ],
+      "reason": "The testing ground expands zone facilities, but its connection to ports, cargo or logistics is less direct than the selected developments."
+    },
+    {
+      "entry_ref": "E06",
+      "development_ids": [
+        "cnd_01a0f51c-2891-70ed-a25d-4e461a18afc1"
+      ],
+      "reason": "The proposed terminal is material, but the pending bid in Poland has less direct GCC relevance than the selected entries."
+    },
+    {
+      "entry_ref": "E07",
+      "development_ids": [
+        "cnd_01a0f51c-3b8c-709c-9804-5e274b200e3c"
+      ],
+      "reason": "The reported concession stage remains unconfirmed, and the French terminal has less direct GCC relevance than the selected entries."
+    }
+  ],
+  "writer_model": "gpt-6-sol",
+  "writer_usage": {
+    "run_id": "run_01a0f538-3721-722b-bcfc-e89971ddc581",
+    "provider": "openai",
+    "model": "gpt-6-sol",
+    "stage": "daily_writer",
+    "input_tokens": 5322,
+    "output_tokens": 2429,
+    "cached_tokens": 0,
+    "reasoning_tokens": 1552,
+    "reasoning_effort": "high",
+    "search_requests": 0,
+    "model_calls": 1,
+    "retry_count": 0,
+    "estimated_cost_usd": 0.0,
+    "duration_seconds": 25.90717387299992
+  },
+  "record": {
+    "digest_id": "dig_01a0f537-d1f4-736e-a74e-a0f0045368f6",
+    "digest_type": "DAILY",
+    "digest_date": "2026-10-01",
+    "generated_at": "2026-10-01T02:07:51.284383Z",
+    "story_ids": [
+      "evt_01a0ed05-8da2-70b4-b226-f4c39b8555ec",
+      "evt_01a0f520-a629-7232-ae70-a81e280d26ec",
+      "evt_01a0f537-d1ed-70f3-9105-d30da72a9017"
+    ]
+  }
+}
