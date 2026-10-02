@@ -1,0 +1,305 @@
+{
+  "digest_id": "dig_01a0fb8b-4b48-739e-94e0-b39e74f80ff3",
+  "digest_date": "2026-10-02",
+  "window": {
+    "start": "2026-09-30T20:00:00Z",
+    "end": "2026-10-01T20:00:00Z",
+    "timezone": "Asia/Dubai"
+  },
+  "generated_at": "2026-10-02T07:36:45.128939Z",
+  "status": "PUBLISHED",
+  "executive_summary": [
+    {
+      "text": "Three tanker strikes are now reported amid the continuing Strait of Hormuz disruption, adding a security concern for Gulf shipping; their timing is unverified.",
+      "entry_refs": [
+        "E05"
+      ]
+    },
+    {
+      "text": "The UAE's maritime pre-load cargo information programme is in full enforcement, requiring cargo details before loading.",
+      "entry_refs": [
+        "E02"
+      ]
+    },
+    {
+      "text": "Emirates Global Aluminium and Gulftainer agreed an East Coast export route targeting up to 250,000 tonnes in the first year and 300,000 tonnes in the second.",
+      "entry_refs": [
+        "E01"
+      ]
+    },
+    {
+      "text": "Premier Alliance's FE1 service may return via Suez, according to reported schedules, but carrier confirmation and a sailing through the corridor remain outstanding.",
+      "entry_refs": [
+        "E08"
+      ]
+    },
+    {
+      "text": "Government approval of a draft Chattogram Port terminal concession is reported; an award or signed agreement is not established.",
+      "entry_refs": [
+        "E09"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "entry_ref": "E02",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "UAE maritime pre-load cargo information programme enters full enforcement",
+      "development": "The UAE maritime pre-load cargo information programme entered full enforcement on 1 October 2026. Shipping companies and freight forwarders must submit cargo details before loading.",
+      "why_it_matters": "The requirement changes cargo-filing obligations for UAE-bound maritime shipments handled through Gulf ports and forwarding networks.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E02-S1",
+          "url": "https://www.thenationalnews.com/business/2026/10/01/new-uae-shipping-regulation-takes-full-effect-with-security-in-focus/",
+          "publisher": "The National",
+          "title": "New UAE shipping regulation takes full effect with security in focus | The National"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a0fb6b-f34b-7149-adb3-4128e403ba64",
+          "story_id": "evt_01a0fb6d-a8d9-7374-959b-63e6cde3f936",
+          "milestone_id": "mst_01a0fb6d-a8d9-7375-98b4-6daa78cd2077",
+          "decision": "NEW",
+          "verified_at": "2026-10-01T19:00:19Z",
+          "source_urls": [
+            "https://www.thenationalnews.com/business/2026/10/01/new-uae-shipping-regulation-takes-full-effect-with-security-in-focus/"
+          ]
+        }
+      ],
+      "selection_rationale": "Full enforcement creates an immediate compliance obligation for UAE-bound maritime cargo."
+    },
+    {
+      "entry_ref": "E01",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "Emirates Global Aluminium and Gulftainer agree UAE East Coast export route",
+      "development": "Emirates Global Aluminium and Gulftainer signed an agreement to expand aluminium exports through the UAE East Coast, targeting up to 250,000 tonnes in the first year and 300,000 tonnes in the second. Gulftainer will further develop port capabilities as volumes increase.",
+      "why_it_matters": "The new route may affect competition for UAE industrial export cargo.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E01-S1",
+          "url": "https://gulfnews.com/business/markets/uae-aluminium-exports-from-east-coast-to-reach-up-to-300000-tonnes-under-new-ega-deal-1.500693097",
+          "publisher": "Gulf News",
+          "title": "UAE Aluminium Exports to Hit 300,000 Tonnes via East Coast Under New Emirates Global Aluminium–Gulftainer Deal"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a0fb66-3f45-7037-89a0-66ba7ae5ac7d",
+          "story_id": "evt_01a0fb69-ff80-7056-ab0f-8ce75cd08b10",
+          "milestone_id": "mst_01a0fb69-ff81-706a-913a-bf170112695a",
+          "decision": "NEW",
+          "verified_at": "2026-10-01T19:00:16Z",
+          "source_urls": [
+            "https://gulfnews.com/business/markets/uae-aluminium-exports-from-east-coast-to-reach-up-to-300000-tonnes-under-new-ega-deal-1.500693097"
+          ]
+        }
+      ],
+      "selection_rationale": "The signed arrangement sets out substantial prospective export volumes through a competing UAE port route."
+    },
+    {
+      "entry_ref": "E05",
+      "section": "UPDATES",
+      "headline": "Iransitrep reports three tanker strikes amid Strait of Hormuz disruption",
+      "development": "Iransitrep now reports three tanker strikes amid the continuing Strait of Hormuz disruption; it does not establish when the strikes occurred. Iraq had previously begun importing gasoline via a Syrian port during the disruption.",
+      "why_it_matters": "The reported strikes heighten concern for shipping through a corridor central to Gulf trade, although a complete halt to transit is not established.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E05-S1",
+          "url": "https://www.iransitrep.com/",
+          "publisher": "Iransitrep",
+          "title": "Iran War Day 216 | Hormuz Closed | Iran SITREP"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a0fb64-592f-713f-8633-9df3a3d5a3c7",
+          "story_id": "evt_01a0efea-6e18-73b6-8c8b-0eaa2fb99551",
+          "milestone_id": "mst_01a0fb69-ff80-7053-9194-d246aef8eff2",
+          "decision": "UPDATE",
+          "verified_at": "2026-10-01T19:00:08Z",
+          "source_urls": [
+            "https://www.iransitrep.com/"
+          ]
+        }
+      ],
+      "selection_rationale": "Reported tanker strikes are a material new security milestone in a disruption directly affecting Gulf shipping."
+    },
+    {
+      "entry_ref": "E06",
+      "section": "UPDATES",
+      "headline": "Rox begins vehicle production at completed KEZAD facility",
+      "development": "Rox's completed KEZAD facility has begun producing vehicles, with the first ROX ADAMAS vehicles rolling off the line. Its operational start had previously been tracked only as a developing signal.",
+      "why_it_matters": "The start of production establishes an operating manufacturing tenant in KEZAD and may generate industrial logistics demand.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E06-S1",
+          "url": "https://www.meed.com/uae-vehicle-manufacturing-push-moves-into-production",
+          "publisher": "MEED",
+          "title": "UAE vehicle manufacturing push moves into production | MEED"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a0fb7b-a82e-7045-bf24-c85a8a3abfda",
+          "story_id": "evt_01a0ed25-59f9-707e-92fa-7390e3413c08",
+          "milestone_id": "mst_01a0fb80-7306-7019-ad75-d8782fd7b9f4",
+          "decision": "UPDATE",
+          "verified_at": "2026-10-01T19:00:43Z",
+          "source_urls": [
+            "https://www.meed.com/uae-vehicle-manufacturing-push-moves-into-production"
+          ]
+        }
+      ],
+      "selection_rationale": "Confirmed production is a material operational milestone for a UAE economic-zone manufacturing tenant."
+    },
+    {
+      "entry_ref": "E07",
+      "section": "MACRO_TRADE_PULSE",
+      "headline": "Saudi Ministry of Finance forecasts real GDP growth in 2027",
+      "development": "The Saudi Ministry of Finance forecasts real GDP growth of 12.8 percent in 2027. It also projects the economy to shrink by 3.6 percent in 2026.",
+      "why_it_matters": "The ministry's forecasts inform planning assumptions for Saudi trade and logistics, but do not establish realised activity.",
+      "figures": [
+        "Real GDP growth, year on year: 12.8% (2027, forecast, Saudi Ministry of Finance)"
+      ],
+      "sources": [
+        {
+          "ref": "E07-S1",
+          "url": "https://www.middle-east-online.com/en/saudi-arabia-forecasts-sharp-gdp-rebound-2027",
+          "publisher": "Middle East Online",
+          "title": "Saudi Arabia forecasts sharp GDP rebound in 2027 | MEO"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a0fb87-77aa-71c1-9ec7-18facae108d2",
+          "story_id": "evt_01a0fb8b-4b43-7324-97c2-cd52f0f5e105",
+          "milestone_id": "mst_01a0fb8b-4b43-7325-95a6-c5678a2f56ca",
+          "decision": "NEW",
+          "verified_at": "2026-10-01T19:00:55Z",
+          "source_urls": [
+            "https://www.middle-east-online.com/en/saudi-arabia-forecasts-sharp-gdp-rebound-2027"
+          ]
+        }
+      ],
+      "selection_rationale": "The new official forecast is a significant macroeconomic planning signal for a core GCC market."
+    },
+    {
+      "entry_ref": "E08",
+      "section": "WATCHLIST",
+      "headline": "Premier Alliance reportedly preparing FE1 service return to Suez",
+      "development": "gCaptain reports that revised pro forma schedules indicate Premier Alliance's FE1 Asia–Northern Europe service may return via Suez. The carrier has not confirmed the change, and a sailing through the corridor has not been established.",
+      "why_it_matters": "If implemented, the rotation change could affect Red Sea–Suez traffic and carrier routing relevant to Gulf ports.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E08-S1",
+          "url": "https://gcaptain.com/premier-alliance-prepares-for-asia-n-europe-services-return-to-suez/",
+          "publisher": "gCaptain",
+          "title": "Premier Alliance Prepares for Asia-N Europe Services Return to Suez"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a0fb65-7707-729f-9de0-d7a0c7448093",
+          "story_id": "evt_01a0fb69-ff80-7054-806d-79a14615d50d",
+          "milestone_id": "mst_01a0fb69-ff80-7055-af6e-6b17bb5326e2",
+          "decision": "MONITOR",
+          "verified_at": "2026-10-01T19:00:13Z",
+          "source_urls": [
+            "https://gcaptain.com/premier-alliance-prepares-for-asia-n-europe-services-return-to-suez/"
+          ]
+        }
+      ],
+      "selection_rationale": "A potential return of a named carrier service to Suez is a material routing signal, despite its unconfirmed status."
+    },
+    {
+      "entry_ref": "E09",
+      "section": "WATCHLIST",
+      "headline": "Government reportedly approves draft Chattogram Port NCT concession",
+      "development": "The Daily Star reports government approval of a draft 15-year concession for Chattogram Port's NCT and overflow yard to be operated by a foreign operator. The operator is not identified, and neither an award nor a signed agreement is established.",
+      "why_it_matters": "If finalised, a change in operation of the terminal could affect port competition along the Gulf–Indian Subcontinent corridor.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E09-S1",
+          "url": "https://www.thedailystar.net/business/news/govt-approves-15-year-deal-hand-over-chattogram-ports-nct-foreign-operator-4288106",
+          "publisher": "The Daily Star",
+          "title": "Govt approves 15-year deal to hand over Chattogram Port’s NCT to foreign operator | The Daily Star"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a0fb6f-7949-7341-89de-016dd925cd24",
+          "story_id": "evt_01a0fb75-cb4d-726a-bbe2-4df0c2ec1917",
+          "milestone_id": "mst_01a0fb75-cb4d-726b-841e-d1ce53627dc5",
+          "decision": "MONITOR",
+          "verified_at": "2026-10-01T19:00:25Z",
+          "source_urls": [
+            "https://www.thedailystar.net/business/news/govt-approves-15-year-deal-hand-over-chattogram-ports-nct-foreign-operator-4288106"
+          ]
+        }
+      ],
+      "selection_rationale": "Reported approval of a draft terminal concession is a material competitive signal on a corridor relevant to Gulf trade."
+    }
+  ],
+  "omitted": [
+    {
+      "entry_ref": "E03",
+      "development_ids": [
+        "cnd_01a0fb71-0c8c-70ac-aa22-b402d5895f98"
+      ],
+      "reason": "The Brazilian logistics ownership change has less direct GCC relevance than the selected port, shipping and regulatory developments."
+    },
+    {
+      "entry_ref": "E04",
+      "development_ids": [
+        "cnd_01a0fb7a-fcdf-701e-8a33-a201d9a5375d"
+      ],
+      "reason": "The specialised mobility-testing facility has a less direct bearing on cargo flows and logistics than the selected UAE developments."
+    },
+    {
+      "entry_ref": "E10",
+      "development_ids": [
+        "cnd_01a0fb77-9147-72bb-8a51-f3341ec6cf26"
+      ],
+      "reason": "The proposed Middle Corridor financing has no identified funded projects or segments and is less directly relevant to Gulf routes than the selected Watchlist signals."
+    }
+  ],
+  "writer_model": "gpt-6-sol",
+  "writer_usage": {
+    "run_id": "run_01a0fb8b-e1eb-7275-a1bf-2604be7a29b4",
+    "provider": "openai",
+    "model": "gpt-6-sol",
+    "stage": "daily_writer",
+    "input_tokens": 5915,
+    "output_tokens": 3459,
+    "cached_tokens": 0,
+    "reasoning_tokens": 2070,
+    "reasoning_effort": "high",
+    "search_requests": 0,
+    "model_calls": 1,
+    "retry_count": 0,
+    "estimated_cost_usd": 0.0,
+    "duration_seconds": 38.56861810999999
+  },
+  "record": {
+    "digest_id": "dig_01a0fb8b-4b48-739e-94e0-b39e74f80ff3",
+    "digest_type": "DAILY",
+    "digest_date": "2026-10-02",
+    "generated_at": "2026-10-02T07:36:45.128939Z",
+    "story_ids": [
+      "evt_01a0fb6d-a8d9-7374-959b-63e6cde3f936",
+      "evt_01a0fb69-ff80-7056-ab0f-8ce75cd08b10",
+      "evt_01a0efea-6e18-73b6-8c8b-0eaa2fb99551",
+      "evt_01a0ed25-59f9-707e-92fa-7390e3413c08",
+      "evt_01a0fb8b-4b43-7324-97c2-cd52f0f5e105",
+      "evt_01a0fb69-ff80-7054-806d-79a14615d50d",
+      "evt_01a0fb75-cb4d-726a-bbe2-4df0c2ec1917"
+    ]
+  }
+}

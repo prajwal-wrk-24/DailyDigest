@@ -1,0 +1,30 @@
+{
+  "error_count": 0,
+  "query_count": 19,
+  "research_run": {
+    "completed_at": "2026-10-02T07:00:23.032785Z",
+    "notes": "19 queries, 75 results, 0 failed",
+    "run_id": "run_01a0fb62-80e9-705d-8895-7ac63bbb11fb",
+    "started_at": "2026-10-02T06:52:11.881703Z",
+    "status": "COMPLETED"
+  },
+  "result_count": 75,
+  "run_id": "run_01a0fb62-80e9-705d-8895-7ac63bbb11fb",
+  "usage": {
+    "cached_tokens": 0,
+    "duration_seconds": 7.863467,
+    "estimated_cost_usd": 0.0,
+    "input_tokens": 0,
+    "model": null,
+    "model_calls": 0,
+    "output_tokens": 0,
+    "provider": "brave",
+    "reasoning_effort": null,
+    "reasoning_tokens": 0,
+    "retry_count": 0,
+    "run_id": "run_01a0fb62-80e9-705d-8895-7ac63bbb11fb",
+    "search_requests": 19,
+    "stage": "collection"
+  },
+  "written_at": "2026-10-02T07:00:23.032948+00:00"
+}
