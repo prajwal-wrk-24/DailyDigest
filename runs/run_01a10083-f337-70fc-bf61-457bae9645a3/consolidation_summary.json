@@ -1,0 +1,62 @@
+{
+  "candidates": 13,
+  "duplicate_adjudication": {
+    "adjudicator_calls": 10,
+    "ambiguous_pairs": 13,
+    "cache_hits": 3,
+    "different": 0,
+    "errors": 0,
+    "input_tokens": 12798,
+    "merged_clusters": 3,
+    "output_tokens": 1180,
+    "same": 13,
+    "uncertain": 0
+  },
+  "event_type_disagreements": [
+    {
+      "candidate_ids": [
+        "cnd_01a10084-d99f-7120-b9a8-2e63b63988b2",
+        "cnd_01a10085-079d-72bb-9145-57c6daa7f2ff"
+      ],
+      "event_types": [
+        "TENANT_INVESTMENT",
+        "ZONE_EXPANSION"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a10084-ee5f-723a-8f61-85381a460d30",
+        "cnd_01a10085-079d-72bb-9145-57c6daa7f2ff"
+      ],
+      "event_types": [
+        "TENANT_INVESTMENT",
+        "ZONE_EXPANSION"
+      ]
+    }
+  ],
+  "groups": 7,
+  "issues": [],
+  "merged_clusters": [
+    [
+      "grp_01a10084-5b6a-721f-8507-0b024bd1201c",
+      "grp_01a10084-a064-73f2-b386-81f02a49f255"
+    ],
+    [
+      "grp_01a10084-bbcb-718b-b572-b4a628eb73dd",
+      "grp_01a10084-ccb5-70a1-b946-1975c205ecfd",
+      "grp_01a10084-d99f-7120-b9a8-2e63b63988b2",
+      "grp_01a10085-079d-72bb-9145-57c6daa7f2ff"
+    ],
+    [
+      "grp_01a10087-72b4-72e6-bc86-4df66a5d6482",
+      "grp_01a10087-b7d3-72a6-a4ff-03e99eef85fd"
+    ]
+  ],
+  "not_merged": [
+    "grp_01a10084-a064-73f2-b386-81f02a49f255 and grp_01a10084-bbcb-718b-b572-b4a628eb73dd judged SAME_DEVELOPMENT but kept apart: grp_01a10084-5b6a-721f-8507-0b024bd1201c vs grp_01a10084-bbcb-718b-b572-b4a628eb73dd is not a possible duplicate",
+    "grp_01a10084-a064-73f2-b386-81f02a49f255 and grp_01a10084-ccb5-70a1-b946-1975c205ecfd judged SAME_DEVELOPMENT but kept apart: grp_01a10084-5b6a-721f-8507-0b024bd1201c vs grp_01a10084-ccb5-70a1-b946-1975c205ecfd is not a possible duplicate",
+    "grp_01a10084-a064-73f2-b386-81f02a49f255 and grp_01a10084-d99f-7120-b9a8-2e63b63988b2 judged SAME_DEVELOPMENT but kept apart: grp_01a10084-5b6a-721f-8507-0b024bd1201c vs grp_01a10084-d99f-7120-b9a8-2e63b63988b2 is not a possible duplicate",
+    "grp_01a10084-d99f-7120-b9a8-2e63b63988b2 and grp_01a10085-1fe8-71ef-bd9e-d8952b281bc0 judged SAME_DEVELOPMENT but kept apart: grp_01a10084-bbcb-718b-b572-b4a628eb73dd vs grp_01a10085-1fe8-71ef-bd9e-d8952b281bc0 is not a possible duplicate",
+    "grp_01a10085-079d-72bb-9145-57c6daa7f2ff and grp_01a10085-1fe8-71ef-bd9e-d8952b281bc0 judged SAME_DEVELOPMENT but kept apart: grp_01a10084-bbcb-718b-b572-b4a628eb73dd vs grp_01a10085-1fe8-71ef-bd9e-d8952b281bc0 is not a possible duplicate"
+  ]
+}

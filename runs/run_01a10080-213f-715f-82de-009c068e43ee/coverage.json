@@ -1,0 +1,74 @@
+[
+  {
+    "checked_at": "2026-10-03T06:42:46.789424Z",
+    "failure_reason": null,
+    "items_found": 2,
+    "run_id": "run_01a10080-213f-715f-82de-009c068e43ee",
+    "source_name": "WAM (Emirates News Agency)",
+    "source_url": "https://wam.ae/",
+    "status": "CHECKED"
+  },
+  {
+    "checked_at": "2026-10-03T06:42:46.789424Z",
+    "failure_reason": null,
+    "items_found": 1,
+    "run_id": "run_01a10080-213f-715f-82de-009c068e43ee",
+    "source_name": "Government of Dubai Media Office",
+    "source_url": "https://mediaoffice.ae/",
+    "status": "CHECKED"
+  },
+  {
+    "checked_at": "2026-10-03T06:42:46.789424Z",
+    "failure_reason": null,
+    "items_found": 4,
+    "run_id": "run_01a10080-213f-715f-82de-009c068e43ee",
+    "source_name": "The National",
+    "source_url": "https://thenationalnews.com/",
+    "status": "CHECKED"
+  },
+  {
+    "checked_at": "2026-10-03T06:42:46.789424Z",
+    "failure_reason": null,
+    "items_found": 5,
+    "run_id": "run_01a10080-213f-715f-82de-009c068e43ee",
+    "source_name": "Gulf News",
+    "source_url": "https://gulfnews.com/",
+    "status": "CHECKED"
+  },
+  {
+    "checked_at": "2026-10-03T06:42:46.789424Z",
+    "failure_reason": null,
+    "items_found": 1,
+    "run_id": "run_01a10080-213f-715f-82de-009c068e43ee",
+    "source_name": "Etihad Rail",
+    "source_url": "https://etihadrail.ae/",
+    "status": "CHECKED"
+  },
+  {
+    "checked_at": "2026-10-03T06:42:46.789424Z",
+    "failure_reason": null,
+    "items_found": 0,
+    "run_id": "run_01a10080-213f-715f-82de-009c068e43ee",
+    "source_name": "Hafeet Rail",
+    "source_url": "https://hafeetrail.com/",
+    "status": "NO_NEW_CONTENT"
+  },
+  {
+    "checked_at": "2026-10-03T06:42:46.789424Z",
+    "failure_reason": null,
+    "items_found": 0,
+    "run_id": "run_01a10080-213f-715f-82de-009c068e43ee",
+    "source_name": "Saudi Arabia Railways",
+    "source_url": "https://sar.com.sa/",
+    "status": "NO_NEW_CONTENT"
+  },
+  {
+    "checked_at": "2026-10-03T06:42:46.789424Z",
+    "failure_reason": null,
+    "items_found": 0,
+    "run_id": "run_01a10080-213f-715f-82de-009c068e43ee",
+    "source_name": "International Association Trans-Caspian International Transport Route",
+    "source_url": "https://middlecorridor.com/",
+    "status": "NO_NEW_CONTENT"
+  }
+]

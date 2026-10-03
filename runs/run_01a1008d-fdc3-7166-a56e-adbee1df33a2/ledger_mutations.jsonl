@@ -1,0 +1,3 @@
+{"candidate_id":"cnd_01a1008e-f726-731c-a144-8793d2c13cf6","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}
+{"candidate_id":"cnd_01a10090-3f12-7335-b1a6-031ece07bb51","action":"CREATE","target_event_id":null,"new_status":"ACTIVE","reason":"NEW judged worth tracking; opens as ACTIVE"}
+{"candidate_id":"cnd_01a10092-fbd2-7362-be91-a0ba115c5a83","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}

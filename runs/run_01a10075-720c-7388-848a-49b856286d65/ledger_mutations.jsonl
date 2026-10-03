@@ -1,0 +1,21 @@
+{"candidate_id":"cnd_01a10076-5933-73f7-9dcc-de6de2c886c1","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a10076-8def-73f6-810c-c06d0d6acad0","action":"CREATE","target_event_id":null,"new_status":"ACTIVE","reason":"NEW judged worth tracking; opens as ACTIVE"}
+{"candidate_id":"cnd_01a10076-b1a1-7164-b91c-af157a9904e6","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a10077-39b3-72e2-a044-5a613b3a83db","action":"CREATE","target_event_id":null,"new_status":"MONITORING","reason":"MONITOR judged worth tracking; opens as MONITORING"}
+{"candidate_id":"cnd_01a10077-5f7c-710b-a6e9-ef3ee7409b1d","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}
+{"candidate_id":"cnd_01a10078-1ff1-70d9-ad17-702845b905e1","action":"CREATE","target_event_id":null,"new_status":"MONITORING","reason":"MONITOR judged worth tracking; opens as MONITORING"}
+{"candidate_id":"cnd_01a10077-aaf9-72ad-8ae3-110c85fdcc70","action":"UPDATE","target_event_id":"evt_01a0fb75-cb4d-726a-bbe2-4df0c2ec1917","new_status":null,"reason":"a developing signal on an already tracked development; extends it"}
+{"candidate_id":"cnd_01a10077-cfb0-7366-b056-44f4744836f9","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a10077-e6e5-73c6-83c0-98703ce18304","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}
+{"candidate_id":"cnd_01a10078-e6df-70b1-967c-e4a1d7e6d6ff","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a10079-38ae-7286-8199-99cf0e91e9e7","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}
+{"candidate_id":"cnd_01a10079-8fe3-7398-bcff-0b2dd6b3f3a1","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}
+{"candidate_id":"cnd_01a1007a-18f4-722b-afcf-32d571ff0da5","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}
+{"candidate_id":"cnd_01a1007a-42cd-71e3-b9fb-4937f98fb7b3","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}
+{"candidate_id":"cnd_01a1007a-57d6-72ba-8d3c-b837a5e7e9c9","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}
+{"candidate_id":"cnd_01a1007a-8d19-70a9-a8ac-7a3007f119b0","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}
+{"candidate_id":"cnd_01a1007a-c9ba-7325-8002-046eb2baceb5","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a1007a-ea65-7138-a51c-c2343e286af2","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a1007b-20ac-7067-9581-c3f1a49de1dd","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a1007b-332e-73ac-9786-b3121343fa0f","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a1007c-2c4b-711c-b6fb-6ee9ac4e61db","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}

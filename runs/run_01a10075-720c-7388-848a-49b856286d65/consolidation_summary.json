@@ -1,0 +1,66 @@
+{
+  "candidates": 29,
+  "duplicate_adjudication": {
+    "adjudicator_calls": 3,
+    "ambiguous_pairs": 4,
+    "cache_hits": 1,
+    "different": 0,
+    "errors": 0,
+    "input_tokens": 4533,
+    "merged_clusters": 3,
+    "output_tokens": 309,
+    "same": 4,
+    "uncertain": 0
+  },
+  "event_type_disagreements": [
+    {
+      "candidate_ids": [
+        "cnd_01a10077-8174-7327-9b15-b50c9a99ef67",
+        "cnd_01a10077-aaf9-72ad-8ae3-110c85fdcc70"
+      ],
+      "event_types": [
+        "OTHER_PORT_TERMINAL_DEVELOPMENT",
+        "CONCESSION_AWARDED"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a10077-8174-7327-9b15-b50c9a99ef67",
+        "cnd_01a10078-4441-72c5-ba79-fb45a98850fa"
+      ],
+      "event_types": [
+        "OTHER_PORT_TERMINAL_DEVELOPMENT",
+        "CONCESSION_AWARDED"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a10077-8174-7327-9b15-b50c9a99ef67",
+        "cnd_01a10078-65d2-7129-a1ab-72fc8db950a2"
+      ],
+      "event_types": [
+        "OTHER_PORT_TERMINAL_DEVELOPMENT",
+        "CONCESSION_AWARDED"
+      ]
+    }
+  ],
+  "groups": 21,
+  "issues": [],
+  "merged_clusters": [
+    [
+      "grp_01a10076-688f-722a-8737-9a181aa350fb",
+      "grp_01a10076-8def-73f6-810c-c06d0d6acad0"
+    ],
+    [
+      "grp_01a10078-1ff1-70d9-ad17-702845b905e1",
+      "grp_01a10078-4441-72c5-ba79-fb45a98850fa"
+    ],
+    [
+      "grp_01a1007a-c9ba-7325-8002-046eb2baceb5",
+      "grp_01a1007b-0e61-7209-a0a9-b02e35a4597f"
+    ]
+  ],
+  "not_merged": [
+    "grp_01a1007b-0e61-7209-a0a9-b02e35a4597f and grp_01a1007b-332e-73ac-9786-b3121343fa0f judged SAME_DEVELOPMENT but kept apart: grp_01a1007a-c9ba-7325-8002-046eb2baceb5 vs grp_01a1007b-332e-73ac-9786-b3121343fa0f is not a possible duplicate"
+  ]
+}

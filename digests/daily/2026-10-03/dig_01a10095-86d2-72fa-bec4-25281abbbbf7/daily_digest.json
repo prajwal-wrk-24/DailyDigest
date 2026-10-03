@@ -1,0 +1,274 @@
+{
+  "digest_id": "dig_01a10095-86d2-72fa-bec4-25281abbbbf7",
+  "digest_date": "2026-10-03",
+  "window": {
+    "start": "2026-10-01T20:00:00Z",
+    "end": "2026-10-02T20:00:00Z",
+    "timezone": "Asia/Dubai"
+  },
+  "generated_at": "2026-10-03T07:06:01.810809Z",
+  "status": "PUBLISHED",
+  "executive_summary": [
+    {
+      "text": "UAE restrictions on Iranian banks include a prohibition on Bank Melli Iran operating in the country. A separate report of U.S. sanctions involving UAE companies remains unconfirmed; both developments warrant attention to trade counterparties.",
+      "entry_refs": [
+        "E02",
+        "E06"
+      ]
+    },
+    {
+      "text": "AD Ports Group completed its acquisition of CLI’s Brazilian terminal interests. In Bangladesh, reported steps towards RSGTI and RSGT operating roles at Chattogram have not resulted in confirmed appointments or awards.",
+      "entry_refs": [
+        "E03",
+        "E09",
+        "E07"
+      ]
+    },
+    {
+      "text": "The Central Bank of the UAE reported real GDP growth of 3.0 percent year on year in the first quarter of 2026, providing an official reference point for the UAE economic environment.",
+      "entry_refs": [
+        "E05"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "entry_ref": "E02",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "Emirati authorities restrict Iranian banks, including Bank Melli Iran",
+      "development": "A U.S. Congressional Research Service account reports that Emirati authorities have sanctioned Iranian banks and identifies a prohibition on Bank Melli Iran operating in the UAE. It does not establish when the restriction was imposed.",
+      "why_it_matters": "The restrictions could affect financial counterparties involved in UAE trade.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E02-S1",
+          "url": "https://www.congress.gov/crs-product/RS21852",
+          "publisher": "Congress.gov",
+          "title": "The United Arab Emirates (UAE): Issues for U.S. Policy | Congress.gov | Library of Congress"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a10071-c31d-73b7-ab7f-4aa6f7e93745",
+          "story_id": "evt_01a10075-7209-734a-a69c-bea580b2ab8a",
+          "milestone_id": "mst_01a10075-7209-734b-8b0f-4f083c7a107e",
+          "decision": "NEW",
+          "verified_at": "2026-10-02T19:00:18Z",
+          "source_urls": [
+            "https://www.congress.gov/crs-product/RS21852"
+          ]
+        }
+      ],
+      "selection_rationale": "A UAE restriction on Iranian banks is directly relevant to regional trade counterparties."
+    },
+    {
+      "entry_ref": "E03",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "AD Ports Group completes acquisition of CLI’s Brazilian terminal interests",
+      "development": "AD Ports Group, through Noatum Ports, completed its $835 million acquisition of CLI, bringing CLI’s agri-bulk export terminal interests at the Ports of Santos and Itaqui under its ownership. The transaction received approvals from Brazil’s ANTAQ and CADE.",
+      "why_it_matters": "The completed acquisition expands a competitor’s terminal holdings into South America.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E03-S1",
+          "url": "https://dataportuaria.com/en/brasil/foreign-trade/ad-ports-group-completes-usd-835-million-acquisition-of-brazil-s-cli-terminals-4e0bb6",
+          "publisher": "DataPortuaria",
+          "title": "AD Ports Group completes USD 835 million acquisition of Brazil's CLI terminals — DataPortuaria"
+        },
+        {
+          "ref": "E03-S3",
+          "url": "https://datamarnews.com/noticias/ad-ports-group-completes-usd-835-million-acquisition-of-brazils-cli-terminals/",
+          "publisher": "Datamar",
+          "title": "AD Ports Group completes USD 835 million acquisition of Brazil's CLI terminals - DatamarNews"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a10076-8def-73f6-810c-c06d0d6acad0",
+          "story_id": "evt_01a10080-213a-72bc-b250-d38e29a073e5",
+          "milestone_id": "mst_01a10080-213a-72bd-af46-c17bcc4bb8fe",
+          "decision": "NEW",
+          "verified_at": "2026-10-02T19:00:26Z",
+          "source_urls": [
+            "https://dataportuaria.com/en/brasil/foreign-trade/ad-ports-group-completes-usd-835-million-acquisition-of-brazil-s-cli-terminals-4e0bb6",
+            "https://www.bairdmaritime.com/shipping/ports/ad-ports-cli-brazil-acquisition",
+            "https://datamarnews.com/noticias/ad-ports-group-completes-usd-835-million-acquisition-of-brazils-cli-terminals/"
+          ]
+        }
+      ],
+      "selection_rationale": "A completed terminal acquisition is a material strategic move by a DP World competitor."
+    },
+    {
+      "entry_ref": "E05",
+      "section": "MACRO_TRADE_PULSE",
+      "headline": "Central Bank of the UAE reports first-quarter real GDP growth of 3.0 percent",
+      "development": "The Central Bank of the UAE reported that real GDP grew 3.0 percent year on year in the first quarter of 2026. Its September review presents the figure without a preliminary qualification.",
+      "why_it_matters": "The official GDP reading provides a reference point for assessing the UAE economic environment relevant to ports and logistics.",
+      "figures": [
+        "Real GDP growth, year on year: 3.0% (Q1 2026, official figure, Central Bank of the UAE)"
+      ],
+      "sources": [
+        {
+          "ref": "E05-S1",
+          "url": "https://centralbank.ae/media/stzjwyce/qer_sep_2026.pdf",
+          "publisher": "Central Bank of the UAE",
+          "title": "Quarterly Economic Review, September 2026 1 CBUAE Classification: Public"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a10090-3f12-7335-b1a6-031ece07bb51",
+          "story_id": "evt_01a10095-86ca-73b0-9787-3bf382dadb79",
+          "milestone_id": "mst_01a10095-86ca-73b1-9239-ffc493abff3c",
+          "decision": "NEW",
+          "verified_at": "2026-10-02T19:01:02Z",
+          "source_urls": [
+            "https://centralbank.ae/media/stzjwyce/qer_sep_2026.pdf"
+          ]
+        }
+      ],
+      "selection_rationale": "An official, unqualified UAE GDP release provides a useful macroeconomic reference for leadership."
+    },
+    {
+      "entry_ref": "E09",
+      "section": "WATCHLIST",
+      "headline": "RSGT reportedly identified for proposed Chattogram terminal concession",
+      "development": "An earlier reported in-principle approval concerned a draft 15-year concession for the New Mooring Container Terminal and Overflow Container Yard. A reported government directive dated 28 September 2026 now identifies RSGT as the intended operator. A formal award or signed concession remains unconfirmed; either would settle its status.",
+      "why_it_matters": "The proposed concession could change the competitive position of operators at Chattogram if awarded.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E09-S1",
+          "url": "https://www.maritimegateway.com/bangladesh-moves-to-hand-chattogram-container-terminal-to-saudi-arabias-rsgt/",
+          "publisher": "Maritime Gateway",
+          "title": "Bangladesh moves to hand Chattogram Container Terminal to Saudi Arabia's RSGT | Maritime Gateway"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a10077-aaf9-72ad-8ae3-110c85fdcc70",
+          "story_id": "evt_01a0fb75-cb4d-726a-bbe2-4df0c2ec1917",
+          "milestone_id": "mst_01a10080-213b-7192-a0dc-9656ecf523b3",
+          "decision": "MONITOR",
+          "verified_at": "2026-10-02T19:00:31Z",
+          "source_urls": [
+            "https://www.maritimegateway.com/bangladesh-moves-to-hand-chattogram-container-terminal-to-saudi-arabias-rsgt/"
+          ]
+        }
+      ],
+      "selection_rationale": "Identification of an intended operator is an important new stage in a tracked terminal-concession proposal."
+    },
+    {
+      "entry_ref": "E07",
+      "section": "WATCHLIST",
+      "headline": "Bangladesh reportedly starts RSGTI appointment process for two Chattogram facilities",
+      "development": "Times Of Bangladesh reports that the Ministry of Shipping directed the Chattogram Port Authority and Investment Bangladesh Authority to begin a process to appoint Red Sea Gateway Terminal International to operate the Chattogram Container Terminal and General Cargo Berth. An appointment or concession award remains unconfirmed; an appointment or signed concession would settle the outcome.",
+      "why_it_matters": "A potential operating role across two facilities could alter the competitive landscape at Chattogram.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E07-S1",
+          "url": "https://tob.news/govt-to-appoint-saudi-rsgti-for-ctg-port-terminals/",
+          "publisher": "Times Of Bangladesh",
+          "title": "Govt to appoint Saudi RSGTI for Ctg port terminals"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a10077-39b3-72e2-a044-5a613b3a83db",
+          "story_id": "evt_01a10080-213b-718e-b7a3-ba920d224649",
+          "milestone_id": "mst_01a10080-213b-718f-84a3-1fec901fd988",
+          "decision": "MONITOR",
+          "verified_at": "2026-10-02T19:00:28Z",
+          "source_urls": [
+            "https://tob.news/govt-to-appoint-saudi-rsgti-for-ctg-port-terminals/"
+          ]
+        }
+      ],
+      "selection_rationale": "The reported directive is a concrete step towards a potential competitor operating role at two port facilities."
+    },
+    {
+      "entry_ref": "E06",
+      "section": "WATCHLIST",
+      "headline": "U.S. sanctions involving Iran-linked networks and UAE companies reported but unconfirmed",
+      "development": "gCaptain reports U.S. sanctions targeting Iran-linked rail, shadow-banking and steel-related networks involving UAE companies. A distinct new U.S. action remains unconfirmed; an applicable Treasury announcement or sanctions listing would establish the action and its targets.",
+      "why_it_matters": "If confirmed, restrictions involving UAE companies could affect trade and payment relationships relevant to DP World GCC.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E06-S1",
+          "url": "https://gcaptain.com/u-s-targets-irans-rail-and-shadow-banking-networks-as-maritime-blockade-tightens/",
+          "publisher": "gCaptain",
+          "title": "U.S. Targets Iran’s Rail and Shadow Banking Networks as Maritime Blockade Tightens"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a10071-9ec2-719d-a153-9159936a6938",
+          "story_id": "evt_01a10075-7208-72f3-8adc-5867bfba3fad",
+          "milestone_id": "mst_01a10075-7209-7349-ba24-2492224a4ce5",
+          "decision": "MONITOR",
+          "verified_at": "2026-10-02T19:00:17Z",
+          "source_urls": [
+            "https://gcaptain.com/u-s-targets-irans-rail-and-shadow-banking-networks-as-maritime-blockade-tightens/"
+          ]
+        }
+      ],
+      "selection_rationale": "The reported involvement of UAE companies makes this unconfirmed sanctions action worth monitoring."
+    }
+  ],
+  "omitted": [
+    {
+      "entry_ref": "E01",
+      "development_ids": [
+        "cnd_01a1006a-a93a-7052-99f5-22a43e9d273a"
+      ],
+      "reason": "The surcharge revision has no specified amounts and is less consequential than the selected developments."
+    },
+    {
+      "entry_ref": "E04",
+      "development_ids": [
+        "cnd_01a10084-4720-7260-8754-80b4d900aa93"
+      ],
+      "reason": "The mobility-testing facility is less directly relevant to DP World GCC’s ports, logistics and trade flows than the selected items."
+    },
+    {
+      "entry_ref": "E08",
+      "development_ids": [
+        "cnd_01a10078-1ff1-70d9-ad17-702845b905e1"
+      ],
+      "reason": "Its reported appointment process substantially overlaps the more detailed account selected for the Chattogram Container Terminal."
+    }
+  ],
+  "writer_model": "gpt-6-sol",
+  "writer_usage": {
+    "run_id": "run_01a10096-1a47-7162-ae51-85afa7a3adf2",
+    "provider": "openai",
+    "model": "gpt-6-sol",
+    "stage": "daily_writer",
+    "input_tokens": 5856,
+    "output_tokens": 3799,
+    "cached_tokens": 0,
+    "reasoning_tokens": 2563,
+    "reasoning_effort": "high",
+    "search_requests": 0,
+    "model_calls": 1,
+    "retry_count": 0,
+    "estimated_cost_usd": 0.0,
+    "duration_seconds": 37.75650776900011
+  },
+  "record": {
+    "digest_id": "dig_01a10095-86d2-72fa-bec4-25281abbbbf7",
+    "digest_type": "DAILY",
+    "digest_date": "2026-10-03",
+    "generated_at": "2026-10-03T07:06:01.810809Z",
+    "story_ids": [
+      "evt_01a10075-7209-734a-a69c-bea580b2ab8a",
+      "evt_01a10080-213a-72bc-b250-d38e29a073e5",
+      "evt_01a10095-86ca-73b0-9787-3bf382dadb79",
+      "evt_01a0fb75-cb4d-726a-bbe2-4df0c2ec1917",
+      "evt_01a10080-213b-718e-b7a3-ba920d224649",
+      "evt_01a10075-7208-72f3-8adc-5867bfba3fad"
+    ]
+  }
+}

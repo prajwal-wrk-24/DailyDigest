@@ -1,0 +1,1106 @@
+{
+  "digest_date": "2026-10-03",
+  "window": {
+    "start": "2026-10-01T20:00:00Z",
+    "end": "2026-10-02T20:00:00Z",
+    "timezone": "Asia/Dubai"
+  },
+  "verified_count": 64,
+  "entries": [
+    {
+      "ref": "E01",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a1006a-a93a-7052-99f5-22a43e9d273a",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-02T19:00:08Z",
+          "story_id": "evt_01a10070-82f8-702e-90e6-dd8f09640588",
+          "milestone_id": "mst_01a10070-82f8-702f-b8ed-ac59a4a36012",
+          "intelligence_domain": "OCEAN_CARRIERS",
+          "monitoring_area": "Shipping & Maritime",
+          "event_type": "SURCHARGE_CHANGE",
+          "event_type_label": "Surcharge Change",
+          "headline": "Maersk announces Peak Season Surcharge for Indian Subcontinent and Middle East shipments to the US East Coast",
+          "summary": "Maersk’s notice describes a Peak Season Surcharge applying to shipments from the listed Indian Subcontinent and Middle East countries to the USA and Canada East Coast and Gulf, effective 2 October 2026. The supplied result does not specify surcharge amounts.",
+          "previous_state": null,
+          "new_state": "Maersk announced a revised Peak Season Surcharge effective 2026-10-02; surcharge amounts are not established by the supplied notice.",
+          "event_date": "2026-10-02",
+          "entities": [
+            "Maersk"
+          ],
+          "geographies": [
+            "Sri Lanka",
+            "Maldives",
+            "Nepal",
+            "Oman",
+            "Pakistan",
+            "Qatar",
+            "Saudi Arabia",
+            "Yemen",
+            "United States",
+            "Canada"
+          ],
+          "corridors": [
+            "Indian Subcontinent/Middle East–US East Coast"
+          ],
+          "business_lines": [
+            "LOGISTICS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "Maersk’s advisory establishes a surcharge revision on Indian Subcontinent and Middle East shipments to the US and Canadian East Coast and Gulf, a freight-cost change relevant to GCC trade. The supplied notice does not specify the amounts.",
+          "evidence_conflicts": [
+            "An earlier DataPortuaria report gives October 1, 2026 as the effective date for a PSS revision on the overlapping trade, while Maersk’s later advisory gives October 2. The evidence does not establish whether these are separate revisions."
+          ],
+          "release": null,
+          "source_urls": [
+            "https://www.maersk.com/news/articles/2026/10/01/pss-indian-subcontinent-middle-east-us-east-coast"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a10070-82f8-702e-90e6-dd8f09640588",
+        "title": "Maersk announces Peak Season Surcharge for Indian Subcontinent and Middle East shipments to the US East Coast",
+        "status": "ACTIVE",
+        "first_seen_on": "2026-10-02",
+        "event_date": "2026-10-02",
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E01-S1",
+          "url": "https://www.maersk.com/news/articles/2026/10/01/pss-indian-subcontinent-middle-east-us-east-coast",
+          "publisher": "Maersk",
+          "title": "Peak Season Surcharge (PSS) – Indian Subcontinent & Middle East to US East Coast",
+          "publication_date": "2026-10-01",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E02",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a10071-c31d-73b7-ab7f-4aa6f7e93745",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-02T19:00:18Z",
+          "story_id": "evt_01a10075-7209-734a-a69c-bea580b2ab8a",
+          "milestone_id": "mst_01a10075-7209-734b-8b0f-4f083c7a107e",
+          "intelligence_domain": "GOVERNMENT_REGULATION",
+          "monitoring_area": "Government & Regulation",
+          "event_type": "SANCTIONS_CHANGE",
+          "event_type_label": "Sanctions Change",
+          "headline": "UAE authorities sanction Iranian banks",
+          "summary": "The result reports that Emirati authorities have sanctioned Iranian banks as part of efforts to pressure Iran financially. It does not identify the banks or when the sanctions were imposed.",
+          "previous_state": null,
+          "new_state": "UAE restrictions on Iranian banks reported; coverage specifically identifies a prohibition on Bank Melli Iran operating in the UAE.",
+          "event_date": null,
+          "entities": [
+            "Emirati authorities",
+            "Iranian banks"
+          ],
+          "geographies": [
+            "United Arab Emirates"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "CROSS_BUSINESS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The CRS account and separate September coverage support a current UAE restriction affecting Iranian banks' ability to operate in the UAE, with potential consequences for GCC financial counterparties and trade. The evidence does not establish when the restriction was imposed.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://www.congress.gov/crs-product/RS21852"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a10075-7209-734a-a69c-bea580b2ab8a",
+        "title": "UAE authorities sanction Iranian banks",
+        "status": "ACTIVE",
+        "first_seen_on": "2026-10-02",
+        "event_date": null,
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E02-S1",
+          "url": "https://www.congress.gov/crs-product/RS21852",
+          "publisher": "Congress.gov",
+          "title": "The United Arab Emirates (UAE): Issues for U.S. Policy | Congress.gov | Library of Congress",
+          "publication_date": "2026-09-29",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E03",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a10076-8def-73f6-810c-c06d0d6acad0",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-02T19:00:26Z",
+          "story_id": "evt_01a10080-213a-72bc-b250-d38e29a073e5",
+          "milestone_id": "mst_01a10080-213a-72bd-af46-c17bcc4bb8fe",
+          "intelligence_domain": "PORTS_TERMINALS",
+          "monitoring_area": "Competitors & Infrastructure",
+          "event_type": "OWNERSHIP_TRANSACTION",
+          "event_type_label": "Ownership Transaction",
+          "headline": "AD Ports Group completes acquisition of CLI’s two Brazilian terminals",
+          "summary": "AD Ports Group, through its operating arm Noatum Ports, completed the acquisition of CLI’s two agri-bulk export terminals at the Ports of Santos and Itaqui. The transaction received regulatory approvals from Brazil’s ANTAQ and CADE.",
+          "previous_state": null,
+          "new_state": "AD Ports Group's acquisition of CLI has financially closed, bringing CLI's terminal interests at Santos and Itaqui under its ownership.",
+          "event_date": null,
+          "entities": [
+            "AD Ports Group",
+            "Noatum Ports",
+            "CLI’s two agri-bulk export terminals at the Ports of Santos and Itaqui",
+            "CLI",
+            "ANTAQ",
+            "CADE"
+          ],
+          "geographies": [
+            "Brazil"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "PORTS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "Multiple trade publications report the financial closing of AD Ports Group's $835 million acquisition of a Brazilian terminal operator. The ownership change and entry into South America are material competitor developments.",
+          "evidence_conflicts": [
+            "Reproduced announcement datelines differ: 2 October in DataPortuaria and 3 October in Business News This Week. Neither establishes the date of financial closing."
+          ],
+          "release": null,
+          "source_urls": [
+            "https://dataportuaria.com/en/brasil/foreign-trade/ad-ports-group-completes-usd-835-million-acquisition-of-brazil-s-cli-terminals-4e0bb6",
+            "https://www.bairdmaritime.com/shipping/ports/ad-ports-cli-brazil-acquisition",
+            "https://datamarnews.com/noticias/ad-ports-group-completes-usd-835-million-acquisition-of-brazils-cli-terminals/"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a10080-213a-72bc-b250-d38e29a073e5",
+        "title": "AD Ports Group completes acquisition of CLI’s two Brazilian terminals",
+        "status": "ACTIVE",
+        "first_seen_on": "2026-10-02",
+        "event_date": null,
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E03-S1",
+          "url": "https://dataportuaria.com/en/brasil/foreign-trade/ad-ports-group-completes-usd-835-million-acquisition-of-brazil-s-cli-terminals-4e0bb6",
+          "publisher": "DataPortuaria",
+          "title": "AD Ports Group completes USD 835 million acquisition of Brazil's CLI terminals — DataPortuaria",
+          "publication_date": "2026-10-02",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        },
+        {
+          "ref": "E03-S2",
+          "url": "https://www.bairdmaritime.com/shipping/ports/ad-ports-cli-brazil-acquisition",
+          "publisher": "Baird Maritime",
+          "title": "AD Ports Group completes $835m acquisition of Brazilian terminal operator CLI",
+          "publication_date": "2026-10-03",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        },
+        {
+          "ref": "E03-S3",
+          "url": "https://datamarnews.com/noticias/ad-ports-group-completes-usd-835-million-acquisition-of-brazils-cli-terminals/",
+          "publisher": "Datamar",
+          "title": "AD Ports Group completes USD 835 million acquisition of Brazil's CLI terminals - DatamarNews",
+          "publication_date": "2026-10-02",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E04",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a10084-4720-7260-8754-80b4d900aa93",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-02T19:00:49Z",
+          "story_id": null,
+          "milestone_id": null,
+          "intelligence_domain": "ECONOMIC_ZONES_INDUSTRIAL_CITIES",
+          "monitoring_area": "Economic Zones & Industrial Cities",
+          "event_type": "ZONE_INFRASTRUCTURE_MILESTONE",
+          "event_type_label": "Zone Infrastructure Milestone",
+          "headline": "RTA unveils an autonomous mobility testing ground at Dubai Silicon Oasis",
+          "summary": "RTA unveiled a dedicated autonomous mobility testing ground at Dubai Silicon Oasis, adding a specialised testing facility to the zone’s offer.",
+          "previous_state": null,
+          "new_state": "Autonomous mobility testing facility inaugurated at Dubai Silicon Oasis.",
+          "event_date": null,
+          "entities": [
+            "RTA",
+            "Dubai Silicon Oasis"
+          ],
+          "geographies": [
+            "United Arab Emirates"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "PARKS_AND_ZONES"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The official announcement and corroborating coverage establish a dedicated testing facility with controlled tracks and access to public-road testing, materially expanding the zone’s mobility-testing offer.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://mediaoffice.ae/en/news/2026/september/27-09/rta-unveils-region-smartest-autonomous-mobility-testing-ground-at-dubai-silicon-oasis"
+          ]
+        }
+      ],
+      "story": null,
+      "release": null,
+      "sources": [
+        {
+          "ref": "E04-S1",
+          "url": "https://mediaoffice.ae/en/news/2026/september/27-09/rta-unveils-region-smartest-autonomous-mobility-testing-ground-at-dubai-silicon-oasis",
+          "publisher": "Dubai Media Office",
+          "title": "RTA Unveils Region’s Smartest Autonomous Mobility Testing Ground at Dubai Silicon Oasis",
+          "publication_date": "2026-09-27",
+          "tier": "TIER_1",
+          "source_type": "GOVERNMENT"
+        }
+      ]
+    },
+    {
+      "ref": "E05",
+      "section": "MACRO_TRADE_PULSE",
+      "developments": [
+        {
+          "development_id": "cnd_01a10090-3f12-7335-b1a6-031ece07bb51",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-02T19:01:02Z",
+          "story_id": "evt_01a10095-86ca-73b0-9787-3bf382dadb79",
+          "milestone_id": "mst_01a10095-86ca-73b1-9239-ffc493abff3c",
+          "intelligence_domain": "MACROECONOMICS_TRADE",
+          "monitoring_area": "Macroeconomic & Trade Releases",
+          "event_type": "INDICATOR_ACTUAL",
+          "event_type_label": "Indicator Actual",
+          "headline": "CBUAE UAE GDP, Q1 2026: real GDP growth of 3.0% year on year",
+          "summary": "The Central Bank of the UAE reported that real GDP grew 3.0% year on year in Q1 2026. The snippet says growth was driven mainly by an unspecified factor.",
+          "previous_state": null,
+          "new_state": "CBUAE published an unqualified Q1 2026 real GDP growth figure of 3.0% year on year.",
+          "event_date": "2026-09-30",
+          "entities": [
+            "Central Bank of the UAE"
+          ],
+          "geographies": [
+            "United Arab Emirates"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "CROSS_BUSINESS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The CBUAE’s September review publishes an unqualified GDP figure for Q1 2026. Earlier coverage describes the same figure as preliminary, so the unchanged value does not by itself make this official release a recap.",
+          "evidence_conflicts": [],
+          "release": {
+            "indicator_id": "uae-gdp",
+            "reference_period": "2026-Q1",
+            "kind": "ACTUAL",
+            "issuer_id": "cbuae",
+            "figures": [
+              {
+                "measure": "real-growth-yoy-pct",
+                "value": 3.0,
+                "previous_value": null,
+                "previous_period": null
+              }
+            ]
+          },
+          "source_urls": [
+            "https://centralbank.ae/media/stzjwyce/qer_sep_2026.pdf"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a10095-86ca-73b0-9787-3bf382dadb79",
+        "title": "CBUAE UAE GDP, Q1 2026: real GDP growth of 3.0% year on year",
+        "status": "ACTIVE",
+        "first_seen_on": "2026-10-02",
+        "event_date": "2026-09-30",
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": {
+        "indicator_id": "uae-gdp",
+        "indicator_name": "UAE GDP",
+        "geography": "United Arab Emirates",
+        "reference_period": "2026-Q1",
+        "latest_kind": "ACTUAL",
+        "stages": [
+          {
+            "kind": "ACTUAL",
+            "issuer_id": "cbuae",
+            "issuer_name": "Central Bank of the UAE",
+            "recorded_on": "2026-10-02",
+            "occurred_on": "2026-09-30",
+            "reported_today": true,
+            "figures": [
+              {
+                "measure": "real-growth-yoy-pct",
+                "label": "Real GDP growth, year on year",
+                "unit": "percent",
+                "value": 3.0,
+                "previous_value": null,
+                "previous_period": null
+              }
+            ]
+          }
+        ],
+        "comparisons": []
+      },
+      "sources": [
+        {
+          "ref": "E05-S1",
+          "url": "https://centralbank.ae/media/stzjwyce/qer_sep_2026.pdf",
+          "publisher": "Central Bank of the UAE",
+          "title": "Quarterly Economic Review, September 2026 1 CBUAE Classification: Public",
+          "publication_date": "2026-09-30",
+          "tier": "TIER_1",
+          "source_type": "GOVERNMENT"
+        }
+      ]
+    },
+    {
+      "ref": "E06",
+      "section": "WATCHLIST",
+      "developments": [
+        {
+          "development_id": "cnd_01a10071-9ec2-719d-a153-9159936a6938",
+          "decision": "MONITOR",
+          "report_eligible": true,
+          "verified_at": "2026-10-02T19:00:17Z",
+          "story_id": "evt_01a10075-7208-72f3-8adc-5867bfba3fad",
+          "milestone_id": "mst_01a10075-7209-7349-ba24-2492224a4ce5",
+          "intelligence_domain": "GOVERNMENT_REGULATION",
+          "monitoring_area": "Government & Regulation",
+          "event_type": "SANCTIONS_CHANGE",
+          "event_type_label": "Sanctions Change",
+          "headline": "U.S. sanctions target Iran-linked networks and UAE companies",
+          "summary": "The result reports U.S. sanctions targeting Iran-linked rail, shadow-banking and steel-related networks, including companies in the UAE accused of facilitating Iranian production, exports or payments.",
+          "previous_state": null,
+          "new_state": "Reported U.S. sanctions targeting Iran-linked rail, shadow-banking and steel networks involving UAE companies; a distinct new action is not yet confirmed.",
+          "event_date": null,
+          "entities": [
+            "U.S. government"
+          ],
+          "geographies": [
+            "United States",
+            "United Arab Emirates",
+            "Iran"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "CROSS_BUSINESS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The specialist report describes sanctions involving UAE companies, but the supplied official release concerns an earlier banking action and does not confirm this as a distinct measure. Sanctions on UAE counterparties could affect regional trade and payments; an applicable Treasury announcement or sanctions listing would settle the action and its targets.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://gcaptain.com/u-s-targets-irans-rail-and-shadow-banking-networks-as-maritime-blockade-tightens/"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a10075-7208-72f3-8adc-5867bfba3fad",
+        "title": "U.S. sanctions target Iran-linked networks and UAE companies",
+        "status": "MONITORING",
+        "first_seen_on": "2026-10-02",
+        "event_date": null,
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E06-S1",
+          "url": "https://gcaptain.com/u-s-targets-irans-rail-and-shadow-banking-networks-as-maritime-blockade-tightens/",
+          "publisher": "gCaptain",
+          "title": "U.S. Targets Iran’s Rail and Shadow Banking Networks as Maritime Blockade Tightens",
+          "publication_date": "2026-10-01",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E07",
+      "section": "WATCHLIST",
+      "developments": [
+        {
+          "development_id": "cnd_01a10077-39b3-72e2-a044-5a613b3a83db",
+          "decision": "MONITOR",
+          "report_eligible": true,
+          "verified_at": "2026-10-02T19:00:28Z",
+          "story_id": "evt_01a10080-213b-718e-b7a3-ba920d224649",
+          "milestone_id": "mst_01a10080-213b-718f-84a3-1fec901fd988",
+          "intelligence_domain": "PORTS_TERMINALS",
+          "monitoring_area": "Competitors & Infrastructure",
+          "event_type": "OTHER_PORT_TERMINAL_DEVELOPMENT",
+          "event_type_label": "Other Port & Terminal Development",
+          "headline": "Bangladesh directs process to appoint RSGTI to operate two Chattogram port facilities",
+          "summary": "The Ministry of Shipping directed the Chattogram Port Authority and Investment Bangladesh Authority to initiate the process of appointing Red Sea Gateway Terminal International to operate the Chattogram Container Terminal and General Cargo Berth. The result reports the start of an appointment process, not a completed concession award.",
+          "previous_state": null,
+          "new_state": "Appointment process directed for RSGTI at CCT and GCB; no appointment or concession award established.",
+          "event_date": "2026-09-28",
+          "entities": [
+            "Red Sea Gateway Terminal International (RSGTI)",
+            "Chattogram Container Terminal (CCT)",
+            "General Cargo Berth (GCB)",
+            "Ministry of Shipping",
+            "Chattogram Port Authority (CPA)",
+            "Investment Bangladesh Authority (IBA)"
+          ],
+          "geographies": [
+            "Bangladesh"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "PORTS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "Business and maritime reporting describes a dated government directive to begin appointing RSGTI for two Chattogram facilities, but does not establish an award. The potential operating concession is material now; an appointment or signed concession would settle its outcome.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://tob.news/govt-to-appoint-saudi-rsgti-for-ctg-port-terminals/"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a10080-213b-718e-b7a3-ba920d224649",
+        "title": "Bangladesh directs process to appoint RSGTI to operate two Chattogram port facilities",
+        "status": "MONITORING",
+        "first_seen_on": "2026-10-02",
+        "event_date": "2026-09-28",
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E07-S1",
+          "url": "https://tob.news/govt-to-appoint-saudi-rsgti-for-ctg-port-terminals/",
+          "publisher": "Times Of Bangladesh",
+          "title": "Govt to appoint Saudi RSGTI for Ctg port terminals",
+          "publication_date": "2026-10-02",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E08",
+      "section": "WATCHLIST",
+      "developments": [
+        {
+          "development_id": "cnd_01a10078-1ff1-70d9-ad17-702845b905e1",
+          "decision": "MONITOR",
+          "report_eligible": true,
+          "verified_at": "2026-10-02T19:00:30Z",
+          "story_id": "evt_01a10080-213b-7190-ae88-2d74fb0f9ea0",
+          "milestone_id": "mst_01a10080-213b-7191-ad42-8dcc0b5a128e",
+          "intelligence_domain": "PORTS_TERMINALS",
+          "monitoring_area": "Competitors & Infrastructure",
+          "event_type": "OTHER_PORT_TERMINAL_DEVELOPMENT",
+          "event_type_label": "Other Port & Terminal Development",
+          "headline": "Bangladesh shipping ministry moves to appoint Saudi RSGT as Chattogram Container Terminal operator",
+          "summary": "The shipping ministry is moving to appoint Saudi RSGT as operator of Chattogram Container Terminal; the result does not say the appointment is complete.",
+          "previous_state": null,
+          "new_state": "Reported ministry direction to begin the process of appointing RSGT to operate CCT; no appointment or concession award established.",
+          "event_date": null,
+          "entities": [
+            "Saudi RSGT",
+            "Chattogram Container Terminal",
+            "shipping ministry"
+          ],
+          "geographies": [
+            "Bangladesh"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "PORTS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "Local and specialist maritime reports identify a concrete step toward a Saudi operator taking over a major Bangladesh terminal, but they establish only the start of an appointment process. An official appointment or concession award would settle whether RSGT becomes the operator.",
+          "evidence_conflicts": [
+            "Times of Bangladesh additionally names the General Cargo Berth and a second authority; the other substantive reports mention only CCT and the port authority. That wider scope is unverified."
+          ],
+          "release": null,
+          "source_urls": [
+            "https://www.tbsnews.net/bangladesh/shipping-ministry-moves-appoint-saudi-rsgt-chattogram-container-terminal-operator-1560386"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a10080-213b-7190-ae88-2d74fb0f9ea0",
+        "title": "Bangladesh shipping ministry moves to appoint Saudi RSGT as Chattogram Container Terminal operator",
+        "status": "MONITORING",
+        "first_seen_on": "2026-10-02",
+        "event_date": null,
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E08-S1",
+          "url": "https://www.tbsnews.net/bangladesh/shipping-ministry-moves-appoint-saudi-rsgt-chattogram-container-terminal-operator-1560386",
+          "publisher": "The Business Standard",
+          "title": "Shipping ministry moves to appoint Saudi RSGT as Chattogram Container Terminal operator | The Business Standard",
+          "publication_date": "2026-10-02",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E09",
+      "section": "WATCHLIST",
+      "developments": [
+        {
+          "development_id": "cnd_01a10077-aaf9-72ad-8ae3-110c85fdcc70",
+          "decision": "MONITOR",
+          "report_eligible": true,
+          "verified_at": "2026-10-02T19:00:31Z",
+          "story_id": "evt_01a0fb75-cb4d-726a-bbe2-4df0c2ec1917",
+          "milestone_id": "mst_01a10080-213b-7192-a0dc-9656ecf523b3",
+          "intelligence_domain": "PORTS_TERMINALS",
+          "monitoring_area": "Competitors & Infrastructure",
+          "event_type": "CONCESSION_AWARDED",
+          "event_type_label": "Concession Awarded",
+          "headline": "Bangladesh gives in-principle approval for a 15-year concession involving RSGT at Chattogram",
+          "summary": "A government directive dated September 28 followed in-principle approval for a 15-year concession to operate and maintain the New Mooring Container Terminal and Overflow Container Yard. The result identifies RSGT as the intended operator, but does not establish that the concession has been formally awarded.",
+          "previous_state": "Draft 15-year NCT and overflow-yard concession approved in principle; operator unnamed and no award established.",
+          "new_state": "A directive issued on 28 September is reported as a step toward appointing RSGT as operator; a formal award or signed concession is not established.",
+          "event_date": "2026-09-28",
+          "entities": [
+            "RSGT",
+            "New Mooring Container Terminal",
+            "Overflow Container Yard",
+            "Bangladesh government"
+          ],
+          "geographies": [
+            "Bangladesh"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "PORTS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The reported directive and identification of RSGT make this a concrete, material step for a major terminal, but the evidence does not establish an award. An official award announcement or signed agreement would settle the concession's status.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://www.maritimegateway.com/bangladesh-moves-to-hand-chattogram-container-terminal-to-saudi-arabias-rsgt/"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a0fb75-cb4d-726a-bbe2-4df0c2ec1917",
+        "title": "Government approves 15-year deal to hand over Chattogram Port’s NCT to a foreign operator",
+        "status": "MONITORING",
+        "first_seen_on": "2026-10-01",
+        "event_date": "2026-09-28",
+        "tracked_before_window": true,
+        "prior_milestones": [
+          {
+            "milestone_id": "mst_01a0fb75-cb4d-726b-841e-d1ce53627dc5",
+            "occurred_on": null,
+            "recorded_on": "2026-10-01",
+            "description": "Government approval of a draft 15-year NCT and overflow-yard concession is reported; an award or signed agreement is not established.",
+            "decision": "MONITOR"
+          }
+        ],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E09-S1",
+          "url": "https://www.maritimegateway.com/bangladesh-moves-to-hand-chattogram-container-terminal-to-saudi-arabias-rsgt/",
+          "publisher": "Maritime Gateway",
+          "title": "Bangladesh moves to hand Chattogram Container Terminal to Saudi Arabia's RSGT | Maritime Gateway",
+          "publication_date": "2026-10-03",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    }
+  ],
+  "excluded": [
+    {
+      "development_id": "cnd_01a10069-0ab9-730c-ba82-edf9bddfdbde",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:00Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Maersk, MSC and Hapag-Lloyd suspend direct Gulf services"
+    },
+    {
+      "development_id": "cnd_01a10069-3646-72e6-a4a8-5d1394e0e600",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:01Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Maersk reportedly announces an emergency surcharge of up to $3,800 on container shipments to Persian Gulf countries"
+    },
+    {
+      "development_id": "cnd_01a10069-5308-7324-a60d-40438da51abb",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:02Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Maersk sets emergency freight surcharges for shipments to Saudi and Omani ports"
+    },
+    {
+      "development_id": "cnd_01a10069-785f-707d-aa50-017b81cc33bb",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:03Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Maersk bookings suspended for several Gulf countries"
+    },
+    {
+      "development_id": "cnd_01a10069-a8e2-7166-a5cb-4e16ff90e709",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:04Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "MSC to introduce Regional Cost Recovery surcharge on Europe–Middle East shipments"
+    },
+    {
+      "development_id": "cnd_01a10069-e9fe-7219-a148-1e34d351e624",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:05Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Hormuz closure disrupts Gulf transhipment and carrier networks"
+    },
+    {
+      "development_id": "cnd_01a1006a-15ee-73a1-a284-4f2320febb66",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:06Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "CMA CGM vessel reportedly struck by missile in the Strait of Hormuz"
+    },
+    {
+      "development_id": "cnd_01a1006a-76a3-7183-936e-f5cd89ca8010",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:07Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Saudi Arabia launches “Red Sea Express” freight service"
+    },
+    {
+      "development_id": "cnd_01a1006a-ef1e-71a8-b03d-ff96afe02968",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:09Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "MSC announces peak season surcharge for exports from Chile"
+    },
+    {
+      "development_id": "cnd_01a1006b-2823-73b4-aa6d-1220766b17e4",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:10Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Strait of Hormuz closure disrupts trade through Jebel Ali"
+    },
+    {
+      "development_id": "cnd_01a1006b-74bf-7181-b6ae-edcbecd183a5",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:11Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Bharat Maritime Insurance Pool linked to 35%–40% lower war-risk premiums for Indian shipping companies"
+    },
+    {
+      "development_id": "cnd_01a1006c-6659-705b-b669-4085fe825e34",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:12Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Hapag-Lloyd confirms initial SE1 sailings via Red Sea and Suez Canal"
+    },
+    {
+      "development_id": "cnd_01a1006c-998c-737c-968d-b6c193a99e89",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:13Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "COSCO considers additional Suez voyages after OOCL Portugal transit"
+    },
+    {
+      "development_id": "cnd_01a1006c-caa0-72eb-981d-853fb101ea8d",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:14Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "No VLCC transits reported through Bab el-Mandeb since September 9"
+    },
+    {
+      "development_id": "cnd_01a1006d-3778-7369-8180-199dbd738952",
+      "decision": "MONITOR",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:15Z",
+      "reason": "NOT_REPORT_ELIGIBLE",
+      "headline": "Russia says it is in talks with India on jointly using INSTC maritime and connectivity routes"
+    },
+    {
+      "development_id": "cnd_01a10071-1753-73ac-adec-ea4d2bf3fb5a",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:16Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Oman Tax Authority designates goods subject to zero-percent VAT"
+    },
+    {
+      "development_id": "cnd_01a10071-e145-702e-a04f-342be59c0c7a",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:19Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE bans 472 vessels from its waters and ports"
+    },
+    {
+      "development_id": "cnd_01a10072-0785-72db-97bf-ddfc4fe85ef9",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:20Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Iran establishes authority to regulate Persian Gulf maritime transit"
+    },
+    {
+      "development_id": "cnd_01a10072-688a-7318-b5f5-4b7f7fbc96e0",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:21Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "MoIAT reduced fees for 14 industrial-sector services"
+    },
+    {
+      "development_id": "cnd_01a10072-98ac-724f-ae57-821f02a70938",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:22Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE issues Federal Decree-Law No. 6 of 2025 on the Central Bank and financial institutions"
+    },
+    {
+      "development_id": "cnd_01a10073-1d48-73c2-b4be-ccae4b992bb0",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:23Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE maritime pre-load cargo information programme becomes mandatory"
+    },
+    {
+      "development_id": "cnd_01a10073-7421-736e-ab39-4220a7edc128",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:24Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "GCC–India free trade agreement negotiations commence"
+    },
+    {
+      "development_id": "cnd_01a10076-5933-73f7-9dcc-de6de2c886c1",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:25Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "L’IMAD Holding Company increases its ownership stake in AD Ports Group"
+    },
+    {
+      "development_id": "cnd_01a10076-b1a1-7164-b91c-af157a9904e6",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:27Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "L’imad increases its ownership stake in AD Ports Group"
+    },
+    {
+      "development_id": "cnd_01a10077-5f7c-710b-a6e9-ef3ee7409b1d",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:29Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "APM Terminals begins construction of Laldia Container Terminal"
+    },
+    {
+      "development_id": "cnd_01a10077-cfb0-7366-b056-44f4744836f9",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:32Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Bangladesh government approves 15-year deal to hand over Chattogram Port’s NCT to a foreign operator"
+    },
+    {
+      "development_id": "cnd_01a10077-e6e5-73c6-83c0-98703ce18304",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:33Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Red Sea Gateway Terminal secures 30-year concession to operate Port of Tadjourah"
+    },
+    {
+      "development_id": "cnd_01a10078-e6df-70b1-967c-e4a1d7e6d6ff",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:34Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "QSL Port of Québec container terminal project announced"
+    },
+    {
+      "development_id": "cnd_01a10079-38ae-7286-8199-99cf0e91e9e7",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:35Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Gulftainer plans staged capacity expansion at Khor Fakkan"
+    },
+    {
+      "development_id": "cnd_01a10079-8fe3-7398-bcff-0b2dd6b3f3a1",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:36Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Global Ports Holding to build and operate Ferrol cruise terminal under 30-year concession"
+    },
+    {
+      "development_id": "cnd_01a1007a-18f4-722b-afcf-32d571ff0da5",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:37Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "ICTSI’s AGCT completes EUR35 million expansion program at Rijeka"
+    },
+    {
+      "development_id": "cnd_01a1007a-42cd-71e3-b9fb-4937f98fb7b3",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:38Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "ICTSI and Transnet’s 25-year Durban Gateway Terminal partnership takes effect"
+    },
+    {
+      "development_id": "cnd_01a1007a-57d6-72ba-8d3c-b837a5e7e9c9",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:39Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "ICTSI begins operating Durban Pier 2 terminal"
+    },
+    {
+      "development_id": "cnd_01a1007a-8d19-70a9-a8ac-7a3007f119b0",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:40Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Terminal Investment Limited acquires the concession for Terminal Portuario Paracas"
+    },
+    {
+      "development_id": "cnd_01a1007a-c9ba-7325-8002-046eb2baceb5",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:41Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Port of Dunkirk selects TIL for its second container terminal"
+    },
+    {
+      "development_id": "cnd_01a1007a-ea65-7138-a51c-c2343e286af2",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:42Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Terminal Investment Limited submits an offer to develop and operate a container terminal at the Port of Gdynia"
+    },
+    {
+      "development_id": "cnd_01a1007b-20ac-7067-9581-c3f1a49de1dd",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:43Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Terminal Investment Limited Gdynia submits the sole bid for Gdynia’s Outer Port concession"
+    },
+    {
+      "development_id": "cnd_01a1007b-332e-73ac-9786-b3121343fa0f",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:44Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Terminal Investment Limited awarded concession for Dunkerque container terminal"
+    },
+    {
+      "development_id": "cnd_01a1007c-2c4b-711c-b6fb-6ee9ac4e61db",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:45Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "CyberLogitec signs agreement to deploy OPUS Terminal M at Shuwaikh Port"
+    },
+    {
+      "development_id": "cnd_01a10081-e3e8-71c4-8521-98c361b55957",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:46Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "World Bank proposes creation of single logistics operator for Middle Corridor"
+    },
+    {
+      "development_id": "cnd_01a10082-9a81-73f2-a262-d5ba05eb630c",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:47Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Etihad Rail and AD Ports launch Fujairah–Abu Dhabi freight link"
+    },
+    {
+      "development_id": "cnd_01a10082-da61-7307-903e-6fd233035e05",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:48Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Etihad Rail launched freight operations on the Shah and Habshan–Ruwais port route"
+    },
+    {
+      "development_id": "cnd_01a10084-5b6a-721f-8507-0b024bd1201c",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:50Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "JD.com to establish a logistics hub at Kezad, creating 1,000 jobs"
+    },
+    {
+      "development_id": "cnd_01a10084-bbcb-718b-b572-b4a628eb73dd",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:51Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Jindong Property to develop 150,000 sqm logistics facility in Kezad Area A"
+    },
+    {
+      "development_id": "cnd_01a10085-1fe8-71ef-bd9e-d8952b281bc0",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:52Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "JD Property agrees to develop a 150,000-square-metre logistics hub at Kezad Al Mamourah"
+    },
+    {
+      "development_id": "cnd_01a10086-4826-7151-b9e9-2e722c7f1fd7",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:53Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Siemens and Arabia Electric inaugurate 6,000 sq m medium-voltage panel facility at Modon Oasis Jeddah"
+    },
+    {
+      "development_id": "cnd_01a10086-bac3-71bb-9711-41775686d3d0",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:54Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "OPAZ identifies aluminium cluster under development at Sohar Industrial City"
+    },
+    {
+      "development_id": "cnd_01a10087-72b4-72e6-bc86-4df66a5d6482",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:55Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "SCZone signs contract for EGP 1bn digital truck yard at Sokhna Port"
+    },
+    {
+      "development_id": "cnd_01a10089-77bf-7129-b8dd-9c778961c345",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:56Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "JD.com logistics hub project at Kezad in Abu Dhabi"
+    },
+    {
+      "development_id": "cnd_01a10089-c38b-7312-bfff-8b34c381a579",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:57Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Jingdong Property to establish advanced logistics facility in KEZAD"
+    },
+    {
+      "development_id": "cnd_01a1008b-6130-7143-a632-0883fd02d9a1",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:58Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Gulftainer signs logistics agreement with aluminium producer Emirates Global Aluminium to support UAE East Coast exports"
+    },
+    {
+      "development_id": "cnd_01a1008b-99a9-70b5-8926-1a7f3d77ce97",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:00:59Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Agility and Parallel Systems agree to develop autonomous freight rail systems for GCC markets"
+    },
+    {
+      "development_id": "cnd_01a1008c-97c4-70ed-9bee-64bed47c3b24",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:01:00Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Emirates SkyCargo opens a Dubai pharma hub for pharmaceutical logistics"
+    },
+    {
+      "development_id": "cnd_01a1008e-f726-731c-a144-8793d2c13cf6",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:01:01Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "World Bank forecast: UAE real GDP growth of 5% in 2026"
+    },
+    {
+      "development_id": "cnd_01a10092-fbd2-7362-be91-a0ba115c5a83",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-02T19:01:03Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "NPC actual: Qatar non-hydrocarbon GDP grew 2.6% year on year in Q2 2026"
+    }
+  ]
+}
