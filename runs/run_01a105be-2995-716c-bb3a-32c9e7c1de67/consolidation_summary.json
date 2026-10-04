@@ -1,0 +1,29 @@
+{
+  "candidates": 13,
+  "duplicate_adjudication": {
+    "adjudicator_calls": 4,
+    "ambiguous_pairs": 7,
+    "cache_hits": 3,
+    "different": 0,
+    "errors": 0,
+    "input_tokens": 6602,
+    "merged_clusters": 1,
+    "output_tokens": 448,
+    "same": 7,
+    "uncertain": 0
+  },
+  "event_type_disagreements": [],
+  "groups": 8,
+  "issues": [],
+  "merged_clusters": [
+    [
+      "grp_01a105be-ed0f-7301-936f-9a327aab2519",
+      "grp_01a105bf-0985-7240-b2e0-090cde4469f3",
+      "grp_01a105bf-1727-7260-80f5-b70e5b4fa7d0",
+      "grp_01a105bf-2654-7058-9e2e-a5f79e4cb788"
+    ]
+  ],
+  "not_merged": [
+    "grp_01a105bf-2654-7058-9e2e-a5f79e4cb788 and grp_01a105bf-50ed-729f-9c42-584f2a3e7bd0 judged SAME_DEVELOPMENT but kept apart: grp_01a105be-ed0f-7301-936f-9a327aab2519 vs grp_01a105bf-50ed-729f-9c42-584f2a3e7bd0 is not a possible duplicate"
+  ]
+}

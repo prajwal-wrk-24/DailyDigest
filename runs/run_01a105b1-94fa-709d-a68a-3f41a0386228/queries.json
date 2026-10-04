@@ -1,0 +1,158 @@
+[
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:wam-ae",
+    "subject": "wam.ae",
+    "text": "site:wam.ae (port OR terminal OR concession OR \"container terminal\" OR berth OR expansion)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:mediaoffice-ae",
+    "subject": "mediaoffice.ae",
+    "text": "site:mediaoffice.ae (port OR terminal OR concession OR \"container terminal\" OR berth OR expansion)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:thenationalnews-com",
+    "subject": "thenationalnews.com",
+    "text": "site:thenationalnews.com (port OR terminal OR concession OR \"container terminal\" OR berth OR expansion)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:gulfnews-com",
+    "subject": "gulfnews.com",
+    "text": "site:gulfnews.com (port OR terminal OR concession OR \"container terminal\" OR berth OR expansion)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:mawani-gov-sa",
+    "subject": "mawani.gov.sa",
+    "text": "site:mawani.gov.sa (port OR terminal OR concession OR \"container terminal\" OR berth OR expansion)"
+  },
+  {
+    "kind": "COMPETITOR",
+    "query_id": "competitor:ad-ports-group",
+    "subject": "AD Ports Group",
+    "text": "(\"AD Ports Group\" OR \"AD Ports\" OR \"Abu Dhabi Ports\" OR \"Abu Dhabi Ports Group\") (terminal OR port OR concession OR acquisition OR expansion OR investment)"
+  },
+  {
+    "kind": "COMPETITOR",
+    "query_id": "competitor:saudi-global-ports",
+    "subject": "Saudi Global Ports",
+    "text": "(\"Saudi Global Ports\" OR \"SGP\" OR \"Saudi Global Ports Company\") (terminal OR port OR concession OR acquisition OR expansion OR investment)"
+  },
+  {
+    "kind": "COMPETITOR",
+    "query_id": "competitor:red-sea-gateway-terminal",
+    "subject": "Red Sea Gateway Terminal",
+    "text": "(\"Red Sea Gateway Terminal\" OR \"RSGT\") (terminal OR port OR concession OR acquisition OR expansion OR investment)"
+  },
+  {
+    "kind": "COMPETITOR",
+    "query_id": "competitor:asyad-group",
+    "subject": "Asyad Group",
+    "text": "(\"Asyad Group\" OR \"Asyad\") (terminal OR port OR concession OR acquisition OR expansion OR investment)"
+  },
+  {
+    "kind": "COMPETITOR",
+    "query_id": "competitor:qterminals",
+    "subject": "QTerminals",
+    "text": "\"QTerminals\" (terminal OR port OR concession OR acquisition OR expansion OR investment)"
+  },
+  {
+    "kind": "COMPETITOR",
+    "query_id": "competitor:gulftainer",
+    "subject": "Gulftainer",
+    "text": "\"Gulftainer\" (terminal OR port OR concession OR acquisition OR expansion OR investment)"
+  },
+  {
+    "kind": "COMPETITOR",
+    "query_id": "competitor:psa-international",
+    "subject": "PSA International",
+    "text": "(\"PSA International\" OR \"PSA\") (terminal OR port OR concession OR acquisition OR expansion OR investment)"
+  },
+  {
+    "kind": "COMPETITOR",
+    "query_id": "competitor:hutchison-ports",
+    "subject": "Hutchison Ports",
+    "text": "(\"Hutchison Ports\" OR \"Hutchison Port Holdings\" OR \"HPH\") (terminal OR port OR concession OR acquisition OR expansion OR investment)"
+  },
+  {
+    "kind": "COMPETITOR",
+    "query_id": "competitor:ictsi",
+    "subject": "ICTSI",
+    "text": "(\"ICTSI\" OR \"International Container Terminal Services\" OR \"International Container Terminal Services Inc.\") (terminal OR port OR concession OR acquisition OR expansion OR investment)"
+  },
+  {
+    "kind": "COMPETITOR",
+    "query_id": "competitor:apm-terminals",
+    "subject": "APM Terminals",
+    "text": "(\"APM Terminals\" OR \"APMT\") (terminal OR port OR concession OR acquisition OR expansion OR investment)"
+  },
+  {
+    "kind": "COMPETITOR",
+    "query_id": "competitor:terminal-investment-limited",
+    "subject": "Terminal Investment Limited",
+    "text": "(\"Terminal Investment Limited\" OR \"TiL\" OR \"TiL Group\") (terminal OR port OR concession OR acquisition OR expansion OR investment)"
+  },
+  {
+    "kind": "COMPETITOR",
+    "query_id": "competitor:cosco-shipping-ports",
+    "subject": "COSCO Shipping Ports",
+    "text": "(\"COSCO Shipping Ports\" OR \"COSCO Shipping Ports Limited\" OR \"CSPL\" OR \"CSP\") (terminal OR port OR concession OR acquisition OR expansion OR investment)"
+  },
+  {
+    "kind": "COMPETITOR",
+    "query_id": "competitor:china-merchants-port",
+    "subject": "China Merchants Port",
+    "text": "(\"China Merchants Port\" OR \"China Merchants Port Holdings\" OR \"CMPort\") (terminal OR port OR concession OR acquisition OR expansion OR investment)"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:concession-awards",
+    "subject": "concession-awards",
+    "text": "(concession OR \"operating agreement\" OR \"terminal lease\") (port OR terminal) (awarded OR signs OR granted OR wins) (UAE OR \"Saudi Arabia\" OR Oman OR Qatar OR Bahrain OR Kuwait OR GCC)"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:new-terminal-projects",
+    "subject": "new-terminal-projects",
+    "text": "(\"new container terminal\" OR \"new terminal\" OR \"greenfield port\" OR \"new port\") (UAE OR \"Saudi Arabia\" OR Oman OR Qatar OR Bahrain OR Kuwait)"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:capacity-expansion",
+    "subject": "capacity-expansion",
+    "text": "(port OR terminal) (\"capacity expansion\" OR \"expansion project\" OR \"new berths\" OR \"phase 2\") (UAE OR \"Saudi Arabia\" OR Oman OR Qatar OR Bahrain OR Kuwait)"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:terminal-acquisitions",
+    "subject": "terminal-acquisitions",
+    "text": "(\"terminal operator\" OR \"port operator\") (acquires OR acquisition OR stake OR divests) (Gulf OR \"Middle East\" OR \"Red Sea\" OR India OR Africa)"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:red-sea-terminals",
+    "subject": "red-sea-terminals",
+    "text": "\"Red Sea\" (port OR \"container terminal\") (concession OR investment OR expansion OR operator) (Saudi OR Egypt OR Djibouti OR Jordan)"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:saudi-port-concessions",
+    "subject": "saudi-port-concessions",
+    "text": "(Mawani OR \"Saudi Ports Authority\") (concession OR contract OR terminal OR agreement)"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:oman-ports",
+    "subject": "oman-ports",
+    "text": "Oman (Sohar OR Duqm OR Salalah) (port OR terminal) (concession OR expansion OR investment OR operator)"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:terminal-automation",
+    "subject": "terminal-automation",
+    "text": "(port OR terminal) (automation OR automated OR \"remote-controlled cranes\" OR electrification) (UAE OR \"Saudi Arabia\" OR Oman OR Qatar OR Bahrain OR Kuwait OR Gulf)"
+  }
+]

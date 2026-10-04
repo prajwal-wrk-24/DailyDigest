@@ -1,0 +1,36 @@
+{
+  "cached": false,
+  "error": null,
+  "fingerprint": "dfp_9d1cc1649e00d5353c4a9ceed947f77a",
+  "group_ids": [
+    "grp_01a105be-ed0f-7301-936f-9a327aab2519",
+    "grp_01a105bf-2654-7058-9e2e-a5f79e4cb788"
+  ],
+  "headlines": [
+    "JD.com property arm to build 150,000 sqm logistics hub in Abu Dhabi, linked to KEZAD",
+    "JINGDONG Property to establish an advanced logistics facility in KEZAD"
+  ],
+  "input_tokens": 1681,
+  "model": "gpt-6-luna",
+  "output_tokens": 116,
+  "prompt_sha256": "3d2c06cf72301d2ef6a4649b43887bcb9f56f3322dd4b2213c3a8e03d0862b8a",
+  "reason": "Both groups describe JD.com/JINGDONG Property\u2019s 150,000-square-meter logistics facility in KEZAD, Abu Dhabi; the reports differ only in wording and detail about the agreement and location.",
+  "signals": [
+    "same intelligence domain: ECONOMIC_ZONES_INDUSTRIAL_CITIES",
+    "same event type: TENANT_INVESTMENT",
+    "shared entity: khalifa economic zones abu dhabi",
+    "shared words: property",
+    "event dates unknown"
+  ],
+  "urls": [
+    [
+      "https://inxen.news/news/radar-35fe50d2-c7af-4c74-a12d-d36418138617"
+    ],
+    [
+      "https://dredgewire.com/jingdong-property-to-establish-advanced-logistics-facility-in-kezad",
+      "https://www.cbnme.com/logistics-news/kezad-group-and-jingdong-property-join-forces-to-develop-advanced-logistics-facility-in-abu-dhabi",
+      "https://www.gccbusinessnews.com/jingdong-property-logistics-facility-kezad"
+    ]
+  ],
+  "verdict": "SAME_DEVELOPMENT"
+}

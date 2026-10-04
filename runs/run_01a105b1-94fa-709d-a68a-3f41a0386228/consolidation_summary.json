@@ -1,0 +1,41 @@
+{
+  "candidates": 31,
+  "duplicate_adjudication": {
+    "adjudicator_calls": 8,
+    "ambiguous_pairs": 10,
+    "cache_hits": 2,
+    "different": 1,
+    "errors": 0,
+    "input_tokens": 11024,
+    "merged_clusters": 4,
+    "output_tokens": 750,
+    "same": 9,
+    "uncertain": 0
+  },
+  "event_type_disagreements": [],
+  "groups": 19,
+  "issues": [],
+  "merged_clusters": [
+    [
+      "grp_01a105b2-58dc-7308-a230-b252b9996dd0",
+      "grp_01a105b2-6ae5-704b-9cf7-82146553707e",
+      "grp_01a105b2-b0a1-739a-829c-54966be01259"
+    ],
+    [
+      "grp_01a105b2-f392-71d6-b369-183840c4df7e",
+      "grp_01a105b6-d13c-739e-83c3-436989b35291"
+    ],
+    [
+      "grp_01a105b3-0c22-7148-b680-cfaa141a9cdb",
+      "grp_01a105b3-79ca-7169-a987-e98c6eb24598",
+      "grp_01a105b3-a462-7349-b1f1-b6be9003a442"
+    ],
+    [
+      "grp_01a105b6-0371-715a-bb28-f7483b3076d8",
+      "grp_01a105b6-38f6-7344-9390-63076d8a719e"
+    ]
+  ],
+  "not_merged": [
+    "grp_01a105b6-38f6-7344-9390-63076d8a719e and grp_01a105b6-630c-7252-8361-fd5c3a28057f judged SAME_DEVELOPMENT but kept apart: grp_01a105b6-0371-715a-bb28-f7483b3076d8 vs grp_01a105b6-630c-7252-8361-fd5c3a28057f is not a possible duplicate"
+  ]
+}

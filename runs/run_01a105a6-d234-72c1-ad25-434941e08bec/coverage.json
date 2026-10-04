@@ -1,0 +1,38 @@
+[
+  {
+    "checked_at": "2026-10-04T06:43:08.564000Z",
+    "failure_reason": null,
+    "items_found": 0,
+    "run_id": "run_01a105a6-d234-72c1-ad25-434941e08bec",
+    "source_name": "WAM (Emirates News Agency)",
+    "source_url": "https://wam.ae/",
+    "status": "NO_NEW_CONTENT"
+  },
+  {
+    "checked_at": "2026-10-04T06:43:08.564000Z",
+    "failure_reason": null,
+    "items_found": 0,
+    "run_id": "run_01a105a6-d234-72c1-ad25-434941e08bec",
+    "source_name": "Government of Dubai Media Office",
+    "source_url": "https://mediaoffice.ae/",
+    "status": "NO_NEW_CONTENT"
+  },
+  {
+    "checked_at": "2026-10-04T06:43:08.564000Z",
+    "failure_reason": null,
+    "items_found": 2,
+    "run_id": "run_01a105a6-d234-72c1-ad25-434941e08bec",
+    "source_name": "The National",
+    "source_url": "https://thenationalnews.com/",
+    "status": "CHECKED"
+  },
+  {
+    "checked_at": "2026-10-04T06:43:08.564000Z",
+    "failure_reason": null,
+    "items_found": 9,
+    "run_id": "run_01a105a6-d234-72c1-ad25-434941e08bec",
+    "source_name": "Gulf News",
+    "source_url": "https://gulfnews.com/",
+    "status": "CHECKED"
+  }
+]

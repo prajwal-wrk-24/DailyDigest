@@ -1,0 +1,268 @@
+{
+  "digest_id": "dig_01a105cd-b594-71d8-88fe-9a889a743809",
+  "digest_date": "2026-10-04",
+  "window": {
+    "start": "2026-10-02T20:00:00Z",
+    "end": "2026-10-03T20:00:00Z",
+    "timezone": "Asia/Dubai"
+  },
+  "generated_at": "2026-10-04T07:25:29.876562Z",
+  "status": "PUBLISHED",
+  "executive_summary": [
+    {
+      "text": "Windward reports Suez transits up 59% as carriers reposition vessels and empty containers. It has not established that full Asia–Europe cargo loads have returned to the route.",
+      "entry_refs": [
+        "E01"
+      ]
+    },
+    {
+      "text": "Iraqi Oil Tankers Company carried two million barrels of crude beyond Hormuz in a shipment its director general said it had not undertaken in decades. Separately, reported talks to acquire specialised crude tankers have not produced a confirmed order.",
+      "entry_refs": [
+        "E02",
+        "E09"
+      ]
+    },
+    {
+      "text": "A.P. Møller Capital has agreed to acquire a majority stake in Euroports, a port-terminal ownership move whose completion is not established.",
+      "entry_refs": [
+        "E04"
+      ]
+    },
+    {
+      "text": "Container News reports MSC’s Europe–Middle East surcharge will be up to US$2,000 per container, clarifying a potential cost for cargo serving the United Arab Emirates and Upper Gulf.",
+      "entry_refs": [
+        "E08"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "entry_ref": "E01",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "Windward reports Suez transits up 59% as carriers reposition vessels",
+      "development": "Windward reports that Suez transits are up 59%, without specifying the comparison period. It says carriers are repositioning vessels and empty containers before shifting full Asia–Europe cargo loads from the Cape of Good Hope route back through the Red Sea and Suez Canal. It does not identify the carriers or establish that full cargo loads have shifted.",
+      "why_it_matters": "The reported rise in transits makes Red Sea–Suez routing important to watch, even though a return of full Asia–Europe cargo loads is not established.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E01-S1",
+          "url": "https://windward.ai/blog/suez-transits-are-up-59-percent-and-rates-are-about-to-fall/",
+          "publisher": "Windward",
+          "title": "Suez Transits Are Up 59%, and Rates Are About to Fall"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a105a9-a2be-70a0-b6fe-88f4c14b2bd1",
+          "story_id": "evt_01a105ae-07ea-72c9-be46-8ff7604b75e0",
+          "milestone_id": "mst_01a105ae-07ea-72ca-8ade-5817896ac4c1",
+          "decision": "NEW",
+          "verified_at": "2026-10-03T19:00:11Z",
+          "source_urls": [
+            "https://windward.ai/blog/suez-transits-are-up-59-percent-and-rates-are-about-to-fall/"
+          ]
+        }
+      ],
+      "selection_rationale": "A reported rise in use of the Red Sea–Suez corridor is directly relevant to regional shipping flows."
+    },
+    {
+      "entry_ref": "E02",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "Iraqi Oil Tankers Company carries crude beyond the Strait of Hormuz",
+      "development": "Iraqi Oil Tankers Company transported two million barrels of crude on a VLCC through the Strait of Hormuz to a destination beyond it. Its director general said the company had not undertaken such a shipment in decades. The arrangement shifts part of Iraq’s oil sales away from the previous FOB Basra model.",
+      "why_it_matters": "The shipment changes how part of Iraq’s crude moves through a Gulf shipping chokepoint.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E02-S1",
+          "url": "https://www.thenationalnews.com/business/energy/2026/10/04/iraq-transports-its-oil-past-hormuz-for-first-time-in-decades-as-war-with-iran-chokes-exports/",
+          "publisher": "The National",
+          "title": "Iraq transports its oil past Hormuz for first time in decades as war with Iran chokes exports | The National"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a105aa-52a0-71fc-bd53-01d1eb898eb6",
+          "story_id": "evt_01a105ae-07ea-72cc-a52e-71eecad79411",
+          "milestone_id": "mst_01a105ae-07ea-72cd-b556-c4dd1d4fa92b",
+          "decision": "NEW",
+          "verified_at": "2026-10-03T19:00:15Z",
+          "source_urls": [
+            "https://www.thenationalnews.com/business/energy/2026/10/04/iraq-transports-its-oil-past-hormuz-for-first-time-in-decades-as-war-with-iran-chokes-exports/"
+          ]
+        }
+      ],
+      "selection_rationale": "The shipment is a substantial, concrete change in an Iraqi state tanker company’s use of the Hormuz route."
+    },
+    {
+      "entry_ref": "E04",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "A.P. Møller Capital agrees to acquire majority stake in Euroports",
+      "development": "A.P. Møller Capital has entered into a definitive agreement to acquire a majority stake in port-terminal operator Euroports. Completion is not established.",
+      "why_it_matters": "The agreement is a material ownership move involving a port-terminal operator, although no operational change is established.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E04-S1",
+          "url": "https://www.worldcargonews.com/business/2026/09/a-p-moller-capital-to-acquire-majority-stake-in-euroports/",
+          "publisher": "WorldCargo News",
+          "title": "A.P. Møller Capital to acquire majority stake in Euroports ‣ WorldCargo News"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a105b5-78d9-7389-901c-f3dcdc341ee8",
+          "story_id": "evt_01a105ba-dcd1-729d-81b5-2181e009c108",
+          "milestone_id": "mst_01a105ba-dcd1-729e-971e-c19204861b2d",
+          "decision": "NEW",
+          "verified_at": "2026-10-03T19:00:36Z",
+          "source_urls": [
+            "https://www.worldcargonews.com/business/2026/09/a-p-moller-capital-to-acquire-majority-stake-in-euroports/"
+          ]
+        }
+      ],
+      "selection_rationale": "A definitive agreement for majority ownership of a port-terminal operator warrants attention as a competitor investment."
+    },
+    {
+      "entry_ref": "E05",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "CyberLogitec signs agreement for terminal operating system at Shuwaikh Port",
+      "development": "CyberLogitec signed an agreement to deploy its cloud-based OPUS Terminal M terminal operating system at Shuwaikh Port in Kuwait. Deployment and go-live are not established.",
+      "why_it_matters": "The agreement signals a planned operating-system change at a Gulf port, relevant to monitoring regional terminal operations.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E05-S1",
+          "url": "https://www.worldcargonews.com/",
+          "publisher": "WorldCargo News",
+          "title": "WorldCargo News ‣ Leading site for cargo handling industry"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a105b7-693c-73dd-af09-c48e448fed30",
+          "story_id": "evt_01a105ba-dcd1-729f-9b90-ef70354ac7dd",
+          "milestone_id": "mst_01a105ba-dcd1-72a0-9beb-7ea361d2ca51",
+          "decision": "NEW",
+          "verified_at": "2026-10-03T19:00:44Z",
+          "source_urls": [
+            "https://www.worldcargonews.com/"
+          ]
+        }
+      ],
+      "selection_rationale": "A signed terminal-system agreement at a Kuwait port is a concrete GCC operational development."
+    },
+    {
+      "entry_ref": "E08",
+      "section": "UPDATES",
+      "headline": "MSC’s Europe–Middle East surcharge reported at up to US$2,000 per container",
+      "development": "Container News reports that MSC’s Regional Cost Recovery surcharge on shipments from Europe to the Middle East, including the United Arab Emirates and Upper Gulf markets, will be up to US$2,000 per container. MSC had previously announced the surcharge without an established amount; its effective date remains unestablished.",
+      "why_it_matters": "The reported amount clarifies a potential shipping cost for Europe–Middle East cargo serving the United Arab Emirates and Upper Gulf.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E08-S1",
+          "url": "https://container-news.com/msc-introduces-surcharge-from-europe-to-middle-east/",
+          "publisher": "Container News",
+          "title": "MSC introduces surcharge from Europe to Middle East - Container News"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a105a7-87cd-7379-b429-aa4145c4ef3c",
+          "story_id": "evt_01a0ed05-8da1-7205-a899-53dae6e108da",
+          "milestone_id": "mst_01a105ae-07e9-7347-8c05-31c2f078a7c8",
+          "decision": "UPDATE",
+          "verified_at": "2026-10-03T19:00:03Z",
+          "source_urls": [
+            "https://container-news.com/msc-introduces-surcharge-from-europe-to-middle-east/"
+          ]
+        }
+      ],
+      "selection_rationale": "The newly reported amount materially clarifies a surcharge affecting shipments into GCC markets."
+    },
+    {
+      "entry_ref": "E09",
+      "section": "WATCHLIST",
+      "headline": "Iraq Oil Tanker Company reportedly in talks to acquire specialised crude tankers",
+      "development": "Gulf News reports that Iraq Oil Tanker Company is seeking to acquire specialised crude tankers to expand its fleet. No order, vessel count or acquisition timeline is confirmed; a firm order or purchase agreement, including its scale, would settle the signal.",
+      "why_it_matters": "An acquisition could affect Iraq’s capacity to carry crude on Gulf routes, but the reported talks have not produced a confirmed order.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E09-S1",
+          "url": "https://gulfnews.com/world/mena/trump-weighs-next-iran-move-as-pezeshkian-vows-economic-response-1.500697574",
+          "publisher": "Gulf News",
+          "title": "Trump Considers Next Steps on Iran as Iraq Boosts Oil Exports Through Hormuz"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a105aa-b43a-71ba-b533-d96e209884d8",
+          "story_id": "evt_01a105ae-07eb-732b-9190-13a733a48f93",
+          "milestone_id": "mst_01a105ae-07eb-732c-b620-be6abb35de06",
+          "decision": "MONITOR",
+          "verified_at": "2026-10-03T19:00:17Z",
+          "source_urls": [
+            "https://gulfnews.com/world/mena/trump-weighs-next-iran-move-as-pezeshkian-vows-economic-response-1.500697574"
+          ]
+        }
+      ],
+      "selection_rationale": "Reported fleet-acquisition talks merit monitoring because a confirmed purchase could affect Iraqi crude-shipping capacity."
+    }
+  ],
+  "omitted": [
+    {
+      "entry_ref": "E03",
+      "development_ids": [
+        "cnd_01a105b5-20a8-7008-b1b0-2829851bd23a"
+      ],
+      "reason": "The reported stake does not establish a change in control, and the entry identifies no direct GCC operational implication."
+    },
+    {
+      "entry_ref": "E06",
+      "development_ids": [
+        "cnd_01a105be-7a96-7207-8a15-e8a0be616895"
+      ],
+      "reason": "The mobility-testing facility has a less direct connection to ports, cargo flows and logistics than the selected developments."
+    },
+    {
+      "entry_ref": "E07",
+      "development_ids": [
+        "cnd_01a105be-b20f-71c7-95e3-ef5bf42e81aa"
+      ],
+      "reason": "The groundbreaking is a concrete industrial-park milestone, but the entry does not establish the project’s scale or a near-term effect on trade flows."
+    }
+  ],
+  "writer_model": "gpt-6-sol",
+  "writer_usage": {
+    "run_id": "run_01a105ce-30f6-736a-88ad-38264fef78a3",
+    "provider": "openai",
+    "model": "gpt-6-sol",
+    "stage": "daily_writer",
+    "input_tokens": 5122,
+    "output_tokens": 3276,
+    "cached_tokens": 0,
+    "reasoning_tokens": 1936,
+    "reasoning_effort": "high",
+    "search_requests": 0,
+    "model_calls": 1,
+    "retry_count": 0,
+    "estimated_cost_usd": 0.0,
+    "duration_seconds": 31.593062535999707
+  },
+  "record": {
+    "digest_id": "dig_01a105cd-b594-71d8-88fe-9a889a743809",
+    "digest_type": "DAILY",
+    "digest_date": "2026-10-04",
+    "generated_at": "2026-10-04T07:25:29.876562Z",
+    "story_ids": [
+      "evt_01a105ae-07ea-72c9-be46-8ff7604b75e0",
+      "evt_01a105ae-07ea-72cc-a52e-71eecad79411",
+      "evt_01a105ba-dcd1-729d-81b5-2181e009c108",
+      "evt_01a105ba-dcd1-729f-9b90-ef70354ac7dd",
+      "evt_01a0ed05-8da1-7205-a899-53dae6e108da",
+      "evt_01a105ae-07eb-732b-9190-13a733a48f93"
+    ]
+  }
+}
