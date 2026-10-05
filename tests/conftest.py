@@ -1,12 +1,23 @@
 """Shared fixtures."""
 
+import os
 from collections.abc import Iterator
 from pathlib import Path
 
 import httpx
 import pytest
 
+from daily_digest.db import connect, migrate
+from daily_digest.db.connection import Connection
 from daily_digest.ledger import STORY_LEDGER_FILENAME, StoryLedger
+from tests.postgres_support import (
+    APP_ROLE,
+    TEST_DSN_ENV,
+    app_dsn,
+    assert_connected_to_test_database,
+    assert_test_dsn,
+    reset_schema,
+)
 
 # Environment variables that would otherwise leak a developer's machine state
 # into Settings assertions.
@@ -109,3 +120,43 @@ def _no_real_network(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyP
 
     monkeypatch.setattr(httpx.HTTPTransport, "handle_request", _blocked)
     monkeypatch.setattr(httpx.AsyncHTTPTransport, "handle_async_request", _blocked)
+
+
+# ---------------------------------------------------------------------------
+# PostgreSQL (tests marked ``postgres``; see tests/postgres_support.py for the rails)
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def test_dsn() -> str:
+    """The test database's DSN: absent means skip, anything unsafe is an error."""
+    dsn = os.environ.get(TEST_DSN_ENV)
+    if not dsn:
+        pytest.skip(f"set {TEST_DSN_ENV} (to dailydigest_test) to run the PostgreSQL tests")
+    assert_test_dsn(dsn)  # an unsafe database is an error, never a skip
+    return dsn
+
+
+@pytest.fixture(scope="module")
+def owner(test_dsn: str) -> Iterator[Connection]:
+    """The migration role, on a freshly migrated test schema (once per module)."""
+    conn = connect(test_dsn, application_name="daily-digest-test")
+    try:
+        assert_connected_to_test_database(conn)
+        reset_schema(conn)
+        migrate(conn)
+        yield conn
+    finally:
+        conn.close()
+
+
+@pytest.fixture(scope="module")
+def app(test_dsn: str, owner: Connection) -> Iterator[Connection]:
+    """The runtime role, on the schema ``owner`` migrated."""
+    conn = connect(app_dsn(test_dsn), application_name="daily-digest-test-app")
+    try:
+        assert_connected_to_test_database(conn)
+        assert conn.execute("SELECT current_user").fetchone() == (APP_ROLE,)
+        yield conn
+    finally:
+        conn.close()

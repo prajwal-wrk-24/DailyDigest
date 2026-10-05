@@ -647,7 +647,7 @@ to PostgreSQL:
 | Reuse an adjudication decision (merges, call counts) | `duplicate_adjudications/*.json` | `duplicate_adjudications` |
 | Was a run's batch refused? (`BlockedRunError`) | `runs/<run>/mutation_preflight.json` | `domain_runs.preflight`, and `runs.status` |
 | Weekly inputs: verdicts of every COMPLETED daily, carry-forward history | `runs/<run>/verification_results.jsonl` via `record.domain_runs` | `verified_developments` joined to `runs` |
-| Verdict → story / milestone provenance | timestamp rule over ledger + verdict files | the same rule over `stories` + `verified_developments`; also `applied_event_id`, `applied_milestone_id`, `story_milestones.candidate_id` |
+| Verdict → story / milestone provenance | timestamp rule over ledger + verdict files | the same rule over `stories` + `verified_developments`; also the explicit `applied_event_id`, `applied_milestone_id` (the one provenance authority; `story_milestones` carries no pointer back) |
 | Ledger unchanged during a weekly | sha256 of ledger files | `runtime_state.ledger_version` |
 | Which digest a COMPLETED run produced | `record.digest_dir` | `digests.run_id` |
 | Artefact retention sweep | - | `artifacts` (PostgreSQL decides; files are only deleted) |
@@ -676,6 +676,28 @@ The intelligence code learns no SQL. Changes are confined to:
 
 ## 11. Proposed PostgreSQL logical schema
 
+> **Amended before migration 0001 was frozen** (review of the foundation layer). Below,
+> the schema is as built. Differences from the first proposal:
+> - **Dedicated schema `dailydigest`**, owned by the migration role.
+> - **Calendar windows:** the `runs` window rule validates local calendar boundaries, not
+>   elapsed duration, so a Daily or Weekly across a DST change (23, 24 or 25 elapsed hours)
+>   and a skipped-midnight transition are valid, and a noon-to-noon window is not (11.5).
+> - **One provenance authority:** `story_milestones.candidate_id` is removed;
+>   `verified_developments.applied_milestone_id` is the link, tied to its story by a
+>   composite key (11.3, 11.8).
+> - **Stored domain order:** `domain_runs.position` (11.7, 11.8).
+> - **No `verified_developments.domain`:** the domain is `domain_runs.domain`.
+> - **No `stories.row_version`:** the global `runtime_state` version is the one
+>   compare-and-swap.
+> - **`ledger_version`** is defined as the `version` of the last commit that changed
+>   stories (11.1).
+> - **The duplicate cache is insert-only**, keyed `(fingerprint, model, prompt_sha256)`
+>   (11.10, item 8 of section 21.2).
+> - **Attempts:** `run_attempts.outcome` is constrained, and artefacts reference their
+>   attempt (11.6, 11.12).
+> - **Roles:** `dailydigest_app` is a privilege role that deployment login roles join
+>   (section 21.2, item 17).
+
 Target: PostgreSQL 16 (Ubuntu 24.04 default), one instance, one database per mode
 (section 21). All identifiers are `text` with `CHECK` patterns, so that `evt_…`, `mst_…`
 and the shadow run ids are preserved verbatim and nothing is converted to the `uuid`
@@ -690,15 +712,25 @@ verdicts a day: megabytes a year. Tuning is for safety, not scale.
 |---|---|
 | Purpose | One row; `version` bumps on every committed outcome. CAS target. |
 | PK | `id smallint = 1` (`CHECK (id = 1)`) |
-| Columns | `version bigint not null`, `ledger_version bigint not null` (bumps only when stories change), `updated_at`, `last_run_id text` |
+| Columns | `version bigint not null`, `ledger_version bigint not null`, `updated_at`, `last_run_id text` |
 | Notes | `commit` does `UPDATE runtime_state SET version = version+1 … WHERE id=1 AND version=$base`; 0 rows = lost race = `FAILED_STATE_PERSISTENCE`. `ledger_version` replaces `shadow_ledger_before/after` hashes and the weekly "ledger changed" check. |
+
+**Definitions.**
+- `version` is the monotonically increasing version of committed runtime state. Every
+  committed outcome moves it by one.
+- `ledger_version` is the value of `version` at the most recent committed transaction
+  that changed Story state. A commit that changes stories sets it to the version it
+  writes; any other commit leaves it. So `ledger_version <= version` (a `CHECK`), and an
+  unchanged ledger is an unchanged `ledger_version`.
+- A `RuntimeStore.ledger_version()` token stays opaque: the file layouts keep returning a
+  checksum, and a PostgreSQL store returns this counter as a string.
 
 ### 11.2 `stories` - canonical
 
 | | |
 |---|---|
 | PK | `event_id text` (`^evt_[0-9a-f-]{36}$`) |
-| Columns | `canonical_title text`, `event_date date null`, `first_seen timestamptz`, `last_material_update timestamptz`, `current_status text CHECK IN (ACTIVE, MONITORING, CLOSED)`, `event_type text CHECK (shape)`, `current_summary text`, `entities text[]`, `geographies text[]`, `business_lines text[]`, `intelligence_domains text[]`, `corridors text[]`, `dpworld_relevance jsonb null`, `release_indicator_id text null`, `release_reference_period text null`, `digest_appearances jsonb not null default '[]'`, `created_run_id text FK runs null`, `last_run_id text FK runs null`, `row_version int` |
+| Columns | `canonical_title text`, `event_date date null`, `first_seen timestamptz`, `last_material_update timestamptz`, `current_status text CHECK IN (ACTIVE, MONITORING, CLOSED)`, `event_type text CHECK (shape)`, `current_summary text`, `entities text[]`, `geographies text[]`, `business_lines text[]`, `intelligence_domains text[]`, `corridors text[]`, `dpworld_relevance jsonb null`, `release_indicator_id text null`, `release_reference_period text null`, `digest_appearances jsonb not null default '[]'`, `created_run_id text FK runs null`, `last_run_id text FK runs null` |
 | Constraints | `CHECK (last_material_update >= first_seen)`; `CHECK ((release_indicator_id IS NULL) = (release_reference_period IS NULL))`; **partial unique** `(release_indicator_id, release_reference_period) WHERE release_indicator_id IS NOT NULL`. This is a backstop for ADR-0024's "one story per release"; it must never fire if application logic holds. |
 | Indexes | `first_seen`, `last_material_update`, GIN on `entities` (future query interface only; not needed by the pipeline, which loads all stories) |
 | JSONB | `dpworld_relevance` (two fields, never filtered), `digest_appearances` (unused today; promote to a table when M10 first records appearances) |
@@ -713,18 +745,20 @@ because the taxonomy is configuration.
 |---|---|
 | PK | `milestone_id text` |
 | FK | `event_id → stories` (`ON DELETE RESTRICT`) |
-| Columns | `seq int` (position in the tuple), `occurred_on date null`, `recorded_at timestamptz`, `description text`, `decision text CHECK IN (NEW, UPDATE, DUPLICATE, STALE, MONITOR, REJECT)`, `source_urls text[]`, `release jsonb null`, `candidate_id text null` (see note) |
-| Unique | `(event_id, seq)` |
+| Columns | `seq int` (position in the tuple), `occurred_on date null`, `recorded_at timestamptz`, `description text`, `decision text CHECK IN (NEW, UPDATE, DUPLICATE, STALE, MONITOR, REJECT)`, `source_urls text[]`, `release jsonb null` |
+| Unique | `(event_id, seq)`; `(event_id, milestone_id)`, the target of the provenance key (11.8) |
 | Indexes | `(event_id, recorded_at)`, `recorded_at` |
 | Retention | Forever; no UPDATE or DELETE grants for the app role (append-only enforced by privileges) |
 
-**Note on `candidate_id`.**
+**Provenance has one authority.**
 - Today the milestone→verdict link is the `recorded_at == verified_at` rule.
-- Recording the producing candidate id makes provenance explicit. The store already
-  knows it at commit time, from `AppliedMutation`.
-- It is an additive column, not a `StoryMilestone` field. Reporting keeps using the
-  timestamp rule, so behaviour stays equivalent; an equivalence check asserts the two
-  always agree.
+- It is made explicit once, on the verdict: `verified_developments.applied_event_id` and
+  `applied_milestone_id` (11.8), with a composite key so the milestone must belong to that
+  story.
+- A milestone carries no pointer back. A second column for the same fact could disagree
+  with the first, and a key in that direction would close a cycle.
+- Reporting keeps using the timestamp rule, so behaviour stays equivalent; an equivalence
+  check asserts that the rule and `applied_milestone_id` agree on every milestone.
 
 ### 11.4 `story_sources` - canonical, append-only
 
@@ -742,7 +776,7 @@ because the taxonomy is configuration.
 |---|---|
 | PK | `run_id text` |
 | Columns | `kind text CHECK IN (daily, weekly)`, `mode text CHECK IN (shadow, production)`, `timezone text`, `run_date date`, `window_start timestamptz`, `window_end timestamptz`, `status text CHECK IN (COMPLETED, BLOCKED, FAILED, ABANDONED)`, `code_version text`, `config_fingerprint text`, `ledger_version_before bigint`, `ledger_version_after bigint`, `summary jsonb`, `resolution text null`, `resolved_at timestamptz null`, `created_at`, `updated_at` |
-| Constraints | `CHECK (window_end > window_start)`; daily ⇒ `window_end - window_start = 24h`, weekly ⇒ 7 days (Asia/Dubai has no DST); `status = ABANDONED ⇔ resolution IS NOT NULL` |
+| Constraints | `runs_window_length`: **local calendar boundaries**, as `daily_window`/`weekly_window` build them. Both `window_start` and `window_end` must be a local day boundary (local 00:00, or, where a clock change skips local midnight such as America/Santiago or Asia/Beirut, the instant that midnight resolves to), and the local calendar dates must be 1 apart (daily) or 7 apart (weekly). Elapsed time is therefore not the rule: a Daily may be 23, 24 or 25 hours, a Weekly likewise varies, and a noon-to-noon or shifted window is refused (the date difference alone would accept it). **Limitation:** PostgreSQL reads the legacy names `CET`, `EET`, `MET`, `WET` as fixed offsets where Python applies DST, so configure a region name such as `Europe/Paris`; the schema does not special-case them; `status = ABANDONED ⇔ resolution IS NOT NULL` |
 | Indexes | `(kind, status, run_date)` (blocked/completed scans, ordering check), unique `(kind, mode, window_start, window_end)` |
 | JSONB | `summary` (telemetry, review metrics) |
 
@@ -768,7 +802,7 @@ the loader re-validates them.
 |---|---|
 | PK | `(run_id, number)` |
 | FK | `run_id → runs` |
-| Columns | `started_at`, `finished_at`, `outcome text`, `error text null`, `error_classification text null`, `base_version bigint`, `waivers_used text[]`, `host text`, `pid int` |
+| Columns | `started_at`, `finished_at`, `outcome text CHECK IN (COMPLETED, BLOCKED_COLLISION, FAILED_PROVIDER, FAILED_VALIDATION, FAILED_PIPELINE)` (exactly `shadow.records.STATUS_OF`: a no-op, wait or refusal records no attempt), `error text null`, `error_classification text null`, `base_version bigint`, `waivers_used text[]`, `host text`, `pid int` |
 | Retention | Forever |
 
 ### 11.7 `domain_runs`
@@ -777,8 +811,8 @@ the loader re-validates them.
 |---|---|
 | PK | `research_run_id text` (`run_<uuid7>`) |
 | FK | `(run_id, attempt_number) → run_attempts` |
-| Columns | `domain text`, `preflight text CHECK IN (clear, flagged, blocked)`, `started_at`, `finished_at`, `queries int`, `search_results int`, `unique_pages int`, `candidates int`, `groups int`, `created int`, `updated int`, `errors jsonb` (counts by stage), `usage jsonb` (ProviderUsage by stage), `collisions jsonb` (blocking + flagged pairs with fingerprints and sources), `artifact_dir text` |
-| Unique | `(run_id, attempt_number, domain)` |
+| Columns | `domain text`, `position smallint CHECK >= 0` (the domain's place in the attempt's domain order, `DOMAIN_ORDER`), `preflight text CHECK IN (clear, flagged, blocked)`, `started_at`, `finished_at`, `queries int`, `search_results int`, `unique_pages int`, `candidates int`, `groups int`, `created int`, `updated int`, `errors jsonb` (counts by stage), `usage jsonb` (ProviderUsage by stage), `collisions jsonb` (blocking + flagged pairs with fingerprints and sources), `artifact_dir text` |
+| Unique | `(run_id, attempt_number, domain)`; `(run_id, attempt_number, position)` |
 
 **Why `collisions` are structured.** `allow_distinct` validates a fingerprint against
 the pairs a BLOCKED run reported. In PG it can read `domain_runs.collisions` instead of
@@ -789,21 +823,40 @@ digging into `summary`.
 | | |
 |---|---|
 | PK | `candidate_id text` |
-| FK | `research_run_id → domain_runs`; `run_id → runs`; `canonical_event_id → stories` (nullable); `applied_event_id → stories` (nullable) |
-| Columns | `domain text`, `verified_at timestamptz`, `decision text`, `report_eligible bool`, `should_track bool`, `confirmed_event_date date null`, `confidence double precision`, `material_change bool`, `intelligence_domain text`, `event_type text`, `headline text`, `release_indicator_id`, `release_reference_period` (null), `plan_action text CHECK IN (NONE, CREATE, UPDATE)`, `plan_target_event_id text null`, `plan_new_status text null`, `plan_reason text`, `applied_event_id text null`, `applied_milestone_id text null`, `event_date_filled date null`, `payload jsonb not null` (full `VerifiedEvent.model_dump(mode="json")`) |
+| FK | `(research_run_id, run_id) → domain_runs`; `canonical_event_id → stories` (nullable); `(applied_event_id, applied_milestone_id) → story_milestones (event_id, milestone_id)` (both null when the plan applied nothing, so the milestone must belong to the story) |
+| Columns | `ordinal int` (verification order within the domain run), `verified_at timestamptz`, `decision text`, `report_eligible bool`, `should_track bool`, `confirmed_event_date date null`, `confidence double precision`, `material_change bool`, `intelligence_domain text`, `event_type text`, `headline text`, `release_indicator_id`, `release_reference_period` (null), `plan_action text CHECK IN (NONE, CREATE, UPDATE)`, `plan_target_event_id text null`, `plan_new_status text null`, `plan_reason text`, `applied_event_id text null`, `applied_milestone_id text null`, `event_date_filled date null`, `payload jsonb not null` (full `VerifiedEvent.model_dump(mode="json")`) |
 | Constraints | `CHECK (decision NOT IN (UPDATE, DUPLICATE) OR canonical_event_id IS NOT NULL)`; `CHECK (decision <> 'NEW' OR canonical_event_id IS NULL)`; `CHECK (decision NOT IN (REJECT, STALE, DUPLICATE) OR NOT report_eligible)` (mirrors `validation.py`; a backstop) |
 | Indexes | `verified_at`, `(run_id)`, `canonical_event_id`, `applied_event_id` |
 | JSONB | `payload` is the fidelity copy the reporting layer validates back into `VerifiedEvent` (candidate, sources, evidence conflicts, rationale); relational columns exist for constraints, joins and window queries |
 | Rows | **Only for COMPLETED runs**, inserted in the completion transaction. FAILED/BLOCKED attempts' verdicts stay in their artefact files (diagnostic), which keeps every FK valid. A FAILED attempt may reference a story only its staged ledger created. |
 
-Weekly input becomes `SELECT payload FROM verified_developments v JOIN runs r USING
-(run_id) WHERE r.kind='daily' AND r.status='COMPLETED' AND r.run_date <= $end ORDER BY
-verified_at, candidate_id`. That reads the same set as today, with no file scan.
+Weekly input is the verdicts of every run with `kind='daily' AND status='COMPLETED' AND
+run_date <= $end`, read in the stored order below. That is the same set as today, with
+no file scan.
 
-**Ordering matters.** Today `read_verified` returns verdicts in the order of runs, then
-domains, then file lines. The assemblers sort by `verified_at` and candidate id where
-order matters. The equivalence tests must confirm that order-insensitivity rather than
-assume it (section 17).
+**There is no `domain` column.** A verdict has no domain of its own; it is
+`domain_runs.domain`, reached through the key to its domain run.
+
+**Ordering is stored, and this is the retrieval order.** Today `read_verified` returns
+verdicts in the order of runs (as the caller lists them), then each run's domains, then
+file lines. PostgreSQL stores each level explicitly: the caller's run order, then
+`domain_runs.position`, then `verified_developments.ordinal`. Domain name, timestamps and
+enum order are never used:
+
+```sql
+SELECT v.candidate_id
+FROM unnest(%(run_ids)s::text[]) WITH ORDINALITY AS wanted(run_id, n)
+JOIN dailydigest.verified_developments v ON v.run_id = wanted.run_id
+JOIN dailydigest.domain_runs d
+  ON d.research_run_id = v.research_run_id AND d.run_id = v.run_id
+ORDER BY wanted.n, d.attempt_number, d.position, v.ordinal
+```
+
+The weekly passes every completed daily with `run_date <= $end` in window order, so it
+reads the same sequence as the file layout. Verdict rows exist only for a completed
+attempt, so `d.attempt_number` only keeps the order total. The assemblers still sort by
+`verified_at` and candidate id where order matters; the equivalence tests confirm that
+order-insensitivity rather than assume it (section 17).
 
 ### 11.9 `collision_decisions` - canonical human decisions
 
@@ -818,9 +871,9 @@ assume it (section 17).
 
 | | |
 |---|---|
-| PK | `fingerprint text CHECK (^dfp_…)` (exactly today's one-record-per-fingerprint semantics; see section 21 for the history-keeping alternative) |
+| PK | `(fingerprint, model, prompt_sha256)`, `fingerprint CHECK (^dfp_…)`. A hit needs the same model and prompt (as `DirectoryAdjudicationCache` callers check), and asking under another adds a row; the file cache's one-record-per-fingerprint overwrite is not reproduced (item 8) |
 | Columns | `verdict text`, `reason text`, `model text`, `prompt_sha256 text`, `group_ids text[]`, `headlines jsonb`, `urls jsonb`, `signals text[]`, `input_tokens int`, `output_tokens int`, `first_run_id text null`, `decided_at timestamptz` |
-| Write | Upsert, **autocommit, immediately** (as today: written before the run outcome) |
+| Write | **Insert-only** (`ON CONFLICT DO NOTHING`; the application role has no `UPDATE`), **autocommit, immediately** (as today: written before the run outcome) |
 | Retention | Forever (small); cheap to clear, which only costs re-asking |
 
 ### 11.11 `digests`
@@ -840,7 +893,7 @@ carries item provenance (about 16 KiB per day). The packet and the Markdown stay
 | | |
 |---|---|
 | PK | `artifact_id bigint generated always as identity` |
-| FK | `run_id → runs`; `research_run_id → domain_runs` (null); `digest_id → digests` (null) |
+| FK | `(run_id, attempt_number) → run_attempts` (so it also reaches `runs`); `research_run_id → domain_runs` (null); `digest_id → digests` (null) |
 | Columns | `attempt_number int`, `kind text` (`search_results`, `candidates`, `evidence`, `verification_results`, `mutations`, `preflight`, `consolidation`, `adjudication_log`, `coverage`, `usage`, `errors`, `raw_payload`, `digest_input`, `digest_markdown`, `digest_json`, `review`), `relative_path text unique`, `sha256 text`, `bytes bigint`, `created_at`, `retention_class text CHECK IN (permanent, standard, diagnostic, debug)`, `expires_at timestamptz null`, `deleted_at timestamptz null` |
 | Index | `(run_id)`, `(retention_class, expires_at)` |
 
@@ -1107,8 +1160,12 @@ row.
    - `collision_decisions`, the cache, verdict rows, digest rows and artefact rows.
 
    Copy run, digest and review files into the artefact tree and index them with their
-   checksums. Set `runtime_state.version` to the number of imported outcomes and
-   `ledger_version` to the number of COMPLETED dailies.
+   checksums. Set `runtime_state.version` to the number of imported outcomes, counted in
+   commit order, and `ledger_version` to the ordinal of the last imported outcome that
+   changed the ledger (the last whose `shadow_ledger_after` differs from its
+   `shadow_ledger_before`), which is the new definition of `ledger_version`. Imported
+   runs have no counter before or after (`NULL`); their checksums stay in
+   `imports.checksums`.
 5. **Reconcile** (and persist a reconciliation report):
    - **Ledger byte-exact.** Re-export the PostgreSQL stories through the existing JSONL
      serialiser. The output must be **byte-identical** to the source ledger. The format
@@ -1193,7 +1250,7 @@ the JSONL re-export check, which is a cheap bonus.
 | Verification results | Same verdict set per COMPLETED run, same fields (payload round-trip), same order-insensitive results | L2, L4 |
 | Duplicate behaviour | Same consolidation/adjudication merges; cache hit iff same fingerprint+model+prompt; same call counts; same flagged/blocked preflight | L2 gate A/B, L3 cache tests |
 | Report eligibility | Same eligible/excluded sets with reasons; no REJECT/STALE/DUPLICATE in reports | L2 gates C/D |
-| Provenance | Item → story → milestone → verdict → source resolves identically; timestamp rule and the new `candidate_id` column agree on every milestone | L2 provenance gates, L4 |
+| Provenance | Item → story → milestone → verdict → source resolves identically; timestamp rule and `applied_milestone_id` agree on every milestone | L2 provenance gates, L4 |
 | Daily inputs | `DailyDigestInput` model-equal per window | L2, L4 |
 | Weekly inputs | `WeeklyDigestInput` model-equal; carry-forward from earlier weeks unchanged; FAILED attempts never read | L2, L3, L4 |
 | Reporting behaviour | Same status (published/low-news), same writer-call decision, same validation outcome | L2 gates C/D, L3 |
@@ -1231,7 +1288,8 @@ Hostinger VPS (Ubuntu 24.04, 2 vCPU, 8 GB)
    /var/lib/dailydigest/<mode>/...     artefacts (section 15)
    PostgreSQL 16 (local, unix socket only, no TCP listener)
        databases: dailydigest_shadow, dailydigest_production (later), dailydigest_dev, scratch per test/import
-       roles: dailydigest_app (DML only; no UPDATE/DELETE on history tables), dailydigest_migrate (DDL)
+       roles: dailydigest_app (privilege role: DML only; no UPDATE/DELETE on history tables), dailydigest_migrate (DDL),
+               one LOGIN role per environment that is a member of dailydigest_app
    systemd
        dailydigest-daily.service    Type=oneshot, User=dailydigest, EnvironmentFile=…, WorkingDirectory=checkout,
                                     ExecStart=.venv/bin/python -m daily_digest.shadow daily --store postgres …,
@@ -1384,11 +1442,15 @@ settled before the PostgreSQL store is finished. Items 11 and 13 wait for M9B ev
    The canonical `main` ledger is empty.
 7. **Lock-busy behaviour.** Refuse immediately with a `BUSY` outcome (recommended), or
    wait a bounded time, as the Actions concurrency group does.
-8. **Cache keying.**
-   - **Exact current behaviour:** one row per fingerprint, overwritten. Recommended
-     for equivalence.
-   - **History-keeping:** a primary key on (fingerprint, model, prompt). This can change
-     call counts after a model is switched back.
+8. **Cache keying. Resolved in the pre-freeze review (migration 0001):** the PostgreSQL
+   cache is insert-only, keyed `(fingerprint, model, prompt_sha256)`.
+   - **Why.** A hit already needs the same model and prompt, and Git history used to keep
+     every overwritten decision; insert-only keeps them too, and the application role
+     needs no `UPDATE`.
+   - **Consequence.** After a model is switched away and back, the earlier decision is
+     reused rather than asked again. This is the one place call counts can differ from the
+     file layout, and the equivalence tests must account for it.
+   - **Still to do.** The Postgres cache adapter, whose `get` must pass the model and prompt.
 11. **Artefact retention periods** per class, and whether raw payloads are kept at all.
     This waits for M9B evidence.
 12. **The exact runtime paths.** ADR-0031 fixes a dedicated service account and a stable
@@ -1402,6 +1464,11 @@ settled before the PostgreSQL store is finished. Items 11 and 13 wait for M9B ev
     config-file change, or a deployment-specific config directory via `CONFIG_DIR`.
 16. **CI for PostgreSQL tests.** Use a GitHub Actions service container, or a local/VPS
     marker only. This affects the 100%-coverage rule.
+17. **Runtime login roles. Decided for migration 0001:** `dailydigest_app` is the
+    cluster-wide privilege role holding the runtime grants (named literally in the
+    migration, with no templating). Each environment logs in as its own LOGIN role that is
+    a member of it, with `CONNECT` granted only on the matching database. Creating those
+    roles and databases waits for the VPS work (`docs/operations/database.md`, "Roles").
 
 ---
 

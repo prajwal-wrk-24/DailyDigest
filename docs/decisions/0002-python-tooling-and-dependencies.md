@@ -69,7 +69,10 @@ project:
 - ADR-0007 added `httpx` as a fourth runtime dependency;
 - ADR-0031 authorises `psycopg` 3 as a fifth, for V2's PostgreSQL runtime store only.
 
-It is added to `pyproject.toml` when V2 implementation begins, not before. It brings no
+It is added to `pyproject.toml` when V2 implementation begins, not before. It was added
+in the V2 foundation as `psycopg[binary]>=3.2` (synchronous, no pool); why that form, and
+the alternative if the bundled libpq becomes a concern, are in
+[`docs/operations/database.md`](../operations/database.md). It brings no
 ORM and no migration framework: migrations are ordered SQL files run by a small
 project-owned runner. The principle stands: every runtime dependency needs an ADR that
 justifies it.

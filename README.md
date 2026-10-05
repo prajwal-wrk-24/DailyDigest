@@ -60,6 +60,9 @@ mypy                    # static types (strict)
 pytest                  # tests + coverage
 ```
 
+The PostgreSQL tests (`pytest -m postgres`) are deselected by default and need an explicit
+test database; see [`docs/operations/database.md`](docs/operations/database.md).
+
 ### Configuration
 
 ```bash

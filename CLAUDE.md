@@ -235,6 +235,15 @@ What does not exist, by design:
 
 **The test suite makes no external API calls** and must stay that way.
 
+**PostgreSQL foundation exists but is not wired in** (ADR-0031, `docs/operations/database.md`).
+`daily_digest.db` has connections, ordered SQL migrations (`src/daily_digest/db/migrations/`,
+applied migrations are immutable) and the initial schema with least-privilege grants. No
+runtime code uses it: there is no `PostgresRuntimeStore`, and the JSONL/Git runtime is
+unchanged. Tests that need a server are marked `postgres`, deselected by default, need an
+explicit `DAILYDIGEST_TEST_DATABASE_URL`, and **may only ever run against `dailydigest_test`**
+(never `dailydigest_dev`, shadow or production). Never weaken that guard in
+`tests/postgres_support.py`.
+
 ## Working rules
 
 Work **one milestone at a time**. Do not silently proceed into the next milestone.
