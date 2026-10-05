@@ -1,0 +1,989 @@
+{
+  "digest_date": "2026-10-05",
+  "window": {
+    "start": "2026-10-03T20:00:00Z",
+    "end": "2026-10-04T20:00:00Z",
+    "timezone": "Asia/Dubai"
+  },
+  "verified_count": 67,
+  "entries": [
+    {
+      "ref": "E01",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a10ad1-889a-7264-90f9-660c51c55b8b",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-04T19:00:09Z",
+          "story_id": "evt_01a10ada-5976-728b-a664-cd9b3a743e51",
+          "milestone_id": "mst_01a10ada-5976-728c-8153-1ec3c9a300c2",
+          "intelligence_domain": "FREIGHT_SHIPPING_MARKETS",
+          "monitoring_area": "Shipping & Maritime",
+          "event_type": "INSURANCE_CHANGE",
+          "event_type_label": "Insurance Change",
+          "headline": "Bharat Maritime Insurance Pool associated with 35%–40% reductions in war-risk premiums",
+          "summary": "The Bharat Maritime Insurance Pool has helped reduce war-risk insurance premium rates for Indian shipping companies by about 35% to 40% since its launch in May.",
+          "previous_state": null,
+          "new_state": "War-risk premiums for Indian maritime stakeholders are reported to be about 35–40% below their West Asia conflict peak.",
+          "event_date": null,
+          "entities": [
+            "Bharat Maritime Insurance Pool",
+            "Indian shipping companies"
+          ],
+          "geographies": [
+            "India"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "MARINE_SERVICES"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The reported reduction is substantial and concerns war-risk cover for Indian maritime trade exposed to volatile corridors. The evidence does not establish a separate rate change specifically for Gulf transits.",
+          "evidence_conflicts": [
+            "The candidate describes a reduction since the pool’s May launch; the supporting reports measure it against premiums at the peak of the West Asia conflict. They do not establish that the entire reduction occurred after launch or was caused by the pool."
+          ],
+          "release": null,
+          "source_urls": [
+            "https://www.businessinsurance.com/maritime-pool-helps-cut-war-risk-rates-up-to-40/"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a10ada-5976-728b-a664-cd9b3a743e51",
+        "title": "Bharat Maritime Insurance Pool associated with 35%–40% reductions in war-risk premiums",
+        "status": "ACTIVE",
+        "first_seen_on": "2026-10-04",
+        "event_date": null,
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E01-S1",
+          "url": "https://www.businessinsurance.com/maritime-pool-helps-cut-war-risk-rates-up-to-40/",
+          "publisher": "Business Insurance",
+          "title": "Maritime pool helps cut war risk rates up to 40% - Business Insurance",
+          "publication_date": "2026-09-29",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E02",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a10ad2-0640-7149-bfe2-5b415cf4c3bd",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-04T19:00:11Z",
+          "story_id": null,
+          "milestone_id": null,
+          "intelligence_domain": "OCEAN_CARRIERS",
+          "monitoring_area": "Shipping & Maritime",
+          "event_type": "OTHER_SHIPPING_EVENT",
+          "event_type_label": "Other Shipping Event",
+          "headline": "Tanker attacked in the Strait of Hormuz; five Indian crew rescued",
+          "summary": "The result reports an attack on a tanker in the Strait of Hormuz and the rescue of five Indian crew members. It does not establish any resulting route disruption or insurance change.",
+          "previous_state": null,
+          "new_state": "MT Kazimah III was struck by a projectile in the Strait of Hormuz; five Indian crew members were rescued and brought ashore.",
+          "event_date": null,
+          "entities": [
+            "Tanker",
+            "Five Indian crew members",
+            "Strait of Hormuz"
+          ],
+          "geographies": [],
+          "corridors": [
+            "Gulf-Indian Subcontinent"
+          ],
+          "business_lines": [
+            "MARINE_SERVICES"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "A projectile strike on a commercial tanker in the Strait of Hormuz, followed by a crew evacuation, is a material maritime security incident. The evidence does not establish a new route disruption or insurance change.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://www.whalesbook.com/news/English/international-news/Strait-of-Hormuz-Tanker-Attack-5-Indian-Crew-Rescued/6ac074795aacb956d08a0335"
+          ]
+        }
+      ],
+      "story": null,
+      "release": null,
+      "sources": [
+        {
+          "ref": "E02-S1",
+          "url": "https://www.whalesbook.com/news/English/international-news/Strait-of-Hormuz-Tanker-Attack-5-Indian-Crew-Rescued/6ac074795aacb956d08a0335",
+          "publisher": "Whalesbook",
+          "title": "Strait of Hormuz Tanker Attack: 5 Indian Crew Rescued | Whalesbook",
+          "publication_date": "2026-10-03",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E03",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a10ad4-e103-7045-98a3-04e4db24f7d6",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-04T19:00:16Z",
+          "story_id": "evt_01a10ada-5976-728d-aaaf-cc9f6bae427d",
+          "milestone_id": "mst_01a10ada-5976-728e-8cf7-ec3b9c00b77c",
+          "intelligence_domain": "OCEAN_CARRIERS",
+          "monitoring_area": "Shipping & Maritime",
+          "event_type": "CAPACITY_DEPLOYMENT",
+          "event_type_label": "Capacity Deployment",
+          "headline": "VLCCs increasingly used for Gulf of Oman shuttle transfers",
+          "summary": "Kpler reports that ship-to-ship activity in the Gulf of Oman reached a record level in September, with large crude carriers increasingly making repeated shuttle trips between the Gulf and offshore transfer points. This indicates a developing redeployment of tanker capacity, alongside logistical constraints from greater reliance on offshore transfers.",
+          "previous_state": null,
+          "new_state": "Gulf of Oman ship-to-ship transfers reached a reported September record, with VLCCs increasingly making repeated shuttle trips.",
+          "event_date": null,
+          "entities": [
+            "Kpler",
+            "VLCCs"
+          ],
+          "geographies": [],
+          "corridors": [
+            "Gulf of Oman"
+          ],
+          "business_lines": [
+            "LOGISTICS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "Kpler’s reported September record adds a current measure to its earlier account of increased shuttle trades and pressure on transfer services. The capacity shift is material to Gulf oil movements.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://gulfnews.com/business/tankers-keep-moving-as-gulf-oil-exports-clear-pre-war-mark-kpler-1.500698455"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a10ada-5976-728d-aaaf-cc9f6bae427d",
+        "title": "VLCCs increasingly used for Gulf of Oman shuttle transfers",
+        "status": "ACTIVE",
+        "first_seen_on": "2026-10-04",
+        "event_date": null,
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E03-S1",
+          "url": "https://gulfnews.com/business/tankers-keep-moving-as-gulf-oil-exports-clear-pre-war-mark-kpler-1.500698455",
+          "publisher": "Gulf News",
+          "title": "Gulf Oil Exports Surpass Pre-War Levels Despite Strait of Hormuz Disruptions",
+          "publication_date": "2026-10-05",
+          "tier": "TIER_2",
+          "source_type": "NEWS_MEDIA"
+        }
+      ]
+    },
+    {
+      "ref": "E04",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a10ae2-bac3-717a-8e06-d7b6bbee6013",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-04T19:00:32Z",
+          "story_id": null,
+          "milestone_id": null,
+          "intelligence_domain": "PORTS_TERMINALS",
+          "monitoring_area": "Competitors & Infrastructure",
+          "event_type": "OWNERSHIP_TRANSACTION",
+          "event_type_label": "Ownership Transaction",
+          "headline": "BlackRock takes a $94 million stake in Hutchison Port Holdings Trust",
+          "summary": "BlackRock emerged as a major investor in Hutchison Port Holdings Trust (HPH Trust), the Singapore-listed port operator controlled by CK Hutchison. The result does not specify when the stake was acquired or identify a port or terminal asset.",
+          "previous_state": null,
+          "new_state": "BlackRock reported to hold a 5% deemed interest in Hutchison Port Holdings Trust after a unit purchase.",
+          "event_date": "2026-09-30",
+          "entities": [
+            "Hutchison Port Holdings Trust",
+            "BlackRock"
+          ],
+          "geographies": [],
+          "corridors": [],
+          "business_lines": [
+            "PORTS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "TradeWinds reports a $94 million holding in a port operator, and Rallies identifies BlackRock reaching a 5% deemed interest on September 30. The ownership change is material enough to report, though neither source establishes a change in control.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://www.tradewindsnews.com/finance/blackrock-emerges-with-94m-stake-in-ck-hutchison-port-trust/2-1-2053206?zephr_sso_ott=sA4eug"
+          ]
+        }
+      ],
+      "story": null,
+      "release": null,
+      "sources": [
+        {
+          "ref": "E04-S1",
+          "url": "https://www.tradewindsnews.com/finance/blackrock-emerges-with-94m-stake-in-ck-hutchison-port-trust/2-1-2053206?zephr_sso_ott=sA4eug",
+          "publisher": "TradeWinds",
+          "title": "BlackRock emerges with $94m stake in CK Hutchison port trust",
+          "publication_date": "2026-10-02",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E05",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a10aee-4823-7197-bbac-03447e5f7b57",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-04T19:00:48Z",
+          "story_id": "evt_01a10af2-cbfc-701c-a621-97423c17988a",
+          "milestone_id": "mst_01a10af2-cbfc-701d-ba35-b939beacfd6f",
+          "intelligence_domain": "ECONOMIC_ZONES_INDUSTRIAL_CITIES",
+          "monitoring_area": "Economic Zones & Industrial Cities",
+          "event_type": "ZONE_EXPANSION",
+          "event_type_label": "Zone Expansion",
+          "headline": "Dubai CommerCity launches AED1.8 billion expansion for digital commerce and future commerce",
+          "summary": "Dubai CommerCity launched an AED1.8 billion expansion. The result does not specify the expansion’s scope or added capacity.",
+          "previous_state": null,
+          "new_state": "Dubai CommerCity announced a second-phase expansion with investment exceeding AED1.8 billion and planned delivery between Q1 2027 and Q4 2028.",
+          "event_date": null,
+          "entities": [
+            "Dubai CommerCity"
+          ],
+          "geographies": [
+            "United Arab Emirates"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "PARKS_AND_ZONES"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The Dubai Media Office reports a major, committed expansion of an existing GCC free zone, with delivery planned over multiple years.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://mediaoffice.ae/en/news/2026/october/04-10/dubai-commercity-launches-aed1bn-expansion-to-drive-digital-economy-growth"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a10af2-cbfc-701c-a621-97423c17988a",
+        "title": "Dubai CommerCity launches AED1.8 billion expansion for digital commerce and future commerce",
+        "status": "ACTIVE",
+        "first_seen_on": "2026-10-04",
+        "event_date": null,
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E05-S1",
+          "url": "https://mediaoffice.ae/en/news/2026/october/04-10/dubai-commercity-launches-aed1bn-expansion-to-drive-digital-economy-growth",
+          "publisher": "Dubai Media Office",
+          "title": "Dubai CommerCity launches AED1.8 billion expansion to accelerate future commerce and digital economy growth",
+          "publication_date": "2026-10-04",
+          "tier": "TIER_1",
+          "source_type": "GOVERNMENT"
+        }
+      ]
+    },
+    {
+      "ref": "E06",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a10aee-5528-735e-856d-49ba4b74a5c5",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-04T19:00:49Z",
+          "story_id": "evt_01a10af2-cbfc-701e-8219-9dc0e99f2e0c",
+          "milestone_id": "mst_01a10af2-cbfc-701f-b94b-0d5ca438cfd5",
+          "intelligence_domain": "ECONOMIC_ZONES_INDUSTRIAL_CITIES",
+          "monitoring_area": "Economic Zones & Industrial Cities",
+          "event_type": "ZONE_EXPANSION",
+          "event_type_label": "Zone Expansion",
+          "headline": "Dubai CommerCity launches second phase of expansion programme for digital commerce",
+          "summary": "Dubai CommerCity is launching the second phase of its expansion programme, backed by a Dh1.8 billion investment to support Dubai’s digital economy.",
+          "previous_state": null,
+          "new_state": "Dubai CommerCity announced an AED1.8 billion second-phase expansion, with delivery planned in stages from Q1 2027 to Q4 2028.",
+          "event_date": null,
+          "entities": [
+            "Dubai Integrated Economic Zones Authority",
+            "Dubai CommerCity (DCC)"
+          ],
+          "geographies": [
+            "United Arab Emirates"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "PARKS_AND_ZONES"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The Dubai Media Office confirms a major new expansion phase for the free zone, making it material for today's report.",
+          "evidence_conflicts": [
+            "The National equates AED1.8 billion with $272.2 million, while other coverage gives approximately $490 million. The Dubai Media Office states the investment in AED."
+          ],
+          "release": null,
+          "source_urls": [
+            "https://www.thenationalnews.com/business/economy/2026/10/04/dubai-to-expand-commercity-in-push-for-digital-economy-growth/"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a10af2-cbfc-701e-8219-9dc0e99f2e0c",
+        "title": "Dubai CommerCity launches second phase of expansion programme for digital commerce",
+        "status": "ACTIVE",
+        "first_seen_on": "2026-10-04",
+        "event_date": null,
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E06-S1",
+          "url": "https://www.thenationalnews.com/business/economy/2026/10/04/dubai-to-expand-commercity-in-push-for-digital-economy-growth/",
+          "publisher": "The National",
+          "title": "Dubai to expand CommerCity in push for digital economy growth | The National",
+          "publication_date": "2026-10-04",
+          "tier": "TIER_2",
+          "source_type": "NEWS_MEDIA"
+        }
+      ]
+    },
+    {
+      "ref": "E07",
+      "section": "UPDATES",
+      "developments": [
+        {
+          "development_id": "cnd_01a10ad0-0e40-7119-a7f4-7128744b3062",
+          "decision": "UPDATE",
+          "report_eligible": true,
+          "verified_at": "2026-10-04T19:00:02Z",
+          "story_id": "evt_01a0ed05-8da1-7205-a899-53dae6e108da",
+          "milestone_id": "mst_01a10ada-5975-70bb-9453-dba694f7f250",
+          "intelligence_domain": "OCEAN_CARRIERS",
+          "monitoring_area": "Shipping & Maritime",
+          "event_type": "SURCHARGE_CHANGE",
+          "event_type_label": "Surcharge Change",
+          "headline": "MSC to introduce Regional Cost Recovery surcharge on Europe–Middle East shipments",
+          "summary": "MSC says it will introduce a Regional Cost Recovery (RCR) surcharge on shipments from Europe to the Middle East, covering the United Arab Emirates and Upper Gulf markets. The result does not specify the surcharge amount or effective date.",
+          "previous_state": "MSC’s Europe–Middle East RCR surcharge was announced; its effective date was unestablished.",
+          "new_state": "Freight Systems advises that the RCR charge applies to relevant MSC shipments departing on or after 1 October 2026.",
+          "event_date": "2026-10-01",
+          "entities": [
+            "MSC"
+          ],
+          "geographies": [
+            "United Arab Emirates"
+          ],
+          "corridors": [
+            "Gulf-North Europe"
+          ],
+          "business_lines": [
+            "LOGISTICS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The newly specified effective date makes this Gulf–Europe surcharge change actionable for current shipments.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://container-news.com/msc-introduces-surcharge-from-europe-to-middle-east/"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a0ed05-8da1-7205-a899-53dae6e108da",
+        "title": "MSC to introduce Regional Cost Recovery surcharge on Europe–Middle East trade",
+        "status": "ACTIVE",
+        "first_seen_on": "2026-09-28",
+        "event_date": "2026-10-01",
+        "tracked_before_window": true,
+        "prior_milestones": [
+          {
+            "milestone_id": "mst_01a0ed05-8da1-7206-b83d-27be8042bb15",
+            "occurred_on": null,
+            "recorded_on": "2026-09-28",
+            "description": "MSC has announced a Regional Cost Recovery surcharge for Europe–Middle East trade, including the UAE and Upper Gulf; the amount and effective date are not established by the supplied evidence.",
+            "decision": "NEW"
+          },
+          {
+            "milestone_id": "mst_01a105ae-07e9-7347-8c05-31c2f078a7c8",
+            "occurred_on": null,
+            "recorded_on": "2026-10-03",
+            "description": "Container News reports the surcharge will be up to US$2,000 per container. The effective date remains unestablished.",
+            "decision": "UPDATE"
+          }
+        ],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E07-S1",
+          "url": "https://container-news.com/msc-introduces-surcharge-from-europe-to-middle-east/",
+          "publisher": "Container News",
+          "title": "MSC introduces surcharge from Europe to Middle East - Container News",
+          "publication_date": "2026-09-29",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E08",
+      "section": "WATCHLIST",
+      "developments": [
+        {
+          "development_id": "cnd_01a10adb-b7fe-7241-8de9-f86d67f728bd",
+          "decision": "MONITOR",
+          "report_eligible": true,
+          "verified_at": "2026-10-04T19:00:21Z",
+          "story_id": "evt_01a10ade-7099-7246-9504-5cc8313bbd8e",
+          "milestone_id": "mst_01a10ade-7099-7247-90fc-137d8e740a1d",
+          "intelligence_domain": "GOVERNMENT_REGULATION",
+          "monitoring_area": "Government & Regulation",
+          "event_type": "OTHER_REGULATORY_DEVELOPMENT",
+          "event_type_label": "Other Regulatory Development",
+          "headline": "UAE bars 472 vessels from its waters and ports",
+          "summary": "UAE authorities have instructed shipping agents to verify vessel names and IMO numbers and avoid dealing with vessels on a 472-entry list. The authorities have not provided detailed reasons for the inclusions. The restriction affects vessel access and dealings, though the result says it is not a restriction on steel imports.",
+          "previous_state": null,
+          "new_state": "Reported vessel-access restriction awaiting official confirmation",
+          "event_date": null,
+          "entities": [
+            "UAE authorities"
+          ],
+          "geographies": [
+            "United Arab Emirates"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "PORTS",
+            "MARINE_SERVICES"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "Steel Orbis reports a RAK Ports notification barring listed vessels from UAE waters and ports, but the notification itself is not supplied. If confirmed, the restriction materially affects maritime access; the official notice and vessel list would establish its scope.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://www.steelorbis.com/steel-news/latest-news/uae-bans-hundreds-of-vessels-from-its-waters-and-ports-iranian-ships-prominent-on-list-1481322.htm"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a10ade-7099-7246-9504-5cc8313bbd8e",
+        "title": "UAE bars 472 vessels from its waters and ports",
+        "status": "MONITORING",
+        "first_seen_on": "2026-10-04",
+        "event_date": null,
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E08-S1",
+          "url": "https://www.steelorbis.com/steel-news/latest-news/uae-bans-hundreds-of-vessels-from-its-waters-and-ports-iranian-ships-prominent-on-list-1481322.htm",
+          "publisher": "Steel Orbis",
+          "title": "UAE bans hundreds of vessels from its waters and ports, Iranian ships prominent on list",
+          "publication_date": "2026-10-01",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    }
+  ],
+  "excluded": [
+    {
+      "development_id": "cnd_01a10acf-9e2f-72f0-85bf-28c53f0cae6b",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:00Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Maersk, MSC and Hapag-Lloyd suspended direct Gulf services"
+    },
+    {
+      "development_id": "cnd_01a10acf-d3f6-72ef-b677-fcbaa14a555e",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:01Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Pravda reports a Maersk emergency surcharge on shipments to Persian Gulf countries"
+    },
+    {
+      "development_id": "cnd_01a10ad0-5d6e-70ff-8ceb-2c6f22501b32",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:03Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Hapag-Lloyd announces November 2026 general rate increase from South Asia and the Middle East to North America"
+    },
+    {
+      "development_id": "cnd_01a10ad0-a886-725f-bbb1-be38ccf5d3fd",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:04Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Maersk announces peak season surcharge from the Indian Subcontinent and Middle East to North America’s East Coast"
+    },
+    {
+      "development_id": "cnd_01a10ad0-c119-733a-8db8-b78866ef009e",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:05Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Shipping costs remain elevated after Strait of Hormuz disruptions"
+    },
+    {
+      "development_id": "cnd_01a10ad0-feb7-7133-9ba7-aac5a3b10526",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:06Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Closure of the Strait of Hormuz disrupts trade through Jebel Ali"
+    },
+    {
+      "development_id": "cnd_01a10ad1-2f6d-72cc-bdbc-91564d829725",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:07Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Closure of the Strait of Hormuz amid the 2026 Iran war fuel crisis"
+    },
+    {
+      "development_id": "cnd_01a10ad1-70e3-7104-80d0-5e7841d55659",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:08Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Insurers price in elevated war-risk premiums amid tanker strikes near the Strait of Hormuz"
+    },
+    {
+      "development_id": "cnd_01a10ad1-eda3-722d-835a-746dd8eb060b",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:10Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UKMTO reports daily attacks in the Strait of Hormuz or Gulf of Aden"
+    },
+    {
+      "development_id": "cnd_01a10ad2-2fd1-7388-b221-3e9ea1bfdcc4",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:12Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Jebel Ali throughput fell 90% in Q2 2026"
+    },
+    {
+      "development_id": "cnd_01a10ad2-a62e-71a6-b32a-4af42079aa7b",
+      "decision": "REJECT",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:13Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Più capacità, meno resilienza, il paradosso dello shipping"
+    },
+    {
+      "development_id": "cnd_01a10ad4-07d7-7062-ae32-b4eb71b8e6ba",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:14Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "VLCC transits through Bab el-Mandeb fell to zero from September 9"
+    },
+    {
+      "development_id": "cnd_01a10ad4-a6d4-73eb-849a-710071d6cdfe",
+      "decision": "NEW",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:15Z",
+      "reason": "NOT_REPORT_ELIGIBLE",
+      "headline": "19 ship-to-ship energy cargo transfers reported off Oman"
+    },
+    {
+      "development_id": "cnd_01a10ad5-3075-704d-b5d4-094f01ea498a",
+      "decision": "NEW",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:17Z",
+      "reason": "NOT_REPORT_ELIGIBLE",
+      "headline": "Vessels reported struck or exposed to explosions in the Strait of Hormuz and off Yemen"
+    },
+    {
+      "development_id": "cnd_01a10ad5-58b1-7239-93b9-422973753506",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:18Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Vessels reported struck or targeted in the Strait of Hormuz and off Yemen"
+    },
+    {
+      "development_id": "cnd_01a10adb-6719-7032-88fe-3420058d3bdd",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:19Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "U.S. targets Iran’s rail and shadow banking networks, including UAE-based companies in steel-related sanctions"
+    },
+    {
+      "development_id": "cnd_01a10adb-9f27-7108-a24b-6c1b2a5c63e1",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:20Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Iran establishes authority to regulate maritime transit in the Persian Gulf"
+    },
+    {
+      "development_id": "cnd_01a10adc-3de4-70ee-bb44-71b8141432ed",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:22Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE issues federal decree laws on the Capital Markets Authority and regulation of capital markets"
+    },
+    {
+      "development_id": "cnd_01a10adc-91b9-726c-9159-2d06dae62ea1",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:23Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE pre-load cargo information programme becomes mandatory"
+    },
+    {
+      "development_id": "cnd_01a10adc-d3c7-719e-bc0d-26e26551c667",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:24Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "GCC–United Kingdom free trade agreement signed"
+    },
+    {
+      "development_id": "cnd_01a10add-14f9-716e-9910-cc5250c265aa",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:25Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "India-GCC FTA negotiations formally launched"
+    },
+    {
+      "development_id": "cnd_01a10ae0-2e26-70b8-940e-73823368c267",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:26Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "L’imad increases its ownership stake in AD Ports Group"
+    },
+    {
+      "development_id": "cnd_01a10adf-7adb-7063-9e70-a26b8d36997e",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:27Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "AD Ports Group completes acquisition of Brazilian terminal operator CLI"
+    },
+    {
+      "development_id": "cnd_01a10ae0-7ec6-738a-be87-4b9d6ad4b539",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:28Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Saudi RSGTI proposed for operation of Chattogram port terminals"
+    },
+    {
+      "development_id": "cnd_01a10ae1-37e3-7180-905a-e0c90f8178e3",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:29Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Ministry directs process to appoint RSGT as CCT operator"
+    },
+    {
+      "development_id": "cnd_01a10ae0-e08d-73ec-9235-f54ad41abeda",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:30Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Bangladesh advances a 15-year concession for Chattogram terminal facilities, with RSGT identified as the operator"
+    },
+    {
+      "development_id": "cnd_01a10ae1-e8e1-73a2-893a-6bd95750e06d",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:31Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Gulftainer plans staged capacity expansion at Khor Fakkan"
+    },
+    {
+      "development_id": "cnd_01a10ae2-e1c8-7076-94d1-557e9d7600c8",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:33Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "ICTSI’s AGCT completes EUR35 million expansion in Rijeka"
+    },
+    {
+      "development_id": "cnd_01a10ae3-11c2-7350-b080-fd6685ce6fb5",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:34Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "ICTSI–Transnet 25-year partnership for Durban Gateway Terminal took effect"
+    },
+    {
+      "development_id": "cnd_01a10ae3-44da-711d-abc7-039316ef97e5",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:35Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "ICTSI begins operating Durban Pier 2 terminal"
+    },
+    {
+      "development_id": "cnd_01a10ae3-bf24-702e-971e-7d2df43a9c0b",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:36Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Terminal Investment Limited acquired the concession for Terminal Portuario Paracas"
+    },
+    {
+      "development_id": "cnd_01a10ae3-e0c5-7238-97aa-61089530cbcc",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:37Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "TiL selected to operate Dunkirk’s second container terminal"
+    },
+    {
+      "development_id": "cnd_01a10ae4-1012-73d3-9aac-b92f9ab89206",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:38Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Terminal Investment Limited submits an offer for a container terminal at Port Gdynia"
+    },
+    {
+      "development_id": "cnd_01a10ae4-285b-70ee-9e0a-223bf2a895fb",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:39Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Terminal Investment Limited awarded concession for Dunkirk container terminal"
+    },
+    {
+      "development_id": "cnd_01a10ae4-7dfc-7081-b1b2-e6fb1791ae7f",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:40Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Terminal Investment Limited Gdynia submits the sole offer for Gdynia’s Outer Port"
+    },
+    {
+      "development_id": "cnd_01a10ae5-a3fc-7369-8eec-03d368e96248",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:41Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "CyberLogitec to deploy OPUS Terminal M at Shuwaikh Port"
+    },
+    {
+      "development_id": "cnd_01a10aea-9bf8-7181-b80f-38d911ac1204",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:42Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "World Bank Group plans to commit $1.2 billion for Middle Corridor development by July 2027"
+    },
+    {
+      "development_id": "cnd_01a10aeb-4ec7-7193-9520-42f6223da4d3",
+      "decision": "NEW",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:43Z",
+      "reason": "NOT_REPORT_ELIGIBLE",
+      "headline": "Türkiye’s 153-km railway to the Bulgarian border is ready for inauguration"
+    },
+    {
+      "development_id": "cnd_01a10aeb-e1cb-727c-a55c-2536f78e4306",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:44Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Etihad Rail and AD Ports launch Fujairah–Abu Dhabi freight service"
+    },
+    {
+      "development_id": "cnd_01a10aec-6202-720f-9fb4-72229c1b5b29",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:45Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Etihad Rail activated additional freight corridors and expanded services at Al Ghail Dry Port"
+    },
+    {
+      "development_id": "cnd_01a10aec-c0d2-71b1-ae42-2890d4b3e286",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:46Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "China introduces priority TIR lanes at key border crossings"
+    },
+    {
+      "development_id": "cnd_01a10aed-09cd-71c5-aad7-0e56a46c42a4",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:47Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Two closures are expected to shut down EU-Türkiye rail freight for months"
+    },
+    {
+      "development_id": "cnd_01a10aee-7b99-71b0-8547-85822ff68622",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:50Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Umm Al Quwain industrial park breaks ground in manufacturing push"
+    },
+    {
+      "development_id": "cnd_01a10aef-0b9d-70a3-a343-8e5031e4b064",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:51Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Jingdong Property to establish a logistics hub at KEZAD"
+    },
+    {
+      "development_id": "cnd_01a10aef-29bc-7123-9ee6-2a0cbc31a921",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:52Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "JD Properties to build 150,000 sq m of advanced logistics facilities in KEZAD Zone A"
+    },
+    {
+      "development_id": "cnd_01a10af0-36fe-71e5-87a6-e04b0ff72d3d",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:53Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Coastal Power SAOC’s 890 MW gas-fired power plant under construction in SEZAD"
+    },
+    {
+      "development_id": "cnd_01a10af0-85a8-705b-a94e-de1c26182e20",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:54Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "OPAZ identifies an integrated aluminium cluster under development at Sohar Industrial City"
+    },
+    {
+      "development_id": "cnd_01a10af0-e23c-712f-9a09-903ac9b182ee",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:55Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "SCZONE signs US$19.2 million truck-yard deal with Nafith at Sokhna Port"
+    },
+    {
+      "development_id": "cnd_01a10af3-0885-73e3-a663-af0448082ae1",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:56Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "JD.com plans e-commerce logistics hub at Kezad in Abu Dhabi"
+    },
+    {
+      "development_id": "cnd_01a10af3-6acd-710b-80b2-8c1473b70dc2",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:57Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Jingdong Property to establish an advanced logistics facility in KEZAD"
+    },
+    {
+      "development_id": "cnd_01a10af4-d118-7278-88cc-3276ea0b8418",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:58Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Gulftainer signs logistics agreement with aluminium producer EGA to support UAE East Coast exports"
+    },
+    {
+      "development_id": "cnd_01a10af5-1bfc-718e-adc7-8ad47295bf96",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:00:59Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Parallel Systems and Agility agree to develop autonomous freight rail systems for GCC logistics"
+    },
+    {
+      "development_id": "cnd_01a10af5-7ed6-701c-bf76-8630a96f2346",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:01:00Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Saudi postal and logistics operator SPL partners on a 200-robot order-processing and sorting programme"
+    },
+    {
+      "development_id": "cnd_01a10af6-07ea-735e-aeb8-1b248ad9ec85",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:01:01Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Emirates SkyCargo inaugurates a pharmaceutical logistics hub in Dubai"
+    },
+    {
+      "development_id": "cnd_01a10af9-4bda-71c1-8685-287fcdf18296",
+      "decision": "MONITOR",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:01:02Z",
+      "reason": "NOT_REPORT_ELIGIBLE",
+      "headline": "S&P Global UAE PMI: UAE PMI at 55.3 in September 2026"
+    },
+    {
+      "development_id": "cnd_01a10af9-e7f5-7316-b038-a367628d9248",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:01:03Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Central Bank of the UAE: UAE real GDP grew 3.0% year on year in Q1 2026"
+    },
+    {
+      "development_id": "cnd_01a10afa-3376-71df-a751-eca0a60c296a",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:01:04Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "SCAD preliminary estimate: Abu Dhabi GDP grew 3.8% in 2024"
+    },
+    {
+      "development_id": "cnd_01a10afc-0e3e-719b-b715-8eb30222d632",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:01:05Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "NCSI preliminary estimate: Oman GDP rose 5.1% year on year in Q2 2026"
+    },
+    {
+      "development_id": "cnd_01a10afc-5e40-7179-aa76-396d0eb33938",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-04T19:01:06Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "NPC Qatar GDP: non-hydrocarbon real GDP grew 2.6% year on year in Q2 2026"
+    }
+  ]
+}

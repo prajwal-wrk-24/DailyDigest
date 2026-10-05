@@ -1,0 +1,52 @@
+{
+  "candidates": 26,
+  "duplicate_adjudication": {
+    "adjudicator_calls": 6,
+    "ambiguous_pairs": 10,
+    "cache_hits": 4,
+    "different": 1,
+    "errors": 0,
+    "input_tokens": 7803,
+    "merged_clusters": 4,
+    "output_tokens": 653,
+    "same": 9,
+    "uncertain": 0
+  },
+  "event_type_disagreements": [
+    {
+      "candidate_ids": [
+        "cnd_01a10ae1-1164-7197-826b-8f580146ac94",
+        "cnd_01a10ae1-37e3-7180-905a-e0c90f8178e3"
+      ],
+      "event_types": [
+        "CONCESSION_AWARDED",
+        "OTHER_PORT_TERMINAL_DEVELOPMENT"
+      ]
+    }
+  ],
+  "groups": 16,
+  "issues": [],
+  "merged_clusters": [
+    [
+      "grp_01a10adf-67d3-72bd-91e3-f23c86e14e17",
+      "grp_01a10ae0-2e26-70b8-940e-73823368c267"
+    ],
+    [
+      "grp_01a10adf-7adb-7063-9e70-a26b8d36997e",
+      "grp_01a10adf-a70c-7178-b0ca-a5a732ee7ec8",
+      "grp_01a10adf-d9c5-72c8-9782-02be1e8c056c"
+    ],
+    [
+      "grp_01a10ae0-9e8a-71e2-9f32-13aa5b25da32",
+      "grp_01a10ae1-1164-7197-826b-8f580146ac94",
+      "grp_01a10ae1-37e3-7180-905a-e0c90f8178e3"
+    ],
+    [
+      "grp_01a10ae3-e0c5-7238-97aa-61089530cbcc",
+      "grp_01a10ae4-54db-706a-9574-be5f52042455"
+    ]
+  ],
+  "not_merged": [
+    "grp_01a10ae4-285b-70ee-9e0a-223bf2a895fb and grp_01a10ae4-54db-706a-9574-be5f52042455 judged SAME_DEVELOPMENT but kept apart: grp_01a10ae4-285b-70ee-9e0a-223bf2a895fb vs grp_01a10ae3-e0c5-7238-97aa-61089530cbcc is DIFFERENT_DEVELOPMENT"
+  ]
+}

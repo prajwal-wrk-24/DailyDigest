@@ -1,0 +1,182 @@
+[
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:wam-ae",
+    "subject": "wam.ae",
+    "text": "site:wam.ae (\"free zone\" OR \"economic zone\" OR \"industrial city\" OR \"industrial zone\" OR factory OR manufacturing)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:mediaoffice-ae",
+    "subject": "mediaoffice.ae",
+    "text": "site:mediaoffice.ae (\"free zone\" OR \"economic zone\" OR \"industrial city\" OR \"industrial zone\" OR factory OR manufacturing)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:thenationalnews-com",
+    "subject": "thenationalnews.com",
+    "text": "site:thenationalnews.com (\"free zone\" OR \"economic zone\" OR \"industrial city\" OR \"industrial zone\" OR factory OR manufacturing)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:gulfnews-com",
+    "subject": "gulfnews.com",
+    "text": "site:gulfnews.com (\"free zone\" OR \"economic zone\" OR \"industrial city\" OR \"industrial zone\" OR factory OR manufacturing)"
+  },
+  {
+    "kind": "ZONE",
+    "query_id": "zone:jebel-ali-free-zone",
+    "subject": "Jebel Ali Free Zone",
+    "text": "(\"Jebel Ali Free Zone\" OR \"Jafza\" OR \"Jebel Ali Free Zone Authority\") (investment OR expansion OR factory OR plant OR manufacturing OR tenant OR facility)"
+  },
+  {
+    "kind": "ZONE",
+    "query_id": "zone:khalifa-economic-zones-abu-dhabi",
+    "subject": "Khalifa Economic Zones Abu Dhabi",
+    "text": "(\"Khalifa Economic Zones Abu Dhabi\" OR \"KEZAD\" OR \"KEZAD Group\") (investment OR expansion OR factory OR plant OR manufacturing OR tenant OR facility)"
+  },
+  {
+    "kind": "ZONE",
+    "query_id": "zone:dubai-south",
+    "subject": "Dubai South",
+    "text": "(\"Dubai South\" OR \"Dubai South Free Zone\") (investment OR expansion OR factory OR plant OR manufacturing OR tenant OR facility)"
+  },
+  {
+    "kind": "ZONE",
+    "query_id": "zone:dubai-industrial-city",
+    "subject": "Dubai Industrial City",
+    "text": "\"Dubai Industrial City\" (investment OR expansion OR factory OR plant OR manufacturing OR tenant OR facility)"
+  },
+  {
+    "kind": "ZONE",
+    "query_id": "zone:dubai-airport-freezone",
+    "subject": "Dubai Airport Freezone",
+    "text": "(\"Dubai Airport Freezone\" OR \"DAFZ\" OR \"DAFZA\" OR \"Dubai Airport Free Zone\" OR \"Dubai Airport Freezone Authority\") (investment OR expansion OR factory OR plant OR manufacturing OR tenant OR facility)"
+  },
+  {
+    "kind": "ZONE",
+    "query_id": "zone:ras-al-khaimah-economic-zone",
+    "subject": "Ras Al Khaimah Economic Zone",
+    "text": "(\"Ras Al Khaimah Economic Zone\" OR \"RAKEZ\") (investment OR expansion OR factory OR plant OR manufacturing OR tenant OR facility)"
+  },
+  {
+    "kind": "ZONE",
+    "query_id": "zone:sharjah-airport-international-free-zone",
+    "subject": "Sharjah Airport International Free Zone",
+    "text": "(\"Sharjah Airport International Free Zone\" OR \"SAIF Zone\" OR \"SAIF-Zone\" OR \"Sharjah Airport International Free Zone Authority\") (investment OR expansion OR factory OR plant OR manufacturing OR tenant OR facility)"
+  },
+  {
+    "kind": "ZONE",
+    "query_id": "zone:king-abdullah-economic-city",
+    "subject": "King Abdullah Economic City",
+    "text": "(\"King Abdullah Economic City\" OR \"KAEC\") (investment OR expansion OR factory OR plant OR manufacturing OR tenant OR facility)"
+  },
+  {
+    "kind": "ZONE",
+    "query_id": "zone:special-integrated-logistics-zone",
+    "subject": "Special Integrated Logistics Zone",
+    "text": "(\"Special Integrated Logistics Zone\" OR \"SILZ\" OR \"Riyadh Special Integrated Logistics Zone\") (investment OR expansion OR factory OR plant OR manufacturing OR tenant OR facility)"
+  },
+  {
+    "kind": "ZONE",
+    "query_id": "zone:jazan-city-for-primary-and-downstream-industries",
+    "subject": "Jazan City for Primary and Downstream Industries",
+    "text": "(\"Jazan City for Primary and Downstream Industries\" OR \"JCPDI\") (investment OR expansion OR factory OR plant OR manufacturing OR tenant OR facility)"
+  },
+  {
+    "kind": "ZONE",
+    "query_id": "zone:royal-commission-for-jubail-and-yanbu",
+    "subject": "Royal Commission for Jubail and Yanbu",
+    "text": "(\"Royal Commission for Jubail and Yanbu\" OR \"RCJY\") (investment OR expansion OR factory OR plant OR manufacturing OR tenant OR facility)"
+  },
+  {
+    "kind": "ZONE",
+    "query_id": "zone:saudi-authority-for-industrial-cities-and-technology-zones",
+    "subject": "Saudi Authority for Industrial Cities and Technology Zones",
+    "text": "(\"Saudi Authority for Industrial Cities and Technology Zones\" OR \"MODON\") (investment OR expansion OR factory OR plant OR manufacturing OR tenant OR facility)"
+  },
+  {
+    "kind": "ZONE",
+    "query_id": "zone:economic-cities-and-special-zones-authority",
+    "subject": "Economic Cities and Special Zones Authority",
+    "text": "(\"Economic Cities and Special Zones Authority\" OR \"ECZA\") (investment OR expansion OR factory OR plant OR manufacturing OR tenant OR facility)"
+  },
+  {
+    "kind": "ZONE",
+    "query_id": "zone:sohar-freezone",
+    "subject": "SOHAR Freezone",
+    "text": "(\"SOHAR Freezone\" OR \"Sohar Free Zone\" OR \"SOHAR Port and Freezone\") (investment OR expansion OR factory OR plant OR manufacturing OR tenant OR facility)"
+  },
+  {
+    "kind": "ZONE",
+    "query_id": "zone:salalah-free-zone",
+    "subject": "Salalah Free Zone",
+    "text": "(\"Salalah Free Zone\" OR \"SFZ\") (investment OR expansion OR factory OR plant OR manufacturing OR tenant OR facility)"
+  },
+  {
+    "kind": "ZONE",
+    "query_id": "zone:special-economic-zone-at-duqm",
+    "subject": "Special Economic Zone at Duqm",
+    "text": "(\"Special Economic Zone at Duqm\" OR \"SEZAD\" OR \"Duqm Special Economic Zone\" OR \"Special Economic Zone Authority at Duqm\") (investment OR expansion OR factory OR plant OR manufacturing OR tenant OR facility)"
+  },
+  {
+    "kind": "ZONE",
+    "query_id": "zone:public-authority-for-special-economic-zones-and-free-zones",
+    "subject": "Public Authority for Special Economic Zones and Free Zones",
+    "text": "(\"Public Authority for Special Economic Zones and Free Zones\" OR \"OPAZ\") (investment OR expansion OR factory OR plant OR manufacturing OR tenant OR facility)"
+  },
+  {
+    "kind": "ZONE",
+    "query_id": "zone:qatar-free-zones-authority",
+    "subject": "Qatar Free Zones Authority",
+    "text": "(\"Qatar Free Zones Authority\" OR \"QFZA\" OR \"QFZ\" OR \"Qatar Free Zones\") (investment OR expansion OR factory OR plant OR manufacturing OR tenant OR facility)"
+  },
+  {
+    "kind": "ZONE",
+    "query_id": "zone:bahrain-international-investment-park",
+    "subject": "Bahrain International Investment Park",
+    "text": "(\"Bahrain International Investment Park\" OR \"BIIP\") (investment OR expansion OR factory OR plant OR manufacturing OR tenant OR facility)"
+  },
+  {
+    "kind": "ZONE",
+    "query_id": "zone:suez-canal-economic-zone",
+    "subject": "Suez Canal Economic Zone",
+    "text": "(\"Suez Canal Economic Zone\" OR \"SCZONE\" OR \"General Authority for Suez Canal Economic Zone\") (investment OR expansion OR factory OR plant OR manufacturing OR tenant OR facility)"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:gcc-zone-expansion",
+    "subject": "gcc-zone-expansion",
+    "text": "(\"free zone\" OR \"economic zone\" OR \"industrial city\" OR \"industrial zone\") (expansion OR \"new phase\" OR launch OR \"new zone\") (UAE OR \"Saudi Arabia\" OR Oman OR Qatar OR Bahrain OR Kuwait OR GCC)"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:gulf-factory-investment",
+    "subject": "gulf-factory-investment",
+    "text": "(factory OR \"manufacturing plant\" OR \"production facility\") (investment OR \"breaks ground\" OR construction OR \"starts production\") (\"free zone\" OR \"economic zone\" OR \"industrial city\") (UAE OR Saudi OR Oman OR Qatar OR Bahrain)"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:anchor-tenant",
+    "subject": "anchor-tenant",
+    "text": "(\"anchor tenant\" OR \"anchor investor\" OR \"land lease\" OR \"usufruct\") (\"free zone\" OR \"economic zone\" OR \"industrial zone\" OR \"industrial park\") (Gulf OR GCC OR UAE OR Saudi OR Oman OR Qatar OR Bahrain)"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:saudi-special-economic-zones",
+    "subject": "saudi-special-economic-zones",
+    "text": "(\"special economic zone\" OR SEZ OR \"industrial city\") (Saudi OR \"Saudi Arabia\") (investment OR launch OR tenant OR expansion OR factory)"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:industrial-cluster",
+    "subject": "industrial-cluster",
+    "text": "(\"industrial cluster\" OR \"manufacturing cluster\" OR \"industrial park\" OR \"logistics park\") (launch OR opens OR expansion OR inaugurated) (UAE OR \"Saudi Arabia\" OR Oman OR Qatar OR Bahrain OR GCC)"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:zone-operator-abroad",
+    "subject": "zone-operator-abroad",
+    "text": "(Jafza OR KEZAD OR \"Dubai South\" OR RAKEZ OR \"free zone operator\" OR \"economic zone operator\") (overseas OR abroad OR Egypt OR Africa OR India OR \"Central Asia\") (\"economic zone\" OR \"industrial park\" OR \"free zone\")"
+  }
+]

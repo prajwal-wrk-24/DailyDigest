@@ -1,0 +1,237 @@
+{
+  "digest_id": "dig_01a10aff-367a-7234-8a05-8d499a93a865",
+  "digest_date": "2026-10-05",
+  "window": {
+    "start": "2026-10-03T20:00:00Z",
+    "end": "2026-10-04T20:00:00Z",
+    "timezone": "Asia/Dubai"
+  },
+  "generated_at": "2026-10-05T07:37:40.218632Z",
+  "status": "PUBLISHED",
+  "executive_summary": [
+    {
+      "text": "A tanker was struck in the Strait of Hormuz, while a reported UAE vessel-access restriction awaits official confirmation. Both warrant attention to maritime security and access.",
+      "entry_refs": [
+        "E02",
+        "E08"
+      ]
+    },
+    {
+      "text": "Kpler reports record Gulf of Oman ship-to-ship transfers in September and increasing use of VLCCs for shuttle trips, a shift relevant to Gulf oil logistics.",
+      "entry_refs": [
+        "E03"
+      ]
+    },
+    {
+      "text": "Dubai CommerCity launched a second-phase expansion with investment exceeding AED1.8 billion, adding a planned development to the regional economic-zone landscape.",
+      "entry_refs": [
+        "E05"
+      ]
+    },
+    {
+      "text": "The effective date is now established for MSC's Europe–Middle East surcharge, clarifying its application to current UAE and Upper Gulf shipments.",
+      "entry_refs": [
+        "E07"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "entry_ref": "E02",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "Tanker struck in Strait of Hormuz; five Indian crew rescued",
+      "development": "MT Kazimah III was struck by a projectile in the Strait of Hormuz. Five Indian crew members were rescued and brought ashore. No resulting route disruption or insurance change is established.",
+      "why_it_matters": "The strike is a material security incident on a Gulf shipping route, even without an established disruption to traffic.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E02-S1",
+          "url": "https://www.whalesbook.com/news/English/international-news/Strait-of-Hormuz-Tanker-Attack-5-Indian-Crew-Rescued/6ac074795aacb956d08a0335",
+          "publisher": "Whalesbook",
+          "title": "Strait of Hormuz Tanker Attack: 5 Indian Crew Rescued | Whalesbook"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a10ad2-0640-7149-bfe2-5b415cf4c3bd",
+          "story_id": null,
+          "milestone_id": null,
+          "decision": "NEW",
+          "verified_at": "2026-10-04T19:00:11Z",
+          "source_urls": [
+            "https://www.whalesbook.com/news/English/international-news/Strait-of-Hormuz-Tanker-Attack-5-Indian-Crew-Rescued/6ac074795aacb956d08a0335"
+          ]
+        }
+      ],
+      "selection_rationale": "A projectile strike on a commercial tanker in the Strait of Hormuz merits executive attention."
+    },
+    {
+      "entry_ref": "E05",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "Dubai CommerCity launches second-phase expansion exceeding AED1.8 billion",
+      "development": "Dubai CommerCity announced a second-phase expansion with investment exceeding AED1.8 billion. Delivery is planned between Q1 2027 and Q4 2028; the entry does not specify added capacity.",
+      "why_it_matters": "The expansion could affect competition among regional economic zones for digital-commerce tenants and related logistics activity.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E05-S1",
+          "url": "https://mediaoffice.ae/en/news/2026/october/04-10/dubai-commercity-launches-aed1bn-expansion-to-drive-digital-economy-growth",
+          "publisher": "Dubai Media Office",
+          "title": "Dubai CommerCity launches AED1.8 billion expansion to accelerate future commerce and digital economy growth"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a10aee-4823-7197-bbac-03447e5f7b57",
+          "story_id": "evt_01a10af2-cbfc-701c-a621-97423c17988a",
+          "milestone_id": "mst_01a10af2-cbfc-701d-ba35-b939beacfd6f",
+          "decision": "NEW",
+          "verified_at": "2026-10-04T19:00:48Z",
+          "source_urls": [
+            "https://mediaoffice.ae/en/news/2026/october/04-10/dubai-commercity-launches-aed1bn-expansion-to-drive-digital-economy-growth"
+          ]
+        }
+      ],
+      "selection_rationale": "A committed, multi-year expansion of a Dubai free zone is directly relevant to the region's zones and logistics market."
+    },
+    {
+      "entry_ref": "E03",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "Kpler reports record Gulf of Oman ship-to-ship transfers in September",
+      "development": "Kpler reports that Gulf of Oman ship-to-ship transfers reached a record level in September, with VLCCs increasingly making repeated shuttle trips between the Gulf and offshore transfer points.",
+      "why_it_matters": "The reported deployment shift may affect tanker availability and offshore-transfer logistics for Gulf oil movements.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E03-S1",
+          "url": "https://gulfnews.com/business/tankers-keep-moving-as-gulf-oil-exports-clear-pre-war-mark-kpler-1.500698455",
+          "publisher": "Gulf News",
+          "title": "Gulf Oil Exports Surpass Pre-War Levels Despite Strait of Hormuz Disruptions"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a10ad4-e103-7045-98a3-04e4db24f7d6",
+          "story_id": "evt_01a10ada-5976-728d-aaaf-cc9f6bae427d",
+          "milestone_id": "mst_01a10ada-5976-728e-8cf7-ec3b9c00b77c",
+          "decision": "NEW",
+          "verified_at": "2026-10-04T19:00:16Z",
+          "source_urls": [
+            "https://gulfnews.com/business/tankers-keep-moving-as-gulf-oil-exports-clear-pre-war-mark-kpler-1.500698455"
+          ]
+        }
+      ],
+      "selection_rationale": "The reported record provides a current measure of a material shift in tanker deployment around the Gulf."
+    },
+    {
+      "entry_ref": "E07",
+      "section": "UPDATES",
+      "headline": "MSC Europe–Middle East surcharge applies to departures from 1 October 2026",
+      "development": "Freight Systems advises that MSC's Regional Cost Recovery surcharge applies to relevant Europe–Middle East shipments departing on or after 1 October 2026, including shipments to the UAE and Upper Gulf. The effective date was previously unestablished.",
+      "why_it_matters": "The departure threshold clarifies which current Europe–Gulf shipments are subject to the charge.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E07-S1",
+          "url": "https://container-news.com/msc-introduces-surcharge-from-europe-to-middle-east/",
+          "publisher": "Container News",
+          "title": "MSC introduces surcharge from Europe to Middle East - Container News"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a10ad0-0e40-7119-a7f4-7128744b3062",
+          "story_id": "evt_01a0ed05-8da1-7205-a899-53dae6e108da",
+          "milestone_id": "mst_01a10ada-5975-70bb-9453-dba694f7f250",
+          "decision": "UPDATE",
+          "verified_at": "2026-10-04T19:00:02Z",
+          "source_urls": [
+            "https://container-news.com/msc-introduces-surcharge-from-europe-to-middle-east/"
+          ]
+        }
+      ],
+      "selection_rationale": "Although surcharge changes are often routine, the newly established effective date is actionable for current Gulf-bound shipments."
+    },
+    {
+      "entry_ref": "E08",
+      "section": "WATCHLIST",
+      "headline": "Steel Orbis reports UAE vessel-access restriction covering 472 vessels",
+      "development": "Steel Orbis reports that a RAK Ports notification instructs shipping agents to check vessel names and IMO numbers against a 472-entry list and avoid dealing with listed vessels. The notification and vessel list have not been supplied, and the restriction awaits official confirmation.",
+      "why_it_matters": "If confirmed, the restriction could affect vessel access to UAE ports and the shipping services that use them.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E08-S1",
+          "url": "https://www.steelorbis.com/steel-news/latest-news/uae-bans-hundreds-of-vessels-from-its-waters-and-ports-iranian-ships-prominent-on-list-1481322.htm",
+          "publisher": "Steel Orbis",
+          "title": "UAE bans hundreds of vessels from its waters and ports, Iranian ships prominent on list"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a10adb-b7fe-7241-8de9-f86d67f728bd",
+          "story_id": "evt_01a10ade-7099-7246-9504-5cc8313bbd8e",
+          "milestone_id": "mst_01a10ade-7099-7247-90fc-137d8e740a1d",
+          "decision": "MONITOR",
+          "verified_at": "2026-10-04T19:00:21Z",
+          "source_urls": [
+            "https://www.steelorbis.com/steel-news/latest-news/uae-bans-hundreds-of-vessels-from-its-waters-and-ports-iranian-ships-prominent-on-list-1481322.htm"
+          ]
+        }
+      ],
+      "selection_rationale": "A potentially broad restriction on UAE port access warrants attention, provided its unconfirmed status is clear."
+    }
+  ],
+  "omitted": [
+    {
+      "entry_ref": "E01",
+      "development_ids": [
+        "cnd_01a10ad1-889a-7264-90f9-660c51c55b8b"
+      ],
+      "reason": "The reported fall in Indian war-risk premiums is substantial, but no separate change in rates for Gulf transits is established."
+    },
+    {
+      "entry_ref": "E04",
+      "development_ids": [
+        "cnd_01a10ae2-bac3-717a-8e06-d7b6bbee6013"
+      ],
+      "reason": "The holding does not establish a change in control or in port operations, making it less directly relevant than the selected developments."
+    },
+    {
+      "entry_ref": "E06",
+      "development_ids": [
+        "cnd_01a10aee-5528-735e-856d-49ba4b74a5c5"
+      ],
+      "reason": "It covers the same Dubai CommerCity expansion as the selected official-source item, so including it would repeat the development."
+    }
+  ],
+  "writer_model": "gpt-6-sol",
+  "writer_usage": {
+    "run_id": "run_01a10aff-d619-7060-82aa-088fb1e4393d",
+    "provider": "openai",
+    "model": "gpt-6-sol",
+    "stage": "daily_writer",
+    "input_tokens": 4982,
+    "output_tokens": 2638,
+    "cached_tokens": 0,
+    "reasoning_tokens": 1552,
+    "reasoning_effort": "high",
+    "search_requests": 0,
+    "model_calls": 1,
+    "retry_count": 0,
+    "estimated_cost_usd": 0.0,
+    "duration_seconds": 40.86620797100022
+  },
+  "record": {
+    "digest_id": "dig_01a10aff-367a-7234-8a05-8d499a93a865",
+    "digest_type": "DAILY",
+    "digest_date": "2026-10-05",
+    "generated_at": "2026-10-05T07:37:40.218632Z",
+    "story_ids": [
+      "evt_01a10af2-cbfc-701c-a621-97423c17988a",
+      "evt_01a10ada-5976-728d-aaaf-cc9f6bae427d",
+      "evt_01a0ed05-8da1-7205-a899-53dae6e108da",
+      "evt_01a10ade-7099-7246-9504-5cc8313bbd8e"
+    ]
+  }
+}

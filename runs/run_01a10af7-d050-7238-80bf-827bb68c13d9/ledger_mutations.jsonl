@@ -1,0 +1,5 @@
+{"candidate_id":"cnd_01a10af9-4bda-71c1-8685-287fcdf18296","action":"CREATE","target_event_id":null,"new_status":"MONITORING","reason":"MONITOR judged worth tracking; opens as MONITORING"}
+{"candidate_id":"cnd_01a10af9-e7f5-7316-b038-a367628d9248","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a10afa-3376-71df-a751-eca0a60c296a","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}
+{"candidate_id":"cnd_01a10afc-0e3e-719b-b715-8eb30222d632","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a10afc-5e40-7179-aa76-396d0eb33938","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}

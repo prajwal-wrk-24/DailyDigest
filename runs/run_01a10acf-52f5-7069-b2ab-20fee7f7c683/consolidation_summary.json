@@ -1,0 +1,51 @@
+{
+  "candidates": 20,
+  "duplicate_adjudication": {
+    "adjudicator_calls": 0,
+    "ambiguous_pairs": 3,
+    "cache_hits": 3,
+    "different": 3,
+    "errors": 0,
+    "input_tokens": 0,
+    "merged_clusters": 0,
+    "output_tokens": 0,
+    "same": 0,
+    "uncertain": 0
+  },
+  "event_type_disagreements": [
+    {
+      "candidate_ids": [
+        "cnd_01a10acf-d3f6-72ef-b677-fcbaa14a555e",
+        "cnd_01a10ad1-a86d-73d7-abbe-51fab816ba1a"
+      ],
+      "event_types": [
+        "SURCHARGE_CHANGE",
+        "ROUTE_DISRUPTION"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a10ad1-a86d-73d7-abbe-51fab816ba1a",
+        "cnd_01a10ad2-0640-7149-bfe2-5b415cf4c3bd"
+      ],
+      "event_types": [
+        "ROUTE_DISRUPTION",
+        "OTHER_SHIPPING_EVENT"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a10ad0-feb7-7133-9ba7-aac5a3b10526",
+        "cnd_01a10ad2-2fd1-7388-b221-3e9ea1bfdcc4"
+      ],
+      "event_types": [
+        "ROUTE_DISRUPTION",
+        "OTHER_SHIPPING_EVENT"
+      ]
+    }
+  ],
+  "groups": 19,
+  "issues": [],
+  "merged_clusters": [],
+  "not_merged": []
+}

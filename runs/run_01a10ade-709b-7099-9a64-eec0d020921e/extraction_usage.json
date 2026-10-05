@@ -1,0 +1,16 @@
+{
+  "cached_tokens": 246468,
+  "duration_seconds": 480.2612380290002,
+  "estimated_cost_usd": 0.0,
+  "input_tokens": 348788,
+  "model": "gpt-6-luna",
+  "model_calls": 116,
+  "output_tokens": 26725,
+  "provider": "openai",
+  "reasoning_effort": null,
+  "reasoning_tokens": 0,
+  "retry_count": 0,
+  "run_id": "run_01a10ade-92c5-7030-8ee6-2a8b0614386c",
+  "search_requests": 0,
+  "stage": "candidate_extraction"
+}
