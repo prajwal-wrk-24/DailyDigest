@@ -64,6 +64,7 @@ from daily_digest.reporting.writer import (
     InvalidPacketError,
 )
 from daily_digest.shadow.gitstate import StatePersistenceError
+from daily_digest.shadow.outcome import RunOutcome, daily_outcome, weekly_outcome
 from daily_digest.shadow.pipeline import DomainRun, Registries, StageFailedError, run_domain
 from daily_digest.shadow.providers import (
     FailFastModelProvider,
@@ -222,11 +223,16 @@ def _refusal(ctx: ShadowContext, run_id: str) -> RunResult | None:
     return None
 
 
-def _persist(ctx: ShadowContext, result: RunResult, base: str | None) -> RunResult:
-    """Make the run's outcome durable; a failure to do so is the outcome."""
+def _persist(
+    ctx: ShadowContext, result: RunResult, base: str | None, facts: RunOutcome | None = None
+) -> RunResult:
+    """Make the run's outcome durable; a failure to do so is the outcome. ``facts`` is the
+    attempt's outcome for a store that needs one (``wants_outcome``), else ``None``."""
     status = result.record.status if result.record else "-"
     try:
-        ctx.store.persist(f"shadow: {result.run_id} {result.outcome} ({status})", base=base)
+        ctx.store.persist(
+            f"shadow: {result.run_id} {result.outcome} ({status})", base=base, outcome=facts
+        )
     except StatePersistenceError as exc:
         return RunResult(
             Outcome.FAILED_STATE_PERSISTENCE,
@@ -236,6 +242,23 @@ def _persist(ctx: ShadowContext, result: RunResult, base: str | None) -> RunResu
             result.summary,
         )
     return result
+
+
+def _unbuildable_outcome(
+    outcome: Outcome, run_id: str, record: RunRecord, summary: dict[str, Any], exc: ValueError
+) -> RunResult:
+    """The attempt's facts could not be assembled for a store that needs them (an
+    inconsistent pipeline result, refused by ``RunOutcome``'s validation). Nothing was
+    saved or persisted, so nothing is durable: the result is a persistence failure, as if
+    the store had refused the write."""
+    return RunResult(
+        Outcome.FAILED_STATE_PERSISTENCE,
+        run_id,
+        f"{outcome} could not be made durable: the run's outcome could not be assembled "
+        f"({type(exc).__name__}: {exc}); nothing was recorded",
+        record,
+        summary,
+    )
 
 
 def _refuse_blocked(records: Sequence[RunRecord]) -> None:
@@ -416,9 +439,25 @@ def run_daily(
     review = daily_review(
         record, outcome=str(outcome), packet=work.packet, digest=work.digest, runs=work.runs
     )
+    facts = None
+    if ctx.store.wants_outcome:
+        completed = outcome is Outcome.COMPLETED
+        try:
+            facts = daily_outcome(
+                root=ctx.state_dir,
+                run_id=run_id,
+                attempt=attempt,
+                runs=work.runs,
+                refs=refs,
+                digest=work.digest if completed else None,
+                markdown=work.markdown if completed else None,
+                digest_dir=work.digest_dir,
+            )
+        except ValueError as exc:
+            return _unbuildable_outcome(outcome, run_id, record, summary, exc)
     ctx.store.save_record(record, review=review)
     message = error or f"{run_id} completed"
-    return _persist(ctx, RunResult(outcome, run_id, message, record, summary), base)
+    return _persist(ctx, RunResult(outcome, run_id, message, record, summary), base, facts)
 
 
 def _daily_work(
@@ -678,9 +717,26 @@ def run_weekly(
         attempts=(*_attempts(existing), attempt),
     )
     review = weekly_review(record, outcome=str(outcome), packet=packet, digest=digest)
+    facts = None
+    if ctx.store.wants_outcome:
+        completed = outcome is Outcome.COMPLETED
+        try:
+            facts = weekly_outcome(
+                root=ctx.state_dir,
+                run_id=run_id,
+                attempt=attempt,
+                digest=digest if completed else None,
+                markdown=markdown if completed else None,
+                digest_dir=kept,
+            )
+        except ValueError as exc:
+            return _unbuildable_outcome(outcome, run_id, record, summary, exc)
     ctx.store.save_record(record, review=review)
     return _persist(
-        ctx, RunResult(outcome, run_id, error or f"{run_id} completed", record, summary), base
+        ctx,
+        RunResult(outcome, run_id, error or f"{run_id} completed", record, summary),
+        base,
+        facts,
     )
 
 

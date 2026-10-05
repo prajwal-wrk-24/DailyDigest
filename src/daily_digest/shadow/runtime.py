@@ -50,6 +50,7 @@ from daily_digest.config.schema import EventTypesConfig
 from daily_digest.ledger.store import StoryLedger, default_ledger_path
 from daily_digest.models.events import VerifiedEvent
 from daily_digest.models.story import StoryEvent
+from daily_digest.shadow.outcome import RunOutcome
 from daily_digest.shadow.records import (
     REVIEW_FILENAME,
     CollisionDecision,
@@ -85,15 +86,25 @@ class RuntimeStore(Protocol):
     """Where this store's artefacts live: the ``runs/`` and ``digests/`` a run
     writes. Artefacts are never the authority for a later run's decisions."""
 
+    wants_outcome: bool
+    """Whether ``persist`` needs a :class:`~daily_digest.shadow.outcome.RunOutcome`. A
+    file store reads what a run produced from the files beside its record, so it does not;
+    a database store is the authority and cannot, so the orchestrator builds one for it
+    only."""
+
     # -- durability --------------------------------------------------------
 
     def verify(self) -> str | None:
         """Check the state is safe to run on; return the base version it is at."""
         ...
 
-    def persist(self, message: str, *, base: str | None) -> str | None:
+    def persist(
+        self, message: str, *, base: str | None, outcome: RunOutcome | None = None
+    ) -> str | None:
         """Make everything written since ``verify`` durable, only on top of
-        ``base``; return the new version. Nothing written before this is durable."""
+        ``base``; return the new version. Nothing written before this is durable.
+        ``outcome`` is the attempt's facts that a record cannot carry; a store with
+        ``wants_outcome`` requires it for an attempt, the others ignore it."""
         ...
 
     # -- run control -------------------------------------------------------
@@ -171,6 +182,8 @@ class FileRuntimeStore(ABC):
     directory is made durable. It satisfies :class:`RuntimeStore` structurally.
     """
 
+    wants_outcome = False
+
     def __init__(self, root: Path) -> None:
         self.root = root
 
@@ -178,7 +191,9 @@ class FileRuntimeStore(ABC):
     def verify(self) -> str | None: ...
 
     @abstractmethod
-    def persist(self, message: str, *, base: str | None) -> str | None: ...
+    def persist(
+        self, message: str, *, base: str | None, outcome: RunOutcome | None = None
+    ) -> str | None: ...
 
     @property
     def _ledger_path(self) -> Path:

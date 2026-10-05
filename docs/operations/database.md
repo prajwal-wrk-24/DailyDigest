@@ -1,10 +1,11 @@
 # PostgreSQL foundation (V2, ADR-0031)
 
-**Status: the foundation layer exists; nothing uses it yet.** The runtime is still the
-JSONL Story Ledger and the Git `shadow-state` branch. There is no `PostgresRuntimeStore`,
-no advisory lock, no import, and no Daily or Weekly run touches a database. This page
-describes only what is built: connections, migrations, the initial schema and its
-privileges, and the tests.
+**Status: the foundation and the runtime store exist; no command uses them yet.** The live
+runtime is still the JSONL Story Ledger and the Git `shadow-state` branch (M9B). The
+PostgreSQL runtime store is built and tested against `dailydigest_test`, but the shadow CLI
+cannot select it: there is no import, and no scheduled Daily or Weekly run touches a
+database. This page describes only what is built: connections, migrations, the initial
+schema and its privileges, the runtime store, and the tests.
 
 Design: [`../DATABASE_RUNTIME_ARCHITECTURE_V2.md`](../DATABASE_RUNTIME_ARCHITECTURE_V2.md)
 (section 11 is the schema) and [ADR-0031](../decisions/0031-v2-postgresql-vps-runtime-persistence.md).
@@ -18,6 +19,12 @@ src/daily_digest/db/
   __main__.py     python -m daily_digest.db {status,migrate}
   migrations/
     0001_initial_schema.sql
+  stories.py      a Story as rows, and the net change between two ledgers (pure)
+
+src/daily_digest/shadow/
+  postgres.py     PostgresRuntimeStore: the lock, the snapshot, the one commit (SQL)
+  rows.py         objects <-> table rows, and what a commit writes (pure)
+  outcome.py      RunOutcome: what an attempt hands a database store (pure)
 ```
 
 ## The dependency
@@ -167,7 +174,7 @@ then verification order. The order is stored, never inferred from a domain name,
 timestamp or an enum:
 
 ```sql
-SELECT v.candidate_id
+SELECT v.candidate_id, v.payload
 FROM unnest(%(run_ids)s::text[]) WITH ORDINALITY AS wanted(run_id, n)
 JOIN dailydigest.verified_developments v ON v.run_id = wanted.run_id
 JOIN dailydigest.domain_runs d
@@ -219,6 +226,123 @@ it should not. So a deployment should not log in as `dailydigest_app` itself:
 Nothing in the repository creates these roles or databases. The development and test
 logins that exist today remain usable for development and for `dailydigest_test`.
 
+## The PostgreSQL runtime store
+
+`shadow.postgres.PostgresRuntimeStore(dsn, root)` satisfies the same `RuntimeStore` contract
+as the Git and local stores, so the orchestrator cannot tell them apart. **It is not
+selectable from the command line yet.** `root` is where the run's artefact files go;
+PostgreSQL, not those files, is the authority for every later decision.
+
+```python
+with PostgresRuntimeStore(dsn, root) as store:  # closing releases the lock
+    run_daily(context(store, ...), providers)
+```
+
+**One unit of work is one state-changing command:**
+
+1. **`verify()` takes the global advisory lock**, then reads the committed version,
+   stories, run records and reviewed decisions in one short `REPEATABLE READ` read-only
+   transaction, and closes it. It returns the version as the base.
+2. **The pipeline runs against memory.** The stories are a snapshot in a
+   `MemoryLedgerBackend`; `stage_ledger` copies it, the run mutates the copy, and
+   `promote_staged_ledger` only marks it as *the stories the commit will write*.
+   `save_record` and `save_decision` hold what they are given. Nothing is written.
+3. **`persist(..., outcome=)` opens one short transaction**, compares and advances the
+   version, writes the whole outcome, and commits.
+
+**The advisory lock.**
+
+- One key for every state-changing command: `pg_try_advisory_lock(0x444452756E74696D)`
+  (the bytes `DDRuntim`; pinned by a test). Advisory locks are per database, so the shadow
+  and production databases each have their own.
+- It is taken in `verify()`, before any refusal check and before any provider exists, and
+  held for the command. It is a *session* lock: it is released by `close()` and
+  automatically when the connection ends, however it ends.
+- A busy lock raises `RuntimeBusyError`; the orchestrator reports `FAILED_STATE_PERSISTENCE`
+  with that message, creates no provider and writes nothing. It never waits.
+- **No transaction is ever open while it is held.** The connection is autocommit, so
+  between statements it is idle - through every Brave, Luna and Sol call. A connection that
+  held the lock and was lost is never reopened: the unit of work is void and cannot write.
+- Read-only use (`records()`, `stories()`) does not need the lock.
+
+**Compare-and-swap.** `persist` runs
+`UPDATE runtime_state SET version = version + 1, ledger_version = CASE WHEN <stories changed>
+THEN version + 1 ELSE ledger_version END WHERE id = 1 AND version = <base> RETURNING ...`.
+No row means another commit moved the version: the transaction rolls back, nothing is
+written, and `StateConflictError` is raised. `version` moves for every durable outcome;
+`ledger_version` only when the committed stories changed. The `RuntimeStore` token is the
+number as text; between `promote_staged_ledger` and `persist` it is the version the commit
+will give (`base + 1`) if the stories differ, else the committed one.
+
+**What the one transaction writes**, parents first so no foreign key is deferred: the
+compare-and-swap; `runs` (a new window, or the retry of one, updated in place);
+`run_attempts` (only attempts the database does not have); `domain_runs`; the stories
+(`stories`, `story_milestones`, `story_sources`: only what is beyond what is stored); the
+verdicts with their explicit applied story and milestone; the digest; the artefact index;
+the reviewed collision decisions; `runtime_state.last_run_id`.
+
+**`last_run_id`** is a pointer, not an authority: no decision reads it. It names the run of
+the most recent commit that **added a run attempt**, whatever the attempt's outcome. So a
+COMPLETED, FAILED or BLOCKED Daily or Weekly attempt sets it (an attempt occurred), and a
+commit that adds none leaves it alone: `abandon` (including a day that never ran, which
+stores a run with no attempt) and `allow-distinct` (a decision). `ALREADY_COMPLETED` makes
+no commit at all. `stories.created_run_id` and `stories.last_run_id` are the COMPLETED Daily
+that created, and that last changed, the story. Migration 0001 carries no SQL comment for
+the column and, being applied, is not edited; this paragraph is the definition.
+
+**Outcome construction.** A store with `wants_outcome` is handed a `RunOutcome` built
+before anything is saved. If the facts cannot be assembled (the outcome model refuses an
+inconsistent pipeline result) the command returns `FAILED_STATE_PERSISTENCE`: the record
+is not saved, `persist` is not called, nothing is durable, and closing the store releases
+the lock. Only a `ValueError` (which includes validation errors) is turned into that
+result; a file store never builds an outcome, so it cannot be affected.
+
+**A commit the client never heard about.** If COMMIT succeeds and the connection then
+fails, that command reports `FAILED_STATE_PERSISTENCE` although everything is durable. The
+database, not the command, is the authority: rerunning the same window finds the run
+COMPLETED and returns `ALREADY_COMPLETED` with no provider built and no write. (Wording
+for this case is deferred to the CLI; `status` is how to check.)
+
+| Outcome | Run, attempt, domain runs | Stories | Verdicts | Digest | `version` | `ledger_version` |
+|---|---|---|---|---|---|---|
+| Daily COMPLETED | written | written | written | written | +1 | = new version, if stories changed |
+| Weekly COMPLETED | run, attempt | never | none | written | +1 | unchanged |
+| BLOCKED / FAILED | written (collision pairs included) | **never** | **never** | **never** | +1 | unchanged |
+| ABANDONED, ALLOW_DISTINCT | run row / decision | never | none | none | +1 | unchanged |
+| ALREADY_COMPLETED | nothing | nothing | nothing | nothing | unchanged | unchanged |
+
+`ALREADY_COMPLETED` is decided before any provider is built, from the records read at
+`verify()`, so it costs no call and writes nothing. A completed status cannot become visible
+without its digest, verdicts and stories: they commit together or not at all, and
+`plan_persist` refuses a COMPLETED attempt that lacks its digest, a non-COMPLETED one that
+carries verdicts, a digest or story changes, or a verdict naming a milestone that is not
+in the stories it claims.
+
+**The cache is the one exception.** A duplicate-adjudication decision is kept the moment it
+is made - one autocommit `INSERT ... ON CONFLICT DO NOTHING` on the store's connection - so
+it survives a run that later fails. `get` needs the fingerprint, the model and the prompt;
+nothing is ever updated; an errored decision is never cached. The file caches keep one
+decision per fingerprint.
+
+**No filesystem authority.** The store reads no `record.json`, `verification_results.jsonl`,
+`mutation_preflight.json`, ledger file or digest file. Artefacts stay where the pipeline
+writes them and are indexed (path, checksum, size, retention class) for humans and a later
+sweep. The review packet is written by the store itself, to an attempt-scoped path
+(`shadow_runs/<run_id>/attempt-NN/review.md`). It is written when the record is saved,
+before the transaction. Once an attempt is committed its packet is never touched again, but
+a persist that fails consumes no attempt number: the retry writes the same path afresh
+(replacing the first packet, whose file may otherwise be left unindexed) and the index
+records the packet that was committed.
+
+**Known difference from the Git runtime.** The database holds the ADR-0024 backstop, one
+story per indicator release. The orchestrator can be told, by a reviewed ALLOW_DISTINCT, to
+let a *release-identity* collision through (the only collision that blocks a day after
+ADR-0030), which would open two stories for one release. On PostgreSQL that commit is
+refused whole (`FAILED_STATE_PERSISTENCE`, naming the two stories), the day stays BLOCKED,
+and nothing is half-written. Resolve such a day by retrying once the collision is gone, or
+by abandoning it. Whether the waiver should exist for such pairs, or the index be relaxed,
+is a decision for the owner of ADR-0024; it is not made here.
+
 ## Tests
 
 The default `pytest` is unchanged: no database, no network, 100% coverage. The migration
@@ -251,3 +375,25 @@ These are destructive: each module drops and recreates the `dailydigest` schema.
   role `dailydigest_app`, no password) and relies on libpq for its password.
 
 `pytest -m postgres` does not run in CI; it is for a developer or the VPS.
+
+The runtime store is exercised end to end: `test_postgres_runtime_store.py` runs the real
+orchestrator over it (scripted search pages and model answers, no network) and then reads
+the tables as the migration role. It covers atomic completion, BLOCKED and FAILED attempts
+writing no canonical state, a decision then a retry, `ALREADY_COMPLETED` costing nothing,
+the compare-and-swap race, rollback after the last insert, the lock (busy, released on
+close and on a lost connection, held with no transaction through provider work), the cache
+key, the runtime role's privileges, and that a local store and PostgreSQL agree on three
+scripted days and a rerun. Failures are driven through the real orchestrator too: an outcome
+that cannot be assembled, a lock lost while providers work (the run fails, nothing is
+written, the dead store never reconnects and a fresh one completes the day), a commit the
+client never heard about (the rerun is `ALREADY_COMPLETED` at zero cost), and one window
+that fails twice and then completes. `test_shadow_runtime.py` runs the `RuntimeStore`
+contract against the local, Git and PostgreSQL stores.
+
+The default suite measures every module except `shadow/postgres.py` (the SQL, which only a
+server can run); the logic it relies on is pure and fully covered. Measure the SQL, and
+require 100%:
+
+```bash
+pytest -m postgres --cov-config=tests/postgres.coveragerc
+```

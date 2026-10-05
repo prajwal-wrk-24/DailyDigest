@@ -15,6 +15,7 @@ through the store. This module pins the seam itself:
 """
 
 import json
+from collections.abc import Iterator
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import ClassVar
@@ -29,9 +30,10 @@ from daily_digest.models.verification import DuplicateAdjudication
 from daily_digest.reporting.assembler import assemble_daily_input
 from daily_digest.reporting.daily import BlockedRunError, read_verified
 from daily_digest.shadow import orchestrator
-from daily_digest.shadow.gitstate import LocalStateStore, write_layout
+from daily_digest.shadow.gitstate import GitStateStore, LocalStateStore, write_layout
 from daily_digest.shadow.orchestrator import allow_distinct, run_daily, run_weekly
 from daily_digest.shadow.pipeline import DomainRun, Registries, load_registries, run_domain
+from daily_digest.shadow.postgres import PostgresRuntimeStore
 from daily_digest.shadow.records import (
     Attempt,
     CollisionDecision,
@@ -68,6 +70,7 @@ from tests.factories_shadow import (
     local_state,
     tree,
 )
+from tests.postgres_support import app_dsn
 from tests.test_shadow_orchestrator import (
     DAY1,
     WEEK_END,
@@ -111,19 +114,25 @@ def store(request: pytest.FixtureRequest, tmp_path: Path) -> FileRuntimeStore:
     return git_remote(tmp_path)[1]
 
 
-def _record(day: int = 1, *, refs: tuple[DomainRunRef, ...] = ()) -> RunRecord:
+def _record(
+    day: int = 1,
+    *,
+    refs: tuple[DomainRunRef, ...] = (),
+    status: RunStatus = RunStatus.COMPLETED,
+) -> RunRecord:
     run_date = date(2026, 10, day)
     at = datetime(2026, 10, day, 1, 0, tzinfo=UTC)
+    outcome = Outcome.COMPLETED if status is RunStatus.COMPLETED else Outcome.FAILED_PIPELINE
     return RunRecord(
         run_id=daily_run_id(run_date, timezone="Asia/Dubai"),
         kind=RunKind.DAILY,
         timezone="Asia/Dubai",
         run_date=run_date,
-        status=RunStatus.COMPLETED,
+        status=status,
         window=daily_window(run_date, timezone="Asia/Dubai"),
         domain_runs=refs,
         config_fingerprint="f",
-        attempts=(Attempt(number=1, started_at=at, finished_at=at, outcome=Outcome.COMPLETED),),
+        attempts=(Attempt(number=1, started_at=at, finished_at=at, outcome=outcome),),
     )
 
 
@@ -175,14 +184,28 @@ def _adjudication(fingerprint: str = "dfp_" + "b" * 32) -> DuplicateAdjudication
 
 
 class TestRuntimeStoreContract:
-    """What any runtime store must do, whatever it is made durable in."""
+    """What any runtime store must do, whatever it is made durable in: the local and the Git
+    store here, and PostgreSQL against the test database (``pytest -m postgres``)."""
+
+    @pytest.fixture(params=["local", "git", pytest.param("postgres", marks=pytest.mark.postgres)])
+    def store(self, request: pytest.FixtureRequest, tmp_path: Path) -> Iterator[RuntimeStore]:
+        if request.param == "local":
+            yield local_state(tmp_path)
+        elif request.param == "git":
+            yield git_remote(tmp_path)[1]
+        else:
+            request.getfixturevalue("clean_database")
+            dsn = app_dsn(request.getfixturevalue("test_dsn"))
+            with PostgresRuntimeStore(dsn, tmp_path / "shadow") as postgres:
+                yield postgres
 
     def test_a_unit_of_work_reads_its_own_provisional_writes_then_persists_them(
         self, store: RuntimeStore
     ) -> None:
         base = store.verify()
         assert store.records() == {} and store.decisions() == {}
-        first, second = _record(1), _record(2)
+        first = _record(1, status=RunStatus.FAILED)
+        second = _record(2, status=RunStatus.FAILED)
 
         store.save_record(first)
         store.save_record(second, review="r")
@@ -203,12 +226,13 @@ class TestRuntimeStoreContract:
     def test_the_adjudication_cache_keeps_a_decision_at_once(self, store: RuntimeStore) -> None:
         cache = store.adjudication_cache()
         decision = _adjudication()
-        assert cache.get(decision.fingerprint) is None
+        key = (decision.fingerprint, decision.model, decision.prompt_sha256)
+        assert cache.get(*key) is None
 
         cache.put(decision)
 
-        assert cache.get(decision.fingerprint) == decision
-        assert store.adjudication_cache().get(decision.fingerprint) == decision
+        assert cache.get(*key) == decision
+        assert store.adjudication_cache().get(*key) == decision
 
     def test_a_run_works_on_a_staged_ledger_until_it_is_promoted(
         self, store: RuntimeStore, registries: Registries
@@ -296,6 +320,31 @@ class TestRuntimeStoreContract:
     ) -> None:
         assert store.verified_developments([]) == ()
         assert store.verified_developments([_record()]) == ()
+
+
+def _as_a_runtime_store(store: PostgresRuntimeStore) -> RuntimeStore:
+    """mypy checks the PostgreSQL store against the protocol; no server is needed."""
+    return store
+
+
+class TestWhichStoresNeedAnOutcome:
+    def test_the_file_stores_read_what_a_run_produced_from_their_files_and_postgres_cannot(
+        self,
+    ) -> None:
+        assert FileRuntimeStore.wants_outcome is False
+        assert LocalStateStore.wants_outcome is False
+        assert GitStateStore.wants_outcome is False
+        assert PostgresRuntimeStore.wants_outcome is True
+
+    def test_the_postgres_store_has_every_operation_of_the_protocol(self) -> None:
+        operations = {
+            name
+            for name, member in vars(RuntimeStore).items()
+            if callable(member) and not name.startswith("_")
+        }
+
+        assert operations >= {"verify", "persist", "records", "stories", "stage_ledger"}
+        assert operations <= set(dir(PostgresRuntimeStore))
 
 
 class TestFileLayout:

@@ -67,3 +67,13 @@ markers = [
     "integration: calls a real external API. Deselected by default; never runs in CI.",
     "postgres: needs the dedicated PostgreSQL test database (DAILYDIGEST_TEST_DATABASE_URL). Deselected by default; run with `pytest -m postgres`.",
 ]
+
+# --------------------------------------------------------------------------
+# Coverage
+# --------------------------------------------------------------------------
+[tool.coverage.run]
+# The PostgreSQL runtime store is SQL and a lock around pure, fully covered logic
+# (shadow/rows.py, db/stories.py, shadow/outcome.py). Only a real server can run it, so the
+# default suite does not measure it: `pytest -m postgres --cov-config=tests/postgres.coveragerc`
+# measures it, and requires 100%, against the dedicated test database.
+omit = ["src/daily_digest/shadow/postgres.py"]

@@ -9,7 +9,8 @@ Those tests are marked ``postgres``, are deselected by default, and need an expl
   variable (``PGDATABASE``) or a connection service cannot redirect them;
 * nothing here creates or drops a database or a role, or needs a superuser.
 
-Dropping the schema is the only reset, and it is refused on any other database.
+Dropping the schema, or emptying its runtime tables, are the only resets, and both are
+refused on any other database.
 """
 
 from typing import Any
@@ -60,6 +61,41 @@ def reset_schema(conn: Connection) -> None:
     """Drop the ``dailydigest`` schema, and only on the test database."""
     assert_connected_to_test_database(conn)
     conn.execute(sql.SQL("DROP SCHEMA IF EXISTS {} CASCADE").format(sql.Identifier(SCHEMA)))
+
+
+RUNTIME_TABLES = (
+    "runtime_state",
+    "stories",
+    "story_milestones",
+    "story_sources",
+    "runs",
+    "run_attempts",
+    "domain_runs",
+    "verified_developments",
+    "collision_decisions",
+    "duplicate_adjudications",
+    "digests",
+    "artifacts",
+    "imports",
+)
+"""Every table that holds runtime data: all of the schema's except ``schema_migrations``."""
+
+
+def clear_runtime_data(conn: Connection) -> None:
+    """Empty the runtime tables and put the version row back to 0, only on the test database.
+
+    The schema and its migrations stay; every test then starts from a database that has
+    never run anything.
+    """
+    assert_connected_to_test_database(conn)
+    tables = sql.SQL(", ").join(sql.Identifier(SCHEMA, name) for name in RUNTIME_TABLES)
+    with conn.transaction():
+        conn.execute(sql.SQL("TRUNCATE {} RESTART IDENTITY").format(tables))
+        conn.execute(
+            sql.SQL("INSERT INTO {} (id, version, ledger_version) VALUES (1, 0, 0)").format(
+                sql.Identifier(SCHEMA, "runtime_state")
+            )
+        )
 
 
 def app_dsn(dsn: str) -> str:

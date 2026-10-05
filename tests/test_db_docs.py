@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.postgres_rows import VERDICTS_IN_ORDER
+from daily_digest.shadow.postgres import ADVISORY_LOCK_KEY, VERDICTS_IN_ORDER
 
 DOCUMENTS = ("docs/operations/database.md", "docs/DATABASE_RUNTIME_ARCHITECTURE_V2.md")
 
@@ -30,3 +30,11 @@ def test_the_schema_is_documented_as_amended_before_it_was_frozen(repo_root: Pat
 
     assert "story_milestones.candidate_id` is removed" in text
     assert "Amended before migration 0001 was frozen" in text
+
+
+def test_the_runtime_lock_key_is_the_documented_constant(repo_root: Path) -> None:
+    # Every state-changing command takes this one key; changing it would let an old and a
+    # new version of the code run at once. It is documented, so changing it is deliberate.
+    assert ADVISORY_LOCK_KEY == 0x444452756E74696D == int.from_bytes(b"DDRuntim", "big")
+    text = (repo_root / DOCUMENTS[0]).read_text(encoding="utf-8")
+    assert "DDRuntim" in text and "0x444452756E74696D" in text

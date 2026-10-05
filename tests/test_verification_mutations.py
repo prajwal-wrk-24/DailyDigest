@@ -223,6 +223,69 @@ class TestApplyCreate:
         assert len(tmp_ledger) == 0
 
 
+class TestAppliedMilestoneProvenance:
+    """An applied mutation names the milestone it added, so persistence never has to
+    infer it from timestamps."""
+
+    def test_a_create_returns_the_story_and_the_milestone_it_minted(
+        self, tmp_ledger: StoryLedger
+    ) -> None:
+        event = make_verified(decision=VerificationDecision.NEW, should_track=True)
+
+        applied = apply_plan(plan_for(event), event, tmp_ledger)
+
+        story = tmp_ledger.get(applied.event_id or "")
+        assert applied.milestone_id == story.milestones[0].milestone_id
+
+    def test_an_update_returns_the_milestone_it_appended_not_an_earlier_one(
+        self, tmp_ledger: StoryLedger
+    ) -> None:
+        story = make_story()
+        tmp_ledger.create_story(story)
+        event = make_verified(
+            decision=VerificationDecision.UPDATE,
+            canonical_event_id=story.event_id,
+            verified_at=LATER,
+        )
+
+        applied = apply_plan(plan_for(event), event, tmp_ledger)
+
+        milestones = tmp_ledger.get(story.event_id).milestones
+        assert applied.event_id == story.event_id
+        assert applied.milestone_id == milestones[-1].milestone_id
+
+    def test_a_plan_that_changes_nothing_names_no_story_and_no_milestone(
+        self, tmp_ledger: StoryLedger
+    ) -> None:
+        event = make_verified(decision=VerificationDecision.REJECT, report_eligible=False)
+
+        applied = apply_plan(plan_for(event), event, tmp_ledger)
+
+        assert applied.event_id is None and applied.milestone_id is None
+
+    def test_every_plan_in_a_batch_reports_its_own_milestone(self, tmp_ledger: StoryLedger) -> None:
+        first = make_verified(decision=VerificationDecision.NEW, should_track=True)
+        second = make_verified(
+            decision=VerificationDecision.NEW,
+            should_track=True,
+            candidate=make_candidate(
+                headline="Unrelated terminal concession signed",
+                entities=("Another Operator",),
+                countries=("Oman",),
+                corridors=(),
+                event_type="CONCESSION_AWARD",
+                possible_event_date=date(2026, 1, 5),
+                sources=(make_source(url="https://other.example/concession"),),
+            ),
+        )
+
+        applied = apply_plans((plan_for(first), plan_for(second)), (first, second), tmp_ledger)
+
+        ids = [a.milestone_id for a in applied]
+        stored = {m.milestone_id for story in tmp_ledger.list_stories() for m in story.milestones}
+        assert len(set(ids)) == 2 and set(ids) == stored
+
+
 class TestApplyUpdate:
     def _tracked(self, ledger: StoryLedger, **overrides: object) -> str:
         story = make_story(**overrides)

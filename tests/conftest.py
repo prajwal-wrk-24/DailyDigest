@@ -16,6 +16,7 @@ from tests.postgres_support import (
     app_dsn,
     assert_connected_to_test_database,
     assert_test_dsn,
+    clear_runtime_data,
     reset_schema,
 )
 
@@ -160,3 +161,13 @@ def app(test_dsn: str, owner: Connection) -> Iterator[Connection]:
         yield conn
     finally:
         conn.close()
+
+
+@pytest.fixture
+def clean_database(owner: Connection) -> Connection:
+    """The migrated test database with no runtime data, for each test that writes some.
+
+    Returns the migration-role connection, to inspect what a test left in the tables.
+    """
+    clear_runtime_data(owner)
+    return owner

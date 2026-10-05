@@ -33,6 +33,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Final
 
+from daily_digest.shadow.outcome import RunOutcome
 from daily_digest.shadow.runtime import STAGING_DIRNAME, FileRuntimeStore
 
 MARKER_FILENAME: Final = ".shadow-state"
@@ -74,7 +75,9 @@ class LocalStateStore(FileRuntimeStore):
             )
         return None
 
-    def persist(self, message: str, *, base: str | None) -> str | None:
+    def persist(
+        self, message: str, *, base: str | None, outcome: RunOutcome | None = None
+    ) -> str | None:
         return None
 
 
@@ -150,8 +153,9 @@ class GitStateStore(FileRuntimeStore):
             )
         return head
 
-    def persist(self, message: str, *, base: str | None) -> str:
-        """Commit everything and push it, only on top of ``base``."""
+    def persist(self, message: str, *, base: str | None, outcome: RunOutcome | None = None) -> str:
+        """Commit everything and push it, only on top of ``base``. The commit is the
+        record: ``outcome`` is not needed."""
         remote = self._remote_head()
         if remote != base:
             raise StatePersistenceError(

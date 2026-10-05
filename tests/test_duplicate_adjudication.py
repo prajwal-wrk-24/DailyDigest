@@ -460,8 +460,8 @@ class TestCache:
         run_case(case, adjudicator(provider, other, cache=cache), entity_key=key)
         assert len(provider.calls) == 2
         later = run_case(case, adjudicator(provider, other, cache=cache), entity_key=key)
-        (fingerprint,) = [a.fingerprint for a in later.adjudications]
-        stale = cache.get(fingerprint)
+        (decided,) = later.adjudications
+        stale = cache.get(decided.fingerprint, decided.model, decided.prompt_sha256)
         assert stale is not None
         cache.put(stale.model_copy(update={"prompt_sha256": "old"}))
         run_case(case, adjudicator(provider, other, cache=cache), entity_key=key)
@@ -470,7 +470,7 @@ class TestCache:
     def test_an_unreadable_or_mismatched_record_is_ignored(self, tmp_path: Path) -> None:
         cache = DirectoryAdjudicationCache(tmp_path)
         (tmp_path / "dfp_bad.json").write_text("{not json", encoding="utf-8")
-        assert cache.get("dfp_bad") is None
+        assert cache.get("dfp_bad", "m", "p") is None
         record = DuplicateAdjudication(
             fingerprint="dfp_" + "a" * 32, verdict=SAME, reason="r", group_ids=("grp_1", "grp_2"),
             headlines=("a", "b"), urls=(("u",), ("v",)), model="m", prompt_sha256="p",
@@ -479,9 +479,24 @@ class TestCache:
         (tmp_path / f"dfp_{'b' * 32}.json").write_text(
             (tmp_path / f"dfp_{'a' * 32}.json").read_text("utf-8"), encoding="utf-8"
         )
-        assert cache.get(record.fingerprint) == record
-        assert cache.get(f"dfp_{'b' * 32}") is None
-        assert cache.get(f"dfp_{'c' * 32}") is None
+        assert cache.get(record.fingerprint, "m", "p") == record
+        assert cache.get(f"dfp_{'b' * 32}", "m", "p") is None
+        assert cache.get(f"dfp_{'c' * 32}", "m", "p") is None
+
+    @pytest.mark.parametrize("cache_type", [DirectoryAdjudicationCache, MemoryAdjudicationCache])
+    def test_a_decision_is_answered_only_for_its_own_model_and_prompt(
+        self, cache_type: Any, tmp_path: Path
+    ) -> None:
+        cache = cache_type(tmp_path) if cache_type is DirectoryAdjudicationCache else cache_type()
+        record = DuplicateAdjudication(
+            fingerprint="dfp_" + "a" * 32, verdict=SAME, reason="r", group_ids=("grp_1", "grp_2"),
+            headlines=("a", "b"), urls=(("u",), ("v",)), model="m", prompt_sha256="p",
+        )  # fmt: skip
+        cache.put(record)
+
+        assert cache.get(record.fingerprint, "m", "p") == record
+        assert cache.get(record.fingerprint, "other-model", "p") is None
+        assert cache.get(record.fingerprint, "m", "other-prompt") is None
 
     def test_the_fingerprint_names_only_the_two_sides_pages(
         self, key: EntityKey, cases: dict[str, AdjudicationCase]

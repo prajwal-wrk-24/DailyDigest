@@ -698,6 +698,28 @@ The intelligence code learns no SQL. Changes are confined to:
 > - **Roles:** `dailydigest_app` is a privilege role that deployment login roles join
 >   (section 21.2, item 17).
 
+> **Implemented behaviour** (the first runtime slice, `shadow/postgres.py`). Where the
+> store differs from, or settles, something this document proposed:
+> - **The persist payload** is `shadow.outcome.RunOutcome`, passed as
+>   `persist(..., outcome=)` and built by the orchestrator only for a store with
+>   `wants_outcome`. It carries domain runs, verdicts with their applied story and
+>   milestone, the digest and the artefact index. Run records, decisions and the promoted
+>   stories reach the store through `save_record`, `save_decision` and
+>   `promote_staged_ledger` as before.
+> - **Story changes are diffed, not sent:** `db.stories.net_changes(committed, promoted)`.
+> - **Applied provenance is explicit:** `AppliedMutation.milestone_id`; nothing is inferred
+>   from timestamps.
+> - **The cache** is `get(fingerprint, model, prompt_sha256)` on every cache, so the
+>   protocol is the same for the file and PostgreSQL caches.
+> - **Review packets** are written to `shadow_runs/<run_id>/attempt-NN/review.md`, one per
+>   attempt, and indexed with the attempt. A committed attempt's packet is not rewritten;
+>   a persist that fails consumes no attempt number, so its retry rewrites the same path.
+> - **`runs.summary`** drops `collision.pairs` (their authority is `domain_runs.collisions`)
+>   and keeps the `canonical_ledger` stamp under a reserved key, so a record round-trips.
+> - **One story per indicator release** (the unique index) is enforced; a reviewed
+>   ALLOW_DISTINCT of a *release-identity* collision therefore cannot be made durable
+>   (`docs/operations/database.md`, "Known difference").
+
 Target: PostgreSQL 16 (Ubuntu 24.04 default), one instance, one database per mode
 (section 21). All identifiers are `text` with `CHECK` patterns, so that `evt_…`, `mst_…`
 and the shadow run ids are preserved verbatim and nothing is converted to the `uuid`
@@ -724,6 +746,9 @@ verdicts a day: megabytes a year. Tuning is for safety, not scale.
   unchanged ledger is an unchanged `ledger_version`.
 - A `RuntimeStore.ledger_version()` token stays opaque: the file layouts keep returning a
   checksum, and a PostgreSQL store returns this counter as a string.
+- `last_run_id` is a pointer, not an authority (no decision reads it): the run of the most
+  recent commit that added a run attempt, whatever its outcome (COMPLETED, FAILED or
+  BLOCKED). A commit that adds no attempt (`abandon`, `allow-distinct`) leaves it alone.
 
 ### 11.2 `stories` - canonical
 
@@ -844,7 +869,7 @@ file lines. PostgreSQL stores each level explicitly: the caller's run order, the
 enum order are never used:
 
 ```sql
-SELECT v.candidate_id
+SELECT v.candidate_id, v.payload
 FROM unnest(%(run_ids)s::text[]) WITH ORDINALITY AS wanted(run_id, n)
 JOIN dailydigest.verified_developments v ON v.run_id = wanted.run_id
 JOIN dailydigest.domain_runs d
@@ -1528,6 +1553,12 @@ closes and equivalence has been demonstrated (ADR-0031).
    - the artefact index writer.
 
    Tests run behind a `postgres` marker.
+
+   **Status.** The schema and runner are done (migration 0001). The `PostgresRuntimeStore`
+   is done as the first runtime-storage slice, tested against `dailydigest_test`, and
+   **not wired in**: the shadow CLI still selects the Git/local stores only, and no
+   command runs against PostgreSQL yet. See `docs/operations/database.md`, "The PostgreSQL
+   runtime store", for what it does and where it deliberately differs from this proposal.
 4. **The equivalence harness.** Run levels 1-3 and 5 of section 17. M8's gates and the
    shadow suite must be identical on both stores.
 5. **The importer and reconciliation** (section 16), run against a copy of

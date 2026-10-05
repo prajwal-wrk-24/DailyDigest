@@ -43,7 +43,7 @@ from tests.postgres_rows import (
     verified_row,
 )
 from tests.postgres_rows import violates as assert_violates
-from tests.postgres_support import APP_ROLE, insert
+from tests.postgres_support import APP_ROLE, RUNTIME_TABLES, insert
 
 pytestmark = pytest.mark.postgres
 
@@ -158,6 +158,9 @@ class TestStructure:
             ).fetchall()
         }
         assert names == TABLES
+
+    def test_the_data_tables_the_tests_clear_are_all_of_them_but_the_migration_record(self) -> None:
+        assert set(RUNTIME_TABLES) | {"schema_migrations"} == TABLES
 
     def test_nothing_was_created_outside_the_schema(self, owner: Connection) -> None:
         stray = owner.execute(

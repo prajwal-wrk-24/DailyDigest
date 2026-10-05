@@ -25,18 +25,6 @@ from tests.postgres_support import insert
 NOW = datetime(2026, 10, 1, 1, 0, tzinfo=UTC)
 RUN_ID = "shadow-daily-2026-10-01-asia-dubai"
 
-# Weekly reads verdicts in exactly this order (docs/operations/database.md, "Reading
-# verdicts back"): the runs as the caller lists them, then each attempt's domains in the
-# order they ran (domain_runs.position), then verification order (ordinal). Never the
-# domain name, a timestamp or an enum.
-VERDICTS_IN_ORDER = """\
-SELECT v.candidate_id
-FROM unnest(%(run_ids)s::text[]) WITH ORDINALITY AS wanted(run_id, n)
-JOIN dailydigest.verified_developments v ON v.run_id = wanted.run_id
-JOIN dailydigest.domain_runs d
-  ON d.research_run_id = v.research_run_id AND d.run_id = v.run_id
-ORDER BY wanted.n, d.attempt_number, d.position, v.ordinal"""
-
 
 def scalar(conn: Connection, query: str, params: Any = None) -> Any:
     row = conn.execute(query, params).fetchone()

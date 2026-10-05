@@ -1,0 +1,13 @@
+# Coverage of the code only a PostgreSQL server can run (docs/operations/database.md):
+#
+#   export DAILYDIGEST_TEST_DATABASE_URL=postgresql://dailydigest_migrate@127.0.0.1/dailydigest_test
+#   pytest -m postgres --cov-config=tests/postgres.coveragerc
+#
+# The default suite omits these modules (pyproject.toml); this run requires them at 100%.
+[run]
+source = daily_digest
+
+[report]
+include = */daily_digest/shadow/postgres.py
+show_missing = True
+fail_under = 100

@@ -235,14 +235,25 @@ What does not exist, by design:
 
 **The test suite makes no external API calls** and must stay that way.
 
-**PostgreSQL foundation exists but is not wired in** (ADR-0031, `docs/operations/database.md`).
-`daily_digest.db` has connections, ordered SQL migrations (`src/daily_digest/db/migrations/`,
-applied migrations are immutable) and the initial schema with least-privilege grants. No
-runtime code uses it: there is no `PostgresRuntimeStore`, and the JSONL/Git runtime is
-unchanged. Tests that need a server are marked `postgres`, deselected by default, need an
-explicit `DAILYDIGEST_TEST_DATABASE_URL`, and **may only ever run against `dailydigest_test`**
-(never `dailydigest_dev`, shadow or production). Never weaken that guard in
-`tests/postgres_support.py`.
+**The PostgreSQL runtime store exists but is not wired in** (ADR-0031,
+`docs/operations/database.md`). `daily_digest.db` has connections, ordered SQL migrations
+(`src/daily_digest/db/migrations/`, applied migrations are immutable) and the schema with
+least-privilege grants; `shadow.postgres.PostgresRuntimeStore` is the `RuntimeStore` over it.
+No command can select it and the JSONL/Git runtime is unchanged, so M9B is untouched.
+- **The store's rules.** One global advisory lock per command, taken in `verify()`. No SQL
+  transaction is ever open across provider work. Stories are an in-memory snapshot; nothing
+  is written until the one completion transaction, which compare-and-swaps
+  `runtime_state.version`. FAILED and BLOCKED attempts persist control state only: never
+  stories, canonical verdicts or a digest. Never read a run's files to decide anything.
+- **A file store ignores `RunOutcome`.** The orchestrator builds one only when the store has
+  `wants_outcome`. Never make a file store depend on it.
+- **Tests that need a server** are marked `postgres`, deselected by default, need an
+  explicit `DAILYDIGEST_TEST_DATABASE_URL`, and **may only ever run against
+  `dailydigest_test`** (never `dailydigest_dev`, shadow or production). Never weaken that
+  guard in `tests/postgres_support.py`. The default suite omits `shadow/postgres.py` from
+  coverage; `pytest -m postgres --cov-config=tests/postgres.coveragerc` requires it at 100%.
+- **The shadow package never calls a method named like a ledger write** (`_write`,
+  `create_story`, ...): a test enforces it, so the store's SQL step is `_apply`.
 
 ## Working rules
 

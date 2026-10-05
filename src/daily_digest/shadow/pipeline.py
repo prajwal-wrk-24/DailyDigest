@@ -72,6 +72,7 @@ from daily_digest.models.verification import (
     AdjudicationResult,
     AppliedMutation,
     CreateCollision,
+    LedgerMutationPlan,
     MutationAction,
 )
 from daily_digest.providers.base import SearchProvider
@@ -207,6 +208,13 @@ class DomainRun:
 
     adjudication: AdjudicationResult | None = None
     """What duplicate adjudication asked and merged in this domain."""
+
+    mutation_plans: tuple[LedgerMutationPlan, ...] = ()
+    """The plan derived from each verdict, in verification order."""
+
+    applied: tuple[AppliedMutation, ...] = ()
+    """What applying those plans did, with the story and milestone each created or
+    extended. Empty when the preflight refused the batch."""
 
     @property
     def decisions(self) -> dict[str, int]:
@@ -491,4 +499,6 @@ def run_domain(
         possible_duplicates=tuple(c for c, _ in flagged),
         possible_fingerprints=tuple(fp for _, fp in flagged),
         adjudication=adjudication,
+        mutation_plans=verification.plans,
+        applied=applied,
     )

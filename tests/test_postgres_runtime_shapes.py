@@ -27,11 +27,11 @@ from daily_digest.models.identifiers import (
     new_research_run_id,
     new_story_event_id,
 )
+from daily_digest.shadow.postgres import VERDICTS_IN_ORDER
 from daily_digest.shadow.records import daily_run_id, daily_window, weekly_run_id, weekly_window
 from tests.postgres_rows import (
     NOW,
     RUN_ID,
-    VERDICTS_IN_ORDER,
     Chain,
     artifact_row,
     attempt_row,
@@ -867,7 +867,7 @@ class TestVerdictsReadBackInTheApplicationsOrder:
 
             for requested in ([first, second], [second, first], [first], [second]):
                 got = [
-                    c for (c,) in app.execute(VERDICTS_IN_ORDER, {"run_ids": requested}).fetchall()
+                    c for c, _ in app.execute(VERDICTS_IN_ORDER, {"run_ids": requested}).fetchall()
                 ]
                 assert got == [c for run in requested for c in data.expected[run]], requested
 
@@ -908,7 +908,7 @@ class TestVerdictsReadBackInTheApplicationsOrder:
             one = app.execute(VERDICTS_IN_ORDER, {"run_ids": [data.run_ids[1]]}).fetchall()
 
         assert none == []
-        assert [c for (c,) in one] == data.expected[data.run_ids[1]]
+        assert [c for c, _ in one] == data.expected[data.run_ids[1]]
 
 
 # ---------------------------------------------------------------------------
@@ -998,7 +998,7 @@ class TestAttemptsAndRuns:
             assert self.count(app, "domain_runs", "attempt_number = 2") == 2
             assert self.count(app, "run_attempts") == 2
             reads = app.execute(VERDICTS_IN_ORDER, {"run_ids": [RUN_ID]}).fetchall()
-            assert reads == [(made,)]
+            assert [c for c, _ in reads] == [made]
             attempts = app.execute(
                 "SELECT DISTINCT d.attempt_number FROM dailydigest.verified_developments v "
                 "JOIN dailydigest.domain_runs d USING (research_run_id)"
