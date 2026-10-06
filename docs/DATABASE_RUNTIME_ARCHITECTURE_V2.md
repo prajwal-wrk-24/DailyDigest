@@ -8,8 +8,10 @@
   PostgreSQL + VPS runtime that preserves V1 behaviour.
 - **Authority:** PostgreSQL is a V2 / Later Backlog item (`docs/BUILD_BRIEF.md` section
   18; ADR-0005 "Alternatives"). ADR-0031 (`docs/decisions/0031-v2-postgresql-vps-runtime-persistence.md`)
-  authorises it for the V2 runtime. Where this document and ADR-0031 differ, the ADR
-  wins.
+  authorises it for the V2 runtime. ADR-0032
+  (`docs/decisions/0032-provider-call-telemetry-and-cost-accounting.md`) brings provider-call
+  usage and cost telemetry forward and supersedes this document's earlier deferral of it
+  to M10. Where this document and an ADR differ, the ADR wins.
 
 ---
 
@@ -936,8 +938,21 @@ carries item provenance (about 16 KiB per day). The packet and the Markdown stay
 ### 11.14 Deliberately not tables (yet)
 
 Each of these waits for its first real use:
-- **`provider_usage` rows.** Usage stays JSONB on `domain_runs` and `digests` until M10's
-  "API usage limits" needs to query it.
+- **`provider_usage` aggregate rows.** `ProviderUsage` stays JSONB on `domain_runs` and
+  `digests` (the compatibility summary). It is not normalised into rows. Granular usage
+  and cost is a different table, below.
+
+**Planned, not implemented: `provider_calls`** (ADR-0032). It is **non-authoritative
+operational telemetry**: one append-only row per actual external provider request, with
+retries as further rows grouped by `logical_call_id`, and soft correlation columns
+(`run_id`, `attempt_number`, `invocation_id`, `domain`, `stage`) and no foreign keys to
+`runs`, `run_attempts` or `domain_runs`. It carries normalised usage fields plus the
+provider's raw usage, and an `estimated_cost_usd` with the price snapshot it used. It never
+determines Story state, run status, digest state, the version check or `ledger_version`, and
+a failure to write it never fails a run. It will be written on its own connection, never the
+advisory-lock session. This document specifies none of its columns: ADR-0032 records the
+decisions, and migration 0002 will hold the schema when it is built. Nothing about it exists
+yet.
 - **`source_coverage`.** It stays in `coverage.json` and the summary until a review needs
   coverage queries.
 - **`candidates`, `search_results`, `evidence_packets`.** These stay files: diagnostic,
@@ -1515,8 +1530,10 @@ settled before the PostgreSQL store is finished. Items 11 and 13 wait for M9B ev
     before adding any query-side optimisation.
 - **Hard-collision frequency.** How often BLOCKED days happen decides whether an
   operator interface beyond the CLI is worth anything.
-- **Usage and cost tables.** Wait for M10 "API usage limits" and M9B's cost observations
-  before normalising `ProviderUsage`.
+- **Usage-limit enforcement.** Waits for M10 "API usage limits". (Provider-call usage and
+  cost *telemetry* no longer waits: ADR-0032 brings it forward, ahead of CLI and runtime
+  wiring. Billing reconciliation, dashboards, budget alerts, retention of the telemetry
+  and retiring the `ProviderUsage` aggregates still wait.)
 - **Digest appearances.** Whether delivery (M10) records appearances on stories.
 - **Run duration.** The daily's real runtime across 7-14 days sets `TimeoutStartSec` and
   the backup window.
@@ -1559,27 +1576,38 @@ closes and equivalence has been demonstrated (ADR-0031).
    **not wired in**: the shadow CLI still selects the Git/local stores only, and no
    command runs against PostgreSQL yet. See `docs/operations/database.md`, "The PostgreSQL
    runtime store", for what it does and where it deliberately differs from this proposal.
-4. **The equivalence harness.** Run levels 1-3 and 5 of section 17. M8's gates and the
+4. **Provider-call telemetry** (ADR-0032). **Decided, not implemented.**
+   - Non-authoritative operational telemetry: it never gates a run and never uses the
+     advisory-lock connection.
+   - One row per actual provider request, instrumented at the injected HTTP client
+     boundary, with a price snapshot per call.
+   - Migration 0002 (`provider_calls`, append-only), `config/pricing.yaml`, and a sink
+     the CLI wiring will pass to the live providers.
+   - It comes before step 5 so the first PostgreSQL-powered live runs already have
+     per-call usage and cost history.
+5. **CLI and runtime wiring.** Let the shadow CLI select the PostgreSQL store (and, once
+   step 4 exists, the telemetry sink). Not started.
+6. **The equivalence harness.** Run levels 1-3 and 5 of section 17. M8's gates and the
    shadow suite must be identical on both stores.
-5. **The importer and reconciliation** (section 16), run against a copy of
+7. **The importer and reconciliation** (section 16), run against a copy of
    `shadow-state` into a scratch database, repeatedly.
-6. **VPS provisioning,** with timers disabled:
+8. **VPS provisioning,** with timers disabled:
    - the user, directories, PostgreSQL roles and databases;
    - the runtime checkout and venv;
    - the environment file;
    - backup and restore drill.
-7. **Dry runs on the VPS:**
+9. **Dry runs on the VPS:**
    - a replay-provider daily and weekly on a scratch database;
    - then one manual live `--date` daily on a scratch shadow database (cost
      acknowledged).
-8. **Cutover after M9B closes** (section 16):
-   - stop the Actions schedule;
-   - import the final SHA;
-   - reconcile;
-   - enable the timers;
-   - watch the first week.
-9. **M10 production** (delivery, notifications, usage limits) builds on the
-   `production` database. It is out of scope here.
+10. **Cutover after M9B closes** (section 16):
+    - stop the Actions schedule;
+    - import the final SHA;
+    - reconcile;
+    - enable the timers;
+    - watch the first week.
+11. **M10 production** (delivery, notifications, usage-limit enforcement) builds on the
+    `production` database. It is out of scope here.
 
 ---
 

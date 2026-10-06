@@ -254,6 +254,11 @@ No command can select it and the JSONL/Git runtime is unchanged, so M9B is untou
   coverage; `pytest -m postgres --cov-config=tests/postgres.coveragerc` requires it at 100%.
 - **The shadow package never calls a method named like a ledger write** (`_write`,
   `create_story`, ...): a test enforces it, so the store's SQL step is `_apply`.
+- **Provider-call telemetry is the next V2 slice, decided but not built** (ADR-0032), before
+  CLI/runtime wiring. It will be non-authoritative: it must never decide a run's status,
+  Story state, a digest, the version check or `ledger_version`, and a failure to record
+  it must never fail a run. It must never use the advisory-lock connection.
+  `ProviderUsage` and `domain_runs.usage` stay as the aggregate summaries.
 
 ## Working rules
 

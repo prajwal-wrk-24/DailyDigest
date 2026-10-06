@@ -289,3 +289,11 @@ volume is small: 36 stories and about 125 verdicts after two M9B days, megabytes
 - **One database with a `mode` column, or schemas per mode.**
   - Rejected: separate databases make cross-mode contamination impossible by DSN, which
     is the PostgreSQL equivalent of ADR-0029's isolation check.
+
+## Amendment (ADR-0032): provider-call telemetry comes forward
+
+The analysis document had deferred normalised provider usage and cost tables to M10.
+ADR-0032 supersedes that: non-authoritative provider-call telemetry is built after the
+`PostgresRuntimeStore` and before CLI and runtime wiring, on its own database connection,
+never the advisory-lock session. Nothing else in this decision changes, and usage
+*files* remain non-authoritative diagnostics (decision 7).
