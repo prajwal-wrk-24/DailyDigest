@@ -1,0 +1,31 @@
+{
+  "candidates": 7,
+  "duplicate_adjudication": {
+    "adjudicator_calls": 1,
+    "ambiguous_pairs": 1,
+    "cache_hits": 0,
+    "different": 1,
+    "errors": 0,
+    "input_tokens": 1420,
+    "merged_clusters": 0,
+    "output_tokens": 94,
+    "same": 0,
+    "uncertain": 0
+  },
+  "event_type_disagreements": [
+    {
+      "candidate_ids": [
+        "cnd_01a11033-8aef-72db-9acb-56c1aae7c95c",
+        "cnd_01a11034-05d6-7182-8ae7-15e748444f7e"
+      ],
+      "event_types": [
+        "CORRIDOR_INFRASTRUCTURE_MILESTONE",
+        "OTHER_TRADE_CORRIDOR_DEVELOPMENT"
+      ]
+    }
+  ],
+  "groups": 6,
+  "issues": [],
+  "merged_clusters": [],
+  "not_merged": []
+}

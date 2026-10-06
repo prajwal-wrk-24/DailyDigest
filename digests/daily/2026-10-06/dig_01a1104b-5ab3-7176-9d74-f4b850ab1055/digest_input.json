@@ -1,0 +1,1197 @@
+{
+  "digest_date": "2026-10-06",
+  "window": {
+    "start": "2026-10-04T20:00:00Z",
+    "end": "2026-10-05T20:00:00Z",
+    "timezone": "Asia/Dubai"
+  },
+  "verified_count": 63,
+  "entries": [
+    {
+      "ref": "E01",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a1101b-77aa-72b8-a76d-f88f321dfe8a",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-05T19:00:08Z",
+          "story_id": null,
+          "milestone_id": null,
+          "intelligence_domain": "OCEAN_CARRIERS",
+          "monitoring_area": "Shipping & Maritime",
+          "event_type": "OTHER_SHIPPING_EVENT",
+          "event_type_label": "Other Shipping Event",
+          "headline": "High-risk Persian Gulf tanker voyages reportedly command rates up to $1.3 million per day",
+          "summary": "The result reports daily hire rates for large tankers on high-risk Persian Gulf voyages at up to $1.3 million, compared with previously cited rates of around $50,000. It attributes the higher cost to war-risk premiums, security costs and insurance, but does not establish a specific surcharge or insurance-terms change.",
+          "previous_state": null,
+          "new_state": "Reported Persian Gulf tanker charter rates reached up to $1.3 million per day.",
+          "event_date": null,
+          "entities": [],
+          "geographies": [],
+          "corridors": [],
+          "business_lines": [
+            "MARINE_SERVICES"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The reported rate is an exceptional current cost for Gulf tanker voyages. It is reportable as a market development, not as a confirmed surcharge or change in insurance terms.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://www.tehrantimes.com/news/530787/Trump-s-Strait-May-Be-Open-But-Hormuz-Is-Not"
+          ]
+        }
+      ],
+      "story": null,
+      "release": null,
+      "sources": [
+        {
+          "ref": "E01-S1",
+          "url": "https://www.tehrantimes.com/news/530787/Trump-s-Strait-May-Be-Open-But-Hormuz-Is-Not",
+          "publisher": "Tehran Times",
+          "title": "Trump's Strait May Be Open, But Hormuz Is Not - Tehran Times",
+          "publication_date": "2026-10-05",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E02",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a11020-d76a-71f6-a0ce-6b037a348f97",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-05T19:00:15Z",
+          "story_id": "evt_01a11025-5506-72e1-a852-533f24e1fc69",
+          "milestone_id": "mst_01a11025-5506-72e2-b6e6-49276c30a453",
+          "intelligence_domain": "GOVERNMENT_REGULATION",
+          "monitoring_area": "Government & Regulation",
+          "event_type": "TRADE_AGREEMENT",
+          "event_type_label": "Trade Agreement",
+          "headline": "UAE–EAEU trade agreement takes effect, granting preferential access across most tariff lines",
+          "summary": "The UAE and the Eurasian Economic Union (EAEU) have brought a trade agreement into effect, providing preferential access across more than 86% of tariff lines and covering about 96% of the value of goods traded between them.",
+          "previous_state": null,
+          "new_state": "IN_FORCE",
+          "event_date": "2026-10-06",
+          "entities": [
+            "United Arab Emirates",
+            "Eurasian Economic Union"
+          ],
+          "geographies": [
+            "United Arab Emirates"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "CROSS_BUSINESS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "Multiple contemporaneous reports say the UAE–EAEU agreement has entered into force, a major trade-agreement milestone that changes preferential tariff access.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://gulfnews.com/business/economy/uae-eaeu-trade-deal-takes-effect-as-bilateral-trade-hits-336-billion-1.500699990",
+            "https://www.dubaiprnetwork.com/local-news/194321-uae-eaeu-economic-partnership-agreement-enters-into-force-opening-new-trade-corr"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a11025-5506-72e1-a852-533f24e1fc69",
+        "title": "UAE–EAEU trade agreement takes effect, granting preferential access across most tariff lines",
+        "status": "ACTIVE",
+        "first_seen_on": "2026-10-05",
+        "event_date": "2026-10-06",
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E02-S1",
+          "url": "https://gulfnews.com/business/economy/uae-eaeu-trade-deal-takes-effect-as-bilateral-trade-hits-336-billion-1.500699990",
+          "publisher": "Gulf News",
+          "title": "UAE-EAEU Trade Deal Boosts Bilateral Trade to $33.6 Billion, Aiming for $50 Billion by 2032",
+          "publication_date": "2026-10-06",
+          "tier": "TIER_2",
+          "source_type": "NEWS_MEDIA"
+        },
+        {
+          "ref": "E02-S2",
+          "url": "https://www.dubaiprnetwork.com/local-news/194321-uae-eaeu-economic-partnership-agreement-enters-into-force-opening-new-trade-corr",
+          "publisher": "Dubaiprnetwork",
+          "title": "UAE-EAEU Economic Partnership Agreement Enters Into Force, Opening New Trade Corridor Across Eurasia | Dubai PR Network",
+          "publication_date": "2026-10-06",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E03",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a11027-7460-7150-8347-bfdd840a3aff",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-05T19:00:27Z",
+          "story_id": null,
+          "milestone_id": null,
+          "intelligence_domain": "PORTS_TERMINALS",
+          "monitoring_area": "Competitors & Infrastructure",
+          "event_type": "TERMINAL_AUTOMATION",
+          "event_type_label": "Terminal Automation",
+          "headline": "Mawani and SGP launch a terminal operating system at Saudi multipurpose terminals",
+          "summary": "Mawani and SGP launched a terminal operating system at Saudi multipurpose terminals to support cargo planning, equipment allocation and early identification of delays.",
+          "previous_state": null,
+          "new_state": null,
+          "event_date": null,
+          "entities": [
+            "SGP",
+            "Saudi Multipurpose Terminals",
+            "Mawani"
+          ],
+          "geographies": [
+            "Saudi Arabia"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "PORTS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "Two reports describe the launch of an integrated operating system across SGP’s Dammam multipurpose terminals, affecting cargo planning and resource allocation. This is a material operating-technology upgrade, though no capacity increase is established.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://www.cbnme.com/logistics-news/mawani-sgp-step-up-port-efficiency-with-digital-terminal-upgrade/"
+          ]
+        }
+      ],
+      "story": null,
+      "release": null,
+      "sources": [
+        {
+          "ref": "E03-S1",
+          "url": "https://www.cbnme.com/logistics-news/mawani-sgp-step-up-port-efficiency-with-digital-terminal-upgrade/",
+          "publisher": "Cbnme",
+          "title": "Mawani, SGP Step Up Port Efficiency with Digital Terminal Upgrade - Construction Business News Middle East",
+          "publication_date": "2026-10-06",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E04",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a11027-56fa-719f-85a0-ce4f7cd6336b",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-05T19:00:28Z",
+          "story_id": null,
+          "milestone_id": null,
+          "intelligence_domain": "PORTS_TERMINALS",
+          "monitoring_area": "Competitors & Infrastructure",
+          "event_type": "TERMINAL_AUTOMATION",
+          "event_type_label": "Terminal Automation",
+          "headline": "SGP launches Terminal Operating System at King Abdulaziz Port",
+          "summary": "SGP launched a Terminal Operating System at King Abdulaziz Port, an operating-technology development expected to strengthen the port’s operational readiness and competitiveness.",
+          "previous_state": null,
+          "new_state": null,
+          "event_date": null,
+          "entities": [
+            "SGP",
+            "King Abdulaziz Port"
+          ],
+          "geographies": [
+            "Saudi Arabia"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "PORTS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "Two outlets report the launch of a TOS across SGP’s multipurpose terminals at King Abdulaziz Port. Integrating terminal activities into one system is a material operating-capability upgrade at a GCC port, though no capacity increase is established.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://www.gccbusinessnews.com/sgp-launches-terminal-operating-system/"
+          ]
+        }
+      ],
+      "story": null,
+      "release": null,
+      "sources": [
+        {
+          "ref": "E04-S1",
+          "url": "https://www.gccbusinessnews.com/sgp-launches-terminal-operating-system/",
+          "publisher": "GCC Business News",
+          "title": "SGP launches Terminal Operating System at King Abdulaziz Port",
+          "publication_date": "2026-10-06",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E05",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a1102a-b7e6-73c8-aba8-52753ca874b1",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-05T19:00:36Z",
+          "story_id": "evt_01a11031-cc55-734a-abcd-35126920c2cc",
+          "milestone_id": "mst_01a11031-cc55-734b-97af-363731e01ae6",
+          "intelligence_domain": "PORTS_TERMINALS",
+          "monitoring_area": "Competitors & Infrastructure",
+          "event_type": "CONSTRUCTION_MILESTONE",
+          "event_type_label": "Construction Milestone",
+          "headline": "Contecon Manzanillo takes delivery of two STS cranes, bringing its fleet to 14",
+          "summary": "Contecon Manzanillo S.A. de C.V. (CMSA), ICTSI’s Mexican unit, took delivery of two ship-to-shore cranes as part of the terminal’s fourth expansion phase. The delivery is a material project milestone adding quay-crane capacity.",
+          "previous_state": null,
+          "new_state": "Contecon Manzanillo has taken delivery of two STS cranes for its fourth expansion phase, bringing its reported quay-crane fleet to 14.",
+          "event_date": null,
+          "entities": [
+            "Contecon Manzanillo S.A. de C.V. (CMSA)",
+            "Contecon Manzanillo"
+          ],
+          "geographies": [
+            "Mexico"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "PORTS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "Two major quay cranes add capacity at an ICTSI terminal as part of a named expansion phase. This is a material infrastructure milestone, not merely a routine equipment purchase.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://www.worldcargonews.com/cargo-handling-equipment/2026/10/contecon-manzanillo-brings-sts-fleet-to-14/"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a11031-cc55-734a-abcd-35126920c2cc",
+        "title": "Contecon Manzanillo takes delivery of two STS cranes, bringing its fleet to 14",
+        "status": "ACTIVE",
+        "first_seen_on": "2026-10-05",
+        "event_date": null,
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E05-S1",
+          "url": "https://www.worldcargonews.com/cargo-handling-equipment/2026/10/contecon-manzanillo-brings-sts-fleet-to-14/",
+          "publisher": "WorldCargo News",
+          "title": "Contecon Manzanillo brings STS fleet to 14 ‣ WorldCargo News",
+          "publication_date": "2026-10-05",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E06",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a1102b-b087-7241-82f4-e1db016ff2bd",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-05T19:00:39Z",
+          "story_id": "evt_01a11031-cc55-734c-8dc1-192358084bd1",
+          "milestone_id": "mst_01a11031-cc55-734d-b161-7c737e27e52b",
+          "intelligence_domain": "PORTS_TERMINALS",
+          "monitoring_area": "Competitors & Infrastructure",
+          "event_type": "NEW_TERMINAL_PROJECT",
+          "event_type_label": "New Terminal Project",
+          "headline": "Valencia North Terminal's planned private investment rises to €1.656 billion",
+          "summary": "The planned private investment by Valencia North Terminal (VNT), a company created by Terminal Investment Limited (TiL), for the Port of Valencia's northern expansion is now €1.656 billion—63.8% above the previously contemplated €1.011 billion.",
+          "previous_state": "Planned private investment of €1.011 billion.",
+          "new_state": "VNT's updated construction project puts planned private investment at €1.656 billion; a final investment decision is not established.",
+          "event_date": null,
+          "entities": [
+            "Terminal Investment Limited (TiL)",
+            "Valencia North Terminal (VNT)",
+            "Port of Valencia"
+          ],
+          "geographies": [
+            "Spain"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "PORTS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The reported €645 million increase in planned private investment is material to a major competing terminal project. The evidence establishes a revised project plan, not a final investment decision.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://www.elestrechodigital.com/2026/10/05/msc-eleva-a-1656-millones-la-inversion-en-la-nueva-terminal-norte-del-puerto-de-valencia"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a11031-cc55-734c-8dc1-192358084bd1",
+        "title": "Valencia North Terminal's planned private investment rises to €1.656 billion",
+        "status": "ACTIVE",
+        "first_seen_on": "2026-10-05",
+        "event_date": null,
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E06-S1",
+          "url": "https://www.elestrechodigital.com/2026/10/05/msc-eleva-a-1656-millones-la-inversion-en-la-nueva-terminal-norte-del-puerto-de-valencia",
+          "publisher": "El Estrecho Digital",
+          "title": "MSC eleva a 1.656 millones la inversión en la nueva Terminal Norte del Puerto de Valencia | El Estrecho Digital",
+          "publication_date": "2026-10-05",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E07",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a11032-3823-728f-8560-a1657cff33ee",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-05T19:00:42Z",
+          "story_id": "evt_01a11037-8041-71fe-8ad0-4a452525ca5c",
+          "milestone_id": "mst_01a11037-8041-71ff-8989-c34353ebda36",
+          "intelligence_domain": "TRADE_CORRIDORS",
+          "monitoring_area": "Trade Corridors",
+          "event_type": "CORRIDOR_INFRASTRUCTURE_MILESTONE",
+          "event_type_label": "Corridor Infrastructure Milestone",
+          "headline": "Ground broken on $2.3 billion railway linking Aqaba port with mining centres",
+          "summary": "Sheikh Khaled bin Mohamed and King Abdullah attended the groundbreaking of a railway linking the Port of Aqaba with major mining centres, establishing a port-to-inland freight connection.",
+          "previous_state": null,
+          "new_state": "Groundbreaking held for the Aqaba–Al-Shidiya–Maan railway",
+          "event_date": "2026-10-05",
+          "entities": [
+            "Sheikh Khaled bin Mohamed",
+            "King Abdullah",
+            "Port of Aqaba"
+          ],
+          "geographies": [
+            "Jordan"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "LOGISTICS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "Multiple reports describe a groundbreaking for a major port-to-inland freight railway linking Aqaba with mining and logistics centres. That is a material construction milestone, although the reported project cost differs.",
+          "evidence_conflicts": [
+            "The National reports a $2.3 billion project, while Gulf News and other coverage report $2.5 billion; the cost is unresolved."
+          ],
+          "release": null,
+          "source_urls": [
+            "https://www.thenationalnews.com/podcasts/trending-middle-east/2026/10/06/yemeni-forces-secure-bab-al-mandeb-uae-jordan-launch-23bn-railway-and-eagle-hills-signs-syria-projects/"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a11037-8041-71fe-8ad0-4a452525ca5c",
+        "title": "Ground broken on $2.3 billion railway linking Aqaba port with mining centres",
+        "status": "ACTIVE",
+        "first_seen_on": "2026-10-05",
+        "event_date": "2026-10-05",
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E07-S1",
+          "url": "https://www.thenationalnews.com/podcasts/trending-middle-east/2026/10/06/yemeni-forces-secure-bab-al-mandeb-uae-jordan-launch-23bn-railway-and-eagle-hills-signs-syria-projects/",
+          "publisher": "The National",
+          "title": "Yemeni forces secure Bab Al Mandeb, UAE-Jordan launch $2.3bn railway and Eagle Hills signs Syria projects | The National",
+          "publication_date": "2026-10-06",
+          "tier": "TIER_2",
+          "source_type": "NEWS_MEDIA"
+        }
+      ]
+    },
+    {
+      "ref": "E08",
+      "section": "UPDATES",
+      "developments": [
+        {
+          "development_id": "cnd_01a11021-ddd0-70c6-9f39-6a7affd3c01a",
+          "decision": "UPDATE",
+          "report_eligible": true,
+          "verified_at": "2026-10-05T19:00:19Z",
+          "story_id": "evt_01a10075-7208-72f3-8adc-5867bfba3fad",
+          "milestone_id": "mst_01a11025-5506-72e3-9735-4c4dd56daab4",
+          "intelligence_domain": "GOVERNMENT_REGULATION",
+          "monitoring_area": "Government & Regulation",
+          "event_type": "SANCTIONS_CHANGE",
+          "event_type_label": "Sanctions Change",
+          "headline": "U.S. imposes sanctions on Iranian rail and shadow-banking networks and related suppliers",
+          "summary": "The result reports U.S. sanctions targeting Iranian rail and shadow-banking networks, including steel-related companies in the UAE accused of supplying Iranian producers or facilitating exports and payments. This has potential trade and sanctions-compliance implications for UAE businesses.",
+          "previous_state": "MONITORING — U.S. sanctions were reported, but official confirmation had not been established.",
+          "new_state": "ACTIVE — Treasury confirms shadow-banking designations; reporting identifies additional rail-sector measures and a UAE-based supplier.",
+          "event_date": "2026-10-01",
+          "entities": [
+            "U.S. government"
+          ],
+          "geographies": [
+            "United States",
+            "Iran",
+            "United Arab Emirates"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "LOGISTICS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The newly established sanctions action is material to GCC counterparty screening, with reporting identifying a UAE-based supplier among the targets.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://gcaptain.com/u-s-targets-irans-rail-and-shadow-banking-networks-as-maritime-blockade-tightens/"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a10075-7208-72f3-8adc-5867bfba3fad",
+        "title": "U.S. sanctions target Iran-linked networks and UAE companies",
+        "status": "MONITORING",
+        "first_seen_on": "2026-10-02",
+        "event_date": "2026-10-01",
+        "tracked_before_window": true,
+        "prior_milestones": [
+          {
+            "milestone_id": "mst_01a10075-7209-7349-ba24-2492224a4ce5",
+            "occurred_on": null,
+            "recorded_on": "2026-10-02",
+            "description": "Reported U.S. sanctions targeting Iran-linked rail, shadow-banking and steel networks involving UAE companies; a distinct new action is not yet confirmed.",
+            "decision": "MONITOR"
+          }
+        ],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E08-S1",
+          "url": "https://gcaptain.com/u-s-targets-irans-rail-and-shadow-banking-networks-as-maritime-blockade-tightens/",
+          "publisher": "gCaptain",
+          "title": "U.S. Targets Iran’s Rail and Shadow Banking Networks as Maritime Blockade Tightens",
+          "publication_date": "2026-10-01",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E09",
+      "section": "MACRO_TRADE_PULSE",
+      "developments": [
+        {
+          "development_id": "cnd_01a11042-0752-72d2-953a-f883553556b0",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-05T19:00:56Z",
+          "story_id": "evt_01a1104b-5aaa-7216-a02d-5d3555136f65",
+          "milestone_id": "mst_01a1104b-5aaa-7217-9b20-0c5d6968f1d4",
+          "intelligence_domain": "MACROECONOMICS_TRADE",
+          "monitoring_area": "Macroeconomic & Trade Releases",
+          "event_type": "INDICATOR_ACTUAL",
+          "event_type_label": "Indicator Actual",
+          "headline": "S&P Global: Dubai PMI rises to 54.5 in September 2026",
+          "summary": "Dubai’s PMI climbed to 54.5 in September, its highest reading of 2026. The result cites sharp output growth and stronger foreign orders, with new export business rising at its strongest rate in nearly two years.",
+          "previous_state": null,
+          "new_state": "September 2026 Dubai PMI actual reported at 54.5",
+          "event_date": null,
+          "entities": [
+            "S&P Global Market Intelligence"
+          ],
+          "geographies": [
+            "United Arab Emirates"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "CROSS_BUSINESS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "S&P Global’s PMI release supports the 54.5 Dubai reading. A new monthly PMI figure is reportable under the supplied guidance.",
+          "evidence_conflicts": [
+            "The candidate calls 54.5 the highest reading of 2026; the issuer snippet says it was the highest since January, which does not establish a 2026 high. The separate 55.3 figure is for the UAE PMI, not Dubai’s."
+          ],
+          "release": {
+            "indicator_id": "dubai-pmi",
+            "reference_period": "2026-09",
+            "kind": "ACTUAL",
+            "issuer_id": "sp-global",
+            "figures": [
+              {
+                "measure": "headline-index",
+                "value": 54.5,
+                "previous_value": null,
+                "previous_period": null
+              }
+            ]
+          },
+          "source_urls": [
+            "https://www.thenationalnews.com/business/economy/2026/10/05/non-oil-sectors-in-uae-and-saudi-arabia-maintain-strong-growth-trajectory-despite-iran-war/"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a1104b-5aaa-7216-a02d-5d3555136f65",
+        "title": "S&P Global: Dubai PMI rises to 54.5 in September 2026",
+        "status": "ACTIVE",
+        "first_seen_on": "2026-10-05",
+        "event_date": null,
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": {
+        "indicator_id": "dubai-pmi",
+        "indicator_name": "Dubai PMI",
+        "geography": "Dubai",
+        "reference_period": "2026-09",
+        "latest_kind": "ACTUAL",
+        "stages": [
+          {
+            "kind": "ACTUAL",
+            "issuer_id": "sp-global",
+            "issuer_name": "S&P Global",
+            "recorded_on": "2026-10-05",
+            "occurred_on": null,
+            "reported_today": true,
+            "figures": [
+              {
+                "measure": "headline-index",
+                "label": "Headline PMI, non-oil private sector",
+                "unit": "index points",
+                "value": 54.5,
+                "previous_value": null,
+                "previous_period": null
+              }
+            ]
+          }
+        ],
+        "comparisons": []
+      },
+      "sources": [
+        {
+          "ref": "E09-S1",
+          "url": "https://www.thenationalnews.com/business/economy/2026/10/05/non-oil-sectors-in-uae-and-saudi-arabia-maintain-strong-growth-trajectory-despite-iran-war/",
+          "publisher": "The National",
+          "title": "Non-oil sectors in UAE and Saudi Arabia maintain strong growth trajectory despite Iran war | The National",
+          "publication_date": "2026-10-05",
+          "tier": "TIER_2",
+          "source_type": "NEWS_MEDIA"
+        }
+      ]
+    },
+    {
+      "ref": "E10",
+      "section": "MACRO_TRADE_PULSE",
+      "developments": [
+        {
+          "development_id": "cnd_01a11046-105f-71fa-a3df-0fe4ba9845a8",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-05T19:01:00Z",
+          "story_id": "evt_01a1104b-5aaa-7218-a855-362edcd7fb6b",
+          "milestone_id": "mst_01a1104b-5aaa-7219-b1b3-1401afec7f23",
+          "intelligence_domain": "MACROECONOMICS_TRADE",
+          "monitoring_area": "Macroeconomic & Trade Releases",
+          "event_type": "INDICATOR_ACTUAL",
+          "event_type_label": "Indicator Actual",
+          "headline": "S&P Global Saudi PMI: 55.3 in September 2026",
+          "summary": "The Riyad Bank Saudi Arabia PMI, compiled by S&P Global, rose to 55.3 in September from 53.8 in August.",
+          "previous_state": null,
+          "new_state": "S&P Global’s Saudi Arabia PMI for September 2026 was released at 55.3, up from 53.8 in August.",
+          "event_date": "2026-10-04",
+          "entities": [
+            "S&P Global",
+            "Riyad Bank"
+          ],
+          "geographies": [
+            "Saudi Arabia"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "CROSS_BUSINESS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "A new official PMI figure for September 2026 is reportable regardless of the size of the change.",
+          "evidence_conflicts": [],
+          "release": {
+            "indicator_id": "saudi-pmi",
+            "reference_period": "2026-09",
+            "kind": "ACTUAL",
+            "issuer_id": "sp-global",
+            "figures": [
+              {
+                "measure": "headline-index",
+                "value": 55.3,
+                "previous_value": 53.8,
+                "previous_period": "2026-08"
+              }
+            ]
+          },
+          "source_urls": [
+            "https://finimize.com/content/saudi-arabias-non-oil-businesses-had-their-best-month-since-february"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a1104b-5aaa-7218-a855-362edcd7fb6b",
+        "title": "S&P Global Saudi PMI: 55.3 in September 2026",
+        "status": "ACTIVE",
+        "first_seen_on": "2026-10-05",
+        "event_date": "2026-10-04",
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": {
+        "indicator_id": "saudi-pmi",
+        "indicator_name": "Saudi PMI",
+        "geography": "Saudi Arabia",
+        "reference_period": "2026-09",
+        "latest_kind": "ACTUAL",
+        "stages": [
+          {
+            "kind": "ACTUAL",
+            "issuer_id": "sp-global",
+            "issuer_name": "S&P Global",
+            "recorded_on": "2026-10-05",
+            "occurred_on": "2026-10-04",
+            "reported_today": true,
+            "figures": [
+              {
+                "measure": "headline-index",
+                "label": "Headline PMI, non-oil private sector",
+                "unit": "index points",
+                "value": 55.3,
+                "previous_value": 53.8,
+                "previous_period": "2026-08"
+              }
+            ]
+          }
+        ],
+        "comparisons": []
+      },
+      "sources": [
+        {
+          "ref": "E10-S1",
+          "url": "https://finimize.com/content/saudi-arabias-non-oil-businesses-had-their-best-month-since-february",
+          "publisher": "Finimize",
+          "title": "Saudi Arabia’s Non-Oil Businesses Had Their Best Month Since February - Finimize",
+          "publication_date": "2026-10-05",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E11",
+      "section": "WATCHLIST",
+      "developments": [
+        {
+          "development_id": "cnd_01a1102a-7204-713a-917a-03385c2e23b4",
+          "decision": "MONITOR",
+          "report_eligible": true,
+          "verified_at": "2026-10-05T19:00:35Z",
+          "story_id": "evt_01a11031-cc54-71a5-8438-ab20f5b0c1b8",
+          "milestone_id": "mst_01a11031-cc54-71a6-880d-124eeb0ff8f7",
+          "intelligence_domain": "PORTS_TERMINALS",
+          "monitoring_area": "Competitors & Infrastructure",
+          "event_type": "CAPACITY_EXPANSION",
+          "event_type_label": "Capacity Expansion",
+          "headline": "Durban Gateway Terminal plans R737 million equipment upgrade to increase capacity",
+          "summary": "Durban Gateway Terminal is initially investing R737 million ($44 million) in equipment upgrades intended to increase capacity by 40% to 2.8 million TEU by 2030.",
+          "previous_state": null,
+          "new_state": "Planned terminal investments outlined; commitment, upgrade start and capacity target unconfirmed",
+          "event_date": "2026-10-02",
+          "entities": [
+            "ICTSI",
+            "Durban Gateway Terminal"
+          ],
+          "geographies": [
+            "South Africa"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "PORTS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "Transnet reports substantial planned investment at Durban Gateway Terminal, but does not establish that the upgrade has begun or confirm the reported 40% capacity increase. The scale makes it material now; a firm investment commitment, implementation milestone or confirmed capacity target would settle its status.",
+          "evidence_conflicts": [
+            "Briefs Finance says the terminal has begun the R737 million upgrade, while Transnet describes the investments as planned and does not confirm that work has started."
+          ],
+          "release": null,
+          "source_urls": [
+            "https://www.briefs.co/news/south-africa-presses-durban-terminal-operator-as-ship-wait-t/"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a11031-cc54-71a5-8438-ab20f5b0c1b8",
+        "title": "Durban Gateway Terminal plans R737 million equipment upgrade to increase capacity",
+        "status": "MONITORING",
+        "first_seen_on": "2026-10-05",
+        "event_date": "2026-10-02",
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E11-S1",
+          "url": "https://www.briefs.co/news/south-africa-presses-durban-terminal-operator-as-ship-wait-t/",
+          "publisher": "Briefs Finance",
+          "title": "Durban port delays surge as ICTSI faces scrutiny",
+          "publication_date": "2026-10-03",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    }
+  ],
+  "excluded": [
+    {
+      "development_id": "cnd_01a11019-b559-7261-ad1a-c10e79612b05",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:00Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "MSC to introduce Regional Cost Recovery surcharge on Europe–Middle East shipments"
+    },
+    {
+      "development_id": "cnd_01a1101a-082b-726b-b605-37c0b5cb2c6b",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:01Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "CMA CGM San Antonio reportedly struck by a cruise missile in the Strait of Hormuz"
+    },
+    {
+      "development_id": "cnd_01a1101a-38d6-73a3-8528-a313a5b7d0d1",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:02Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Hapag-Lloyd announces November 2026 rate increase from the Indian Subcontinent, Pakistan and Middle East to North America"
+    },
+    {
+      "development_id": "cnd_01a1101a-7382-7027-af8b-dcc3cb44f36b",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:03Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Maersk announces peak season surcharge for Indian Subcontinent and Middle East shipments to North America"
+    },
+    {
+      "development_id": "cnd_01a1101a-9b3c-715c-b004-adaf5c47e8a3",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:04Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE shipping costs remain at peak levels following Strait of Hormuz disruptions"
+    },
+    {
+      "development_id": "cnd_01a1101a-df4b-71a7-a6e9-3582335031df",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:05Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Maersk announces emergency surcharge for container shipments to Persian Gulf countries"
+    },
+    {
+      "development_id": "cnd_01a1101b-0308-737d-96d6-f5ffb83d940c",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:06Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Maersk updates peak season surcharges for shipments to Kenya, Oceania, and the US and Canadian East and Gulf coasts"
+    },
+    {
+      "development_id": "cnd_01a1101b-4297-714e-8f07-56e509408113",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:07Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "War-risk insurance costs and coverage terms worsen for Strait of Hormuz transits"
+    },
+    {
+      "development_id": "cnd_01a1101b-90b9-72e9-94f8-c7d4ac6bc481",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:09Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Strait of Hormuz closure strands vessels and raises tanker costs"
+    },
+    {
+      "development_id": "cnd_01a1101b-baad-700b-9362-4ef645fbbe09",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:10Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Bharat Maritime Insurance Pool linked to 35%–40% lower war-risk premiums for Indian shipping companies"
+    },
+    {
+      "development_id": "cnd_01a1101c-22c3-7214-b463-e41777d07a54",
+      "decision": "REJECT",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:11Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Più capacità, meno resilienza, il paradosso dello shipping"
+    },
+    {
+      "development_id": "cnd_01a1101c-8bc6-73ba-8527-acf0d02c414b",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:12Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Suez transits rise as carriers shift some voyages back through the Red Sea"
+    },
+    {
+      "development_id": "cnd_01a1101c-cb7e-7156-a883-b125fd950b44",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:13Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "No VLCC transits reported at Bab el-Mandeb since September 9"
+    },
+    {
+      "development_id": "cnd_01a1101d-4881-7265-b351-74814603321f",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:14Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Russia says it is in talks with India on jointly using maritime routes linked to the International North-South Transport Corridor"
+    },
+    {
+      "development_id": "cnd_01a11021-0a2d-71a2-8b27-328a00542512",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:16Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE issues Federal Decree Law promulgating the Civil Transactions Law"
+    },
+    {
+      "development_id": "cnd_01a11021-324e-70c3-bd89-0314bd4baa63",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:17Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "ZATCA opens consultation on real estate transaction tax implementing regulations"
+    },
+    {
+      "development_id": "cnd_01a11021-627b-7287-ac02-dbc6634ac4e2",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:18Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE–Ukraine Comprehensive Economic Partnership Agreement enters into force"
+    },
+    {
+      "development_id": "cnd_01a11022-0543-717d-9f87-ce47fcce2e61",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:20Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Iran establishes authority to regulate maritime transit"
+    },
+    {
+      "development_id": "cnd_01a11022-22e7-738e-acfb-15939f225ef4",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:21Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE bans 472 vessels from its waters and ports"
+    },
+    {
+      "development_id": "cnd_01a11022-cc8d-73bd-aa38-16c5667e6dd2",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:22Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE maritime pre-load cargo information programme becomes mandatory"
+    },
+    {
+      "development_id": "cnd_01a11023-0081-72db-9264-b2769ae87b62",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:23Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "GCC–UK free trade agreement signed"
+    },
+    {
+      "development_id": "cnd_01a11023-7c92-7358-813e-ae5ddac85069",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:24Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Starlink receives a ten-year licence to provide satellite internet in the UAE"
+    },
+    {
+      "development_id": "cnd_01a11026-0d93-7349-ba01-8a854598081e",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:25Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "AD Ports Group acquires Brazil’s CLI for $835 million"
+    },
+    {
+      "development_id": "cnd_01a11026-b6ab-712d-9e67-ed84c2b7dd17",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:26Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "AD Ports closes acquisition of Brazilian terminal operator CLI"
+    },
+    {
+      "development_id": "cnd_01a11027-a3e7-7310-89d6-6e8a18d428b3",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:29Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Bangladesh directs process to appoint RSGTI for Chattogram port terminals"
+    },
+    {
+      "development_id": "cnd_01a11027-f47c-704d-85e1-63c215b0f9db",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:30Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Bangladesh gives in-principle approval for a 15-year concession involving RSGT and the New Mooring Container Terminal and Overflow Container Yard"
+    },
+    {
+      "development_id": "cnd_01a11028-4a64-7271-a87a-88385a954b3a",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:31Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Bangladesh directs process to appoint RSGT as Chattogram Container Terminal operator"
+    },
+    {
+      "development_id": "cnd_01a11028-fc5d-71de-82e9-f6b0dc641ea2",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:32Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "QSL Container Terminal project at the Port of Québec announced"
+    },
+    {
+      "development_id": "cnd_01a11029-515c-7284-b5eb-17055e55767e",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:33Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Gulftainer plans phased capacity expansion at Khor Fakkan"
+    },
+    {
+      "development_id": "cnd_01a1102a-48b1-73b9-89cb-2f9ed2199906",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:34Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "ICTSI’s AGCT terminal completed a €35 million expansion"
+    },
+    {
+      "development_id": "cnd_01a1102b-2407-737b-8313-d467c398340e",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:37Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "MSC’s Terminal Investment Limited selected to develop and operate Dunkirk’s second container terminal"
+    },
+    {
+      "development_id": "cnd_01a1102b-4f3b-7309-8e12-7fb350d5749f",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:38Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Terminal Investment Limited submits offer for a container terminal at Port Gdynia"
+    },
+    {
+      "development_id": "cnd_01a1102b-f194-700b-b40b-612abef29bc8",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:40Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Terminal Investment Limited Gdynia submits the sole bid for Gdynia’s Outer Port"
+    },
+    {
+      "development_id": "cnd_01a1102d-5fc3-7255-a380-572e779cfb0f",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:41Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "CyberLogitec to deploy cloud-based terminal operating system at Shuwaikh Port"
+    },
+    {
+      "development_id": "cnd_01a11033-2582-702e-bd4e-ef806b84be61",
+      "decision": "REJECT",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:43Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Part of TITR traffic to be redirected to Turkmenistan"
+    },
+    {
+      "development_id": "cnd_01a11033-8aef-72db-9acb-56c1aae7c95c",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:44Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Türkiye’s 153-km railway to the Bulgarian border is ready for inauguration"
+    },
+    {
+      "development_id": "cnd_01a11034-05d6-7182-8ae7-15e748444f7e",
+      "decision": "MONITOR",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:45Z",
+      "reason": "NOT_REPORT_ELIGIBLE",
+      "headline": "Türkiye says it is looking to turn the Development Road into an energy corridor"
+    },
+    {
+      "development_id": "cnd_01a11034-f2fe-7034-9208-c739344010f2",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:46Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Etihad Rail launches freight link between Fujairah and Abu Dhabi"
+    },
+    {
+      "development_id": "cnd_01a11035-c73c-7319-aeea-f5098f1559fd",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:47Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Iraq joins the TIR system"
+    },
+    {
+      "development_id": "cnd_01a11038-9b9c-7018-bf1d-fafeae7ce788",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:48Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "JINGDONG Property signs agreement for advanced logistics facility in KEZAD"
+    },
+    {
+      "development_id": "cnd_01a11038-2dae-7393-84d8-fd85d12d38bf",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:49Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "JD Properties to build around 150,000 sq m of advanced logistics facilities in KEZAD Zone A"
+    },
+    {
+      "development_id": "cnd_01a11039-12fb-72eb-b329-045226cbb2ba",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:50Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Dubai CommerCity launches AED 1.8 billion expansion with 181 flexible units and digital fulfilment facilities"
+    },
+    {
+      "development_id": "cnd_01a1103a-02cb-738b-b86b-e649290434c0",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:51Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "890 MW gas-fired power plant under construction in SEZAD to support Oman’s grid"
+    },
+    {
+      "development_id": "cnd_01a1103a-9482-736f-a000-68c34e73a34b",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:52Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "OPAZ identifies integrated aluminium cluster under development at Sohar Industrial City"
+    },
+    {
+      "development_id": "cnd_01a1103f-1bfb-736e-963f-889e17b3d9ce",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:53Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Agility and Parallel Systems agree to bring autonomous freight rail platform to the GCC and EMEA"
+    },
+    {
+      "development_id": "cnd_01a1103f-7e0a-7300-87f0-99d63cdd067c",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:54Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "IQ Robotics partners with SPL and Alkhereiji Group on a 200-robot logistics automation programme"
+    },
+    {
+      "development_id": "cnd_01a11040-805d-7373-bc83-6a42053a1837",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:55Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Emirates SkyCargo inaugurates pharma hub in Dubai"
+    },
+    {
+      "development_id": "cnd_01a11043-73dd-7140-9541-62dc135420c0",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:57Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "S&P Global UAE PMI: September 2026 release (headline index not stated)"
+    },
+    {
+      "development_id": "cnd_01a11044-665b-71bc-8809-20679859f8aa",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:58Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Central Bank of the UAE actual: UAE real GDP grew 3.0% year on year in Q1 2026"
+    },
+    {
+      "development_id": "cnd_01a11044-b28c-70ba-86fa-61375497c856",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:00:59Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "SCAD preliminary estimate: Abu Dhabi real GDP grew 3.8% in 2024"
+    },
+    {
+      "development_id": "cnd_01a11047-607e-72ca-8761-7320c7a4def3",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:01:01Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "NPC Qatar GDP: non-hydrocarbon GDP grew 2.6% year on year in Q2 2026"
+    },
+    {
+      "development_id": "cnd_01a11049-1a28-71d7-bfa7-3b79e21ac6a4",
+      "decision": "MONITOR",
+      "report_eligible": false,
+      "verified_at": "2026-10-05T19:01:02Z",
+      "reason": "NOT_REPORT_ELIGIBLE",
+      "headline": "World Bank forecast: UAE GDP growth of 8% in 2027"
+    }
+  ]
+}
