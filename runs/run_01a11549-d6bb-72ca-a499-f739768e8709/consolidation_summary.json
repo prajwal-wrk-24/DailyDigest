@@ -1,0 +1,93 @@
+{
+  "candidates": 18,
+  "duplicate_adjudication": {
+    "adjudicator_calls": 6,
+    "ambiguous_pairs": 6,
+    "cache_hits": 0,
+    "different": 0,
+    "errors": 0,
+    "input_tokens": 10082,
+    "merged_clusters": 2,
+    "output_tokens": 1299,
+    "same": 5,
+    "uncertain": 1
+  },
+  "event_type_disagreements": [
+    {
+      "candidate_ids": [
+        "cnd_01a1154a-66c5-73e9-a067-3c927ec3316d",
+        "cnd_01a1154a-ba1a-73eb-9856-a253c1683fd1"
+      ],
+      "event_types": [
+        "TENANT_INVESTMENT",
+        "ZONE_EXPANSION"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a1154a-9f53-7121-a93d-5917d9d41345",
+        "cnd_01a1154a-ba1a-73eb-9856-a253c1683fd1"
+      ],
+      "event_types": [
+        "TENANT_INVESTMENT",
+        "ZONE_EXPANSION"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a1154a-66c5-73e9-a067-3c927ec3316d",
+        "cnd_01a1154a-dc22-7233-bc8d-1c6a434fa793"
+      ],
+      "event_types": [
+        "TENANT_INVESTMENT",
+        "ZONE_EXPANSION"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a1154a-9f53-7121-a93d-5917d9d41345",
+        "cnd_01a1154a-dc22-7233-bc8d-1c6a434fa793"
+      ],
+      "event_types": [
+        "TENANT_INVESTMENT",
+        "ZONE_EXPANSION"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a1154a-66c5-73e9-a067-3c927ec3316d",
+        "cnd_01a1154a-f92e-70c2-b1e8-8952e7c2db5b"
+      ],
+      "event_types": [
+        "TENANT_INVESTMENT",
+        "ZONE_EXPANSION"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a1154a-9f53-7121-a93d-5917d9d41345",
+        "cnd_01a1154a-f92e-70c2-b1e8-8952e7c2db5b"
+      ],
+      "event_types": [
+        "TENANT_INVESTMENT",
+        "ZONE_EXPANSION"
+      ]
+    }
+  ],
+  "groups": 7,
+  "issues": [],
+  "merged_clusters": [
+    [
+      "grp_01a1154a-7a77-73a2-a4c9-deaa62120d24",
+      "grp_01a1154a-9f53-7121-a93d-5917d9d41345",
+      "grp_01a1154a-ba1a-73eb-9856-a253c1683fd1"
+    ],
+    [
+      "grp_01a1154b-2d8e-7347-baef-e4adde691334",
+      "grp_01a1154d-1a29-726d-9b5a-131e388fc8c1"
+    ]
+  ],
+  "not_merged": [
+    "grp_01a1154b-1fd7-7160-9452-52cd4310c2b8 and grp_01a1154d-1a29-726d-9b5a-131e388fc8c1 judged SAME_DEVELOPMENT but kept apart: grp_01a1154b-1fd7-7160-9452-52cd4310c2b8 vs grp_01a1154b-2d8e-7347-baef-e4adde691334 is UNCERTAIN"
+  ]
+}

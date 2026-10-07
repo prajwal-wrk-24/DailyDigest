@@ -1,0 +1,426 @@
+{
+  "attempts": [
+    {
+      "base_commit": "9fa87b54cee940d734a430930a12dfd06071d490",
+      "domain_runs": [
+        {
+          "domain": "SHIPPING_MARITIME",
+          "preflight": "clear",
+          "run_dir": "runs/run_01a1152c-6430-73a0-983a-b5b165bde9f5"
+        },
+        {
+          "domain": "GOVERNMENT_REGULATION",
+          "preflight": "clear",
+          "run_dir": "runs/run_01a11533-8a2a-72b0-a503-d619b87d256f"
+        },
+        {
+          "domain": "COMPETITORS_INFRASTRUCTURE",
+          "preflight": "clear",
+          "run_dir": "runs/run_01a11538-33b6-718b-95a8-1157c07ac365"
+        },
+        {
+          "domain": "TRADE_CORRIDORS",
+          "preflight": "clear",
+          "run_dir": "runs/run_01a11545-7b19-703e-87f5-da5bdd1d4dd9"
+        },
+        {
+          "domain": "ECONOMIC_ZONES_INDUSTRIAL_CITIES",
+          "preflight": "clear",
+          "run_dir": "runs/run_01a11549-d6bb-72ca-a499-f739768e8709"
+        },
+        {
+          "domain": "LOGISTICS",
+          "preflight": "clear",
+          "run_dir": "runs/run_01a1154f-230c-7331-b6dc-a1770ed94a7c"
+        },
+        {
+          "domain": "MACROECONOMICS_TRADE",
+          "preflight": "clear",
+          "run_dir": "runs/run_01a11553-3a9c-7274-a35e-0d70ba6cb4b0"
+        }
+      ],
+      "error": null,
+      "error_classification": null,
+      "finished_at": "2026-10-07T07:59:26.970135Z",
+      "number": 1,
+      "outcome": "COMPLETED",
+      "started_at": "2026-10-07T07:03:12.587114Z",
+      "waivers_used": []
+    }
+  ],
+  "canonical_ledger": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "code_version": "9fd6128d6629701b940ceaad79a9910f304b365c",
+  "config_fingerprint": "fb7310cfa66838f71bee6db3e291cd1e4db027fcfd6417b5224293062122bcaf",
+  "digest_dir": "digests/daily/2026-10-07/dig_01a1155e-d90c-711f-8510-664c3830d36b",
+  "domain_runs": [
+    {
+      "domain": "SHIPPING_MARITIME",
+      "preflight": "clear",
+      "run_dir": "runs/run_01a1152c-6430-73a0-983a-b5b165bde9f5"
+    },
+    {
+      "domain": "GOVERNMENT_REGULATION",
+      "preflight": "clear",
+      "run_dir": "runs/run_01a11533-8a2a-72b0-a503-d619b87d256f"
+    },
+    {
+      "domain": "COMPETITORS_INFRASTRUCTURE",
+      "preflight": "clear",
+      "run_dir": "runs/run_01a11538-33b6-718b-95a8-1157c07ac365"
+    },
+    {
+      "domain": "TRADE_CORRIDORS",
+      "preflight": "clear",
+      "run_dir": "runs/run_01a11545-7b19-703e-87f5-da5bdd1d4dd9"
+    },
+    {
+      "domain": "ECONOMIC_ZONES_INDUSTRIAL_CITIES",
+      "preflight": "clear",
+      "run_dir": "runs/run_01a11549-d6bb-72ca-a499-f739768e8709"
+    },
+    {
+      "domain": "LOGISTICS",
+      "preflight": "clear",
+      "run_dir": "runs/run_01a1154f-230c-7331-b6dc-a1770ed94a7c"
+    },
+    {
+      "domain": "MACROECONOMICS_TRADE",
+      "preflight": "clear",
+      "run_dir": "runs/run_01a11553-3a9c-7274-a35e-0d70ba6cb4b0"
+    }
+  ],
+  "kind": "daily",
+  "mode": "shadow",
+  "resolution": null,
+  "resolved_at": null,
+  "run_date": "2026-10-07",
+  "run_id": "shadow-daily-2026-10-07-asia-dubai",
+  "shadow_ledger_after": "755d425e176fe10ece2b59b722f5ac565369254209c401099d9367b66ae99602",
+  "shadow_ledger_before": "f21c28056f217e5e007cebd399bdeecf08fee205457d925246e1694aed6fd176",
+  "status": "COMPLETED",
+  "summary": {
+    "collision": {
+      "status": "clear",
+      "waived": []
+    },
+    "daily": {
+      "eligible": 17,
+      "entries_offered": 16,
+      "excluded": {
+        "DECISION_NOT_REPORTABLE": 55,
+        "NOT_REPORT_ELIGIBLE": 3
+      },
+      "items": 10,
+      "omitted": 6,
+      "status": "PUBLISHED",
+      "verified_in_packet": 75,
+      "watchlist": 3,
+      "words": 888,
+      "writer": {
+        "calls": 1,
+        "input_tokens": 8366,
+        "output_tokens": 6181,
+        "reasoning_tokens": 4142,
+        "retries": 0,
+        "searches": 0,
+        "seconds": 67.0
+      }
+    },
+    "developments_verified": 75,
+    "domains_not_run": [],
+    "domains_run": [
+      "SHIPPING_MARITIME",
+      "GOVERNMENT_REGULATION",
+      "COMPETITORS_INFRASTRUCTURE",
+      "TRADE_CORRIDORS",
+      "ECONOMIC_ZONES_INDUSTRIAL_CITIES",
+      "LOGISTICS",
+      "MACROECONOMICS_TRADE"
+    ],
+    "duplicate_adjudication": {
+      "adjudicator_calls": 15,
+      "ambiguous_pairs": 22,
+      "cache_hits": 7,
+      "different": 4,
+      "errors": 0,
+      "input_tokens": 24228,
+      "merged_clusters": 7,
+      "output_tokens": 2373,
+      "same": 16,
+      "uncertain": 2
+    },
+    "errors": {
+      "collection": 0,
+      "extraction": 0,
+      "verification": 0
+    },
+    "evidence_searches": 178,
+    "ledger_created": 9,
+    "ledger_updated": 6,
+    "luna_candidates": 117,
+    "outcome": "COMPLETED",
+    "per_domain": [
+      {
+        "candidates": 18,
+        "created": 2,
+        "domain": "SHIPPING_MARITIME",
+        "duplicate_adjudication": {
+          "adjudicator_calls": 0,
+          "ambiguous_pairs": 3,
+          "cache_hits": 3,
+          "different": 2,
+          "errors": 0,
+          "input_tokens": 0,
+          "merged_clusters": 0,
+          "output_tokens": 0,
+          "same": 0,
+          "uncertain": 1
+        },
+        "preflight": "clear",
+        "results": 74,
+        "run_dir": "run_01a1152c-6430-73a0-983a-b5b165bde9f5",
+        "searches": 19,
+        "seconds": 468.5,
+        "updated": 2,
+        "verdicts": {
+          "DUPLICATE": 7,
+          "NEW": 2,
+          "STALE": 5,
+          "UPDATE": 2
+        }
+      },
+      {
+        "candidates": 12,
+        "created": 0,
+        "domain": "GOVERNMENT_REGULATION",
+        "duplicate_adjudication": {
+          "adjudicator_calls": 1,
+          "ambiguous_pairs": 1,
+          "cache_hits": 0,
+          "different": 1,
+          "errors": 0,
+          "input_tokens": 1459,
+          "merged_clusters": 0,
+          "output_tokens": 95,
+          "same": 0,
+          "uncertain": 0
+        },
+        "preflight": "clear",
+        "results": 77,
+        "run_dir": "run_01a11533-8a2a-72b0-a503-d619b87d256f",
+        "searches": 30,
+        "seconds": 305.5,
+        "updated": 1,
+        "verdicts": {
+          "DUPLICATE": 3,
+          "STALE": 6,
+          "UPDATE": 1
+        }
+      },
+      {
+        "candidates": 40,
+        "created": 4,
+        "domain": "COMPETITORS_INFRASTRUCTURE",
+        "duplicate_adjudication": {
+          "adjudicator_calls": 5,
+          "ambiguous_pairs": 9,
+          "cache_hits": 4,
+          "different": 1,
+          "errors": 0,
+          "input_tokens": 9041,
+          "merged_clusters": 4,
+          "output_tokens": 726,
+          "same": 8,
+          "uncertain": 0
+        },
+        "preflight": "clear",
+        "results": 143,
+        "run_dir": "run_01a11538-33b6-718b-95a8-1157c07ac365",
+        "searches": 26,
+        "seconds": 870.2,
+        "updated": 1,
+        "verdicts": {
+          "DUPLICATE": 10,
+          "MONITOR": 2,
+          "NEW": 5,
+          "STALE": 7,
+          "UPDATE": 1
+        }
+      },
+      {
+        "candidates": 6,
+        "created": 0,
+        "domain": "TRADE_CORRIDORS",
+        "duplicate_adjudication": {
+          "adjudicator_calls": 3,
+          "ambiguous_pairs": 3,
+          "cache_hits": 0,
+          "different": 0,
+          "errors": 0,
+          "input_tokens": 3646,
+          "merged_clusters": 1,
+          "output_tokens": 253,
+          "same": 3,
+          "uncertain": 0
+        },
+        "preflight": "clear",
+        "results": 85,
+        "run_dir": "run_01a11545-7b19-703e-87f5-da5bdd1d4dd9",
+        "searches": 22,
+        "seconds": 285.6,
+        "updated": 0,
+        "verdicts": {
+          "DUPLICATE": 3
+        }
+      },
+      {
+        "candidates": 18,
+        "created": 1,
+        "domain": "ECONOMIC_ZONES_INDUSTRIAL_CITIES",
+        "duplicate_adjudication": {
+          "adjudicator_calls": 6,
+          "ambiguous_pairs": 6,
+          "cache_hits": 0,
+          "different": 0,
+          "errors": 0,
+          "input_tokens": 10082,
+          "merged_clusters": 2,
+          "output_tokens": 1299,
+          "same": 5,
+          "uncertain": 1
+        },
+        "preflight": "clear",
+        "results": 62,
+        "run_dir": "run_01a11549-d6bb-72ca-a499-f739768e8709",
+        "searches": 30,
+        "seconds": 347.2,
+        "updated": 0,
+        "verdicts": {
+          "DUPLICATE": 4,
+          "MONITOR": 1,
+          "STALE": 2
+        }
+      },
+      {
+        "candidates": 3,
+        "created": 0,
+        "domain": "LOGISTICS",
+        "duplicate_adjudication": {
+          "adjudicator_calls": 0,
+          "ambiguous_pairs": 0,
+          "cache_hits": 0,
+          "different": 0,
+          "errors": 0,
+          "input_tokens": 0,
+          "merged_clusters": 0,
+          "output_tokens": 0,
+          "same": 0,
+          "uncertain": 0
+        },
+        "preflight": "clear",
+        "results": 105,
+        "run_dir": "run_01a1154f-230c-7331-b6dc-a1770ed94a7c",
+        "searches": 23,
+        "seconds": 268.2,
+        "updated": 0,
+        "verdicts": {
+          "NEW": 2,
+          "STALE": 1
+        }
+      },
+      {
+        "candidates": 20,
+        "created": 2,
+        "domain": "MACROECONOMICS_TRADE",
+        "duplicate_adjudication": {
+          "adjudicator_calls": 0,
+          "ambiguous_pairs": 0,
+          "cache_hits": 0,
+          "different": 0,
+          "errors": 0,
+          "input_tokens": 0,
+          "merged_clusters": 0,
+          "output_tokens": 0,
+          "same": 0,
+          "uncertain": 0
+        },
+        "preflight": "clear",
+        "results": 238,
+        "run_dir": "run_01a11553-3a9c-7274-a35e-0d70ba6cb4b0",
+        "searches": 28,
+        "seconds": 761.4,
+        "updated": 2,
+        "verdicts": {
+          "DUPLICATE": 6,
+          "MONITOR": 3,
+          "REJECT": 1,
+          "UPDATE": 1
+        }
+      }
+    ],
+    "plans": {
+      "CREATE": 9,
+      "NONE": 60,
+      "UPDATE": 6
+    },
+    "raw_results": 784,
+    "reportable": 17,
+    "retries": 0,
+    "run_id": "shadow-daily-2026-10-07-asia-dubai",
+    "runtime_seconds": 3374.4,
+    "searches": 178,
+    "unique_pages": 639,
+    "usage": {
+      "duplicate_adjudication": {
+        "calls": 15,
+        "input_tokens": 24228,
+        "output_tokens": 2373,
+        "reasoning_tokens": 0,
+        "retries": 0,
+        "searches": 0,
+        "seconds": 50.9
+      },
+      "extraction": {
+        "calls": 639,
+        "input_tokens": 2351104,
+        "output_tokens": 146141,
+        "reasoning_tokens": 0,
+        "retries": 0,
+        "searches": 0,
+        "seconds": 2195.3
+      },
+      "search": {
+        "calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "reasoning_tokens": 0,
+        "retries": 0,
+        "searches": 178,
+        "seconds": 61.2
+      },
+      "verification": {
+        "calls": 75,
+        "input_tokens": 461185,
+        "output_tokens": 66777,
+        "reasoning_tokens": 45199,
+        "retries": 0,
+        "searches": 0,
+        "seconds": 916.8
+      }
+    },
+    "verdicts": {
+      "DUPLICATE": 33,
+      "MONITOR": 6,
+      "NEW": 9,
+      "REJECT": 1,
+      "STALE": 21,
+      "UPDATE": 5
+    }
+  },
+  "timezone": "Asia/Dubai",
+  "window": {
+    "end": "2026-10-06T20:00:00Z",
+    "start": "2026-10-05T20:00:00Z",
+    "timezone": "Asia/Dubai"
+  }
+}

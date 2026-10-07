@@ -1,0 +1,11 @@
+{"candidate_id":"cnd_01a11553-e1e5-7134-afa8-371228d07fc3","action":"CREATE","target_event_id":null,"new_status":"MONITORING","reason":"MONITOR judged worth tracking; opens as MONITORING"}
+{"candidate_id":"cnd_01a11555-09bb-7073-92da-8ddd09876e32","action":"UPDATE","target_event_id":"evt_01a10aff-3675-7086-bc7f-28808e1297dc","new_status":null,"reason":"a material new milestone on an already tracked development"}
+{"candidate_id":"cnd_01a11556-4b90-7258-97ea-8faa7c78291f","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a11556-61eb-73f9-b455-ef7e5954f4af","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a11558-056d-7353-8500-cd070c47ae80","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a11559-5c80-71b7-9336-0917e481fed5","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a11559-8504-72b3-9a89-71a6ab940c8a","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a1155b-3243-7096-9cf4-6be2ccf5aa33","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a1155b-4e45-72dc-9046-080187e0b24d","action":"NONE","target_event_id":null,"new_status":null,"reason":"REJECT never creates or modifies a story"}
+{"candidate_id":"cnd_01a1155b-8e94-72d2-bb5a-b5a26a80e8f0","action":"CREATE","target_event_id":null,"new_status":"MONITORING","reason":"MONITOR judged worth tracking; opens as MONITORING"}
+{"candidate_id":"cnd_01a1155b-d459-72d2-b78e-b8fe03954c05","action":"UPDATE","target_event_id":"evt_01a0fb8b-4b43-7324-97c2-cd52f0f5e105","new_status":null,"reason":"a developing signal on an already tracked development; extends it"}

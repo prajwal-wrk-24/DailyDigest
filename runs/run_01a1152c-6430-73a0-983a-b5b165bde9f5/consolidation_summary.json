@@ -1,0 +1,31 @@
+{
+  "candidates": 18,
+  "duplicate_adjudication": {
+    "adjudicator_calls": 0,
+    "ambiguous_pairs": 3,
+    "cache_hits": 3,
+    "different": 2,
+    "errors": 0,
+    "input_tokens": 0,
+    "merged_clusters": 0,
+    "output_tokens": 0,
+    "same": 0,
+    "uncertain": 1
+  },
+  "event_type_disagreements": [
+    {
+      "candidate_ids": [
+        "cnd_01a1152d-f447-72b3-b9a4-c144036b5cfb",
+        "cnd_01a1152e-7d9f-709c-8de7-e15d2bb9eedf"
+      ],
+      "event_types": [
+        "SURCHARGE_CHANGE",
+        "ROUTE_DISRUPTION"
+      ]
+    }
+  ],
+  "groups": 16,
+  "issues": [],
+  "merged_clusters": [],
+  "not_merged": []
+}

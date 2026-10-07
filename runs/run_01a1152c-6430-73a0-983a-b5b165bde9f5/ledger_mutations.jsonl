@@ -1,0 +1,16 @@
+{"candidate_id":"cnd_01a1152c-c40e-7214-944f-107b95fa234a","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}
+{"candidate_id":"cnd_01a1152c-fdf6-70b1-8056-0a5d66b929dd","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}
+{"candidate_id":"cnd_01a1152d-713d-70fd-92c2-07f0d1c493e9","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a1152d-b58b-712e-91e0-6053a7527135","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a1152d-f447-72b3-b9a4-c144036b5cfb","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}
+{"candidate_id":"cnd_01a1152e-1b29-7380-bc5b-c7b11bebed53","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a1152e-4259-7318-bbc9-360815fcf19c","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a1152e-7d9f-709c-8de7-e15d2bb9eedf","action":"UPDATE","target_event_id":"evt_01a0efea-6e18-73b6-8c8b-0eaa2fb99551","new_status":null,"reason":"a material new milestone on an already tracked development"}
+{"candidate_id":"cnd_01a1152e-dff4-71fa-b994-bdcaea4f4e77","action":"UPDATE","target_event_id":"evt_01a0efea-6e18-73b6-8c8b-0eaa2fb99551","new_status":null,"reason":"a material new milestone on an already tracked development"}
+{"candidate_id":"cnd_01a1152e-f515-70b4-baed-a7fb08737b20","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a1152f-1aae-7252-8721-d4937da4ce8a","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}
+{"candidate_id":"cnd_01a1152f-4bd8-7126-a5cb-cb96e22706ac","action":"CREATE","target_event_id":null,"new_status":"ACTIVE","reason":"NEW judged worth tracking; opens as ACTIVE"}
+{"candidate_id":"cnd_01a1152f-d672-706c-ae7f-fb7a73327bed","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a11530-0ab6-73dd-b444-f5492e32af3b","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}
+{"candidate_id":"cnd_01a11530-398b-7187-abfa-457d50f5fd15","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a11530-5798-7285-aabd-3410fc6d7e41","action":"CREATE","target_event_id":null,"new_status":"ACTIVE","reason":"NEW judged worth tracking; opens as ACTIVE"}
