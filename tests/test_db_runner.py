@@ -247,6 +247,53 @@ class TestTheShippedSqlKeepsToTheRules:
         assert "\r" not in sql
 
 
+class TestMigration0001IsFrozenAndMigration0002IsAdditive:
+    FIRST_CHECKSUM = "e1cc3ba5432dc9f6cf624c8d939fe4ab77da8e0b596cea313c8d96f7e24c9d10"
+    """The sha256 of ``0001_initial_schema.sql`` as committed. An applied migration is
+    immutable: this changes only if someone edits it, which must never happen."""
+
+    def statements(self, sql: str) -> list[str]:
+        code = "\n".join(line.split("--")[0] for line in sql.splitlines())
+        return [s.strip() for s in re.split(r";\s*(?:\n|$)", code) if s.strip()]
+
+    def test_the_first_migration_is_byte_for_byte_what_was_applied(self) -> None:
+        assert SHIPPED[0].identifier == "0001_initial_schema"
+        assert SHIPPED[0].checksum == self.FIRST_CHECKSUM
+
+    def test_telemetry_is_the_second_migration(self) -> None:
+        assert SHIPPED[1].identifier == "0002_provider_call_telemetry"
+
+    def test_it_only_adds_the_provider_calls_table_its_indexes_comments_and_one_grant(self) -> None:
+        kinds = [" ".join(s.split()[:3]).upper() for s in self.statements(SHIPPED[1].sql)]
+        assert kinds[0] == "CREATE TABLE DAILYDIGEST.PROVIDER_CALLS"
+        assert {k for k in kinds[1:]} <= {
+            "CREATE INDEX PROVIDER_CALLS_RUN_IDX",
+            "CREATE INDEX PROVIDER_CALLS_STARTED_IDX",
+            "COMMENT ON TABLE",
+            "COMMENT ON COLUMN",
+            "GRANT SELECT, INSERT",
+        }
+        assert kinds.count("GRANT SELECT, INSERT") == 1
+
+    def test_it_touches_no_existing_object_and_has_no_foreign_key(self) -> None:
+        # Comments are prose about the table, so only the DDL statements are examined.
+        ddl = "\n".join(
+            s for s in self.statements(SHIPPED[1].sql) if not s.upper().startswith("COMMENT")
+        ).upper()
+        assert "ALTER " not in ddl and "REFERENCES" not in ddl and "INSERT INTO" not in ddl
+        assert "FOREIGN KEY" not in ddl
+        grant = next(s for s in self.statements(SHIPPED[1].sql) if s.upper().startswith("GRANT"))
+        assert grant.split() == [
+            "GRANT",
+            "SELECT,",
+            "INSERT",
+            "ON",
+            "dailydigest.provider_calls",
+            "TO",
+            "dailydigest_app",
+        ]
+
+
 def test_git_keeps_sql_files_on_unix_line_endings(repo_root: Path) -> None:
     # The checksum is over the file's raw bytes; a Windows checkout must not change them.
     attributes = (repo_root / ".gitattributes").read_text(encoding="utf-8").splitlines()

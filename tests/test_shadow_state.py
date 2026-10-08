@@ -59,6 +59,7 @@ from daily_digest.shadow.records import (
     window_for,
     write_record,
 )
+from daily_digest.telemetry.context import Stage
 from tests.factories_openai import mock_model_provider
 from tests.factories_search import mock_provider
 from tests.factories_shadow import clone, git, git_remote
@@ -325,12 +326,16 @@ class TestFailFast:
     def test_search_passes_item_failures_and_aborts_on_account_failures(self) -> None:
         request = SearchRequest(query="q")
         ok, _ = mock_provider(httpx.Response(200, json={"web": {"results": []}}))
-        assert FailFastSearchProvider(ok, stage="search").search(request, query_id="q")
+        assert FailFastSearchProvider(ok, stage="search", call_stage=Stage.COLLECTION).search(
+            request, query_id="q"
+        )
         bad, _ = mock_provider(httpx.Response(418, text="teapot"))
         with pytest.raises(ProviderResponseError):
-            FailFastSearchProvider(bad, stage="search").search(request, query_id="q")
+            FailFastSearchProvider(bad, stage="search", call_stage=Stage.COLLECTION).search(
+                request, query_id="q"
+            )
         dead, _ = mock_provider(httpx.Response(401, text="{}"))
-        wrapped = FailFastSearchProvider(dead, stage="search")
+        wrapped = FailFastSearchProvider(dead, stage="search", call_stage=Stage.COLLECTION)
         assert wrapped.name == "brave"
         with pytest.raises(RunAbortedError) as caught:
             wrapped.search(request, query_id="q")
@@ -343,15 +348,15 @@ class TestFailFast:
         request = ModelRequest(instructions="x", input="y")
         refused, _ = mock_model_provider(httpx.Response(200, text="{{"), max_attempts=1)
         with pytest.raises(ProviderResponseError):
-            FailFastModelProvider(refused, stage="daily_writer").generate(
-                request, response_model=DailyDigestDraft, call_id="c"
-            )
+            FailFastModelProvider(
+                refused, stage="daily_writer", call_stage=Stage.DAILY_WRITER
+            ).generate(request, response_model=DailyDigestDraft, call_id="c")
         body = '{"error": {"code": "insufficient_quota"}}'
         spent, requests = mock_model_provider(httpx.Response(429, text=body), max_attempts=3)
         with pytest.raises(RunAbortedError) as caught:
-            FailFastModelProvider(spent, stage="extraction").generate(
-                request, response_model=DailyDigestDraft, call_id="c"
-            )
+            FailFastModelProvider(
+                spent, stage="extraction", call_stage=Stage.CANDIDATE_EXTRACTION
+            ).generate(request, response_model=DailyDigestDraft, call_id="c")
         assert isinstance(caught.value.error, ProviderQuotaExhaustedError)
         assert caught.value.attempts == 1
         assert len(requests) == 1

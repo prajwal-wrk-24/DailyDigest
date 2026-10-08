@@ -61,6 +61,7 @@ TABLES = {
     "digests",
     "artifacts",
     "imports",
+    "provider_calls",
     "schema_migrations",
 }
 
@@ -114,6 +115,8 @@ INDEXES = {
     "verified_developments_milestone_key",
     "artifacts_run_idx",
     "artifacts_retention_idx",
+    "provider_calls_run_idx",
+    "provider_calls_started_idx",
 }
 
 ALL_PRIVILEGES = ("SELECT", "INSERT", "UPDATE", "DELETE", "TRUNCATE", "REFERENCES", "TRIGGER")
@@ -133,6 +136,7 @@ APP_GRANTS = {
     "digests": APPEND_ONLY,
     "artifacts": APPEND_ONLY,
     "imports": APPEND_ONLY,
+    "provider_calls": APPEND_ONLY,
     "schema_migrations": {"SELECT"},
 }
 
@@ -397,6 +401,7 @@ class TestPrivileges:
         refused(app, denied, "UPDATE dailydigest.domain_runs SET domain = 'edited'")
         refused(app, denied, "UPDATE dailydigest.artifacts SET deleted_at = now()")
         refused(app, denied, "UPDATE dailydigest.imports SET status = 'edited'")
+        refused(app, denied, "UPDATE dailydigest.provider_calls SET stage = 'edited'")
 
     def test_the_duplicate_cache_is_insert_only_for_the_runtime_role(self, app: Connection) -> None:
         denied = psycopg.errors.InsufficientPrivilege

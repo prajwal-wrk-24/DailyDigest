@@ -76,6 +76,8 @@ STORY_EVENT_ID_PREFIX: Final = "evt"
 MILESTONE_ID_PREFIX: Final = "mst"
 RESEARCH_RUN_ID_PREFIX: Final = "run"
 DIGEST_ID_PREFIX: Final = "dig"
+LOGICAL_CALL_ID_PREFIX: Final = "pcl"
+INVOCATION_ID_PREFIX: Final = "inv"
 
 # Canonical lowercase UUIDv7 text form: version nibble 7, RFC variant nibble.
 _UUID7_PATTERN: Final = r"[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
@@ -93,6 +95,12 @@ ResearchRunId = Annotated[
     str, StringConstraints(pattern=rf"^{RESEARCH_RUN_ID_PREFIX}_{_UUID7_PATTERN}$")
 ]
 DigestId = Annotated[str, StringConstraints(pattern=rf"^{DIGEST_ID_PREFIX}_{_UUID7_PATTERN}$")]
+LogicalCallId = Annotated[
+    str, StringConstraints(pattern=rf"^{LOGICAL_CALL_ID_PREFIX}_{_UUID7_PATTERN}$")
+]
+InvocationId = Annotated[
+    str, StringConstraints(pattern=rf"^{INVOCATION_ID_PREFIX}_{_UUID7_PATTERN}$")
+]
 
 
 def new_candidate_id() -> str:
@@ -118,3 +126,14 @@ def new_research_run_id() -> str:
 def new_digest_id() -> str:
     """Mint an identifier for a :class:`~daily_digest.models.operations.DigestRecord`."""
     return f"{DIGEST_ID_PREFIX}_{uuid7()}"
+
+
+def new_logical_call_id() -> str:
+    """Mint an identifier for one logical provider call (``provider_calls.logical_call_id``):
+    the actual requests a retry loop makes for one ``generate()`` or ``search()`` share it."""
+    return f"{LOGICAL_CALL_ID_PREFIX}_{uuid7()}"
+
+
+def new_invocation_id() -> str:
+    """Mint an identifier for one command execution (``provider_calls.invocation_id``)."""
+    return f"{INVOCATION_ID_PREFIX}_{uuid7()}"

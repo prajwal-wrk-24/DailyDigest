@@ -1312,7 +1312,9 @@ class TestTheDatabaseIsChecked:
             lambda conn: MigrationStatus(applied=(), pending=discover()),
         )
 
-        with pytest.raises(StatePersistenceError, match=r"1 migration\(s\) behind"):
+        with pytest.raises(
+            StatePersistenceError, match=rf"{len(discover())} migration\(s\) behind"
+        ):
             store.verify()
 
         assert not store.locked

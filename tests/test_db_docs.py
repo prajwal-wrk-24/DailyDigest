@@ -38,3 +38,24 @@ def test_the_runtime_lock_key_is_the_documented_constant(repo_root: Path) -> Non
     assert ADVISORY_LOCK_KEY == 0x444452756E74696D == int.from_bytes(b"DDRuntim", "big")
     text = (repo_root / DOCUMENTS[0]).read_text(encoding="utf-8")
     assert "DDRuntim" in text and "0x444452756E74696D" in text
+
+
+def test_the_telemetry_stages_and_tables_are_documented(repo_root: Path) -> None:
+    from daily_digest.telemetry.context import Stage
+
+    text = (repo_root / DOCUMENTS[0]).read_text(encoding="utf-8")
+
+    assert "provider_calls" in text and "0002_provider_call_telemetry" in text
+    for stage in Stage:
+        assert f"`{stage.value}`" in text, stage
+    assert "ADR-0032" in text and "estimated_cost_usd" in text
+
+
+def test_the_telemetry_semantics_the_review_pinned_are_documented(repo_root: Path) -> None:
+    text = (repo_root / DOCUMENTS[0]).read_text(encoding="utf-8")
+
+    assert "One row is one\n`httpx.Client.send` invocation" in text and "redirects" in text
+    assert "ROUND_HALF_EVEN" in text and "eight decimal places" in text
+    assert "`load_pricing_config(config_dir)`" in text and "part of the recorded" in text
+    assert "`provider/product/tier/band@effective_from#digest`" in text
+    assert "omits `cached_tokens` altogether is **unpriced**" in text

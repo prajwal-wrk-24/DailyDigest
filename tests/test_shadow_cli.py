@@ -1,8 +1,10 @@
 """The ``python -m daily_digest.shadow`` command (Milestone 9A), network-free."""
 
+import inspect
 import json
 from pathlib import Path
 
+import httpx
 import pytest
 from pydantic import SecretStr
 
@@ -14,7 +16,9 @@ from daily_digest.shadow.gitstate import MARKER_FILENAME
 from daily_digest.shadow.orchestrator import RunResult
 from daily_digest.shadow.pipeline import Registries, load_registries
 from daily_digest.shadow.records import Outcome, load_records
+from daily_digest.telemetry.client import TelemetryClient
 from tests.factories_shadow import World, capture_packets, git
+from tests.factories_telemetry import STANDARD_PRICING, RecordingSink
 
 REPO = Path(__file__).resolve().parent.parent
 
@@ -213,6 +217,63 @@ class TestPreflightAndProviders:
         for sol in (providers.verification, providers.daily_writer, providers.weekly_writer):
             assert sol._client.timeout.read == cli.SOL_TIMEOUT_SECONDS  # type: ignore[union-attr]
         assert providers.extraction._client.timeout.read == 30.0  # type: ignore[union-attr]
+
+    def test_without_a_telemetry_sink_the_providers_are_exactly_todays(
+        self, registries: Registries
+    ) -> None:
+        settings = Settings(
+            _env_file=None, brave_search_api_key=SecretStr("b"), openai_api_key=SecretStr("o")
+        )
+        providers = cli.live_providers(settings, registries)()
+        for provider in vars(providers).values():
+            assert type(provider._client) is httpx.Client  # no telemetry client anywhere
+
+    def test_with_a_sink_each_provider_reports_its_requests_with_the_same_timeouts(
+        self, registries: Registries
+    ) -> None:
+        settings = Settings(
+            _env_file=None, brave_search_api_key=SecretStr("b"), openai_api_key=SecretStr("o")
+        )
+        plain = cli.live_providers(settings, registries)()
+        watched = cli.live_providers(settings, registries, RecordingSink(), STANDARD_PRICING)()
+
+        for name in (
+            "search",
+            "extraction",
+            "adjudication",
+            "verification",
+            "daily_writer",
+            "weekly_writer",
+        ):
+            before, after = getattr(plain, name), getattr(watched, name)
+            assert type(before) is type(after)
+            assert isinstance(after._client, TelemetryClient)
+            assert after._client.timeout == before._client.timeout, name
+            assert after._max_attempts == before._max_attempts, name
+            if name != "search":
+                assert (after._model, after._reasoning_effort) == (
+                    before._model,
+                    before._reasoning_effort,
+                )
+        assert watched.verification._client.timeout.read == cli.SOL_TIMEOUT_SECONDS  # type: ignore[union-attr]
+        assert watched.search._client.timeout.read == (  # type: ignore[union-attr]
+            registries.app.collection.request_timeout_seconds
+        )
+
+    def test_a_sink_without_prices_or_prices_without_a_sink_is_refused_up_front(
+        self, registries: Registries
+    ) -> None:
+        settings = Settings(
+            _env_file=None, brave_search_api_key=SecretStr("b"), openai_api_key=SecretStr("o")
+        )
+        with pytest.raises(ValueError, match="both a sink and a pricing configuration"):
+            cli.live_providers(settings, registries, RecordingSink())
+        with pytest.raises(ValueError, match="both a sink and a pricing configuration"):
+            cli.live_providers(settings, registries, pricing=STANDARD_PRICING)
+
+    def test_the_stated_model_timeout_is_the_providers_own_default(self) -> None:
+        default = inspect.signature(OpenAIProvider.__init__).parameters["timeout_seconds"].default
+        assert default == cli.MODEL_TIMEOUT_SECONDS
 
     def test_the_summary_names_outcome_exit_code_and_counts(self) -> None:
         text = cli.summary_markdown(

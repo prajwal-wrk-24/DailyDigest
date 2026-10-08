@@ -36,6 +36,18 @@ class TestConnect:
             "connect_timeout": CONNECT_TIMEOUT_SECONDS,
         }
 
+    def test_a_caller_can_tighten_the_timeouts_and_set_session_options(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        seen: dict[str, Any] = {}
+        monkeypatch.setattr(psycopg, "connect", lambda *a, **kw: seen.update(kw) or object())
+
+        connect(DSN, connect_timeout=3, options="-c statement_timeout=2000")
+
+        assert seen["connect_timeout"] == 3
+        assert seen["options"] == "-c statement_timeout=2000"
+        assert seen["autocommit"] is True  # tightening never changes the autocommit rule
+
     def test_the_session_can_be_named(self, monkeypatch: pytest.MonkeyPatch) -> None:
         seen: dict[str, Any] = {}
         monkeypatch.setattr(psycopg, "connect", lambda *a, **kw: seen.update(kw) or object())
@@ -49,7 +61,8 @@ class TestConnect:
         parameters = inspect.signature(connect).parameters
 
         assert parameters["dsn"].default is inspect.Parameter.empty
-        assert set(parameters) == {"dsn", "application_name"}
+        # Session tuning only (name, timeouts): never a host, database, role or password.
+        assert set(parameters) == {"dsn", "application_name", "connect_timeout", "options"}
 
 
 @pytest.fixture

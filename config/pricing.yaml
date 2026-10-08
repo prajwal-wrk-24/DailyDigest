@@ -1,0 +1,99 @@
+# Estimated list prices for provider-call telemetry (ADR-0032).
+#
+# These are ESTIMATES at the providers' public list prices, used to fill
+# provider_calls.estimated_cost_usd when a request is recorded. They are not invoice
+# amounts: credits, discounts, negotiated rates and later billing adjustments are never
+# applied here (so Brave's monthly free credit is deliberately ignored).
+#
+# Each priced call stores a snapshot of the entry it used, so editing this file never
+# changes an earlier row. Add a NEW entry with a later effective_from for a price change;
+# do not edit an old entry's rates once calls have been priced with it. (Each row's
+# pricing_version ends in a digest of its entry, so an edit in place is at least visible as
+# a different version.)
+#
+# This file is read only when telemetry is enabled; a command without it does not need it.
+#
+# Rates are quoted strings, never YAML numbers: money arithmetic is Decimal.
+#
+# A call is priced only when its usage and its tier are known and an entry matches. For
+# OpenAI that includes cached_tokens: a response that omits it is unpriced, not assumed to
+# have none. Otherwise its cost is NULL ("unpriced"), never 0.
+#
+# OpenAI (verified 2026-10-06 against the sources below):
+#   * Only the Standard processing tier is listed. A Responses API response reports the
+#     tier that served it in `service_tier`; "default" is the standard-pricing tier
+#     ("processed with the standard pricing and performance for the selected model").
+#     DailyDigest sends no `service_tier`, so requests run on the project's tier ("auto":
+#     "default" unless the project is configured otherwise). A response that reports
+#     "flex", "priority" or "fast" matches no entry here and is left unpriced; a response
+#     that reports no tier is also left unpriced.
+#   * Context bands follow OpenAI's pricing page: "Short context: <=272K input tokens.
+#     Long context: >272K input tokens." The threshold is on the request's total input
+#     tokens (cached tokens included). "272K" is read as 272,000.
+#   * cached_tokens, cache_write_tokens and reasoning_tokens are the usage fields
+#     (input_tokens_details / output_tokens_details). Cached and cache-write tokens are
+#     part of input_tokens; reasoning tokens are part of output_tokens.
+#
+# Brave: the Search API's list price, per successful request. Brave documents that only
+# successful (non-error) requests are counted and billed.
+
+prices:
+  - provider: openai
+    product: gpt-6-sol
+    service_tier: default
+    effective_from: 2026-10-06
+    retrieved_on: 2026-10-06
+    source: https://developers.openai.com/api/docs/pricing
+    note: >-
+      Standard processing tier. effective_from is the date these rates were recorded in
+      this project, not the provider's announcement date.
+    bands:
+      - name: short
+        max_input_tokens: 272000
+        tokens:
+          input_per_million: "2.00"
+          cached_input_per_million: "0.20"
+          cache_write_per_million: "2.50"
+          output_per_million: "10.00"
+      - name: long
+        tokens:
+          input_per_million: "4.00"
+          cached_input_per_million: "0.40"
+          cache_write_per_million: "5.00"
+          output_per_million: "15.00"
+
+  - provider: openai
+    product: gpt-6-luna
+    service_tier: default
+    effective_from: 2026-10-06
+    retrieved_on: 2026-10-06
+    source: https://developers.openai.com/api/docs/pricing
+    note: >-
+      Standard processing tier. effective_from is the date these rates were recorded in
+      this project, not the provider's announcement date.
+    bands:
+      - name: short
+        max_input_tokens: 272000
+        tokens:
+          input_per_million: "0.10"
+          cached_input_per_million: "0.01"
+          cache_write_per_million: "0.125"
+          output_per_million: "0.50"
+      - name: long
+        tokens:
+          input_per_million: "0.20"
+          cached_input_per_million: "0.02"
+          cache_write_per_million: "0.25"
+          output_per_million: "0.75"
+
+  - provider: brave
+    product: web_search
+    effective_from: 2026-10-06
+    retrieved_on: 2026-10-06
+    source: https://brave.com/search/api/
+    note: >-
+      List price of 5 USD per 1,000 Search requests; the monthly free credit is not
+      subtracted. Only successful requests are billed (error responses count as zero
+      units): https://api-dashboard.search.brave.com/documentation/guides/rate-limiting
+    requests:
+      per_thousand_requests: "5.00"

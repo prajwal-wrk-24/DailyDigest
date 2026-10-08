@@ -942,17 +942,18 @@ Each of these waits for its first real use:
   `digests` (the compatibility summary). It is not normalised into rows. Granular usage
   and cost is a different table, below.
 
-**Planned, not implemented: `provider_calls`** (ADR-0032). It is **non-authoritative
+**Implemented, and not yet used by any command: `provider_calls`** (ADR-0032, migration
+0002, `docs/operations/database.md`, "Provider-call telemetry"). It is **non-authoritative
 operational telemetry**: one append-only row per actual external provider request, with
 retries as further rows grouped by `logical_call_id`, and soft correlation columns
 (`run_id`, `attempt_number`, `invocation_id`, `domain`, `stage`) and no foreign keys to
 `runs`, `run_attempts` or `domain_runs`. It carries normalised usage fields plus the
 provider's raw usage, and an `estimated_cost_usd` with the price snapshot it used. It never
 determines Story state, run status, digest state, the version check or `ledger_version`, and
-a failure to write it never fails a run. It will be written on its own connection, never the
+a failure to write it never fails a run. It is written on its own connection, never the
 advisory-lock session. This document specifies none of its columns: ADR-0032 records the
-decisions, and migration 0002 will hold the schema when it is built. Nothing about it exists
-yet.
+decisions and migration 0002 holds the schema. No command creates the sink yet (that is CLI
+wiring, step 5), so no run records telemetry today.
 - **`source_coverage`.** It stays in `coverage.json` and the summary until a review needs
   coverage queries.
 - **`candidates`, `search_results`, `evidence_packets`.** These stay files: diagnostic,
@@ -1576,17 +1577,19 @@ closes and equivalence has been demonstrated (ADR-0031).
    **not wired in**: the shadow CLI still selects the Git/local stores only, and no
    command runs against PostgreSQL yet. See `docs/operations/database.md`, "The PostgreSQL
    runtime store", for what it does and where it deliberately differs from this proposal.
-4. **Provider-call telemetry** (ADR-0032). **Decided, not implemented.**
+4. **Provider-call telemetry** (ADR-0032). **Done as a library slice, not wired in.**
    - Non-authoritative operational telemetry: it never gates a run and never uses the
      advisory-lock connection.
    - One row per actual provider request, instrumented at the injected HTTP client
      boundary, with a price snapshot per call.
-   - Migration 0002 (`provider_calls`, append-only), `config/pricing.yaml`, and a sink
-     the CLI wiring will pass to the live providers.
+   - Migration 0002 (`provider_calls`, append-only), `config/pricing.yaml`, the telemetry
+     package and `PostgresTelemetrySink`, and `live_providers(..., telemetry=)`, which the
+     CLI wiring will use to pass a sink to the live providers.
    - It comes before step 5 so the first PostgreSQL-powered live runs already have
      per-call usage and cost history.
-5. **CLI and runtime wiring.** Let the shadow CLI select the PostgreSQL store (and, once
-   step 4 exists, the telemetry sink). Not started.
+5. **CLI and runtime wiring.** Let the shadow CLI select the PostgreSQL store, and create
+   a telemetry sink for `live_providers(..., telemetry=)` (opened per command, closed at its
+   end). Not started.
 6. **The equivalence harness.** Run levels 1-3 and 5 of section 17. M8's gates and the
    shadow suite must be identical on both stores.
 7. **The importer and reconciliation** (section 16), run against a copy of

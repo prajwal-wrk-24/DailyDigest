@@ -77,6 +77,7 @@ RUNTIME_TABLES = (
     "digests",
     "artifacts",
     "imports",
+    "provider_calls",
 )
 """Every table that holds runtime data: all of the schema's except ``schema_migrations``."""
 

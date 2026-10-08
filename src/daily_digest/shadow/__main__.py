@@ -30,10 +30,12 @@ from collections.abc import Callable
 from datetime import date
 from pathlib import Path
 
+import httpx
 from pydantic import SecretStr, ValidationError
 
 from daily_digest.config import Settings
 from daily_digest.config.errors import ConfigError
+from daily_digest.config.schema import PricingConfig
 from daily_digest.extraction.extractor import EXTRACTION_STAGE
 from daily_digest.ledger.store import default_ledger_path
 from daily_digest.logging_setup import configure_logging
@@ -63,11 +65,17 @@ from daily_digest.shadow.orchestrator import (
 from daily_digest.shadow.pipeline import Registries, load_registries
 from daily_digest.shadow.records import EXIT_CODES, Outcome
 from daily_digest.shadow.runtime import RuntimeStore
+from daily_digest.telemetry.client import Observer, TelemetryClient
+from daily_digest.telemetry.observe import brave_observation, openai_observation
+from daily_digest.telemetry.sink import TelemetrySink
 from daily_digest.verification.adjudication import ADJUDICATION_STAGE
 from daily_digest.verification.adjudication import PROMPT_FILENAME as ADJUDICATION_PROMPT_FILENAME
 from daily_digest.verification.verifier import VERIFICATION_STAGE
 
 SOL_TIMEOUT_SECONDS = 300.0
+MODEL_TIMEOUT_SECONDS = 30.0
+"""``OpenAIProvider``'s own default timeout, which the Luna stages use. Stated here only so a
+telemetry client, which replaces the provider's own, can be given the same value."""
 """Per-request timeout for every Sol stage: verification at high reasoning effort
 and both writers. The provider default (30 s) is sized for Luna; the M9A live
 readiness run showed one verification call exceed it three times. The Daily
@@ -115,43 +123,65 @@ def preflight(kind: str, settings: Settings, registries: Registries) -> list[str
     return problems
 
 
-def live_providers(settings: Settings, registries: Registries) -> Callable[[], Providers]:
-    """Build the real providers, only when a run needs them."""
+def live_providers(
+    settings: Settings,
+    registries: Registries,
+    telemetry: TelemetrySink | None = None,
+    pricing: PricingConfig | None = None,
+) -> Callable[[], Providers]:
+    """Build the real providers, only when a run needs them.
+
+    With no ``telemetry`` sink (the only way a command runs today) the providers are built
+    exactly as before, and no pricing configuration is read or needed. With one, each is
+    given an ``httpx`` client that reports every actual request to the sink (ADR-0032),
+    constructed with the timeout the provider would have used itself; the providers and
+    their retry loops are otherwise the same.
+
+    Telemetry needs the estimated list prices, and the caller loads them
+    (``load_pricing_config``) only when it enables telemetry, so a malformed ``pricing.yaml``
+    stops a telemetry-enabled command before any provider call and never touches a command
+    that has no sink. A sink without prices, or prices without a sink, is a programming
+    error and raises here rather than silently running unpriced or unobserved.
+    """
+    if (telemetry is None) != (pricing is None):
+        raise ValueError("telemetry needs both a sink and a pricing configuration, or neither")
 
     def build() -> Providers:
         app, stages = registries.app, registries.models.stages
         verification = stages[VERIFICATION_STAGE]
         daily, weekly = stages[DAILY_WRITER_STAGE], stages[WEEKLY_WRITER_STAGE]
+
+        def client(observe: Observer, timeout: float) -> httpx.Client | None:
+            if telemetry is None or pricing is None:
+                return None
+            return TelemetryClient(
+                sink=telemetry, observe=observe, pricing=pricing, timeout=timeout
+            )
+
+        def openai(model: str, timeout: float, effort: str | None = None) -> OpenAIProvider:
+            return OpenAIProvider(
+                settings.openai_api_key,
+                model=model,
+                reasoning_effort=effort,
+                timeout_seconds=timeout,
+                client=client(openai_observation, timeout),
+            )
+
+        brave_timeout = app.collection.request_timeout_seconds
         return Providers(
             search=BraveSearchProvider(
                 settings.brave_search_api_key,
-                timeout_seconds=app.collection.request_timeout_seconds,
+                timeout_seconds=brave_timeout,
                 max_attempts=app.collection.max_retry_attempts,
+                client=client(brave_observation, brave_timeout),
             ),
-            extraction=OpenAIProvider(
-                settings.openai_api_key, model=stages[EXTRACTION_STAGE].model
+            extraction=openai(stages[EXTRACTION_STAGE].model, MODEL_TIMEOUT_SECONDS),
+            adjudication=openai(stages[ADJUDICATION_STAGE].model, MODEL_TIMEOUT_SECONDS),
+            verification=openai(
+                verification.model, SOL_TIMEOUT_SECONDS, verification.reasoning_effort
             ),
-            adjudication=OpenAIProvider(
-                settings.openai_api_key, model=stages[ADJUDICATION_STAGE].model
-            ),
-            verification=OpenAIProvider(
-                settings.openai_api_key,
-                model=verification.model,
-                reasoning_effort=verification.reasoning_effort,
-                timeout_seconds=SOL_TIMEOUT_SECONDS,
-            ),
-            daily_writer=OpenAIProvider(
-                settings.openai_api_key,
-                model=daily.model,
-                reasoning_effort=daily.reasoning_effort,
-                timeout_seconds=SOL_TIMEOUT_SECONDS,
-            ),
-            weekly_writer=OpenAIProvider(
-                settings.openai_api_key,
-                model=weekly.model,
-                reasoning_effort=weekly.reasoning_effort,
-                timeout_seconds=SOL_TIMEOUT_SECONDS,
-            ),
+            daily_writer=openai(daily.model, SOL_TIMEOUT_SECONDS, daily.reasoning_effort),
+            weekly_writer=openai(weekly.model, SOL_TIMEOUT_SECONDS, weekly.reasoning_effort),
         )
 
     return build

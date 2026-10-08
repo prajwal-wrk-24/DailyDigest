@@ -1,14 +1,16 @@
 # PostgreSQL foundation (V2, ADR-0031)
 
-**Status: the foundation and the runtime store exist; no command uses them yet.** The live
-runtime is still the JSONL Story Ledger and the Git `shadow-state` branch (M9B). The
-PostgreSQL runtime store is built and tested against `dailydigest_test`, but the shadow CLI
-cannot select it: there is no import, and no scheduled Daily or Weekly run touches a
-database. This page describes only what is built: connections, migrations, the initial
-schema and its privileges, the runtime store, and the tests.
+**Status: the foundation, the runtime store and provider-call telemetry exist; no command
+uses them yet.** The live runtime is still the JSONL Story Ledger and the Git `shadow-state`
+branch (M9B). The PostgreSQL runtime store and the telemetry sink are built and tested
+against `dailydigest_test`, but the shadow CLI cannot select either: there is no import, and
+no scheduled Daily or Weekly run touches a database. This page describes only what is
+built: connections, migrations, the initial schema and its privileges, the runtime store,
+provider-call telemetry, and the tests.
 
 Design: [`../DATABASE_RUNTIME_ARCHITECTURE_V2.md`](../DATABASE_RUNTIME_ARCHITECTURE_V2.md)
-(section 11 is the schema) and [ADR-0031](../decisions/0031-v2-postgresql-vps-runtime-persistence.md).
+(section 11 is the schema), [ADR-0031](../decisions/0031-v2-postgresql-vps-runtime-persistence.md)
+and, for telemetry, [ADR-0032](../decisions/0032-provider-call-telemetry-and-cost-accounting.md).
 
 ## What exists
 
@@ -19,12 +21,24 @@ src/daily_digest/db/
   __main__.py     python -m daily_digest.db {status,migrate}
   migrations/
     0001_initial_schema.sql
+    0002_provider_call_telemetry.sql
   stories.py      a Story as rows, and the net change between two ledgers (pure)
+  telemetry.py    PostgresTelemetrySink: provider-call rows on their own connection (ADR-0032)
 
 src/daily_digest/shadow/
   postgres.py     PostgresRuntimeStore: the lock, the snapshot, the one commit (SQL)
   rows.py         objects <-> table rows, and what a commit writes (pure)
   outcome.py      RunOutcome: what an attempt hands a database store (pure)
+
+src/daily_digest/telemetry/        provider-call telemetry (ADR-0032), non-authoritative
+  context.py      the command, domain and logical-call scopes (contextvars)
+  client.py       TelemetryClient: an httpx.Client that records every actual request
+  observe.py      one request/response read into an Observation, per provider
+  pricing.py      the estimated cost, as a Decimal snapshot (pure)
+  records.py      Observation and ProviderCallRecord (the provider_calls row)
+  sink.py         the TelemetrySink protocol and the no-op sink
+
+config/pricing.yaml                estimated list prices, versioned in Git
 ```
 
 ## The dependency
@@ -343,6 +357,169 @@ and nothing is half-written. Resolve such a day by retrying once the collision i
 by abandoning it. Whether the waiver should exist for such pairs, or the index be relaxed,
 is a decision for the owner of ADR-0024; it is not made here.
 
+## Provider-call telemetry
+
+**Status: implemented, and not yet used by any command.** `live_providers(settings,
+registries, telemetry=sink)` can build the providers with telemetry on, but the shadow CLI
+passes no sink, so the Git/JSONL runtime (M9B) records none and behaves exactly as before.
+Nothing selects PostgreSQL for a run yet. Decisions: [ADR-0032](../decisions/0032-provider-call-telemetry-and-cost-accounting.md).
+
+`dailydigest.provider_calls` (migration 0002) is **non-authoritative operational
+telemetry**: one append-only row per **actual external request**. No run, Story, digest,
+version check or `ledger_version` ever depends on it, and a failure to write it never fails
+a run. It has **no foreign keys** to `runs`, `run_attempts` or `domain_runs`, on purpose: a
+paid request happens before those rows exist, and the spend of a failed or never-persisted
+attempt must stay visible. The runtime role holds `SELECT` and `INSERT` only.
+
+**A row, a logical call, an invocation.**
+
+| Column | Meaning |
+|---|---|
+| `(logical_call_id, retry_number)` | the key. One logical call is one `generate()` or `search()`; `retry_number` numbers its actual requests 0, 1, 2, ... A repair is a new prompt, so a new logical call. A cache hit makes no request and no row. |
+| `invocation_id` | one command execution. Two executions can claim the same run and attempt number (a persistence failure leaves the attempt number unconsumed); this tells them apart. |
+| `run_id`, `run_kind`, `attempt_number`, `domain`, `stage` | soft correlation. The attempt is the one being *attempted*. `domain` is NULL for the writers. |
+| `provider`, `operation`, `model`, `served_model`, `service_tier`, `reasoning_effort` | what was asked and what answered. `model` and the effort are the request's; the served model and the tier are the response's. |
+| `started_at`, `latency_ms`, `success`, `http_status`, `error_type`, `error_code`, `provider_request_id` | how it went (below). |
+| `input_tokens`, `cached_input_tokens`, `cache_write_tokens`, `output_tokens`, `reasoning_tokens`, `request_units`, `raw_usage` | usage (below). |
+| `estimated_cost_usd`, `pricing_version`, `pricing_basis` | the estimate and its snapshot (below). |
+
+Stages are `collection`, `candidate_extraction`, `duplicate_adjudication`,
+`verification_evidence`, `verification`, `daily_writer` and `weekly_writer`
+(`telemetry.context.Stage`). The database accepts any identifier-shaped value, so a new stage
+needs no migration. A request made inside a command but outside any logical call is kept as
+stage `unscoped` rather than lost; a complete run produces none.
+
+**Null means unknown; zero means the provider said zero.** A missing, partial, failed or
+ambiguous response leaves its fields NULL. Cached and cache-write tokens are parts of
+`input_tokens`; reasoning tokens are a part of `output_tokens` (CHECK-enforced when both
+numbers are known). A breakdown that contradicts its total is dropped from the columns and
+kept in `raw_usage`.
+
+**`success`** means the provider *answered with a completed response*: an HTTP 2xx whose
+body does not report the response as failed or incomplete. It is not a verdict on whether the
+pipeline could use the content: a refusal or a schema mismatch is found later, costs the
+same, and is `success = true` here, with its usage kept. A failure names its `error_type`
+(`timeout`, `transport_error`, `http_error`, `response_failed`, `response_incomplete`,
+`unreadable_response`); `error_code` is the provider's own code (or the exception class of a
+transport failure). The schema does not force `success = (error_type IS NULL)`.
+
+**Brave** is request-priced: token columns are NULL and `request_units` is `1` for an
+answered request. Brave bills only successful requests, so a received error response is a
+known `0`; a timeout or a transport failure is NULL (billing cannot be established).
+
+**Where it is recorded.** `TelemetryClient` is an `httpx.Client` that overrides `send`, the
+one method every request passes through, and is given to the providers through the
+`client=` seam they already have. Each retry the provider's own loop makes is therefore one
+request and one row, and neither provider's retry code is touched. **One row is one
+`httpx.Client.send` invocation.** Neither configured provider follows redirects (an `httpx`
+client does not unless told to), so one `send` is one actual external request. A future
+provider that followed redirects *inside* a single `send` would make several external
+requests that appear as one row; that case would need the instrumentation revisited
+(for example a request event hook), and is deliberately not handled now. The body of a
+non-streamed response has already been read when `send` returns, so reading it consumes
+nothing; a streamed response is handed back unread. An injected client replaces the
+provider's own, so `live_providers` gives it the same timeout the provider would have used
+(Brave: `collection.request_timeout_seconds`; Luna stages 30 s; Sol stages 300 s).
+`FailFast*Provider` opens one logical-call scope per call and labels its stage; the
+orchestrator opens the command scope (`run_daily`, `run_weekly`) and the domain scope. The
+evidence searches share the collection provider, so `run_domain(evidence_search=)` lets the
+orchestrator give them their own `verification_evidence` label.
+
+**The sink.** `PostgresTelemetrySink(dsn)` writes with one `INSERT` per request on **its own
+connection, never the runtime store's advisory-lock session**: autocommit, opened lazily on
+the first record (a command that makes no provider call, such as `ALREADY_COMPLETED`, opens
+none), `application_name = daily-digest-telemetry`, a 3 s connect timeout, a 2 s
+`statement_timeout`, closed at the end of the command, no pool. It is **fail-open**: the
+first failure (cannot connect, `INSERT` refused or timed out, session killed) disables it for
+the rest of the command with one warning (the exception class and SQLSTATE, never the DSN),
+later records are counted as dropped without touching the database, and `close()` logs one
+summary if anything was lost. A lost record is lost: this is an operational record, not an
+audit ledger.
+
+**Estimated cost.** `config/pricing.yaml` holds *estimated list prices*, validated by
+`PricingConfig`. A call is priced when it is recorded, from the entry in force on its UTC
+day, and the row keeps `pricing_version` and a `pricing_basis` snapshot of the rates,
+quantities and assumptions used. The version reads
+`provider/product/tier/band@effective_from#digest`, for example
+`openai/gpt-6-sol/default/short@2026-10-06#3f2a91c0`: the digest is the first eight hex
+characters of a SHA-256 over the entry's canonical content (provider, product, tier,
+effective date, source, every band and rate, the request rate), so it names *which* price
+entry was used even if rates were edited under an unchanged date. It is the same in every
+process, ignores YAML formatting and key order and compares rates by value (`2.0` equals
+`2.00`), and leaves out `note` and `retrieved_on` (re-checking an unchanged price is not a
+price change). `pricing_basis` remains the audit source of truth. Nothing recalculates an old row, so editing the file never
+changes history. To change a price, **add a new entry with a later `effective_from`**; do not
+edit an entry that rows already use. Rates are quoted strings and all arithmetic is
+`Decimal`:
+
+```text
+ordinary_input = input_tokens - cached_input_tokens - cache_write_tokens
+cost = ordinary_input x input + cached_input x cached_input
+     + cache_write x cache_write + output_tokens x output          (per million tokens)
+```
+
+Reasoning tokens are already in `output_tokens` and are not charged again. A request-priced
+call is `request_units x per_thousand_requests / 1000`. A call is **unpriced (NULL, never 0)**
+unless its usage is known, its tier is known and an entry matches; a quantity with no
+configured rate (for example cached tokens where the entry has no cached rate) also leaves it
+unpriced. A *known* zero (an unbilled Brave error) is priced as `0`. For OpenAI the cache
+split matters: a response that reports `cached_tokens = 0` is priced normally, but one that
+omits `cached_tokens` altogether is **unpriced** (its usage stays on the row), because cached
+input costs a tenth of ordinary input and an absent count is unknown, not zero. An absent
+`cache_write_tokens` is the one assumption made, priced as 0 and recorded in the row's
+`pricing_basis.assumptions`.
+
+**Rounding.** The total is computed in `Decimal` and quantised once, to eight decimal places
+(the `numeric(14, 8)` column) with `ROUND_HALF_EVEN` (banker's rounding: an exact tie goes to
+the even digit).
+
+**Pricing is loaded only when telemetry is enabled.** `load_registries` does not read
+`config/pricing.yaml`; a command with no telemetry sink needs neither the file nor a valid
+one. Whatever enables telemetry calls `load_pricing_config(config_dir)` and passes the result
+with the sink to `live_providers(settings, registries, telemetry, pricing)`, so a malformed
+price file fails that command before any provider call (an operator error), and never stops
+the M9B path. A sink without prices, or prices without a sink, raises.
+
+The shipped entries (verified 2026-10-06, sources in the file) are the **Standard** tier of
+`gpt-6-sol` and `gpt-6-luna`, and Brave Search at 5 USD per 1,000 requests. The response's
+`service_tier` must be `default`, which OpenAI describes as standard pricing; a response that
+reports `flex`, `priority` or `fast`, or no tier, is left unpriced. Context bands follow
+OpenAI's published split (short: up to 272,000 input tokens, cached included; long: above),
+at the threshold stated on its pricing page. `estimated_cost_usd` is an **estimate at list
+price**, never an invoice amount: credits, discounts (Brave's monthly free credit is not
+subtracted) and billing adjustments are not applied, and no reconciliation exists.
+
+**It disagrees with `ProviderUsage` by design.** `ProviderUsage`, `domain_runs.usage`,
+`digests.writer_usage` and the usage files are unchanged aggregate summaries of *successful
+logical calls*. `provider_calls` also holds retries, failed and rejected responses,
+evidence searches and the spend of a domain that aborted the run, so its totals are larger.
+`provider_calls` is the authority for usage and cost.
+
+**`config/pricing.yaml` is part of the recorded `config_fingerprint` by design.** The
+fingerprint hashes the bytes of every `config/*.yaml` and parses none of them, so adding the
+file changes the fingerprint of runs made after it, a later price edit changes it again, and
+a missing or malformed price file cannot stop a run. Nothing compares fingerprints; it is a
+record field only. The architecture of the fingerprint is unchanged.
+
+What it answers (the table is raw; there are no views or aggregate tables):
+
+```sql
+-- the cost of one Daily or Weekly, and of an attempt that never became durable
+SELECT run_id, attempt_number, invocation_id, sum(estimated_cost_usd)
+FROM dailydigest.provider_calls GROUP BY 1, 2, 3;
+-- by domain, stage, model; retry spend; trend by day
+SELECT stage, sum(estimated_cost_usd) FROM dailydigest.provider_calls GROUP BY 1;
+SELECT sum(estimated_cost_usd) FROM dailydigest.provider_calls WHERE retry_number > 0;
+SELECT started_at::date, sum(estimated_cost_usd) FROM dailydigest.provider_calls GROUP BY 1;
+```
+
+`sum` ignores unpriced rows; count them (`WHERE estimated_cost_usd IS NULL`) before relying
+on a total.
+
+Not built: CLI wiring (the sink is not created by any command), billing reconciliation
+against provider usage exports, usage limits, alerts, dashboards, retention, views, Exa
+telemetry, and candidate- or Story-level attribution.
+
 ## Tests
 
 The default `pytest` is unchanged: no database, no network, 100% coverage. The migration
@@ -363,6 +540,13 @@ What they cover:
   DST-safe windows (including a whole year of the real shadow windows), every verdict and
   plan combination, a shadow-shaped dataset read back in the stored order, blocked, failed,
   retried, abandoned and weekly runs, and the runtime role's sequence and import rights.
+- `test_postgres_telemetry.py`: `provider_calls` (columns, key, no foreign keys, every CHECK,
+  append-only grants), the real sink (round trip, its own short session, a rejected insert,
+  a dead database), and telemetry through the real orchestrator and runtime store: a second
+  session while the advisory lock is held, the telemetry session killed mid-run, a rejected
+  or stuck telemetry insert (the Daily still COMPLETES), spend surviving a failed persist
+  and an aborted domain, `ALREADY_COMPLETED` opening no telemetry connection, and a price
+  change not touching a stored estimate.
 
 These are destructive: each module drops and recreates the `dailydigest` schema. So:
 

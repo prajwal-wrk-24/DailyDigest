@@ -102,6 +102,7 @@ from daily_digest.shadow.review import (
     weekly_review,
 )
 from daily_digest.shadow.runtime import SHADOW_LEDGER_DIRNAME, RuntimeStore, sha256_of
+from daily_digest.telemetry.context import Stage, command_scope, domain_scope
 from daily_digest.verification.consolidation import ConsolidationInvariantError
 
 DOMAIN_ORDER: Final[tuple[MonitoringDomain, ...]] = tuple(MonitoringDomain)
@@ -362,7 +363,10 @@ def run_daily(
     work = _DailyWork()
     outcome, error, classification = Outcome.COMPLETED, None, None
     try:
-        outcome, error = _daily_work(ctx, providers, work, window=window, allowed=allowed)
+        with command_scope(
+            run_id=run_id, run_kind="daily", attempt_number=len(_attempts(existing)) + 1
+        ):
+            outcome, error = _daily_work(ctx, providers, work, window=window, allowed=allowed)
         classification = "collision" if outcome is Outcome.BLOCKED_COLLISION else None
     except RunAbortedError as exc:
         outcome, error, classification = Outcome.FAILED_PROVIDER, str(exc), exc.classification
@@ -473,30 +477,45 @@ def _daily_work(
     live = providers()
     assert live.search and live.extraction and live.verification and live.daily_writer
     assert live.adjudication
-    search = FailFastSearchProvider(live.search, stage="search")
-    extraction = FailFastModelProvider(live.extraction, stage="extraction")
-    adjudication = FailFastModelProvider(live.adjudication, stage="duplicate_adjudication")
+    search = FailFastSearchProvider(live.search, stage="search", call_stage=Stage.COLLECTION)
+    # The targeted verification searches share the collection provider; only their
+    # telemetry label differs (ADR-0032). A failure still aborts as a "search" failure.
+    evidence = FailFastSearchProvider(
+        live.search, stage="search", call_stage=Stage.VERIFICATION_EVIDENCE
+    )
+    extraction = FailFastModelProvider(
+        live.extraction, stage="extraction", call_stage=Stage.CANDIDATE_EXTRACTION
+    )
+    adjudication = FailFastModelProvider(
+        live.adjudication,
+        stage="duplicate_adjudication",
+        call_stage=Stage.DUPLICATE_ADJUDICATION,
+    )
     # Earlier decisions live on the shadow branch, so the exact same pair of
     # pages is never adjudicated twice (ADR-0030).
     cache = ctx.store.adjudication_cache()
-    verification = FailFastModelProvider(live.verification, stage="verification")
+    verification = FailFastModelProvider(
+        live.verification, stage="verification", call_stage=Stage.VERIFICATION
+    )
     ledger = ctx.store.open_staged_ledger(reg.event_types)
     runs_dir = ctx.state_dir / RUNS_DIRNAME
     stamps: Iterator[datetime] = logical_stamps(window)
     for domain in DOMAIN_ORDER:
-        run = run_domain(
-            domain,
-            registries=reg,
-            search=search,
-            extraction_model=extraction,
-            verification_model=verification,
-            ledger=ledger,
-            runs_dir=runs_dir,
-            stamps=stamps,
-            allowed=allowed,
-            adjudication_model=adjudication,
-            adjudication_cache=cache,
-        )
+        with domain_scope(str(domain)):
+            run = run_domain(
+                domain,
+                registries=reg,
+                search=search,
+                extraction_model=extraction,
+                verification_model=verification,
+                ledger=ledger,
+                runs_dir=runs_dir,
+                stamps=stamps,
+                allowed=allowed,
+                adjudication_model=adjudication,
+                adjudication_cache=cache,
+                evidence_search=evidence,
+            )
         work.runs.append(run)
         if run.blocked:
             return (
@@ -522,7 +541,9 @@ def _daily_work(
     writer = None
     if packet.entries:
         writer = DailyDigestWriter(
-            FailFastModelProvider(live.daily_writer, stage="daily_writer"),
+            FailFastModelProvider(
+                live.daily_writer, stage="daily_writer", call_stage=Stage.DAILY_WRITER
+            ),
             instructions=load_instructions(reg.app.paths.prompts_dir),
             limits=reg.app.reporting.daily,
             pricing=reg.models.stages[DAILY_WRITER_STAGE],
@@ -633,23 +654,28 @@ def run_weekly(
             indicators=reg.indicators,
             limits=reg.app.reporting.weekly,
         )
-        writer = None
-        if packet.bundles:
-            live = providers()
-            assert live.weekly_writer is not None
-            writer = WeeklyDigestWriter(
-                FailFastModelProvider(live.weekly_writer, stage="weekly_writer"),
-                instructions=load_weekly_instructions(reg.app.paths.prompts_dir),
+        with command_scope(
+            run_id=run_id, run_kind="weekly", attempt_number=len(_attempts(existing)) + 1
+        ):
+            writer = None
+            if packet.bundles:
+                live = providers()
+                assert live.weekly_writer is not None
+                writer = WeeklyDigestWriter(
+                    FailFastModelProvider(
+                        live.weekly_writer, stage="weekly_writer", call_stage=Stage.WEEKLY_WRITER
+                    ),
+                    instructions=load_weekly_instructions(reg.app.paths.prompts_dir),
+                    limits=reg.app.reporting.weekly,
+                    pricing=reg.models.stages[WEEKLY_WRITER_STAGE],
+                )
+            digest = generate_weekly_digest(
+                packet,
+                writer=writer,
                 limits=reg.app.reporting.weekly,
-                pricing=reg.models.stages[WEEKLY_WRITER_STAGE],
+                digest_id=new_digest_id(),
+                generated_at=ctx.clock(),
             )
-        digest = generate_weekly_digest(
-            packet,
-            writer=writer,
-            limits=reg.app.reporting.weekly,
-            digest_id=new_digest_id(),
-            generated_at=ctx.clock(),
-        )
         markdown = render_weekly_markdown(digest)
         digest_dir = write_weekly_artifacts(
             digest, packet=packet, markdown=markdown, digests_dir=ctx.state_dir / DIGESTS_DIRNAME

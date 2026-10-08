@@ -22,8 +22,18 @@ CONNECT_TIMEOUT_SECONDS = 10
 Connection = psycopg.Connection[Any]
 
 
-def connect(dsn: str, *, application_name: str = APPLICATION_NAME) -> Connection:
+def connect(
+    dsn: str,
+    *,
+    application_name: str = APPLICATION_NAME,
+    connect_timeout: int = CONNECT_TIMEOUT_SECONDS,
+    options: str | None = None,
+) -> Connection:
     """Open an **autocommit** connection to ``dsn``.
+
+    ``connect_timeout`` (seconds) and ``options`` (libpq session options such as
+    ``-c statement_timeout=2000``) default to today's behaviour; a caller that must not
+    wait long, such as provider-call telemetry (ADR-0032), tightens them.
 
     Autocommit is deliberate. With it, psycopg starts a transaction only where
     the code says so - ``with conn.transaction():`` is a real ``BEGIN`` ...
@@ -34,9 +44,11 @@ def connect(dsn: str, *, application_name: str = APPLICATION_NAME) -> Connection
     Raises:
         psycopg.Error: the server cannot be reached or refuses the connection.
     """
+    extra: dict[str, Any] = {} if options is None else {"options": options}
     return psycopg.connect(
         dsn,
         autocommit=True,
         application_name=application_name,
-        connect_timeout=CONNECT_TIMEOUT_SECONDS,
+        connect_timeout=connect_timeout,
+        **extra,
     )

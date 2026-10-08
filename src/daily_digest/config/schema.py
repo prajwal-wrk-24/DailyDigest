@@ -6,11 +6,20 @@ in the environment and are modelled by :mod:`daily_digest.config.settings`.
 
 import re
 from collections.abc import Callable, Iterable
+from datetime import date
+from decimal import Decimal
 from pathlib import Path
-from typing import Literal, get_args
+from typing import Annotated, Literal, get_args
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    field_validator,
+    model_validator,
+)
 
 from daily_digest.models.common import EventTypeId
 from daily_digest.models.enums import (
@@ -308,6 +317,156 @@ class ModelsConfig(_StrictModel):
         if not value:
             raise ValueError("at least one workflow stage must be configured")
         return value
+
+
+def _quoted_decimal(value: object) -> object:
+    """A rate is written as a quoted string, never a YAML number: a bare ``2.50`` is read
+    as a binary float, and money arithmetic must not start from one."""
+    if isinstance(value, str):
+        return value
+    raise ValueError(
+        f'write a rate as a quoted decimal string such as "2.50", not {type(value).__name__}'
+    )
+
+
+Rate = Annotated[Decimal, BeforeValidator(_quoted_decimal), Field(ge=0, allow_inf_nan=False)]
+"""A non-negative decimal price, read from a quoted string (``Decimal`` arithmetic only)."""
+
+_PRICING_SLUG = re.compile(r"^[a-z][a-z0-9_.-]*$")
+
+
+class TokenRates(_StrictModel):
+    """USD per one million tokens, for one token-priced product in one context band."""
+
+    input_per_million: Rate
+    """Ordinary (uncached) input tokens."""
+
+    cached_input_per_million: Rate | None = None
+    """Input tokens read from the provider's cache. Absent: a call that reports any is
+    left unpriced rather than guessed."""
+
+    cache_write_per_million: Rate | None = None
+    """Input tokens written to the provider's cache. Absent: as for cached input."""
+
+    output_per_million: Rate
+    """Every output token. Reasoning tokens are already counted in it."""
+
+
+class ContextBand(_StrictModel):
+    """Rates that apply while a request's input stays within ``max_input_tokens``."""
+
+    name: str
+    max_input_tokens: int | None = Field(default=None, ge=1)
+    """Inclusive upper bound on the request's *total* input tokens (cached included), as
+    the provider defines its bands. ``None`` is the open-ended last band."""
+
+    tokens: TokenRates
+
+    @field_validator("name")
+    @classmethod
+    def _slug(cls, value: str) -> str:
+        if not _PRICING_SLUG.match(value):
+            raise ValueError("a band name is a lowercase slug such as 'short'")
+        return value
+
+
+class RequestRate(_StrictModel):
+    """USD per one thousand requests, for a request-priced product."""
+
+    per_thousand_requests: Rate
+
+
+class PriceEntry(_StrictModel):
+    """The list price of one product, for one processing tier, from one date.
+
+    An entry applies from ``effective_from`` until a later entry with the same provider,
+    product and tier. Prices are *estimates at public list price* (ADR-0032): credits,
+    discounts and invoices are never applied here.
+    """
+
+    provider: str
+    product: str
+    """The model id as the request names it (token-priced), or the operation (request-priced)."""
+
+    service_tier: str | None = None
+    """The processing tier as the provider's response reports it. ``None`` for a product
+    with no tiers. A call whose response reports no tier is not priced from a tiered entry."""
+
+    effective_from: date
+    retrieved_on: date
+    """When these rates were last checked against ``source``."""
+
+    source: str
+    note: str | None = None
+
+    bands: tuple[ContextBand, ...] = ()
+    requests: RequestRate | None = None
+
+    @field_validator("provider")
+    @classmethod
+    def _provider_slug(cls, value: str) -> str:
+        if not _PRICING_SLUG.match(value):
+            raise ValueError("a provider is a lowercase slug such as 'openai'")
+        return value
+
+    @field_validator("product", "service_tier")
+    @classmethod
+    def _not_blank(cls, value: str | None) -> str | None:
+        if value is not None and not value.strip():
+            raise ValueError("must not be blank")
+        return value
+
+    @field_validator("source")
+    @classmethod
+    def _cited(cls, value: str) -> str:
+        if not value.startswith("https://"):
+            raise ValueError("a price must cite an https:// source")
+        return value
+
+    @model_validator(mode="after")
+    def _one_pricing_shape(self) -> "PriceEntry":
+        if (self.requests is None) == (not self.bands):
+            raise ValueError(
+                "an entry is priced per token (bands) or per request, not both or neither"
+            )
+        names = [band.name for band in self.bands]
+        if len(set(names)) != len(names):
+            raise ValueError("band names must be unique")
+        bounds = [band.max_input_tokens for band in self.bands]
+        if any(bound is None for bound in bounds[:-1]):
+            raise ValueError("only the last band may be open-ended")
+        bounded = [bound for bound in bounds if bound is not None]
+        if bounded != sorted(set(bounded)):
+            raise ValueError("band limits must increase")
+        return self
+
+
+class PricingConfig(_StrictModel):
+    """Root schema for ``config/pricing.yaml``: estimated list prices, versioned in Git."""
+
+    prices: tuple[PriceEntry, ...]
+
+    @model_validator(mode="after")
+    def _unique(self) -> "PricingConfig":
+        keys = [(p.provider, p.product, p.service_tier, p.effective_from) for p in self.prices]
+        if len(set(keys)) != len(keys):
+            raise ValueError("two prices share a provider, product, tier and effective date")
+        return self
+
+    def entry_for(
+        self, provider: str, product: str, service_tier: str | None, on: date
+    ) -> PriceEntry | None:
+        """The entry in force on ``on`` (UTC date): the latest ``effective_from`` not after it,
+        matching provider, product and tier exactly. ``None`` when there is none."""
+        candidates = [
+            entry
+            for entry in self.prices
+            if entry.provider == provider
+            and entry.product == product
+            and entry.service_tier == service_tier
+            and entry.effective_from <= on
+        ]
+        return max(candidates, key=lambda entry: entry.effective_from, default=None)
 
 
 class EventTypeDefinition(_StrictModel):

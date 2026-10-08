@@ -224,6 +224,62 @@ history:
 - any change to M9B, whose Git/JSONL runtime records no provider-call telemetry;
 - anything that lets telemetry gate, delay or fail a run.
 
+## Implementation notes
+
+Added when the slice was built (2026-10-06). They settle details the decisions above left
+open and change none of them.
+
+- **The boundary is `httpx.Client.send`.** `TelemetryClient` subclasses `httpx.Client` and
+  overrides `send`, the one method `get` and `post` both reach. A non-streamed body has been
+  read by then, so observing it consumes nothing; a streamed response is returned unread.
+  The providers' retry loops, backoff and constructors are unchanged. An injected client
+  replaces the provider's own, so `live_providers` constructs it with the timeout the
+  provider would have used, and tests pin that.
+- **`success`** means the provider answered with a completed response (HTTP 2xx, body not
+  reporting `failed` or `incomplete`). It is not a judgement on usability: a refusal or a
+  schema mismatch is `success = true` with its usage kept. The schema requires only that a
+  failure names an `error_type`; it does not force `success = (error_type IS NULL)`.
+- **Brave units.** An answered request is `request_units = 1`. Brave bills only successful
+  requests, so a received error response is a known `0`; a timeout or transport failure is
+  NULL.
+- **Tier and band.** The price entry is selected by the response's `service_tier` (so a
+  response with no tier is unpriced) and by `input_tokens` including cached tokens, at the
+  threshold OpenAI states on its pricing page. Only the Standard tier is listed; `default`
+  is the response value for standard pricing.
+- **Unreported cache fields** are treated as zero *for pricing only*, and the snapshot says
+  so in `assumptions`; the columns stay NULL. A cached or cache-write quantity with no
+  configured rate leaves the call unpriced.
+- **Ids.** `pcl_` (logical call) and `inv_` (invocation) are minted like the other ids.
+  A request outside any logical-call scope is kept as its own call under the stage
+  `unscoped`, never dropped.
+- **Where the scopes open.** The orchestrator opens the command scope around provider work
+  (`run_daily`, `run_weekly`) and the domain scope around `run_domain`; the shadow
+  `FailFast*Provider` wrappers open one logical-call scope per call and carry the stage.
+  Evidence searches get their own wrapper over the same provider
+  (`run_domain(evidence_search=)`), so they are labelled `verification_evidence`.
+- **Stage labels are explicit.** Every `FailFast*Provider` takes a required `call_stage`
+  (`Stage` enum); it is never derived from the abort label, which only happens to match for
+  some stages.
+- **One row is one `httpx.Client.send`.** The configured providers do not follow redirects,
+  so one `send` is one external request. A future provider that follows redirects inside a
+  `send` would hide hops inside one row; revisit the instrumentation then.
+- **Cost is quantised once to eight decimal places with `ROUND_HALF_EVEN`** (column
+  `numeric(14, 8)`).
+- **`pricing_version` is `provider/product/tier/band@effective_from#digest`.** The digest
+  (SHA-256 of the entry's canonical content, eight hex characters) makes the version name
+  the actual entry, so a rate edited under an unchanged date cannot share a version. The
+  rule "add an entry with a later `effective_from`" stands. `pricing_basis` is still the
+  audit source.
+- **Unreported `cached_tokens` leaves a call unpriced.** Reported zero prices normally; an
+  absent `cache_write_tokens` is priced as 0 with the assumption recorded.
+- **Pricing is not a core dependency.** `load_registries` does not load `pricing.yaml`;
+  whatever enables telemetry loads it with `load_pricing_config` and passes it to
+  `live_providers(settings, registries, telemetry, pricing)`. A command without telemetry
+  needs no valid price file, so telemetry configuration cannot stop the M9B path. The file
+  is still hashed into `config_fingerprint` with every other `config/*.yaml`.
+- **Not wired.** The shadow CLI creates no sink, so no command records telemetry yet;
+  `live_providers` with a sink and prices is the seam CLI wiring will use.
+
 ## Relationship to existing ADRs
 
 - **ADR-0031 (V2 PostgreSQL runtime)** is **extended, not changed.** Its rules still hold:

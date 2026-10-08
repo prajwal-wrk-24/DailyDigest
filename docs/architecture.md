@@ -85,6 +85,7 @@ config/
 ├── materiality.yaml            Qualitative reportable/trackable guidance, per monitoring domain
 ├── models.yaml                 Per-stage provider/model assignment (every stage pinned, weekly writer since M7)
 ├── monitoring_domains.yaml     Per-domain profile: prompt, geographies, configured queries
+├── pricing.yaml                Estimated list prices for provider-call telemetry (ADR-0032): quoted Decimal rates, tiers, context bands, cited sources
 └── sources.yaml                Mandatory sources, tagged with the domains that check them
 
 state/

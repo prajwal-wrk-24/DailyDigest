@@ -254,11 +254,21 @@ No command can select it and the JSONL/Git runtime is unchanged, so M9B is untou
   coverage; `pytest -m postgres --cov-config=tests/postgres.coveragerc` requires it at 100%.
 - **The shadow package never calls a method named like a ledger write** (`_write`,
   `create_story`, ...): a test enforces it, so the store's SQL step is `_apply`.
-- **Provider-call telemetry is the next V2 slice, decided but not built** (ADR-0032), before
-  CLI/runtime wiring. It will be non-authoritative: it must never decide a run's status,
-  Story state, a digest, the version check or `ledger_version`, and a failure to record
-  it must never fail a run. It must never use the advisory-lock connection.
-  `ProviderUsage` and `domain_runs.usage` stay as the aggregate summaries.
+- **Provider-call telemetry exists but is not wired in** (ADR-0032, migration 0002,
+  `daily_digest.telemetry`, `db/telemetry.py`, `config/pricing.yaml`). One append-only
+  `provider_calls` row per *actual* request, recorded at the injected `httpx` client
+  (`TelemetryClient.send`), never in the providers' retry loops. It is non-authoritative: it
+  must never decide a run's status, Story state, a digest, the version check or
+  `ledger_version`, and a failure to record it must never fail a run (the sink is
+  fail-open). It must never use the advisory-lock connection, and `ALREADY_COMPLETED` opens
+  none. No command creates a sink yet: `live_providers(..., telemetry=, pricing=)` is the seam,
+  and `config/pricing.yaml` is loaded only when telemetry is enabled (`load_pricing_config`),
+  never by `load_registries`, so it is no dependency of a command without a sink.
+  Unknown usage is NULL, never 0; an unpriced call is NULL, never 0; `estimated_cost_usd` is
+  an estimate at list price (never "billed"), with its `pricing_basis` snapshot, and prices
+  are changed by adding an entry with a later `effective_from`. `ProviderUsage` and
+  `domain_runs.usage` stay as the aggregate summaries and disagree with `provider_calls` by
+  design.
 
 ## Working rules
 

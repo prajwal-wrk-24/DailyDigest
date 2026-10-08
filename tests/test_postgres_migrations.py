@@ -114,6 +114,43 @@ class TestFromEmpty:
         assert all(a.applied_at is not None for a in state.applied)
 
 
+class TestTheTelemetryMigrationIsAdditive:
+    def test_a_database_at_0001_gains_only_0002_and_keeps_its_data(self, db: Connection) -> None:
+        assert [m.version for m in SHIPPED] == ["0001", "0002"]
+        assert migrate(db, SHIPPED[:1]) == SHIPPED[:1]
+        db.execute(
+            "INSERT INTO dailydigest.runs (run_id, kind, mode, timezone, run_date, window_start, "
+            "window_end, status, config_fingerprint) VALUES ('shadow-daily-2026-10-01-asia-dubai',"
+            " 'daily', 'shadow', 'Asia/Dubai', '2026-10-01', '2026-09-30 00:00+04', "
+            "'2026-10-01 00:00+04', 'FAILED', 'f')"
+        )
+        before = db.execute("SELECT version, ledger_version FROM dailydigest.runtime_state")
+        state = before.fetchall()
+        assert not table_exists(db, "provider_calls")
+
+        applied = migrate(db)
+
+        assert applied == (SHIPPED[1],)  # 0001 is not applied again
+        assert table_exists(db, "provider_calls")
+        assert recorded(db) == [(m.version, m.name, m.checksum) for m in SHIPPED]
+        assert db.execute("SELECT count(*) FROM dailydigest.runs").fetchone() == (1,)
+        assert db.execute("SELECT count(*) FROM dailydigest.provider_calls").fetchone() == (0,)
+        assert (
+            db.execute("SELECT version, ledger_version FROM dailydigest.runtime_state").fetchall()
+            == state
+        )
+        assert migrate(db) == () and status(db).up_to_date
+
+    def test_the_first_migration_is_recorded_with_the_checksum_it_was_applied_with(
+        self, db: Connection
+    ) -> None:
+        migrate(db)
+        (checksum,) = db.execute(
+            "SELECT checksum FROM dailydigest.schema_migrations WHERE version = '0001'"
+        ).fetchone()  # type: ignore[misc]
+        assert checksum == "e1cc3ba5432dc9f6cf624c8d939fe4ab77da8e0b596cea313c8d96f7e24c9d10"
+
+
 class TestAtomicity:
     def test_a_failed_migration_is_rolled_back_whole_and_not_recorded(self, db: Connection) -> None:
         bad = extra(

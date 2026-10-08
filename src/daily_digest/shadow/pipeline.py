@@ -255,6 +255,7 @@ def run_domain(
     allowed: frozenset[str] = frozenset(),
     adjudication_model: ModelProvider | None = None,
     adjudication_cache: AdjudicationCache | None = None,
+    evidence_search: SearchProvider | None = None,
 ) -> DomainRun:
     """Run one domain end to end and apply its plans to ``ledger``.
 
@@ -269,6 +270,11 @@ def run_domain(
     only hard collisions refuse the batch; a remaining possible duplicate is
     applied as separate stories and reported (ADR-0030). Without it, every
     collision refuses the batch, as ADR-0019 first specified.
+
+    ``evidence_search`` is the provider the targeted verification searches use. It
+    defaults to ``search``: the same provider, so nothing changes unless a caller wants
+    those requests told apart (provider-call telemetry labels them
+    ``verification_evidence``, ADR-0032).
 
     Raises:
         StageFailedError: collection, extraction or verification attempted
@@ -339,7 +345,7 @@ def run_domain(
         consolidation = adjudication.consolidation
     groups = consolidation.groups
     gatherer = EvidenceGatherer(
-        search,
+        evidence_search or search,
         carriers=reg.carriers,
         sources=reg.sources,
         config=reg.app.verification,
