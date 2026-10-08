@@ -1,0 +1,5 @@
+{"candidate_id":"cnd_01a11a7d-c98f-7389-97bf-537ab7f11a7b","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a11a7e-39f7-72c5-82c7-b11e07635bdc","action":"UPDATE","target_event_id":"evt_01a10af2-cbfc-701c-a621-97423c17988a","new_status":null,"reason":"a material new milestone on an already tracked development"}
+{"candidate_id":"cnd_01a11a7e-72ff-728f-b042-5ab77e360ad0","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a11a7f-4beb-73a6-9510-cda864b5ee1a","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}
+{"candidate_id":"cnd_01a11a80-096d-7198-8639-0ec90ed23915","action":"CREATE","target_event_id":null,"new_status":"MONITORING","reason":"MONITOR judged worth tracking; opens as MONITORING"}

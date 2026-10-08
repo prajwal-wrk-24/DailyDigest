@@ -1,0 +1,51 @@
+{
+  "candidates": 12,
+  "duplicate_adjudication": {
+    "adjudicator_calls": 7,
+    "ambiguous_pairs": 7,
+    "cache_hits": 0,
+    "different": 0,
+    "errors": 0,
+    "input_tokens": 9281,
+    "merged_clusters": 2,
+    "output_tokens": 2041,
+    "same": 4,
+    "uncertain": 3
+  },
+  "event_type_disagreements": [
+    {
+      "candidate_ids": [
+        "cnd_01a11a7d-c98f-7389-97bf-537ab7f11a7b",
+        "cnd_01a11a7d-ebfe-7276-b3cf-208da531185b"
+      ],
+      "event_types": [
+        "ZONE_EXPANSION",
+        "TENANT_INVESTMENT"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a11a7d-c98f-7389-97bf-537ab7f11a7b",
+        "cnd_01a11a7d-fcc5-7374-9989-de4867e88940"
+      ],
+      "event_types": [
+        "ZONE_EXPANSION",
+        "TENANT_INVESTMENT"
+      ]
+    }
+  ],
+  "groups": 5,
+  "issues": [],
+  "merged_clusters": [
+    [
+      "grp_01a11a7d-c98f-7389-97bf-537ab7f11a7b",
+      "grp_01a11a7d-fcc5-7374-9989-de4867e88940"
+    ],
+    [
+      "grp_01a11a7e-72ff-728f-b042-5ab77e360ad0",
+      "grp_01a11a7e-81ac-71af-bcae-ba37f2c0312a",
+      "grp_01a11a80-19d3-7005-9446-c163c107e800"
+    ]
+  ],
+  "not_merged": []
+}

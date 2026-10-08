@@ -1,0 +1,140 @@
+[
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:wam-ae",
+    "subject": "wam.ae",
+    "text": "site:wam.ae (logistics OR warehouse OR \"distribution centre\" OR \"supply chain\" OR \"freight forwarding\" OR fulfilment)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:mediaoffice-ae",
+    "subject": "mediaoffice.ae",
+    "text": "site:mediaoffice.ae (logistics OR warehouse OR \"distribution centre\" OR \"supply chain\" OR \"freight forwarding\" OR fulfilment)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:thenationalnews-com",
+    "subject": "thenationalnews.com",
+    "text": "site:thenationalnews.com (logistics OR warehouse OR \"distribution centre\" OR \"supply chain\" OR \"freight forwarding\" OR fulfilment)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:gulfnews-com",
+    "subject": "gulfnews.com",
+    "text": "site:gulfnews.com (logistics OR warehouse OR \"distribution centre\" OR \"supply chain\" OR \"freight forwarding\" OR fulfilment)"
+  },
+  {
+    "kind": "COMPETITOR",
+    "query_id": "competitor:ad-ports-group",
+    "subject": "AD Ports Group",
+    "text": "(\"AD Ports Group\" OR \"AD Ports\" OR \"Abu Dhabi Ports\" OR \"Abu Dhabi Ports Group\") (logistics OR warehouse OR \"distribution centre\" OR \"contract logistics\" OR acquisition OR expansion) (UAE OR Dubai OR Saudi OR Riyadh OR Oman OR Qatar OR Bahrain OR Kuwait OR GCC OR Gulf OR \"Middle East\")"
+  },
+  {
+    "kind": "COMPETITOR",
+    "query_id": "competitor:asyad-group",
+    "subject": "Asyad Group",
+    "text": "(\"Asyad Group\" OR \"Asyad\") (logistics OR warehouse OR \"distribution centre\" OR \"contract logistics\" OR acquisition OR expansion) (UAE OR Dubai OR Saudi OR Riyadh OR Oman OR Qatar OR Bahrain OR Kuwait OR GCC OR Gulf OR \"Middle East\")"
+  },
+  {
+    "kind": "COMPETITOR",
+    "query_id": "competitor:dhl-group",
+    "subject": "DHL Group",
+    "text": "(\"DHL Group\" OR \"DHL\" OR \"Deutsche Post DHL Group\" OR \"DHL Supply Chain\" OR \"DHL Global Forwarding\" OR \"DHL Express\") (logistics OR warehouse OR \"distribution centre\" OR \"contract logistics\" OR acquisition OR expansion) (UAE OR Dubai OR Saudi OR Riyadh OR Oman OR Qatar OR Bahrain OR Kuwait OR GCC OR Gulf OR \"Middle East\")"
+  },
+  {
+    "kind": "COMPETITOR",
+    "query_id": "competitor:kuehne-nagel",
+    "subject": "Kuehne+Nagel",
+    "text": "(\"Kuehne+Nagel\" OR \"Kuehne + Nagel\" OR \"Kuehne + Nagel International AG\") (logistics OR warehouse OR \"distribution centre\" OR \"contract logistics\" OR acquisition OR expansion) (UAE OR Dubai OR Saudi OR Riyadh OR Oman OR Qatar OR Bahrain OR Kuwait OR GCC OR Gulf OR \"Middle East\")"
+  },
+  {
+    "kind": "COMPETITOR",
+    "query_id": "competitor:dsv",
+    "subject": "DSV",
+    "text": "(\"DSV\" OR \"DSV A/S\") (logistics OR warehouse OR \"distribution centre\" OR \"contract logistics\" OR acquisition OR expansion) (UAE OR Dubai OR Saudi OR Riyadh OR Oman OR Qatar OR Bahrain OR Kuwait OR GCC OR Gulf OR \"Middle East\")"
+  },
+  {
+    "kind": "COMPETITOR",
+    "query_id": "competitor:ceva-logistics",
+    "subject": "CEVA Logistics",
+    "text": "\"CEVA Logistics\" (logistics OR warehouse OR \"distribution centre\" OR \"contract logistics\" OR acquisition OR expansion) (UAE OR Dubai OR Saudi OR Riyadh OR Oman OR Qatar OR Bahrain OR Kuwait OR GCC OR Gulf OR \"Middle East\")"
+  },
+  {
+    "kind": "COMPETITOR",
+    "query_id": "competitor:aramex",
+    "subject": "Aramex",
+    "text": "\"Aramex\" (logistics OR warehouse OR \"distribution centre\" OR \"contract logistics\" OR acquisition OR expansion) (UAE OR Dubai OR Saudi OR Riyadh OR Oman OR Qatar OR Bahrain OR Kuwait OR GCC OR Gulf OR \"Middle East\")"
+  },
+  {
+    "kind": "COMPETITOR",
+    "query_id": "competitor:agility-global",
+    "subject": "Agility Global",
+    "text": "(\"Agility Global\" OR \"Agility\" OR \"Agility Global PLC\" OR \"Agility Logistics Parks\") (logistics OR warehouse OR \"distribution centre\" OR \"contract logistics\" OR acquisition OR expansion) (UAE OR Dubai OR Saudi OR Riyadh OR Oman OR Qatar OR Bahrain OR Kuwait OR GCC OR Gulf OR \"Middle East\")"
+  },
+  {
+    "kind": "COMPETITOR",
+    "query_id": "competitor:gulf-warehousing-company",
+    "subject": "Gulf Warehousing Company",
+    "text": "(\"Gulf Warehousing Company\" OR \"GWC\" OR \"GWC Group\" OR \"Gulf Warehousing Company Q.P.S.C.\") (logistics OR warehouse OR \"distribution centre\" OR \"contract logistics\" OR acquisition OR expansion) (UAE OR Dubai OR Saudi OR Riyadh OR Oman OR Qatar OR Bahrain OR Kuwait OR GCC OR Gulf OR \"Middle East\")"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:gcc-logistics-hub-investment",
+    "subject": "gcc-logistics-hub-investment",
+    "text": "(\"logistics hub\" OR \"logistics park\" OR \"logistics campus\") (investment OR launch OR opens OR construction) (UAE OR \"Saudi Arabia\" OR Oman OR Qatar OR Bahrain OR Kuwait OR GCC)"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:contract-logistics",
+    "subject": "contract-logistics",
+    "text": "(\"contract logistics\" OR \"third-party logistics\" OR 3PL OR \"supply chain outsourcing\") (contract OR expansion OR partnership OR new) (Gulf OR GCC OR UAE OR Saudi OR \"Middle East\")"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:distribution-centre",
+    "subject": "distribution-centre",
+    "text": "(\"distribution centre\" OR \"distribution center\" OR \"regional distribution\" OR warehouse) (opens OR launches OR \"breaks ground\" OR inaugurates) (UAE OR Dubai OR Saudi OR Riyadh OR Oman OR Qatar OR Bahrain)"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:cold-chain",
+    "subject": "cold-chain",
+    "text": "(\"cold chain\" OR \"cold storage\" OR \"temperature-controlled\") (logistics OR warehouse OR facility) (UAE OR \"Saudi Arabia\" OR Oman OR Qatar OR Bahrain OR Kuwait OR GCC)"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:automotive-industrial-logistics",
+    "subject": "automotive-industrial-logistics",
+    "text": "(\"automotive logistics\" OR \"project logistics\" OR \"industrial logistics\") (contract OR hub OR facility OR partnership) (Gulf OR GCC OR Saudi OR UAE OR \"Middle East\")"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:pharma-healthcare-logistics",
+    "subject": "pharma-healthcare-logistics",
+    "text": "(pharmaceutical OR healthcare OR \"life sciences\") (logistics OR distribution OR warehouse) (hub OR contract OR facility) (UAE OR Saudi OR GCC OR \"Middle East\")"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:fulfilment-ecommerce",
+    "subject": "fulfilment-ecommerce",
+    "text": "(\"fulfilment centre\" OR \"fulfillment center\" OR \"e-commerce logistics\" OR \"last-mile\") (launch OR opens OR expansion OR network) (UAE OR \"Saudi Arabia\" OR GCC OR Gulf)"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:logistics-acquisition",
+    "subject": "logistics-acquisition",
+    "text": "(logistics OR \"freight forwarder\" OR \"freight forwarding\" OR \"supply chain\") (acquires OR acquisition OR \"joint venture\" OR stake) (Gulf OR GCC OR UAE OR Saudi OR \"Middle East\")"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:maersk-logistics",
+    "subject": "maersk-logistics",
+    "text": "Maersk (\"contract logistics\" OR warehouse OR \"logistics hub\" OR \"Logistics & Services\" OR fulfilment) (UAE OR Saudi OR Gulf OR \"Middle East\")"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:logistics-automation",
+    "subject": "logistics-automation",
+    "text": "(warehouse OR logistics OR fulfilment) (automation OR robotics OR automated OR \"autonomous\") (UAE OR \"Saudi Arabia\" OR Qatar OR GCC OR Gulf)"
+  }
+]

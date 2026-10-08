@@ -1,0 +1,23 @@
+{"candidate_id":"cnd_01a11a69-db61-73b5-90dc-91b2045bb16d","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a11a6a-9f85-7282-8fec-fa5dd3c5a6d0","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a11a6b-2ffa-73e0-abd4-86951a6217b3","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a11a6a-f4a2-703f-ac8a-e39d5abec822","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a11a6b-808c-7124-8786-ff58500eb88f","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a11a6b-9a87-71df-9e86-df2b437766ac","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a11a6b-c1e6-70d1-9f0c-915e4767da1d","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a11a6c-2828-72c3-96a0-3f8ba2de9dd0","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}
+{"candidate_id":"cnd_01a11a6c-5614-71ff-bc1b-5ca80948a18d","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a11a6d-0682-7272-bf62-ccfd84935d8b","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}
+{"candidate_id":"cnd_01a11a6d-6824-72be-9c0f-20fa51b1c265","action":"CREATE","target_event_id":null,"new_status":"ACTIVE","reason":"NEW judged worth tracking; opens as ACTIVE"}
+{"candidate_id":"cnd_01a11a6d-9c2a-7243-a22f-5d0b9e5e9673","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a11a6e-2458-737c-acc3-b074f0d12111","action":"CREATE","target_event_id":null,"new_status":"MONITORING","reason":"MONITOR judged worth tracking; opens as MONITORING"}
+{"candidate_id":"cnd_01a11a6f-17aa-70bf-a19e-cb77ff77d3ba","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a11a6e-98a0-71b4-bff1-ad4c1f715dc3","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}
+{"candidate_id":"cnd_01a11a6e-ceb0-70e2-a1b1-f0104b6f2e80","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a11a6f-4bf9-712c-81ae-67459827d30e","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a11a6f-bcbc-7313-9a14-d8c0a3db46d1","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a11a6f-dbed-726c-9cec-56fa1465d0dd","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a11a70-8b57-7050-82fd-0249842e9fc5","action":"UPDATE","target_event_id":"evt_01a11545-7b13-726f-b7ab-e5cc31c933ea","new_status":null,"reason":"a developing signal on an already tracked development; extends it"}
+{"candidate_id":"cnd_01a11a70-ff8d-70d0-aba0-9a103ff5cdd3","action":"UPDATE","target_event_id":"evt_01a11545-7b13-726f-b7ab-e5cc31c933ea","new_status":null,"reason":"a developing signal on an already tracked development; extends it"}
+{"candidate_id":"cnd_01a11a71-5392-72e1-93bf-3d416ad1bede","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}
+{"candidate_id":"cnd_01a11a71-bda4-7343-8ae8-778d01bd7bcb","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}

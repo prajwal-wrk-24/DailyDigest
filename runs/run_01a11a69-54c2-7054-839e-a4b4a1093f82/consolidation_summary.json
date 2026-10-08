@@ -1,0 +1,53 @@
+{
+  "candidates": 45,
+  "duplicate_adjudication": {
+    "adjudicator_calls": 16,
+    "ambiguous_pairs": 18,
+    "cache_hits": 2,
+    "different": 1,
+    "errors": 0,
+    "input_tokens": 22878,
+    "merged_clusters": 6,
+    "output_tokens": 1964,
+    "same": 17,
+    "uncertain": 0
+  },
+  "event_type_disagreements": [],
+  "groups": 23,
+  "issues": [],
+  "merged_clusters": [
+    [
+      "grp_01a11a69-db61-73b5-90dc-91b2045bb16d",
+      "grp_01a11a6a-5a84-73ab-acf7-f8ed2986db7a"
+    ],
+    [
+      "grp_01a11a6a-d8a3-7138-909c-65dfffd0b6fe",
+      "grp_01a11a6b-2ffa-73e0-abd4-86951a6217b3",
+      "grp_01a11a6b-0c1d-72d0-993d-08df9825475b",
+      "grp_01a11a6b-4858-7381-8f86-2e9073c0fd60"
+    ],
+    [
+      "grp_01a11a6b-808c-7124-8786-ff58500eb88f",
+      "grp_01a11a6b-dd93-72a6-803e-14bf60eb5f15"
+    ],
+    [
+      "grp_01a11a6b-9a87-71df-9e86-df2b437766ac",
+      "grp_01a11a6c-080b-72f5-90c2-306868788679"
+    ],
+    [
+      "grp_01a11a6e-2458-737c-acc3-b074f0d12111",
+      "grp_01a11a6e-3d2d-732a-8c6c-303e6ef74a7e"
+    ],
+    [
+      "grp_01a11a6f-4bf9-712c-81ae-67459827d30e",
+      "grp_01a11a6f-7823-73db-8d00-bacdacd9301e",
+      "grp_01a11a6f-9c63-710d-a58e-ce464a49eed8"
+    ]
+  ],
+  "not_merged": [
+    "grp_01a11a6a-5a84-73ab-acf7-f8ed2986db7a and grp_01a11a6a-9f85-7282-8fec-fa5dd3c5a6d0 judged SAME_DEVELOPMENT but kept apart: grp_01a11a69-db61-73b5-90dc-91b2045bb16d vs grp_01a11a6a-9f85-7282-8fec-fa5dd3c5a6d0 is not a possible duplicate",
+    "grp_01a11a6b-2ffa-73e0-abd4-86951a6217b3 and grp_01a11a6a-f4a2-703f-ac8a-e39d5abec822 judged SAME_DEVELOPMENT but kept apart: grp_01a11a6a-d8a3-7138-909c-65dfffd0b6fe vs grp_01a11a6a-f4a2-703f-ac8a-e39d5abec822 is not a possible duplicate",
+    "grp_01a11a6a-f4a2-703f-ac8a-e39d5abec822 and grp_01a11a6b-0c1d-72d0-993d-08df9825475b judged SAME_DEVELOPMENT but kept apart: grp_01a11a6a-f4a2-703f-ac8a-e39d5abec822 vs grp_01a11a6a-d8a3-7138-909c-65dfffd0b6fe is not a possible duplicate",
+    "grp_01a11a6b-dd93-72a6-803e-14bf60eb5f15 and grp_01a11a6c-080b-72f5-90c2-306868788679 judged SAME_DEVELOPMENT but kept apart: grp_01a11a6b-808c-7124-8786-ff58500eb88f vs grp_01a11a6b-9a87-71df-9e86-df2b437766ac is not a possible duplicate"
+  ]
+}

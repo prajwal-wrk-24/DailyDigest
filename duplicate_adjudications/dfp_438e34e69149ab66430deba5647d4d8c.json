@@ -1,0 +1,34 @@
+{
+  "cached": false,
+  "error": null,
+  "fingerprint": "dfp_438e34e69149ab66430deba5647d4d8c",
+  "group_ids": [
+    "grp_01a11a7e-81ac-71af-bcae-ba37f2c0312a",
+    "grp_01a11a80-19d3-7005-9446-c163c107e800"
+  ],
+  "headlines": [
+    "Dubai CommerCity launches a $490 million Phase Two expansion",
+    "Dubai CommerCity launches Dhs 1.8 billion expansion for digital commerce and digital economy growth"
+  ],
+  "input_tokens": 1044,
+  "model": "gpt-6-luna",
+  "output_tokens": 147,
+  "prompt_sha256": "3d2c06cf72301d2ef6a4649b43887bcb9f56f3322dd4b2213c3a8e03d0862b8a",
+  "reason": "Both reports describe Dubai CommerCity launching an expansion; the $490 million figure is approximately Dhs 1.8 billion, and the reports were published on consecutive days. Group A\u2019s Phase Two and added-space details are consistent with Group B\u2019s less detailed description, with no indication of a separate expansion.",
+  "signals": [
+    "same intelligence domain: ECONOMIC_ZONES_INDUSTRIAL_CITIES",
+    "same event type: ZONE_EXPANSION",
+    "shared entity: dubai commercity",
+    "shared words: expansion",
+    "event dates unknown"
+  ],
+  "urls": [
+    [
+      "https://www.gccbusinessnews.com/dubai-commercity-unveils-phase-2-expansion"
+    ],
+    [
+      "https://www.gulftoday.ae/business/2026/10/04/dubai-commercity-launches-dhs-18-billion-expansion-to-accelerate-future-commerce-digital-economy-growth"
+    ]
+  ],
+  "verdict": "SAME_DEVELOPMENT"
+}

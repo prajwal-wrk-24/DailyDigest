@@ -1,0 +1,33 @@
+{
+  "cached": false,
+  "error": null,
+  "fingerprint": "dfp_774e83b8f03e61609848d9ad8e5114b6",
+  "group_ids": [
+    "grp_01a11a6c-5614-71ff-bc1b-5ca80948a18d",
+    "grp_01a11a70-ff8d-70d0-aba0-9a103ff5cdd3"
+  ],
+  "headlines": [
+    "Cabinet committee approves draft concession for DP World to operate Chittagong Port\u2019s NCT",
+    "DP World set to sign concession agreement for Bangladesh\u2019s New Mooring Container Terminal"
+  ],
+  "input_tokens": 1131,
+  "model": "gpt-6-luna",
+  "output_tokens": 179,
+  "prompt_sha256": "3d2c06cf72301d2ef6a4649b43887bcb9f56f3322dd4b2213c3a8e03d0862b8a",
+  "reason": "Group A reports the cabinet committee\u2019s 1 October in-principle approval of the draft concession, while Group B reports the agreement\u2019s upcoming signing. These are distinct stages of the same project, not the same specific event.",
+  "signals": [
+    "same intelligence domain: PORTS_TERMINALS",
+    "shared entity: dp world",
+    "shared words: chittagong, concession, nct, not, result, sign, signed",
+    "event dates unknown"
+  ],
+  "urls": [
+    [
+      "https://en.prothomalo.com/business/local/s7di5y8vwm"
+    ],
+    [
+      "https://tob.news/cpa-to-get-40-67-nct-revenue"
+    ]
+  ],
+  "verdict": "DIFFERENT_DEVELOPMENT"
+}

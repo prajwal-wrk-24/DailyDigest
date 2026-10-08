@@ -1,0 +1,182 @@
+[
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:wam-ae",
+    "subject": "wam.ae",
+    "text": "site:wam.ae (regulation OR decree OR law OR resolution OR customs OR tariff OR \"free zone\" OR investment OR incentive OR trade OR restrictions)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:mediaoffice-ae",
+    "subject": "mediaoffice.ae",
+    "text": "site:mediaoffice.ae (regulation OR decree OR law OR resolution OR customs OR tariff OR \"free zone\" OR investment OR incentive OR trade OR restrictions)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:thenationalnews-com",
+    "subject": "thenationalnews.com",
+    "text": "site:thenationalnews.com (regulation OR decree OR law OR resolution OR customs OR tariff OR \"free zone\" OR investment OR incentive OR trade OR restrictions)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:gulfnews-com",
+    "subject": "gulfnews.com",
+    "text": "site:gulfnews.com (regulation OR decree OR law OR resolution OR customs OR tariff OR \"free zone\" OR investment OR incentive OR trade OR restrictions)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:moet-gov-ae",
+    "subject": "moet.gov.ae",
+    "text": "site:moet.gov.ae (regulation OR decree OR law OR resolution OR customs OR tariff OR \"free zone\" OR investment OR incentive OR trade OR restrictions)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:mof-gov-ae",
+    "subject": "mof.gov.ae",
+    "text": "site:mof.gov.ae (regulation OR decree OR law OR resolution OR customs OR tariff OR \"free zone\" OR investment OR incentive OR trade OR restrictions)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:icp-gov-ae",
+    "subject": "icp.gov.ae",
+    "text": "site:icp.gov.ae (regulation OR decree OR law OR resolution OR customs OR tariff OR \"free zone\" OR investment OR incentive OR trade OR restrictions)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:dubaicustoms-gov-ae",
+    "subject": "dubaicustoms.gov.ae",
+    "text": "site:dubaicustoms.gov.ae (regulation OR decree OR law OR resolution OR customs OR tariff OR \"free zone\" OR investment OR incentive OR trade OR restrictions)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:dubaidet-gov-ae",
+    "subject": "dubaidet.gov.ae",
+    "text": "site:dubaidet.gov.ae (regulation OR decree OR law OR resolution OR customs OR tariff OR \"free zone\" OR investment OR incentive OR trade OR restrictions)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:jafza-ae",
+    "subject": "jafza.ae",
+    "text": "site:jafza.ae (regulation OR decree OR law OR resolution OR customs OR tariff OR \"free zone\" OR investment OR incentive OR trade OR restrictions)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:uaelegislation-gov-ae",
+    "subject": "uaelegislation.gov.ae",
+    "text": "site:uaelegislation.gov.ae (regulation OR decree OR law OR resolution OR customs OR tariff OR \"free zone\" OR investment OR incentive OR trade OR restrictions)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:spa-gov-sa",
+    "subject": "spa.gov.sa",
+    "text": "site:spa.gov.sa (regulation OR decree OR law OR resolution OR customs OR tariff OR \"free zone\" OR investment OR incentive OR trade OR restrictions)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:zatca-gov-sa",
+    "subject": "zatca.gov.sa",
+    "text": "site:zatca.gov.sa (regulation OR decree OR law OR resolution OR customs OR tariff OR \"free zone\" OR investment OR incentive OR trade OR restrictions)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:misa-gov-sa",
+    "subject": "misa.gov.sa",
+    "text": "site:misa.gov.sa (regulation OR decree OR law OR resolution OR customs OR tariff OR \"free zone\" OR investment OR incentive OR trade OR restrictions)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:mawani-gov-sa",
+    "subject": "mawani.gov.sa",
+    "text": "site:mawani.gov.sa (regulation OR decree OR law OR resolution OR customs OR tariff OR \"free zone\" OR investment OR incentive OR trade OR restrictions)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:omannews-gov-om",
+    "subject": "omannews.gov.om",
+    "text": "site:omannews.gov.om (regulation OR decree OR law OR resolution OR customs OR tariff OR \"free zone\" OR investment OR incentive OR trade OR restrictions)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:opaz-gov-om",
+    "subject": "opaz.gov.om",
+    "text": "site:opaz.gov.om (regulation OR decree OR law OR resolution OR customs OR tariff OR \"free zone\" OR investment OR incentive OR trade OR restrictions)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:qna-org-qa",
+    "subject": "qna.org.qa",
+    "text": "site:qna.org.qa (regulation OR decree OR law OR resolution OR customs OR tariff OR \"free zone\" OR investment OR incentive OR trade OR restrictions)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:bna-bh",
+    "subject": "bna.bh",
+    "text": "site:bna.bh (regulation OR decree OR law OR resolution OR customs OR tariff OR \"free zone\" OR investment OR incentive OR trade OR restrictions)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:kuna-net-kw",
+    "subject": "kuna.net.kw",
+    "text": "site:kuna.net.kw (regulation OR decree OR law OR resolution OR customs OR tariff OR \"free zone\" OR investment OR incentive OR trade OR restrictions)"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:customs-rules",
+    "subject": "customs-rules",
+    "text": "customs (regulation OR procedure OR rules OR decision) (import OR export OR clearance) (UAE OR \"Saudi Arabia\" OR Oman OR Qatar OR Bahrain OR Kuwait OR GCC)"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:tariffs-trade-measures",
+    "subject": "tariffs-trade-measures",
+    "text": "(\"customs duty\" OR tariff OR \"anti-dumping\" OR \"import ban\" OR \"export ban\") (UAE OR \"Saudi Arabia\" OR Oman OR Qatar OR Bahrain OR Kuwait OR GCC)"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:sanctions",
+    "subject": "sanctions",
+    "text": "sanctions (UAE OR GCC OR Gulf) (shipping OR trade OR companies OR vessels OR ports)"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:foreign-investment",
+    "subject": "foreign-investment",
+    "text": "(\"foreign ownership\" OR \"foreign investment\" OR \"investment law\" OR FDI) (law OR regulation OR decree OR rules) (UAE OR \"Saudi Arabia\" OR Oman OR Qatar OR Bahrain OR Kuwait)"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:free-economic-zones",
+    "subject": "free-economic-zones",
+    "text": "(\"free zone\" OR \"special economic zone\" OR \"economic zone\") (regulation OR rules OR law OR decree OR policy) (UAE OR \"Saudi Arabia\" OR Oman OR Qatar OR Bahrain OR Kuwait)"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:industrial-incentives",
+    "subject": "industrial-incentives",
+    "text": "(incentives OR subsidy OR \"support programme\") (industrial OR manufacturing OR logistics OR exporters) (cabinet OR ministry OR government) (UAE OR \"Saudi Arabia\" OR Oman OR Qatar OR Bahrain OR Kuwait)"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:logistics-maritime-regulation",
+    "subject": "logistics-maritime-regulation",
+    "text": "(logistics OR shipping OR maritime OR ports) (regulation OR law OR decree OR licensing) (ministry OR authority OR cabinet) (UAE OR \"Saudi Arabia\" OR Oman OR Qatar OR Bahrain OR Kuwait)"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:trade-agreements",
+    "subject": "trade-agreements",
+    "text": "(\"trade agreement\" OR CEPA OR \"free trade agreement\" OR \"economic partnership agreement\") (signed OR ratified OR \"enters into force\" OR concluded) (UAE OR \"Saudi Arabia\" OR Oman OR Qatar OR Bahrain OR Kuwait OR GCC)"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:implementation-dates",
+    "subject": "implementation-dates",
+    "text": "(regulation OR law OR rules OR decision) (\"comes into effect\" OR \"enters into force\" OR \"takes effect\" OR postponed OR \"deadline extended\") (customs OR trade OR companies OR investment OR \"free zone\") (UAE OR \"Saudi Arabia\" OR Oman OR Qatar OR Bahrain OR Kuwait)"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:uae-cabinet-decree-law",
+    "subject": "uae-cabinet-decree-law",
+    "text": "UAE (\"Cabinet resolution\" OR \"federal decree-law\" OR \"Cabinet decision\") (trade OR customs OR economy OR investment OR companies OR logistics)"
+  }
+]

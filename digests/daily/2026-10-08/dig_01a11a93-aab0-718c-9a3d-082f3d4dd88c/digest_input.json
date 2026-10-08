@@ -1,0 +1,1460 @@
+{
+  "digest_date": "2026-10-08",
+  "window": {
+    "start": "2026-10-06T20:00:00Z",
+    "end": "2026-10-07T20:00:00Z",
+    "timezone": "Asia/Dubai"
+  },
+  "verified_count": 78,
+  "entries": [
+    {
+      "ref": "E01",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a11a5e-d024-71e1-a86d-7f6fb771707f",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-07T19:00:18Z",
+          "story_id": null,
+          "milestone_id": null,
+          "intelligence_domain": "OCEAN_CARRIERS",
+          "monitoring_area": "Shipping & Maritime",
+          "event_type": "OTHER_SHIPPING_EVENT",
+          "event_type_label": "Other Shipping Event",
+          "headline": "Tanker struck by projectiles off Qatar amid attacks on Gulf shipping",
+          "summary": "A tanker about 51 nautical miles off Qatar’s northern coast reported being struck by multiple projectiles, with casualties reported and details limited. The report describes the incident as part of a growing series of attacks and attempted attacks on commercial shipping around the Strait of Hormuz.",
+          "previous_state": null,
+          "new_state": "A tanker was reported struck by multiple projectiles off northern Qatar, with casualties reported.",
+          "event_date": "2026-10-07",
+          "entities": [
+            "Unnamed tanker",
+            "UK Maritime Trade Operations",
+            "Strait of Hormuz"
+          ],
+          "geographies": [
+            "Qatar"
+          ],
+          "corridors": [
+            "Strait of Hormuz"
+          ],
+          "business_lines": [],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The UKMTO-reported attack and casualties are a material Gulf maritime-security incident, though the evidence does not establish a wider route restriction.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://gulfnews.com/uae/us-iran-standoff-what-uae-residents-need-to-know-today-oct-8-2026-1.500702714"
+          ]
+        }
+      ],
+      "story": null,
+      "release": null,
+      "sources": [
+        {
+          "ref": "E01-S1",
+          "url": "https://gulfnews.com/uae/us-iran-standoff-what-uae-residents-need-to-know-today-oct-8-2026-1.500702714",
+          "publisher": "Gulf News",
+          "title": "US-Iran standoff: What UAE residents need to know today (Oct. 8, 2026)",
+          "publication_date": "2026-10-08",
+          "tier": "TIER_2",
+          "source_type": "NEWS_MEDIA"
+        }
+      ]
+    },
+    {
+      "ref": "E02",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a11a5e-e939-70c9-9526-ea9e8fb318a3",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-07T19:00:19Z",
+          "story_id": null,
+          "milestone_id": null,
+          "intelligence_domain": "OCEAN_CARRIERS",
+          "monitoring_area": "Shipping & Maritime",
+          "event_type": "OTHER_SHIPPING_EVENT",
+          "event_type_label": "Other Shipping Event",
+          "headline": "Tanker reports projectile strike off Qatar",
+          "summary": "A tanker sailing off Qatar’s north coast reported being struck by multiple projectiles, with casualties reported. UKMTO said authorities were investigating; the vessel’s origin was not specified.",
+          "previous_state": null,
+          "new_state": "A tanker off northern Qatar reportedly sustained multiple projectile strikes, with casualties reported; authorities were investigating.",
+          "event_date": "2026-10-07",
+          "entities": [
+            "UKMTO",
+            "Unidentified tanker"
+          ],
+          "geographies": [
+            "Qatar"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "MARINE_SERVICES"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "A reported projectile strike with casualties near Qatar is a material Gulf maritime-safety incident, although no wider corridor disruption or trade impact is established.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://gulfnews.com/world/mena/us-iran-war-saudi-led-coalition-strikes-82-houthi-targets-after-airport-attacks-tanker-hit-off-qatar-iran-oman-agree-hormuz-routes-as-brent-stays-above-100-1.500702560"
+          ]
+        }
+      ],
+      "story": null,
+      "release": null,
+      "sources": [
+        {
+          "ref": "E02-S1",
+          "url": "https://gulfnews.com/world/mena/us-iran-war-saudi-led-coalition-strikes-82-houthi-targets-after-airport-attacks-tanker-hit-off-qatar-iran-oman-agree-hormuz-routes-as-brent-stays-above-100-1.500702560",
+          "publisher": "Gulf News",
+          "title": "Middle East Conflict Deepens: Saudi Hits Houthis, Iran-Oman Deal on Hormuz, Brent at $100",
+          "publication_date": "2026-10-08",
+          "tier": "TIER_2",
+          "source_type": "NEWS_MEDIA"
+        }
+      ]
+    },
+    {
+      "ref": "E03",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a11a65-0dd4-71da-b763-54634823b1e9",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-07T19:00:24Z",
+          "story_id": null,
+          "milestone_id": null,
+          "intelligence_domain": "GOVERNMENT_REGULATION",
+          "monitoring_area": "Government & Regulation",
+          "event_type": "REGULATION_ADOPTED",
+          "event_type_label": "Regulation Adopted",
+          "headline": "Qatar continues anti-dumping duties and raises duties on selected imports",
+          "summary": "A PwC roundup reports that Qatar continued anti-dumping duties on specified ceramic products originating in or exported from China and India, and increased customs duties on selected poultry and agricultural products under an Amiri Decree. These are concrete trade-duty measures, though the snippet does not establish when they were decided or provide further details.",
+          "previous_state": null,
+          "new_state": "PwC reports that Qatar continued specified ceramic anti-dumping duties and raised customs duties on selected poultry and agricultural products under an Amiri Decree.",
+          "event_date": null,
+          "entities": [
+            "Government of Qatar"
+          ],
+          "geographies": [
+            "Qatar"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "LOGISTICS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The reported tariff increase changes import costs in Qatar. PwC's quarterly roundup does not establish when the measures were decided.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://www.pwc.com/m1/en/services/tax/middle-east-tax-news-alerts/2026/gcc-indirect-tax-news-roundup-q3-2026.html"
+          ]
+        }
+      ],
+      "story": null,
+      "release": null,
+      "sources": [
+        {
+          "ref": "E03-S1",
+          "url": "https://www.pwc.com/m1/en/services/tax/middle-east-tax-news-alerts/2026/gcc-indirect-tax-news-roundup-q3-2026.html",
+          "publisher": "PwC",
+          "title": "GCC Indirect Tax News Roundup – Quarter Three 2026",
+          "publication_date": "2026-10-05",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E04",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a11a66-a2db-73ed-9f81-8a19ab89a76b",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-07T19:00:28Z",
+          "story_id": "evt_01a11a69-54be-72ad-a380-6e0c17d5ce2f",
+          "milestone_id": "mst_01a11a69-54be-72ae-b1ac-f72f765ed80d",
+          "intelligence_domain": "GOVERNMENT_REGULATION",
+          "monitoring_area": "Government & Regulation",
+          "event_type": "OTHER_REGULATORY_DEVELOPMENT",
+          "event_type_label": "Other Regulatory Development",
+          "headline": "Iran and Oman agree on designated safe routes through the Strait of Hormuz",
+          "summary": "Iran and Oman agreed on geographical coordinates for designated safe routes for ships entering and leaving the Strait of Hormuz, and on how to communicate the coordinates to the relevant international maritime authority.",
+          "previous_state": null,
+          "new_state": "Geographical coordinates for safe transit routes reportedly agreed; communication to an international maritime body remains pending.",
+          "event_date": null,
+          "entities": [
+            "Iranian Foreign Ministry",
+            "Iran",
+            "Oman"
+          ],
+          "geographies": [
+            "Iran",
+            "Oman"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "MARINE_SERVICES"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "Reported agreement on precise routes through the Strait of Hormuz is material to GCC maritime operations. The evidence does not establish that the coordinates have been communicated or the routes put into use.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://gulfnews.com/uae/us-iran-standoff-what-uae-residents-need-to-know-today-oct-8-2026-1.500702714"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a11a69-54be-72ad-a380-6e0c17d5ce2f",
+        "title": "Iran and Oman agree on designated safe routes through the Strait of Hormuz",
+        "status": "ACTIVE",
+        "first_seen_on": "2026-10-07",
+        "event_date": null,
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E04-S1",
+          "url": "https://gulfnews.com/uae/us-iran-standoff-what-uae-residents-need-to-know-today-oct-8-2026-1.500702714",
+          "publisher": "Gulf News",
+          "title": "US-Iran standoff: What UAE residents need to know today (Oct. 8, 2026)",
+          "publication_date": "2026-10-08",
+          "tier": "TIER_2",
+          "source_type": "NEWS_MEDIA"
+        }
+      ]
+    },
+    {
+      "ref": "E05",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a11a6d-6824-72be-9c0f-20fa51b1c265",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-07T19:00:42Z",
+          "story_id": "evt_01a11a77-df78-7158-9c31-e763542341fe",
+          "milestone_id": "mst_01a11a77-df78-7159-97ed-1ee910685ac9",
+          "intelligence_domain": "PORTS_TERMINALS",
+          "monitoring_area": "Competitors & Infrastructure",
+          "event_type": "CAPACITY_EXPANSION",
+          "event_type_label": "Capacity Expansion",
+          "headline": "Port Canaveral and GT USA ink new agreement",
+          "summary": "GT USA received approval for an expansion at Port Canaveral and said it would bring the project to life. The result does not specify the expansion’s scope.",
+          "previous_state": null,
+          "new_state": "Port Canaveral and GT USA executed a lease of up to 25 years for 10 acres adjacent to GT USA’s existing 20-acre cargo operation.",
+          "event_date": null,
+          "entities": [
+            "GT USA",
+            "Port Canaveral",
+            "Canaveral Port Authority"
+          ],
+          "geographies": [
+            "United States"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "PORTS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The port authority confirms a signed agreement that expands the terminal operator’s land footprint by 50%, a material cargo-terminal expansion. No increase in throughput capacity is established.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://www.floridatoday.com/story/money/business/2026/10/01/port-canaveral-and-gt-usa-ink-new-agreement/91988929007/"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a11a77-df78-7158-9c31-e763542341fe",
+        "title": "Port Canaveral and GT USA ink new agreement",
+        "status": "ACTIVE",
+        "first_seen_on": "2026-10-07",
+        "event_date": null,
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E05-S1",
+          "url": "https://www.floridatoday.com/story/money/business/2026/10/01/port-canaveral-and-gt-usa-ink-new-agreement/91988929007/",
+          "publisher": "Florida Today",
+          "title": "Port Canaveral and GT USA ink new agreement",
+          "publication_date": "2026-10-01",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E06",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a11a85-2d47-7261-b269-6da50dfa31c7",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-07T19:01:07Z",
+          "story_id": null,
+          "milestone_id": null,
+          "intelligence_domain": "LOGISTICS",
+          "monitoring_area": "Logistics",
+          "event_type": "OTHER_LOGISTICS_DEVELOPMENT",
+          "event_type_label": "Other Logistics Development",
+          "headline": "FedEx’s DWC hub gains IATA CEIV Pharma certification, strengthening its pharmaceutical logistics capability",
+          "summary": "FedEx’s DWC hub received IATA CEIV Pharma certification, a concrete development in its healthcare logistics capability in the UAE.",
+          "previous_state": null,
+          "new_state": "FedEx's DWC hub has achieved IATA CEIV Pharma certification.",
+          "event_date": null,
+          "entities": [
+            "FedEx",
+            "DWC hub"
+          ],
+          "geographies": [
+            "United Arab Emirates"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "LOGISTICS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "FedEx confirms a specific pharmaceutical-handling certification at its DWC regional hub, a material logistics capability milestone in the GCC. The evidence does not establish a new service launch.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://www.cbnme.com/logistics-news/fedex-dubai-hub-earns-iata-pharma-logistics-certification/",
+            "https://newsroom.fedex.com/newsroom/meisa-english/fedex-dubai-world-central-hub-achieves-iata-ceiv-pharma-certification"
+          ]
+        }
+      ],
+      "story": null,
+      "release": null,
+      "sources": [
+        {
+          "ref": "E06-S1",
+          "url": "https://www.cbnme.com/logistics-news/fedex-dubai-hub-earns-iata-pharma-logistics-certification/",
+          "publisher": "Cbnme",
+          "title": "FedEx Dubai Hub Earns IATA Pharma Logistics Certification - Construction Business News Middle East",
+          "publication_date": "2026-10-06",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        },
+        {
+          "ref": "E06-S2",
+          "url": "https://newsroom.fedex.com/newsroom/meisa-english/fedex-dubai-world-central-hub-achieves-iata-ceiv-pharma-certification",
+          "publisher": "FedEx",
+          "title": "FedEx Dubai World Central Hub Achieves IATA CEIV Pharma Certification",
+          "publication_date": "2026-10-06",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E07",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a11a85-afaa-7007-a109-aedb3fdedb98",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-07T19:01:08Z",
+          "story_id": null,
+          "milestone_id": null,
+          "intelligence_domain": "LOGISTICS",
+          "monitoring_area": "Logistics",
+          "event_type": "LOGISTICS_MARKET_EXPANSION",
+          "event_type_label": "Logistics Market Expansion",
+          "headline": "FedEx Dubai World Central hub earns pharma-logistics certification",
+          "summary": "FedEx's Dubai World Central hub earned IATA CEIV Pharma certification after meeting more than 280 criteria, strengthening its capability to handle temperature-sensitive healthcare shipments.",
+          "previous_state": null,
+          "new_state": "FedEx's Dubai World Central hub has achieved IATA CEIV Pharma certification.",
+          "event_date": "2026-10-06",
+          "entities": [
+            "FedEx",
+            "Dubai World Central hub"
+          ],
+          "geographies": [
+            "United Arab Emirates"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "LOGISTICS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "FedEx confirms that its regional DWC hub earned a pharmaceutical-handling certification, a material validated healthcare-logistics capability in the GCC.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://www.indexbox.io/blog/fedex-dubai-world-central-hub-earns-iata-ceiv-pharma-certification/",
+            "https://www.gdnonline.com/Details/1408770"
+          ]
+        }
+      ],
+      "story": null,
+      "release": null,
+      "sources": [
+        {
+          "ref": "E07-S1",
+          "url": "https://www.indexbox.io/blog/fedex-dubai-world-central-hub-earns-iata-ceiv-pharma-certification/",
+          "publisher": "IndexBox",
+          "title": "FedEx Dubai Hub Achieves IATA CEIV Pharma Certification - News and Statistics - IndexBox",
+          "publication_date": "2026-10-06",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        },
+        {
+          "ref": "E07-S2",
+          "url": "https://www.gdnonline.com/Details/1408770",
+          "publisher": "Gulf Digital News",
+          "title": "UAE Business: FedEx Dubai World Central hub wins IATA CEIV Pharma Certification",
+          "publication_date": "2026-10-06",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E08",
+      "section": "UPDATES",
+      "developments": [
+        {
+          "development_id": "cnd_01a11a5e-91c5-72ff-b40f-0641eea64cef",
+          "decision": "UPDATE",
+          "report_eligible": true,
+          "verified_at": "2026-10-07T19:00:08Z",
+          "story_id": "evt_01a0efea-6e18-73b6-8c8b-0eaa2fb99551",
+          "milestone_id": "mst_01a11a63-870e-701b-9b9a-93157e2134d9",
+          "intelligence_domain": "FREIGHT_SHIPPING_MARKETS",
+          "monitoring_area": "Shipping & Maritime",
+          "event_type": "ROUTE_DISRUPTION",
+          "event_type_label": "Route Disruption",
+          "headline": "Hormuz traffic falls to a two-month low amid tanker attacks",
+          "summary": "The result reports that Strait of Hormuz traffic has fallen to its lowest level in two months as tanker attacks surge. It cites a latest incident in which projectiles struck a tanker north of Qatar, with casualties reported by the UK Maritime Trade Operations agency. This is an unfolding route disruption.",
+          "previous_state": "Ongoing Hormuz disruption, with tanker strikes and sharply higher transport costs reported.",
+          "new_state": "Ongoing Hormuz disruption; seven commodity ships reportedly transited on October 6, amid a surge in tanker attacks.",
+          "event_date": "2026-10-06",
+          "entities": [
+            "Strait of Hormuz",
+            "UK Maritime Trade Operations",
+            "tanker"
+          ],
+          "geographies": [
+            "Qatar"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "PORTS",
+            "LOGISTICS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The reported drop to seven commodity-ship transits is a material new traffic milestone in the already tracked Hormuz disruption.",
+          "evidence_conflicts": [
+            "An unofficial tracker cites four vessels on October 4, complicating the claim that seven on October 6 was the lowest overall traffic in two months; the sources may count different vessel categories."
+          ],
+          "release": null,
+          "source_urls": [
+            "https://www.thenationalnews.com/business/2026/10/08/hormuz-traffic-hits-lowest-level-in-two-months-as-tanker-attacks-surge/"
+          ]
+        },
+        {
+          "development_id": "cnd_01a11a5e-fcf9-7065-bac0-52f2900fdd79",
+          "decision": "UPDATE",
+          "report_eligible": true,
+          "verified_at": "2026-10-07T19:00:20Z",
+          "story_id": "evt_01a0efea-6e18-73b6-8c8b-0eaa2fb99551",
+          "milestone_id": "mst_01a11a63-870f-7219-b8ee-393eab67baa0",
+          "intelligence_domain": "FREIGHT_SHIPPING_MARKETS",
+          "monitoring_area": "Shipping & Maritime",
+          "event_type": "ROUTE_DISRUPTION",
+          "event_type_label": "Route Disruption",
+          "headline": "A surge in attacks and attempted attacks on tankers around the Strait of Hormuz",
+          "summary": "At least 12 attacks, attempted attacks or harassment incidents involving oil, LNG and LPG tankers were recorded around Hormuz from September 28 to October 5. The Panama-flagged tanker On Peace was struck by an unidentified projectile, injuring 12 crew members.",
+          "previous_state": "Ongoing Hormuz disruption, with three tanker strikes previously reported but their timing unverified.",
+          "new_state": "The ongoing Hormuz disruption now includes reports of at least 12 tanker attacks, attempted attacks or harassment incidents from September 28 to October 5—the highest weekly level reported since the war began. A separate report says a projectile strike on On Peace injured 12 crew members.",
+          "event_date": null,
+          "entities": [
+            "On Peace"
+          ],
+          "geographies": [],
+          "corridors": [
+            "Strait of Hormuz"
+          ],
+          "business_lines": [
+            "LOGISTICS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The reported weekly surge is a material escalation in the security disruption affecting a major Gulf shipping corridor.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://gulfnews.com/business/energy/oil-prices-remain-volatile-amid-hormuz-risks-gulf-export-recovery-brent-crude-stays-at-100-wti-at-8883-per-barrel-1.500702443"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a0efea-6e18-73b6-8c8b-0eaa2fb99551",
+        "title": "Strait of Hormuz remains closed, prompting Iraq to route fuel imports via Syria",
+        "status": "ACTIVE",
+        "first_seen_on": "2026-09-29",
+        "event_date": "2026-10-06",
+        "tracked_before_window": true,
+        "prior_milestones": [
+          {
+            "milestone_id": "mst_01a0efea-6e18-73b7-86f4-1a685f93751b",
+            "occurred_on": null,
+            "recorded_on": "2026-09-29",
+            "description": "Iraq has begun importing gasoline via a Syrian port under a reported three-month arrangement while the Strait of Hormuz remains closed.",
+            "decision": "NEW"
+          },
+          {
+            "milestone_id": "mst_01a11533-8a24-72fa-9420-6cf9e78c3893",
+            "occurred_on": null,
+            "recorded_on": "2026-10-06",
+            "description": "The disruption continues, with recent reporting of sharply higher tanker freight, war-risk insurance and other transport costs.",
+            "decision": "UPDATE"
+          },
+          {
+            "milestone_id": "mst_01a11533-8a25-71d9-9ca7-d565349ff831",
+            "occurred_on": null,
+            "recorded_on": "2026-10-06",
+            "description": "The ongoing disruption is now associated with reported tanker rates of up to $1.3 million per day and sharply higher crew pay.",
+            "decision": "UPDATE"
+          }
+        ],
+        "omitted_prior_milestones": 1
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E08-S1",
+          "url": "https://www.thenationalnews.com/business/2026/10/08/hormuz-traffic-hits-lowest-level-in-two-months-as-tanker-attacks-surge/",
+          "publisher": "The National",
+          "title": "Hormuz traffic hits lowest level in two months as tanker attacks surge | The National",
+          "publication_date": "2026-10-08",
+          "tier": "TIER_2",
+          "source_type": "NEWS_MEDIA"
+        },
+        {
+          "ref": "E08-S2",
+          "url": "https://gulfnews.com/business/energy/oil-prices-remain-volatile-amid-hormuz-risks-gulf-export-recovery-brent-crude-stays-at-100-wti-at-8883-per-barrel-1.500702443",
+          "publisher": "Gulf News",
+          "title": "Oil prices remain volatile amid Hormuz risks, Gulf export recovery — Brent crude stays at $100, WTI at $88.83 per barrel",
+          "publication_date": "2026-10-07",
+          "tier": "TIER_2",
+          "source_type": "NEWS_MEDIA"
+        }
+      ]
+    },
+    {
+      "ref": "E09",
+      "section": "UPDATES",
+      "developments": [
+        {
+          "development_id": "cnd_01a11a7e-39f7-72c5-82c7-b11e07635bdc",
+          "decision": "UPDATE",
+          "report_eligible": true,
+          "verified_at": "2026-10-07T19:01:01Z",
+          "story_id": "evt_01a10af2-cbfc-701c-a621-97423c17988a",
+          "milestone_id": "mst_01a11a81-e474-7004-9673-d12c65871615",
+          "intelligence_domain": "ECONOMIC_ZONES_INDUSTRIAL_CITIES",
+          "monitoring_area": "Economic Zones & Industrial Cities",
+          "event_type": "ZONE_EXPANSION",
+          "event_type_label": "Zone Expansion",
+          "headline": "Dubai CommerCity plans $490m expansion, adding more than 91,000 sqm",
+          "summary": "Dubai CommerCity is preparing to deliver the second phase of its expansion, adding more than 91,000 sqm of space with investment exceeding AED 1.8 billion.",
+          "previous_state": "Dubai CommerCity had announced an expansion exceeding AED1.8 billion, with phased delivery planned from Q1 2027 to Q4 2028; added capacity was not recorded.",
+          "new_state": "The same expansion is reported to add more than 91,000 sqm of space. The investment and planned delivery window remain unchanged.",
+          "event_date": null,
+          "entities": [
+            "Dubai CommerCity"
+          ],
+          "geographies": [
+            "United Arab Emirates"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "PARKS_AND_ZONES"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The newly specified capacity materially clarifies the scale of a major zone expansion already tracked.",
+          "evidence_conflicts": [
+            "Arabian Business and The National describe the added area as office space; Meconstructionnews and GCC Business News describe it as office, retail and logistics space.",
+            "MEP Middle East's snippet says Dh1 billion ($490 million), conflicting with the Dubai Media Office's AED1.8 billion figure."
+          ],
+          "release": null,
+          "source_urls": [
+            "https://www.arabianbusiness.com/real-estate/dubai-commercity-plans-490m-expansion-as-occupancy-nears-96-per-cent"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a10af2-cbfc-701c-a621-97423c17988a",
+        "title": "Dubai CommerCity launches AED1.8 billion expansion for digital commerce and future commerce",
+        "status": "ACTIVE",
+        "first_seen_on": "2026-10-04",
+        "event_date": null,
+        "tracked_before_window": true,
+        "prior_milestones": [
+          {
+            "milestone_id": "mst_01a10af2-cbfc-701d-ba35-b939beacfd6f",
+            "occurred_on": null,
+            "recorded_on": "2026-10-04",
+            "description": "Dubai CommerCity announced a second-phase expansion with investment exceeding AED1.8 billion and planned delivery between Q1 2027 and Q4 2028.",
+            "decision": "NEW"
+          }
+        ],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E09-S1",
+          "url": "https://www.arabianbusiness.com/real-estate/dubai-commercity-plans-490m-expansion-as-occupancy-nears-96-per-cent",
+          "publisher": "Arabian Business",
+          "title": "Dubai CommerCity plans $490m expansion as occupancy nears 96 per cent - Arabian Business: Latest News on the Middle East, Real Estate, Finance, and More",
+          "publication_date": "2026-10-04",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E10",
+      "section": "MACRO_TRADE_PULSE",
+      "developments": [
+        {
+          "development_id": "cnd_01a11a91-f112-7233-ba9f-1cf6f0d2e3e9",
+          "decision": "UPDATE",
+          "report_eligible": true,
+          "verified_at": "2026-10-07T19:01:17Z",
+          "story_id": "evt_01a1155e-d8fe-721f-ae2b-36b332a5bf33",
+          "milestone_id": "mst_01a11a93-aaa5-736f-9fd7-e6f414ad4513",
+          "intelligence_domain": "MACROECONOMICS_TRADE",
+          "monitoring_area": "Macroeconomic & Trade Releases",
+          "event_type": "INDICATOR_FORECAST",
+          "event_type_label": "Indicator Forecast",
+          "headline": "World Bank forecast: GCC GDP growth of -4.3% in 2026",
+          "summary": "The World Bank projects GCC economies to contract by an average of 4.3% in 2026 amid the Middle East conflict.",
+          "previous_state": "MONITORING",
+          "new_state": "CONFIRMED",
+          "event_date": null,
+          "entities": [
+            "WB"
+          ],
+          "geographies": [],
+          "corridors": [],
+          "business_lines": [
+            "CROSS_BUSINESS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The World Bank’s October 2026 economic update directly confirms the tracked 4.3% contraction forecast for GCC economies. First-party confirmation of this configured GDP forecast is a reportable milestone.",
+          "evidence_conflicts": [
+            "An undated World Bank GCC overview and an older GCC press release show 4.5% growth for 2026, while the October 2026 economic update projects a 4.3% contraction. The overview’s update date is unknown."
+          ],
+          "release": {
+            "indicator_id": "gcc-gdp",
+            "reference_period": "2026",
+            "kind": "FORECAST",
+            "issuer_id": "world-bank",
+            "figures": [
+              {
+                "measure": "real-growth-yoy-pct",
+                "value": -4.3,
+                "previous_value": null,
+                "previous_period": null
+              }
+            ]
+          },
+          "source_urls": [
+            "https://www.nation.com.pk/07-Oct-2026/middle-east-conflict-contract-regional-output-2-1-percent-2026-wb"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a1155e-d8fe-721f-ae2b-36b332a5bf33",
+        "title": "World Bank GCC GDP forecast: average contraction of 4.3% in 2026",
+        "status": "MONITORING",
+        "first_seen_on": "2026-10-06",
+        "event_date": null,
+        "tracked_before_window": true,
+        "prior_milestones": [
+          {
+            "milestone_id": "mst_01a1155e-d8fe-7220-b66e-157da3feab85",
+            "occurred_on": null,
+            "recorded_on": "2026-10-06",
+            "description": "MONITORING",
+            "decision": "MONITOR"
+          }
+        ],
+        "omitted_prior_milestones": 0
+      },
+      "release": {
+        "indicator_id": "gcc-gdp",
+        "indicator_name": "GCC GDP",
+        "geography": "GCC",
+        "reference_period": "2026",
+        "latest_kind": "FORECAST",
+        "stages": [
+          {
+            "kind": "FORECAST",
+            "issuer_id": "world-bank",
+            "issuer_name": "World Bank",
+            "recorded_on": "2026-10-06",
+            "occurred_on": null,
+            "reported_today": false,
+            "figures": [
+              {
+                "measure": "real-growth-yoy-pct",
+                "label": "Real GDP growth, year on year",
+                "unit": "percent",
+                "value": -4.3,
+                "previous_value": null,
+                "previous_period": null
+              }
+            ]
+          },
+          {
+            "kind": "FORECAST",
+            "issuer_id": "world-bank",
+            "issuer_name": "World Bank",
+            "recorded_on": "2026-10-07",
+            "occurred_on": null,
+            "reported_today": true,
+            "figures": [
+              {
+                "measure": "real-growth-yoy-pct",
+                "label": "Real GDP growth, year on year",
+                "unit": "percent",
+                "value": -4.3,
+                "previous_value": null,
+                "previous_period": null
+              }
+            ]
+          }
+        ],
+        "comparisons": []
+      },
+      "sources": [
+        {
+          "ref": "E10-S1",
+          "url": "https://www.nation.com.pk/07-Oct-2026/middle-east-conflict-contract-regional-output-2-1-percent-2026-wb",
+          "publisher": "The Nation",
+          "title": "Middle East conflict to contract regional output by 2.1% in 2026: WB",
+          "publication_date": "2026-10-07",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E11",
+      "section": "WATCHLIST",
+      "developments": [
+        {
+          "development_id": "cnd_01a11a6e-2458-737c-acc3-b074f0d12111",
+          "decision": "MONITOR",
+          "report_eligible": true,
+          "verified_at": "2026-10-07T19:00:44Z",
+          "story_id": "evt_01a11a77-df79-70a7-9918-fa04fafdb929",
+          "milestone_id": "mst_01a11a77-df79-70a8-a954-d50ab36dd9cd",
+          "intelligence_domain": "PORTS_TERMINALS",
+          "monitoring_area": "Competitors & Infrastructure",
+          "event_type": "OWNERSHIP_TRANSACTION",
+          "event_type_label": "Ownership Transaction",
+          "headline": "BlackRock reaches a 5% holding in Hutchison Port Holdings Trust",
+          "summary": "Maritime Bridge Japan reported that BlackRock had reached a 5.00% holding in Hutchison Port Holdings Trust, an affiliated Singapore-listed port business trust. The result does not specify when the stake was acquired or which ports are involved.",
+          "previous_state": null,
+          "new_state": "A reported 5% deemed interest in Hutchison Port Holdings Trust; first-party confirmation is outstanding.",
+          "event_date": null,
+          "entities": [
+            "BlackRock",
+            "Hutchison Port Holdings Trust"
+          ],
+          "geographies": [],
+          "corridors": [],
+          "business_lines": [
+            "PORTS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "Specialist reporting identifies BlackRock as a major investor in the port trust, but the supplied evidence includes no company or exchange filing confirming the 5% holding or when it was reached. The reported $94 million position is material enough to flag now; a first-party disclosure would settle the stake and its date.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://www.ad-hoc-news.de/boerse/news/nebenwerte/ck-hutchison-stock-falls-1-55-percent-blackrock-takes-a-5-prozent-port-stake/70261665"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a11a77-df79-70a7-9918-fa04fafdb929",
+        "title": "BlackRock reaches a 5% holding in Hutchison Port Holdings Trust",
+        "status": "MONITORING",
+        "first_seen_on": "2026-10-07",
+        "event_date": null,
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E11-S1",
+          "url": "https://www.ad-hoc-news.de/boerse/news/nebenwerte/ck-hutchison-stock-falls-1-55-percent-blackrock-takes-a-5-prozent-port-stake/70261665",
+          "publisher": "Ad Hoc News",
+          "title": "CK Hutchison stock falls 1.55 percent. BlackRock takes a 5% port stake",
+          "publication_date": "2026-10-08",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E12",
+      "section": "WATCHLIST",
+      "developments": [
+        {
+          "development_id": "cnd_01a11a70-8b57-7050-82fd-0249842e9fc5",
+          "decision": "MONITOR",
+          "report_eligible": true,
+          "verified_at": "2026-10-07T19:00:51Z",
+          "story_id": "evt_01a11545-7b13-726f-b7ab-e5cc31c933ea",
+          "milestone_id": "mst_01a11a77-df79-70a9-8cfb-90c292462b39",
+          "intelligence_domain": "PORTS_TERMINALS",
+          "monitoring_area": "Competitors & Infrastructure",
+          "event_type": "CONCESSION_AWARDED",
+          "event_type_label": "Concession Awarded",
+          "headline": "Bangladesh set to sign 15-year NCT concession with foreign port operator",
+          "summary": "A 15-year concession agreement for seaborne trade handling at the New-mooring Container Terminal (NCT) in Chattogram is reportedly set to be signed between Bangladesh and an unnamed foreign port operator. The result reports an expected signing, not a completed award.",
+          "previous_state": "Government approval was reported for a 15-year NCT and Overflow Container Yard concession; no signed agreement was established.",
+          "new_state": "Final government approval is reported, and multiple outlets identify DP World as the expected operator. Signing is reported as imminent, but no executed concession is established.",
+          "event_date": null,
+          "entities": [
+            "New-mooring Container Terminal (NCT)",
+            "Bangladesh"
+          ],
+          "geographies": [
+            "Bangladesh"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "PORTS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The reported signing is not confirmation of an awarded concession. The reported progress toward a 15-year terminal deal, with DP World now named as operator, is material now; a signed agreement or official confirmation would settle the award.",
+          "evidence_conflicts": [
+            "The tracked NCT story associates RSGT with the proposed concession, whereas multiple newer reports name DP World; no official confirmation resolves the operator identity.",
+            "Coverage published on October 7 describes signing as happening 'today', while The Business Standard explicitly places the expected signing on October 8."
+          ],
+          "release": null,
+          "source_urls": [
+            "https://today.thefinancialexpress.com.bd/first-page/crucial-nct-deal-signing-with-foreign-port-operator-today-1791395892?amp=true"
+          ]
+        },
+        {
+          "development_id": "cnd_01a11a70-ff8d-70d0-aba0-9a103ff5cdd3",
+          "decision": "MONITOR",
+          "report_eligible": true,
+          "verified_at": "2026-10-07T19:00:52Z",
+          "story_id": "evt_01a11545-7b13-726f-b7ab-e5cc31c933ea",
+          "milestone_id": "mst_01a11a77-df79-70aa-bf7f-8b7fcf445270",
+          "intelligence_domain": "PORTS_TERMINALS",
+          "monitoring_area": "Competitors & Infrastructure",
+          "event_type": "CONCESSION_AWARDED",
+          "event_type_label": "Concession Awarded",
+          "headline": "DP World set to sign concession agreement for Bangladesh’s New Mooring Container Terminal",
+          "summary": "A concession agreement between DP World and Chittagong Port Authority for the New Mooring Container Terminal is scheduled to be signed on Thursday. The result reports the signing as upcoming, not completed; CPA is to receive 40–67% of NCT revenue.",
+          "previous_state": "In-principle approval and a government directive for a 15-year NCT/OCY concession; the prior story named RSGT, but no award was established.",
+          "new_state": "Multiple outlets now identify DP World as the prospective operator and report an imminent signing of the 15-year NCT/OCY concession. Signing remains unconfirmed.",
+          "event_date": null,
+          "entities": [
+            "DP World",
+            "New Mooring Container Terminal",
+            "Chittagong Port Authority"
+          ],
+          "geographies": [
+            "Bangladesh"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "PORTS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "No supplied source confirms that the concession was signed. The specific reports of an imminent DP World deal are material to its terminal operations; a signed agreement or official announcement would settle the development.",
+          "evidence_conflicts": [
+            "The previously tracked story's title names RSGT for the 15-year NCT/OCY concession, whereas current reports name DP World; the prior snippet did not establish RSGT as the concessionaire.",
+            "The Daily Star article published 7 October says signing is 'today', whereas The Business Standard and Maritime Gateway specify 8 October."
+          ],
+          "release": null,
+          "source_urls": [
+            "https://tob.news/cpa-to-get-40-67-nct-revenue/"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a11545-7b13-726f-b7ab-e5cc31c933ea",
+        "title": "Bangladesh moves toward a 15-year concession for New Mooring Container Terminal and Overflow Container Yard",
+        "status": "MONITORING",
+        "first_seen_on": "2026-10-06",
+        "event_date": null,
+        "tracked_before_window": true,
+        "prior_milestones": [
+          {
+            "milestone_id": "mst_01a11545-7b13-7270-9115-2aae347d1c4b",
+            "occurred_on": null,
+            "recorded_on": "2026-10-06",
+            "description": "Government approval reported; concession signing not established.",
+            "decision": "MONITOR"
+          }
+        ],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E12-S1",
+          "url": "https://today.thefinancialexpress.com.bd/first-page/crucial-nct-deal-signing-with-foreign-port-operator-today-1791395892?amp=true",
+          "publisher": "The Financial Express",
+          "title": "Crucial NCT deal signing with foreign port operator today",
+          "publication_date": "2026-10-07",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        },
+        {
+          "ref": "E12-S2",
+          "url": "https://tob.news/cpa-to-get-40-67-nct-revenue/",
+          "publisher": "Times Of Bangladesh",
+          "title": "CPA to get 40-67% NCT revenue",
+          "publication_date": "2026-10-07",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    }
+  ],
+  "excluded": [
+    {
+      "development_id": "cnd_01a11a5b-0de7-70c9-b63d-04bbd138c00a",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:00Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Strait of Hormuz closure remains an active route disruption"
+    },
+    {
+      "development_id": "cnd_01a11a5b-379b-70fc-9db6-d8d0ee241aa9",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:01Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Hapag-Lloyd reports congestion and operating conditions at Middle East ports"
+    },
+    {
+      "development_id": "cnd_01a11a5b-7070-7228-8551-822c50155658",
+      "decision": "REJECT",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:02Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Maersk and ONE announce Suez return for some New Zealand services"
+    },
+    {
+      "development_id": "cnd_01a11a5b-d47c-70b1-8259-70e649fe8c07",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:03Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Hapag-Lloyd announces November 2026 GRI from the Indian Subcontinent, Pakistan and Middle East to North America"
+    },
+    {
+      "development_id": "cnd_01a11a5c-0077-73dc-8654-b320d219c00e",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:04Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Maersk announces peak season surcharge for Indian Subcontinent and Middle East shipments to North America"
+    },
+    {
+      "development_id": "cnd_01a11a5c-3462-72f7-9405-bcdb02c3efe6",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:05Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE shipping costs rise 300–500% after Strait of Hormuz disruptions"
+    },
+    {
+      "development_id": "cnd_01a11a5c-55a4-72c5-8d00-36de5765ff97",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:06Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Surcharge eliminated for cargo moving through Brazil’s interior"
+    },
+    {
+      "development_id": "cnd_01a11a5c-9d0f-7085-956c-16632b380d11",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:07Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Hormuz tanker shipping costs surge, with war-risk premiums reaching 6–10% of vessel value"
+    },
+    {
+      "development_id": "cnd_01a11a5c-e534-72bf-90b4-47050c85cc5a",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:09Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "War-risk insurance costs for Strait of Hormuz transits rise sharply"
+    },
+    {
+      "development_id": "cnd_01a11a5d-0abe-73d3-b50c-02414271fcbc",
+      "decision": "REJECT",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:10Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Hormuz tanker captains reportedly offered high pay and per-transit bonuses"
+    },
+    {
+      "development_id": "cnd_01a11a5d-2384-738c-b1b0-c1bda282d363",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:11Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Hormuz crisis drives tanker crew pay, freight and insurance costs higher"
+    },
+    {
+      "development_id": "cnd_01a11a5d-5c40-731c-a910-0a0a716afcf6",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:12Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Red Sea disruption leads to rerouting and congestion at Jebel Ali and Salalah"
+    },
+    {
+      "development_id": "cnd_01a11a5d-6de7-7151-9ad8-654f8b286e8b",
+      "decision": "REJECT",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:13Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Growing trade driving congestion and delays at West African ports"
+    },
+    {
+      "development_id": "cnd_01a11a5d-91d1-70be-b2de-29fbe295f230",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:14Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Iraqi Line to resume cargo service between Jebel Ali and Umm Qasr"
+    },
+    {
+      "development_id": "cnd_01a11a5d-cafb-728c-a8c2-7f2bfa457309",
+      "decision": "MONITOR",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:15Z",
+      "reason": "NOT_REPORT_ELIGIBLE",
+      "headline": "ONE vessel scheduled to transit the Suez Canal"
+    },
+    {
+      "development_id": "cnd_01a11a5e-2981-721a-b415-939e24f3d736",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:16Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "No VLCC transits reported through Bab el-Mandeb since September 9"
+    },
+    {
+      "development_id": "cnd_01a11a5e-5b06-73e7-98f3-a3933b4b74d8",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:17Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Houthi attacks continue to hinder Saudi oil exports through Bab el-Mandeb, while Suez transits have not broadly resumed"
+    },
+    {
+      "development_id": "cnd_01a11a64-05f0-71ac-aec3-18024d35f828",
+      "decision": "REJECT",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:21Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Dubai Municipality announces a new compliance deadline for shared-housing rules"
+    },
+    {
+      "development_id": "cnd_01a11a64-4e79-7085-9733-3b9b22b3d699",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:22Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE Government issues Federal Decree Law promulgating the Civil Transactions Law"
+    },
+    {
+      "development_id": "cnd_01a11a64-6fd0-70e1-9504-d9bb565b9be7",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:23Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE Federal Decree by Law promulgates the Civil Transactions Law"
+    },
+    {
+      "development_id": "cnd_01a11a65-813e-719b-88cd-1c4d1135fff5",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:25Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Iran establishes authority to regulate maritime transit in the Persian Gulf Strait"
+    },
+    {
+      "development_id": "cnd_01a11a65-9962-70f6-bf3e-632c30366b71",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:26Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE restricts hundreds of vessels from its waters and ports"
+    },
+    {
+      "development_id": "cnd_01a11a66-6084-7280-81b9-a2d5e24af87b",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:27Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE maritime pre-load cargo information programme takes full effect"
+    },
+    {
+      "development_id": "cnd_01a11a66-bf01-733c-9bd8-9e3aad256f51",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:29Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE–Republic of Korea CEPA enters into force"
+    },
+    {
+      "development_id": "cnd_01a11a67-0ce7-722d-bae1-119ac73d37ed",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:30Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE–EAEU Economic Partnership Agreement enters into force"
+    },
+    {
+      "development_id": "cnd_01a11a67-8746-7056-9728-012888f75d34",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:31Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE promulgates amendments to tax procedures"
+    },
+    {
+      "development_id": "cnd_01a11a69-db61-73b5-90dc-91b2045bb16d",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:32Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "AD Ports Group acquires Brazil’s CLI for $835 million"
+    },
+    {
+      "development_id": "cnd_01a11a6a-9f85-7282-8fec-fa5dd3c5a6d0",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:33Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "AD Ports closes acquisition of Brazilian agri-bulk terminal operator CLI"
+    },
+    {
+      "development_id": "cnd_01a11a6b-2ffa-73e0-abd4-86951a6217b3",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:34Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Saudi Global Ports launches TOS at King Abdulaziz Port multipurpose terminals"
+    },
+    {
+      "development_id": "cnd_01a11a6a-f4a2-703f-ac8a-e39d5abec822",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:35Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Saudi Global Ports launches TOS at King Abdulaziz Port"
+    },
+    {
+      "development_id": "cnd_01a11a6b-808c-7124-8786-ff58500eb88f",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:36Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Bangladesh directs process to appoint RSGTI to operate Chattogram port terminals"
+    },
+    {
+      "development_id": "cnd_01a11a6b-9a87-71df-9e86-df2b437766ac",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:37Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Bangladesh’s Shipping Ministry directed authorities to process Red Sea Gateway Terminal International’s appointment as operator of Chittagong Container Terminal"
+    },
+    {
+      "development_id": "cnd_01a11a6b-c1e6-70d1-9f0c-915e4767da1d",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:38Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Bangladesh moves to hand Chattogram terminals to RSGT under a proposed 15-year concession"
+    },
+    {
+      "development_id": "cnd_01a11a6c-2828-72c3-96a0-3f8ba2de9dd0",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:39Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "RSGT International began handling Patenga Container Terminal in Bangladesh"
+    },
+    {
+      "development_id": "cnd_01a11a6c-5614-71ff-bc1b-5ca80948a18d",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:40Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Cabinet committee approves draft concession for DP World to operate Chittagong Port’s NCT"
+    },
+    {
+      "development_id": "cnd_01a11a6d-0682-7272-bf62-ccfd84935d8b",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:41Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Gulftainer is expanding Khorfakkan Port’s container capacity"
+    },
+    {
+      "development_id": "cnd_01a11a6d-9c2a-7243-a22f-5d0b9e5e9673",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:43Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "EGA signs agreement with Gulftainer to expand UAE aluminium exports to 300,000t"
+    },
+    {
+      "development_id": "cnd_01a11a6f-17aa-70bf-a19e-cb77ff77d3ba",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:45Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Contecon Manzanillo takes delivery of two STS cranes for its fourth expansion phase"
+    },
+    {
+      "development_id": "cnd_01a11a6e-98a0-71b4-bff1-ad4c1f715dc3",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:46Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "ICTSI’s AGCT terminal in Rijeka completed a EUR 35 million expansion program"
+    },
+    {
+      "development_id": "cnd_01a11a6e-ceb0-70e2-a1b1-f0104b6f2e80",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:47Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "ICTSI to invest in Durban Gateway Terminal capacity expansion"
+    },
+    {
+      "development_id": "cnd_01a11a6f-4bf9-712c-81ae-67459827d30e",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:48Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Valencia Port’s northern expansion is reported to have a revised cost of €1.656 billion"
+    },
+    {
+      "development_id": "cnd_01a11a6f-bcbc-7313-9a14-d8c0a3db46d1",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:49Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "MSC/TIL proposes investment linked to transfer of Adani’s 49% Vizhinjam stake"
+    },
+    {
+      "development_id": "cnd_01a11a6f-dbed-726c-9cec-56fa1465d0dd",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:50Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Terminal Investment Limited Gdynia submits the sole offer for Gdynia’s Outer Port"
+    },
+    {
+      "development_id": "cnd_01a11a71-5392-72e1-93bf-3d416ad1bede",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:53Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Mawani signs US$262M logistics contracts to expand Jeddah Port and Al Khumra zones"
+    },
+    {
+      "development_id": "cnd_01a11a71-bda4-7343-8ae8-778d01bd7bcb",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:54Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "How Khalifa Port built automation into container performance"
+    },
+    {
+      "development_id": "cnd_01a11a78-8f41-71f3-84b5-36618cb593cd",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:55Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Etihad Rail and AD Ports Group launch Fujairah–Abu Dhabi freight service"
+    },
+    {
+      "development_id": "cnd_01a11a78-f93a-7227-93f4-ab744dc5c6e5",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:56Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "World Bank Group plans to commit $1.2 billion for Middle Corridor development by July 2027"
+    },
+    {
+      "development_id": "cnd_01a11a79-382e-7346-8577-941fb128458b",
+      "decision": "MONITOR",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:57Z",
+      "reason": "NOT_REPORT_ELIGIBLE",
+      "headline": "Rhenus Group plans 14 terminals along the Middle Corridor"
+    },
+    {
+      "development_id": "cnd_01a11a79-8931-7393-a8c6-b915bbd8b7b7",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:58Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "153-km railway to Bulgarian border ready for inauguration as western end of the Development Road"
+    },
+    {
+      "development_id": "cnd_01a11a7a-0d1f-71d6-b75a-e4a7a746e47c",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:00:59Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Türkiye proposes using the Development Road to carry Iraqi oil and potentially Qatari gas to Türkiye and Europe"
+    },
+    {
+      "development_id": "cnd_01a11a7d-c98f-7389-97bf-537ab7f11a7b",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:01:00Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "KEZAD and JINGDONG Property to develop a 150,000 sqm smart logistics facility in Abu Dhabi"
+    },
+    {
+      "development_id": "cnd_01a11a7e-72ff-728f-b042-5ab77e360ad0",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:01:02Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Dubai CommerCity to add 91,000 sqm in Dh1.8 billion digital-economy expansion"
+    },
+    {
+      "development_id": "cnd_01a11a7f-4beb-73a6-9510-cda864b5ee1a",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:01:03Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "890 MW gas-fired power plant under construction in Special Economic Zone at Duqm"
+    },
+    {
+      "development_id": "cnd_01a11a80-096d-7198-8639-0ec90ed23915",
+      "decision": "MONITOR",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:01:04Z",
+      "reason": "NOT_REPORT_ELIGIBLE",
+      "headline": "Egypt renews invitation to establish a Korean industrial zone within SCZONE"
+    },
+    {
+      "development_id": "cnd_01a11a82-c597-72e6-a972-363a205c982b",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:01:05Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "AD Ports Group acquires Brazilian logistics company CLI, with planned links to UAE food supply chains"
+    },
+    {
+      "development_id": "cnd_01a11a84-4a9e-72c9-9ea3-71b186c2830d",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:01:06Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Gulftainer expands export logistics partnership with aluminium producer Emirates Global Aluminium"
+    },
+    {
+      "development_id": "cnd_01a11a91-5521-71dd-a27c-951b0d9ff3de",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:01:09Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "World Bank forecast: Saudi GDP growth of 7.9% in 2027"
+    },
+    {
+      "development_id": "cnd_01a11a8a-2b77-7245-8a8a-77b29e8b2680",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:01:10Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "S&P Global UAE PMI: headline index held at 55.3 in September 2026"
+    },
+    {
+      "development_id": "cnd_01a11a8a-8145-7201-8162-5498316a49e9",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:01:11Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "S&P Global Dubai PMI: headline index rose to 54.5 in September 2026"
+    },
+    {
+      "development_id": "cnd_01a11a8d-79f1-7199-8004-a321775b6bec",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:01:12Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "S&P Global Saudi PMI: headline index 55.3 in September 2026"
+    },
+    {
+      "development_id": "cnd_01a11a8e-e17e-72c8-b27e-1053da2cf366",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:01:13Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "NPC actual: Qatar non-hydrocarbon real GDP grew 2.6% year on year in Q2 2026"
+    },
+    {
+      "development_id": "cnd_01a11a90-5e66-73de-84b3-9a94305dc61f",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:01:14Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "World Bank UAE GDP forecast for 2027: 8% growth"
+    },
+    {
+      "development_id": "cnd_01a11a90-7597-7070-becc-bb7b41719860",
+      "decision": "REJECT",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:01:15Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "IMF forecast: GCC GDP contraction in 2026"
+    },
+    {
+      "development_id": "cnd_01a11a91-d0e4-72f3-93c9-bde7d8196e44",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-07T19:01:16Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "World Bank forecast: GCC GDP growth of 10.3% in 2027"
+    }
+  ]
+}

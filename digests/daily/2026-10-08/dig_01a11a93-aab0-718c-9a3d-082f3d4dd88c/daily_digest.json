@@ -1,0 +1,345 @@
+{
+  "digest_id": "dig_01a11a93-aab0-718c-9a3d-082f3d4dd88c",
+  "digest_date": "2026-10-08",
+  "window": {
+    "start": "2026-10-06T20:00:00Z",
+    "end": "2026-10-07T20:00:00Z",
+    "timezone": "Asia/Dubai"
+  },
+  "generated_at": "2026-10-08T08:14:07.536826Z",
+  "status": "PUBLISHED",
+  "executive_summary": [
+    {
+      "text": "Hormuz disruption now includes seven reported commodity-ship transits on October 6 and at least 12 reported tanker incidents from September 28 to October 5. Iran and Oman reportedly agreed safe-route coordinates, but their communication and use are not established.",
+      "entry_refs": [
+        "E08",
+        "E04"
+      ]
+    },
+    {
+      "text": "Reports now name DP World as the prospective operator of a Bangladesh terminal concession. Signing remains unconfirmed, making an executed agreement or official announcement the next decisive step.",
+      "entry_refs": [
+        "E12"
+      ]
+    },
+    {
+      "text": "The World Bank confirmed its forecast for GCC real GDP growth of -4.3 percent, year on year, in calendar year 2026, rather than revising it. If realised, the contraction could weigh on regional trade and logistics demand.",
+      "entry_refs": [
+        "E10"
+      ]
+    },
+    {
+      "text": "Dubai CommerCity’s planned expansion is now reported to add more than 91,000 sqm of space, clarifying the scale of a tracked zone development.",
+      "entry_refs": [
+        "E09"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "entry_ref": "E04",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "Iran and Oman reportedly agree coordinates for Hormuz safe routes",
+      "development": "Iran and Oman reportedly agreed geographical coordinates for designated routes for ships entering and leaving the Strait of Hormuz, as well as how to communicate them to the relevant international maritime authority. The coordinates have not been shown to have been communicated, and use of the routes is not established.",
+      "why_it_matters": "The proposed routing arrangements could matter to Gulf vessel planning, but their operational effect remains unclear.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E04-S1",
+          "url": "https://gulfnews.com/uae/us-iran-standoff-what-uae-residents-need-to-know-today-oct-8-2026-1.500702714",
+          "publisher": "Gulf News",
+          "title": "US-Iran standoff: What UAE residents need to know today (Oct. 8, 2026)"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a11a66-a2db-73ed-9f81-8a19ab89a76b",
+          "story_id": "evt_01a11a69-54be-72ad-a380-6e0c17d5ce2f",
+          "milestone_id": "mst_01a11a69-54be-72ae-b1ac-f72f765ed80d",
+          "decision": "NEW",
+          "verified_at": "2026-10-07T19:00:28Z",
+          "source_urls": [
+            "https://gulfnews.com/uae/us-iran-standoff-what-uae-residents-need-to-know-today-oct-8-2026-1.500702714"
+          ]
+        }
+      ],
+      "selection_rationale": "An agreement on designated Hormuz routes is directly relevant to GCC maritime operations, even though implementation is not established."
+    },
+    {
+      "entry_ref": "E03",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "Qatar maintains ceramic anti-dumping duties and raises selected import duties",
+      "development": "According to PwC’s quarterly roundup, Qatar continued anti-dumping duties on specified ceramic products originating in or exported from China and India, and increased customs duties on selected poultry and agricultural products under an Amiri Decree. The roundup does not establish when the decisions were taken.",
+      "why_it_matters": "The higher duties may change landed costs for affected imports into Qatar.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E03-S1",
+          "url": "https://www.pwc.com/m1/en/services/tax/middle-east-tax-news-alerts/2026/gcc-indirect-tax-news-roundup-q3-2026.html",
+          "publisher": "PwC",
+          "title": "GCC Indirect Tax News Roundup – Quarter Three 2026"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a11a65-0dd4-71da-b763-54634823b1e9",
+          "story_id": null,
+          "milestone_id": null,
+          "decision": "NEW",
+          "verified_at": "2026-10-07T19:00:24Z",
+          "source_urls": [
+            "https://www.pwc.com/m1/en/services/tax/middle-east-tax-news-alerts/2026/gcc-indirect-tax-news-roundup-q3-2026.html"
+          ]
+        }
+      ],
+      "selection_rationale": "The customs-duty increase is a concrete trade-policy change affecting selected Qatar-bound imports."
+    },
+    {
+      "entry_ref": "E06",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "FedEx Dubai World Central hub achieves IATA CEIV Pharma certification",
+      "development": "FedEx says its Dubai World Central hub has achieved IATA CEIV Pharma certification, a pharmaceutical-handling credential.",
+      "why_it_matters": "The certification strengthens a regional logistics provider’s validated healthcare-handling capability in the UAE.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E06-S2",
+          "url": "https://newsroom.fedex.com/newsroom/meisa-english/fedex-dubai-world-central-hub-achieves-iata-ceiv-pharma-certification",
+          "publisher": "FedEx",
+          "title": "FedEx Dubai World Central Hub Achieves IATA CEIV Pharma Certification"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a11a85-2d47-7261-b269-6da50dfa31c7",
+          "story_id": null,
+          "milestone_id": null,
+          "decision": "NEW",
+          "verified_at": "2026-10-07T19:01:07Z",
+          "source_urls": [
+            "https://www.cbnme.com/logistics-news/fedex-dubai-hub-earns-iata-pharma-logistics-certification/",
+            "https://newsroom.fedex.com/newsroom/meisa-english/fedex-dubai-world-central-hub-achieves-iata-ceiv-pharma-certification"
+          ]
+        }
+      ],
+      "selection_rationale": "The certification is a specific healthcare-logistics capability milestone at a UAE hub."
+    },
+    {
+      "entry_ref": "E08",
+      "section": "UPDATES",
+      "headline": "Hormuz disruption includes seven reported commodity-ship transits and further tanker attacks",
+      "development": "The ongoing Hormuz disruption now includes reports of seven commodity-ship transits on October 6 and at least 12 attacks, attempted attacks or harassment incidents involving oil, LNG and LPG tankers from September 28 to October 5. A tanker north of Qatar was reportedly struck by projectiles, with casualties; a separate report says a strike on On Peace injured 12 crew members.",
+      "why_it_matters": "The reported traffic and security developments add uncertainty for shipping through a key Gulf corridor.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E08-S1",
+          "url": "https://www.thenationalnews.com/business/2026/10/08/hormuz-traffic-hits-lowest-level-in-two-months-as-tanker-attacks-surge/",
+          "publisher": "The National",
+          "title": "Hormuz traffic hits lowest level in two months as tanker attacks surge | The National"
+        },
+        {
+          "ref": "E08-S2",
+          "url": "https://gulfnews.com/business/energy/oil-prices-remain-volatile-amid-hormuz-risks-gulf-export-recovery-brent-crude-stays-at-100-wti-at-8883-per-barrel-1.500702443",
+          "publisher": "Gulf News",
+          "title": "Oil prices remain volatile amid Hormuz risks, Gulf export recovery — Brent crude stays at $100, WTI at $88.83 per barrel"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a11a5e-91c5-72ff-b40f-0641eea64cef",
+          "story_id": "evt_01a0efea-6e18-73b6-8c8b-0eaa2fb99551",
+          "milestone_id": "mst_01a11a63-870e-701b-9b9a-93157e2134d9",
+          "decision": "UPDATE",
+          "verified_at": "2026-10-07T19:00:08Z",
+          "source_urls": [
+            "https://www.thenationalnews.com/business/2026/10/08/hormuz-traffic-hits-lowest-level-in-two-months-as-tanker-attacks-surge/"
+          ]
+        },
+        {
+          "development_id": "cnd_01a11a5e-fcf9-7065-bac0-52f2900fdd79",
+          "story_id": "evt_01a0efea-6e18-73b6-8c8b-0eaa2fb99551",
+          "milestone_id": "mst_01a11a63-870f-7219-b8ee-393eab67baa0",
+          "decision": "UPDATE",
+          "verified_at": "2026-10-07T19:00:20Z",
+          "source_urls": [
+            "https://gulfnews.com/business/energy/oil-prices-remain-volatile-amid-hormuz-risks-gulf-export-recovery-brent-crude-stays-at-100-wti-at-8883-per-barrel-1.500702443"
+          ]
+        }
+      ],
+      "selection_rationale": "The new transit and tanker-incident figures are material milestones in a disruption directly affecting Gulf shipping."
+    },
+    {
+      "entry_ref": "E09",
+      "section": "UPDATES",
+      "headline": "Dubai CommerCity expansion is reported to add more than 91,000 sqm",
+      "development": "Dubai CommerCity’s previously announced second-phase expansion is now reported to add more than 91,000 sqm of space. Investment remains above AED 1.8 billion, with planned delivery between Q1 2027 and Q4 2028.",
+      "why_it_matters": "The newly specified area clarifies the scale of planned space at a Dubai zone relevant to commerce and logistics.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E09-S1",
+          "url": "https://www.arabianbusiness.com/real-estate/dubai-commercity-plans-490m-expansion-as-occupancy-nears-96-per-cent",
+          "publisher": "Arabian Business",
+          "title": "Dubai CommerCity plans $490m expansion as occupancy nears 96 per cent - Arabian Business: Latest News on the Middle East, Real Estate, Finance, and More"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a11a7e-39f7-72c5-82c7-b11e07635bdc",
+          "story_id": "evt_01a10af2-cbfc-701c-a621-97423c17988a",
+          "milestone_id": "mst_01a11a81-e474-7004-9673-d12c65871615",
+          "decision": "UPDATE",
+          "verified_at": "2026-10-07T19:01:01Z",
+          "source_urls": [
+            "https://www.arabianbusiness.com/real-estate/dubai-commercity-plans-490m-expansion-as-occupancy-nears-96-per-cent"
+          ]
+        }
+      ],
+      "selection_rationale": "The added-space figure materially clarifies the scale of a previously tracked Dubai zone expansion."
+    },
+    {
+      "entry_ref": "E10",
+      "section": "MACRO_TRADE_PULSE",
+      "headline": "World Bank confirms GCC real GDP contraction forecast for 2026",
+      "development": "The World Bank’s October 2026 economic update confirms its forecast for GCC real GDP growth of -4.3 percent, year on year, in calendar year 2026. The World Bank forecast recorded on 6 October 2026 was also -4.3 percent, so this is confirmation rather than a revision.",
+      "why_it_matters": "If realised, the forecast points to a weaker economic backdrop for regional trade and logistics demand.",
+      "figures": [
+        "Real GDP growth, year on year: -4.3% (2026, forecast, World Bank) · previous forecast: -4.3% (World Bank)"
+      ],
+      "sources": [
+        {
+          "ref": "E10-S1",
+          "url": "https://www.nation.com.pk/07-Oct-2026/middle-east-conflict-contract-regional-output-2-1-percent-2026-wb",
+          "publisher": "The Nation",
+          "title": "Middle East conflict to contract regional output by 2.1% in 2026: WB"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a11a91-f112-7233-ba9f-1cf6f0d2e3e9",
+          "story_id": "evt_01a1155e-d8fe-721f-ae2b-36b332a5bf33",
+          "milestone_id": "mst_01a11a93-aaa5-736f-9fd7-e6f414ad4513",
+          "decision": "UPDATE",
+          "verified_at": "2026-10-07T19:01:17Z",
+          "source_urls": [
+            "https://www.nation.com.pk/07-Oct-2026/middle-east-conflict-contract-regional-output-2-1-percent-2026-wb"
+          ]
+        }
+      ],
+      "selection_rationale": "Confirmation of the World Bank’s GCC-wide contraction forecast is a material macroeconomic milestone."
+    },
+    {
+      "entry_ref": "E12",
+      "section": "WATCHLIST",
+      "headline": "DP World reportedly set to sign Bangladesh terminal concession",
+      "development": "Media reports now identify DP World as the prospective operator of a 15-year concession for Bangladesh’s New Mooring Container Terminal and Overflow Container Yard, after government approval was previously reported. The Financial Express and Times Of Bangladesh report on the expected deal, but signing remains unconfirmed; an executed agreement or official announcement would settle the award.",
+      "why_it_matters": "A confirmed concession would be directly relevant to DP World’s terminal network, but the reported operator and award have yet to be officially established.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E12-S1",
+          "url": "https://today.thefinancialexpress.com.bd/first-page/crucial-nct-deal-signing-with-foreign-port-operator-today-1791395892?amp=true",
+          "publisher": "The Financial Express",
+          "title": "Crucial NCT deal signing with foreign port operator today"
+        },
+        {
+          "ref": "E12-S2",
+          "url": "https://tob.news/cpa-to-get-40-67-nct-revenue/",
+          "publisher": "Times Of Bangladesh",
+          "title": "CPA to get 40-67% NCT revenue"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a11a70-8b57-7050-82fd-0249842e9fc5",
+          "story_id": "evt_01a11545-7b13-726f-b7ab-e5cc31c933ea",
+          "milestone_id": "mst_01a11a77-df79-70a9-8cfb-90c292462b39",
+          "decision": "MONITOR",
+          "verified_at": "2026-10-07T19:00:51Z",
+          "source_urls": [
+            "https://today.thefinancialexpress.com.bd/first-page/crucial-nct-deal-signing-with-foreign-port-operator-today-1791395892?amp=true"
+          ]
+        },
+        {
+          "development_id": "cnd_01a11a70-ff8d-70d0-aba0-9a103ff5cdd3",
+          "story_id": "evt_01a11545-7b13-726f-b7ab-e5cc31c933ea",
+          "milestone_id": "mst_01a11a77-df79-70aa-bf7f-8b7fcf445270",
+          "decision": "MONITOR",
+          "verified_at": "2026-10-07T19:00:52Z",
+          "source_urls": [
+            "https://tob.news/cpa-to-get-40-67-nct-revenue/"
+          ]
+        }
+      ],
+      "selection_rationale": "The newly reported identification of DP World as prospective operator makes this developing concession signal important to leadership."
+    }
+  ],
+  "omitted": [
+    {
+      "entry_ref": "E01",
+      "development_ids": [
+        "cnd_01a11a5e-d024-71e1-a86d-7f6fb771707f"
+      ],
+      "reason": "The off-Qatar strike is covered within the selected Hormuz update, which also adds broader traffic and security developments."
+    },
+    {
+      "entry_ref": "E02",
+      "development_ids": [
+        "cnd_01a11a5e-e939-70c9-9526-ea9e8fb318a3"
+      ],
+      "reason": "The off-Qatar strike overlaps the selected Hormuz update and adds less context on the corridor disruption."
+    },
+    {
+      "entry_ref": "E05",
+      "development_ids": [
+        "cnd_01a11a6d-6824-72be-9c0f-20fa51b1c265"
+      ],
+      "reason": "The US land-lease expansion is less directly relevant to GCC operations, and no throughput-capacity increase is established."
+    },
+    {
+      "entry_ref": "E07",
+      "development_ids": [
+        "cnd_01a11a85-afaa-7007-a109-aedb3fdedb98"
+      ],
+      "reason": "Its FedEx certification milestone overlaps the selected account of the same hub development."
+    },
+    {
+      "entry_ref": "E11",
+      "development_ids": [
+        "cnd_01a11a6e-2458-737c-acc3-b074f0d12111"
+      ],
+      "reason": "The reported holding has no stated GCC asset or operating change and is less directly relevant than the selected developing concession signal."
+    }
+  ],
+  "writer_model": "gpt-6-sol",
+  "writer_usage": {
+    "run_id": "run_01a11a94-a8b9-715e-a0c3-13dd4afc2e8c",
+    "provider": "openai",
+    "model": "gpt-6-sol",
+    "stage": "daily_writer",
+    "input_tokens": 7373,
+    "output_tokens": 5962,
+    "cached_tokens": 0,
+    "reasoning_tokens": 4390,
+    "reasoning_effort": "high",
+    "search_requests": 0,
+    "model_calls": 1,
+    "retry_count": 0,
+    "estimated_cost_usd": 0.0,
+    "duration_seconds": 65.04379013300013
+  },
+  "record": {
+    "digest_id": "dig_01a11a93-aab0-718c-9a3d-082f3d4dd88c",
+    "digest_type": "DAILY",
+    "digest_date": "2026-10-08",
+    "generated_at": "2026-10-08T08:14:07.536826Z",
+    "story_ids": [
+      "evt_01a11a69-54be-72ad-a380-6e0c17d5ce2f",
+      "evt_01a0efea-6e18-73b6-8c8b-0eaa2fb99551",
+      "evt_01a10af2-cbfc-701c-a621-97423c17988a",
+      "evt_01a1155e-d8fe-721f-ae2b-36b332a5bf33",
+      "evt_01a11545-7b13-726f-b7ab-e5cc31c933ea"
+    ]
+  }
+}

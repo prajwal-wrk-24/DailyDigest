@@ -1,0 +1,41 @@
+{
+  "candidates": 23,
+  "duplicate_adjudication": {
+    "adjudicator_calls": 2,
+    "ambiguous_pairs": 2,
+    "cache_hits": 0,
+    "different": 2,
+    "errors": 0,
+    "input_tokens": 2289,
+    "merged_clusters": 0,
+    "output_tokens": 239,
+    "same": 0,
+    "uncertain": 0
+  },
+  "event_type_disagreements": [
+    {
+      "candidate_ids": [
+        "cnd_01a11a5b-379b-70fc-9db6-d8d0ee241aa9",
+        "cnd_01a11a5b-d47c-70b1-8259-70e649fe8c07"
+      ],
+      "event_types": [
+        "PORT_CONGESTION",
+        "SURCHARGE_CHANGE"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a11a5b-522d-731e-bb69-106365357fe3",
+        "cnd_01a11a5d-5c40-731c-a910-0a0a716afcf6"
+      ],
+      "event_types": [
+        "PORT_CONGESTION",
+        "ROUTE_DISRUPTION"
+      ]
+    }
+  ],
+  "groups": 21,
+  "issues": [],
+  "merged_clusters": [],
+  "not_merged": []
+}
