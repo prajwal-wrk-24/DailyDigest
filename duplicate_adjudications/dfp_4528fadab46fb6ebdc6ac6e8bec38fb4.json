@@ -1,0 +1,37 @@
+{
+  "cached": false,
+  "error": null,
+  "fingerprint": "dfp_4528fadab46fb6ebdc6ac6e8bec38fb4",
+  "group_ids": [
+    "grp_01a11f91-95c1-73ff-9955-569d164a7ee9",
+    "grp_01a11f94-76a0-7066-a2cb-a4463529cf60"
+  ],
+  "headlines": [
+    "AD Ports Group acquires Brazil\u2019s CLI for $835 million",
+    "AD Ports Group completes $835 million acquisition of Brazil\u2019s CLI terminals"
+  ],
+  "input_tokens": 1759,
+  "model": "gpt-6-luna",
+  "output_tokens": 75,
+  "prompt_sha256": "3d2c06cf72301d2ef6a4649b43887bcb9f56f3322dd4b2213c3a8e03d0862b8a",
+  "reason": "All reports describe AD Ports Group\u2019s completed acquisition of Brazil\u2019s CLI for about $835 million (AED/Dhs 3.1 billion). References to CLI Sul and CLI Norte identify the same two terminals at Santos and Itaqui, not a separate transaction.",
+  "signals": [
+    "same intelligence domain: PORTS_TERMINALS",
+    "same event type: OWNERSHIP_TRANSACTION",
+    "shared entity: ad ports group",
+    "shared words: 835, acquisition, brazil, cli, concessions, itaqui, long, million, operates, santos, term",
+    "event dates unknown"
+  ],
+  "urls": [
+    [
+      "https://atlant-capital.ae/ad-ports-cli-brazil-aed-3-1-billion-acquisition",
+      "https://gulfnews.com/uae/transport/ad-ports-enters-south-america-with-835m-brazil-deal-1.500698643",
+      "https://thearabianpost.com/ad-ports-seals-record-brazilian-terminal-acquisition",
+      "https://www.indexbox.io/blog/ad-ports-group-completes-835-million-acquisition-of-brazilian-agri-bulk-terminal-operator-cli"
+    ],
+    [
+      "https://www.freshplaza.com/latin-america/article/9879836/ad-ports-group-completes-835-million-acquisition-of-brazil-s-cli-terminals"
+    ]
+  ],
+  "verdict": "SAME_DEVELOPMENT"
+}

@@ -1,0 +1,12 @@
+[
+  {
+    "error_type": "ProviderResponseError",
+    "message": "Brave returned HTTP 402",
+    "query_id": "theme:world-bank-gcc-forecast"
+  },
+  {
+    "error_type": "ProviderResponseError",
+    "message": "Brave returned HTTP 402",
+    "query_id": "theme:gcc-stat-gdp"
+  }
+]

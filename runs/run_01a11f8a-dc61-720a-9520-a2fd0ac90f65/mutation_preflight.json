@@ -1,0 +1,49 @@
+{
+  "collisions": [],
+  "possible_duplicates": [
+    {
+      "candidate_ids": [
+        "cnd_01a11f8b-2c4f-71a0-a2de-3e400e4d20f8",
+        "cnd_01a11f8b-6bc4-7301-b48b-ad5f9d7458d2"
+      ],
+      "corridors": [
+        [],
+        []
+      ],
+      "entities": [
+        [
+          "Government of the United Arab Emirates",
+          "Government of Saudi Arabia"
+        ],
+        [
+          "Government of the United Arab Emirates",
+          "Government of Thailand"
+        ]
+      ],
+      "event_dates": [
+        "2026-10-08",
+        null
+      ],
+      "event_types": [
+        "TRADE_AGREEMENT",
+        "TRADE_AGREEMENT"
+      ],
+      "group_ids": [
+        "grp_01a11f8b-2c4f-71a0-a2de-3e400e4d20f8",
+        "grp_01a11f8b-6bc4-7301-b48b-ad5f9d7458d2"
+      ],
+      "headlines": [
+        "UAE and Saudi Arabia sign rail and energy agreement",
+        "UAE and Thailand conclude CEPA negotiations"
+      ],
+      "reasons": [
+        "same intelligence domain: GOVERNMENT_REGULATION",
+        "same event type: TRADE_AGREEMENT",
+        "shared entity: government of the united arab emirates",
+        "shared words: uae",
+        "event dates unknown"
+      ]
+    }
+  ],
+  "status": "flagged"
+}

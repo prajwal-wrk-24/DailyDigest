@@ -1,0 +1,458 @@
+{
+  "digest_id": "dig_01a11fbb-09e6-70ec-acbc-bb25e35cae00",
+  "digest_date": "2026-10-09",
+  "window": {
+    "start": "2026-10-07T20:00:00Z",
+    "end": "2026-10-08T20:00:00Z",
+    "timezone": "Asia/Dubai"
+  },
+  "generated_at": "2026-10-09T08:15:13.894974Z",
+  "status": "PUBLISHED",
+  "executive_summary": [
+    {
+      "text": "DP World signed a 15-year concession to operate New Mooring Container Terminal and its Overflow Container Yard in Bangladesh, resolving an agreement previously tracked as unconfirmed.",
+      "entry_refs": [
+        "E13"
+      ]
+    },
+    {
+      "text": "Hapag-Lloyd reports ad-hoc-only vessel handling at Jebel Ali and delays at Salalah. Separately, new United States sanctions target vessels and counterparties linked to Iran’s oil trade.",
+      "entry_refs": [
+        "E01",
+        "E05"
+      ]
+    },
+    {
+      "text": "The UAE and Saudi Arabia signed a rail and energy cooperation agreement, while the UAE and Thailand concluded CEPA negotiations. Neither entry establishes an implemented rail link or an effective trade agreement.",
+      "entry_refs": [
+        "E02",
+        "E06"
+      ]
+    },
+    {
+      "text": "APSEZ reported an inaugurated capacity expansion at Colombo West Terminal, adding to the terminal developments relevant to regional container-shipping competition.",
+      "entry_refs": [
+        "E07"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "entry_ref": "E01",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "Hapag-Lloyd reports ad-hoc-only vessel handling at Jebel Ali",
+      "development": "Hapag-Lloyd reports that Jebel Ali is currently handling ad-hoc vessels only amid the conflict situation. It also reports 70% yard density at Jeddah and 72% at Salalah, where berthing delays reach up to 36 hours.",
+      "why_it_matters": "These operating conditions are directly relevant to vessel scheduling and cargo routing through Gulf and nearby ports.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E01-S1",
+          "url": "https://www.hapag-lloyd.com/en/services-information/operational-updates/updates/2026/10/ops-update-middle-east-week41.html",
+          "publisher": "Hapag-Lloyd",
+          "title": "Week 40 – Middle East Operational Update - Hapag-Lloyd"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a11f85-7cf6-7123-b622-9472c4d50b7d",
+          "story_id": "evt_01a11f8a-dc3e-73fe-9205-a92dd5d502c5",
+          "milestone_id": "mst_01a11f8a-dc3e-73ff-9a30-761be0f5f1c3",
+          "decision": "NEW",
+          "verified_at": "2026-10-08T19:00:01Z",
+          "source_urls": [
+            "https://www.hapag-lloyd.com/en/services-information/operational-updates/updates/2026/10/ops-update-middle-east-week41.html"
+          ]
+        }
+      ],
+      "selection_rationale": "The reported Jebel Ali constraint and conditions at nearby ports have direct operational relevance to Gulf trade flows."
+    },
+    {
+      "entry_ref": "E05",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "United States sanctions tankers and entities linked to Iran’s oil trade",
+      "development": "The United States imposed sanctions on 22 vessels, 27 companies and six individuals linked to Iran’s oil trade.",
+      "why_it_matters": "The designations may affect vessel and counterparty decisions in Gulf oil shipping.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E05-S1",
+          "url": "https://straits.live/",
+          "publisher": "Straits",
+          "title": "Strait of Hormuz Closed, Day 222 | Live Tracker & Monitor"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a11f8c-f155-70f5-8fd4-8de0a7a3ebe8",
+          "story_id": "evt_01a11f91-3181-7047-86ef-9a8826e80702",
+          "milestone_id": "mst_01a11f91-3181-7048-9078-e66d7e0e782a",
+          "decision": "NEW",
+          "verified_at": "2026-10-08T19:00:21Z",
+          "source_urls": [
+            "https://straits.live/"
+          ]
+        }
+      ],
+      "selection_rationale": "A new sanctions action targeting vessels and counterparties has direct relevance to Gulf shipping."
+    },
+    {
+      "entry_ref": "E02",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "UAE and Saudi Arabia sign rail and energy cooperation agreement",
+      "development": "The UAE and Saudi Arabia signed an agreement on 8 October 2026 to strengthen rail links and electricity-grid integration. It sets a framework for cross-border connectivity; no rail-link implementation is established.",
+      "why_it_matters": "Rail cooperation could shape future cross-border cargo routes between the two countries.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E02-S1",
+          "url": "https://www.thenationalnews.com/news/uae/2026/10/08/uae-and-saudi-arabia-sign-rail-and-energy-agreement-to-boost-cross-border-trade-and-connectivity/",
+          "publisher": "The National",
+          "title": "UAE and Saudi Arabia sign rail and energy agreement to boost cross-border trade and connectivity | The National"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a11f8b-2c4f-71a0-a2de-3e400e4d20f8",
+          "story_id": "evt_01a11f91-3181-703f-80ad-db8ac783710b",
+          "milestone_id": "mst_01a11f91-3181-7040-8693-ac39885354c3",
+          "decision": "NEW",
+          "verified_at": "2026-10-08T19:00:11Z",
+          "source_urls": [
+            "https://www.thenationalnews.com/news/uae/2026/10/08/uae-and-saudi-arabia-sign-rail-and-energy-agreement-to-boost-cross-border-trade-and-connectivity/"
+          ]
+        }
+      ],
+      "selection_rationale": "The signed framework addresses cross-border goods movement, although it does not yet establish a new rail link."
+    },
+    {
+      "entry_ref": "E07",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "Colombo West Terminal inaugurates capacity expansion",
+      "development": "APSEZ reported the inauguration of Phase II at Colombo West Terminal on 1 October 2026. Reported annual capacity increased from 1.6 million to 3.2 million TEUs.",
+      "why_it_matters": "The added capacity may affect competition for container shipping calls in the region.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E07-S1",
+          "url": "https://www.porttechnology.org/news/port-development/colombo-west-terminal-doubles-capacity-to-3-2-million-teus/",
+          "publisher": "Port Technology International",
+          "title": "Colombo West Terminal doubles capacity to 3.2 million TEUs - Port Technology International"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a11f92-c1e3-701d-8e51-76d18af1f3d8",
+          "story_id": null,
+          "milestone_id": null,
+          "decision": "NEW",
+          "verified_at": "2026-10-08T19:00:29Z",
+          "source_urls": [
+            "https://www.porttechnology.org/news/port-development/colombo-west-terminal-doubles-capacity-to-3-2-million-teus/"
+          ]
+        }
+      ],
+      "selection_rationale": "The inaugurated expansion represents a substantial capacity change at an APSEZ terminal."
+    },
+    {
+      "entry_ref": "E06",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "UAE and Thailand conclude CEPA negotiations",
+      "development": "The UAE and Thailand concluded negotiations on a Comprehensive Economic Partnership Agreement intended to remove trade barriers and boost bilateral trade and investment. Signing and implementation are not established.",
+      "why_it_matters": "The negotiating milestone may lead to changes in trade conditions relevant to UAE cargo flows, subject to a signed agreement.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E06-S1",
+          "url": "https://www.thenationalnews.com/business/economy/2026/10/08/uae-and-thailand-conclude-cepa-talks-to-boost-trade-and-investment/",
+          "publisher": "The National",
+          "title": "UAE and Thailand conclude Cepa talks to boost trade and investment | The National"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a11f8e-0493-7187-8780-a7a3e2ff46b3",
+          "story_id": "evt_01a11f91-3182-70c4-be06-2d750c005bde",
+          "milestone_id": "mst_01a11f91-3182-70c5-a8ab-a2a16d714c4e",
+          "decision": "NEW",
+          "verified_at": "2026-10-08T19:00:23Z",
+          "source_urls": [
+            "https://www.thenationalnews.com/business/economy/2026/10/08/uae-and-thailand-conclude-cepa-talks-to-boost-trade-and-investment/"
+          ]
+        }
+      ],
+      "selection_rationale": "Concluded negotiations mark a substantive trade-policy milestone, while stopping short of a signed agreement."
+    },
+    {
+      "entry_ref": "E04",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "Qatar raises selected customs duties and continues ceramics anti-dumping duties",
+      "development": "PwC reports that Qatar increased customs duties on selected poultry and agricultural products under an Amiri Decree. It also reports continued anti-dumping duties on specified ceramic products originating in or exported from China and India.",
+      "why_it_matters": "The customs-duty increases could affect import costs and sourcing decisions for the specified products in Qatar.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E04-S1",
+          "url": "https://www.pwc.com/m1/en/services/tax/middle-east-tax-news-alerts/2026/gcc-indirect-tax-news-roundup-q3-2026.html",
+          "publisher": "PwC",
+          "title": "GCC Indirect Tax News Roundup – Quarter Three 2026"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a11f8c-396d-70fd-be05-379eed3e3f84",
+          "story_id": null,
+          "milestone_id": null,
+          "decision": "NEW",
+          "verified_at": "2026-10-08T19:00:15Z",
+          "source_urls": [
+            "https://www.pwc.com/m1/en/services/tax/middle-east-tax-news-alerts/2026/gcc-indirect-tax-news-roundup-q3-2026.html"
+          ]
+        }
+      ],
+      "selection_rationale": "The reported duty increases constitute a change to import costs in a GCC market."
+    },
+    {
+      "entry_ref": "E08",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "CSP Abu Dhabi Terminal expands automated vehicle fleet at Khalifa Port",
+      "development": "Specialist coverage attributes to Westwell a fleet of 12 Q-Trucks and six Q-Chassis intelligent guided vehicles operating at CSP Abu Dhabi Terminal by September 2026.",
+      "why_it_matters": "The larger operating fleet is relevant to how a competing UAE terminal develops its container-handling capability.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E08-S1",
+          "url": "https://www.logisticsmiddleeast.com/analysis/how-khalifa-port-built-automation-into-container-performance",
+          "publisher": "Logisticsmiddleeast",
+          "title": "How Khalifa Port built automation into container performance"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a11f9a-50b4-72b0-bf7c-d7d999c3353b",
+          "story_id": null,
+          "milestone_id": null,
+          "decision": "NEW",
+          "verified_at": "2026-10-08T19:00:51Z",
+          "source_urls": [
+            "https://www.logisticsmiddleeast.com/analysis/how-khalifa-port-built-automation-into-container-performance"
+          ]
+        }
+      ],
+      "selection_rationale": "The reported fleet expansion is a substantial automation upgrade at a competing UAE terminal."
+    },
+    {
+      "entry_ref": "E10",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "FedEx’s Dubai World Central hub achieves pharma logistics certification",
+      "development": "FedEx says its Middle East, Indian Subcontinent and Africa hub at Dubai World Central achieved IATA CEIV Pharma certification.",
+      "why_it_matters": "The certification establishes a pharmaceutical-handling credential at a regional UAE logistics hub, without establishing a new service or facility.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E10-S1",
+          "url": "https://newsroom.fedex.com/newsroom/meisa-english/fedex-dubai-world-central-hub-achieves-iata-ceiv-pharma-certification",
+          "publisher": "FedEx",
+          "title": "FedEx Dubai World Central Hub Achieves IATA CEIV Pharma Certification"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a11fb0-50db-733e-ac83-55b6a39144bc",
+          "story_id": null,
+          "milestone_id": null,
+          "decision": "NEW",
+          "verified_at": "2026-10-08T19:01:08Z",
+          "source_urls": [
+            "https://newsroom.fedex.com/newsroom/meisa-english/fedex-dubai-world-central-hub-achieves-iata-ceiv-pharma-certification"
+          ]
+        }
+      ],
+      "selection_rationale": "The certification is a specific healthcare-logistics capability development confirmed by FedEx."
+    },
+    {
+      "entry_ref": "E13",
+      "section": "UPDATES",
+      "headline": "DP World signs concession for Chittagong port terminal and overflow yard",
+      "development": "DP World and the Chittagong Port Authority signed a 15-year concession to operate New Mooring Container Terminal and its Overflow Container Yard. DP World had previously been identified as the prospective operator, but signing was unconfirmed.",
+      "why_it_matters": "The signed concession establishes a terminal operating position for DP World in Bangladesh.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E13-S1",
+          "url": "https://www.thenationalnews.com/business/economy/2026/10/08/dp-world-signs-15-year-concession-for-terminal-at-bangladeshs-chittagong-port/",
+          "publisher": "The National",
+          "title": "DP World signs 15-year concession for terminal at Bangladesh's Chittagong port | The National"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a11f91-6d24-72f1-baf4-3240060acb4d",
+          "story_id": "evt_01a11545-7b13-726f-b7ab-e5cc31c933ea",
+          "milestone_id": "mst_01a11fa0-5d93-7379-8cb1-693484724bcd",
+          "decision": "UPDATE",
+          "verified_at": "2026-10-08T19:00:24Z",
+          "source_urls": [
+            "https://www.thenationalnews.com/business/economy/2026/10/08/dp-world-signs-15-year-concession-for-terminal-at-bangladeshs-chittagong-port/"
+          ]
+        },
+        {
+          "development_id": "cnd_01a11f94-2fc4-72ce-8051-cc63c19dc4c4",
+          "story_id": "evt_01a11545-7b13-726f-b7ab-e5cc31c933ea",
+          "milestone_id": "mst_01a11fa0-5d94-7393-a37a-ba5193936d00",
+          "decision": "UPDATE",
+          "verified_at": "2026-10-08T19:00:35Z",
+          "source_urls": [
+            "https://en.prothomalo.com/business/local/s7di5y8vwm",
+            "https://www.thedailystar.net/news/bangladesh/news/nct-operator-govt-okays-deal-foreign-firm-4288471"
+          ]
+        },
+        {
+          "development_id": "cnd_01a11f94-ef74-72af-a597-f1fdb8d8ee43",
+          "story_id": "evt_01a11545-7b13-726f-b7ab-e5cc31c933ea",
+          "milestone_id": "mst_01a11fa0-5d94-7394-9320-82f43b750e37",
+          "decision": "UPDATE",
+          "verified_at": "2026-10-08T19:00:39Z",
+          "source_urls": [
+            "https://www.dailywaadaa.com/bangladesh/2026/10/08/pm-seeks-dp-world-investment-in-free-trade-zones-rail-based-icds",
+            "https://asia.nikkei.com/business/business-deals/bangladesh-hands-uae-s-dp-world-key-port-contract-after-years-of-delay"
+          ]
+        }
+      ],
+      "selection_rationale": "A signed terminal concession is the clearest material milestone in a story previously tracked as a developing signal."
+    },
+    {
+      "entry_ref": "E14",
+      "section": "WATCHLIST",
+      "headline": "Saudi Ports Authority reportedly discussing investment in Indian port projects",
+      "development": "The Economic Times reports, citing an Indian minister, that Saudi Ports Authority has expressed interest in the Vadhavan and Galathea Bay port projects and that potential financial support is under discussion. No investment commitment is established; a formal commitment or agreement would clarify whether it proceeds.",
+      "why_it_matters": "Saudi participation in either project could become relevant to Gulf–Indian Subcontinent port links if an investment is committed.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E14-S1",
+          "url": "https://economictimes.indiatimes.com/industry/transportation/shipping-/-transport/saudi-arabia-expresses-interest-to-invest-in-indias-port-projects-sonowal/articleshow/134794470.cms",
+          "publisher": "The Economic Times",
+          "title": "Saudi Arabia expresses interest to invest in India’s port projects: Sonowal - The Economic Times"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a11f92-effc-715d-9d20-54c51e344edf",
+          "story_id": "evt_01a11fa0-5d93-737a-ba82-cec0121b66d5",
+          "milestone_id": "mst_01a11fa0-5d93-737b-b184-1f7487d511ac",
+          "decision": "MONITOR",
+          "verified_at": "2026-10-08T19:00:30Z",
+          "source_urls": [
+            "https://economictimes.indiatimes.com/industry/transportation/shipping-/-transport/saudi-arabia-expresses-interest-to-invest-in-indias-port-projects-sonowal/articleshow/134794470.cms"
+          ]
+        }
+      ],
+      "selection_rationale": "The discussions concern potential Saudi involvement in named Indian port projects, but remain short of a commitment."
+    },
+    {
+      "entry_ref": "E17",
+      "section": "WATCHLIST",
+      "headline": "Salalah pharmaceutical and medical industries cluster reportedly proposed",
+      "development": "Oman Observer reports a proposed Salalah City for Pharmaceutical and Medical Industries involving Salalah Free Zone and Raysut Industrial City. The reported first phase covers a combined area of more than one million square metres. A formal zone or authority commitment remains unconfirmed.",
+      "why_it_matters": "If committed, the cluster could create specialist industrial-zone and healthcare-logistics demand in Oman.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E17-S1",
+          "url": "https://www.omanobserver.om/article/1197183/opinion/business/pharma-clusters-power-manufacturing-strategy",
+          "publisher": "Oman Observer",
+          "title": "Pharma clusters power manufacturing strategy - Oman Observer"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a11fa9-e073-723f-9974-ca05678dcd76",
+          "story_id": "evt_01a11fac-9974-7049-9321-6c08fc498609",
+          "milestone_id": "mst_01a11fac-9974-704a-8432-975274e57ac2",
+          "decision": "MONITOR",
+          "verified_at": "2026-10-08T19:01:03Z",
+          "source_urls": [
+            "https://www.omanobserver.om/article/1197183/opinion/business/pharma-clusters-power-manufacturing-strategy"
+          ]
+        }
+      ],
+      "selection_rationale": "The scale and GCC location make the proposal worth monitoring, while its commitment remains unconfirmed."
+    }
+  ],
+  "omitted": [
+    {
+      "entry_ref": "E03",
+      "development_ids": [
+        "cnd_01a11f8b-6bc4-7301-b48b-ad5f9d7458d2"
+      ],
+      "reason": "It covers the same UAE–Thailand CEPA negotiating milestone as the selected entry."
+    },
+    {
+      "entry_ref": "E09",
+      "development_ids": [
+        "cnd_01a11faf-360f-726c-800a-2e21ee6b8d53"
+      ],
+      "reason": "It repeats the FedEx Dubai World Central certification covered by the selected FedEx entry."
+    },
+    {
+      "entry_ref": "E11",
+      "development_ids": [
+        "cnd_01a11fb0-775c-7005-8223-57f017346a9e"
+      ],
+      "reason": "It repeats the FedEx Dubai World Central certification covered by the selected FedEx entry."
+    },
+    {
+      "entry_ref": "E12",
+      "development_ids": [
+        "cnd_01a11fb0-9acc-70b8-8086-eb0f2b0c465f"
+      ],
+      "reason": "It repeats the FedEx Dubai World Central certification covered by the selected FedEx entry."
+    },
+    {
+      "entry_ref": "E15",
+      "development_ids": [
+        "cnd_01a11f96-e87d-739b-9ac0-d989dc57a51e"
+      ],
+      "reason": "The unconfirmed Callao investment is less directly relevant to DP World GCC than the selected port developments."
+    },
+    {
+      "entry_ref": "E16",
+      "development_ids": [
+        "cnd_01a11f97-1e8b-7253-888d-b2b48175f57b"
+      ],
+      "reason": "It covers the same unconfirmed Callao investment as the omitted Callao entry and is less directly relevant to DP World GCC than the selected port developments."
+    }
+  ],
+  "writer_model": "gpt-6-sol",
+  "writer_usage": {
+    "run_id": "run_01a11fbb-b896-71ac-bead-9afe747e9eb4",
+    "provider": "openai",
+    "model": "gpt-6-sol",
+    "stage": "daily_writer",
+    "input_tokens": 8486,
+    "output_tokens": 4053,
+    "cached_tokens": 0,
+    "reasoning_tokens": 2070,
+    "reasoning_effort": "high",
+    "search_requests": 0,
+    "model_calls": 1,
+    "retry_count": 0,
+    "estimated_cost_usd": 0.0,
+    "duration_seconds": 44.72976986200001
+  },
+  "record": {
+    "digest_id": "dig_01a11fbb-09e6-70ec-acbc-bb25e35cae00",
+    "digest_type": "DAILY",
+    "digest_date": "2026-10-09",
+    "generated_at": "2026-10-09T08:15:13.894974Z",
+    "story_ids": [
+      "evt_01a11f8a-dc3e-73fe-9205-a92dd5d502c5",
+      "evt_01a11f91-3181-7047-86ef-9a8826e80702",
+      "evt_01a11f91-3181-703f-80ad-db8ac783710b",
+      "evt_01a11f91-3182-70c4-be06-2d750c005bde",
+      "evt_01a11545-7b13-726f-b7ab-e5cc31c933ea",
+      "evt_01a11fa0-5d93-737a-ba82-cec0121b66d5",
+      "evt_01a11fac-9974-7049-9321-6c08fc498609"
+    ]
+  }
+}
