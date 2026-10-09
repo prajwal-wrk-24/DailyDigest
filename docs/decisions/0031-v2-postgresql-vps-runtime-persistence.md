@@ -297,3 +297,32 @@ ADR-0032 supersedes that: non-authoritative provider-call telemetry is built aft
 `PostgresRuntimeStore` and before CLI and runtime wiring, on its own database connection,
 never the advisory-lock session. Nothing else in this decision changes, and usage
 *files* remain non-authoritative diagnostics (decision 7).
+
+## Amendment (wiring): the runtime is selectable, explicitly
+
+`python -m daily_digest.shadow ... --runtime postgres` runs a command against PostgreSQL;
+`--runtime git` (the default, and what the scheduled M9B workflow uses) is today's Git/file
+runtime and never touches a database. Nothing is detected automatically.
+
+- **Configuration.** The database is named by `DAILYDIGEST_RUNTIME_DATABASE_URL`, a DSN for
+  the runtime role with no password (libpq reads `~/.pgpass`). It is distinct from
+  `DAILYDIGEST_DATABASE_URL` (the migration role's) and `DAILYDIGEST_TEST_DATABASE_URL`
+  (tests only). `--state-dir` is where run artefacts and review packets are written.
+- **Migrate first.** A command never migrates. The store refuses a database behind this
+  code (`N migration(s) behind`, exit 7) at its first connection, before any provider is
+  built or any telemetry connection opened. Migration remains an explicit operator action.
+- **Lifecycle.** One `ExitStack` per command owns, in closing order, the telemetry clients,
+  the telemetry sink and the store (whose close releases the lock). Providers are built
+  lazily by the orchestrator after `verify`, so a completed window or a busy runtime builds
+  none.
+- **Busy.** When another state-changing command holds the lock, `verify` raises
+  `RuntimeBusyError` and the command reports `RUNTIME_BUSY`, exit 9: nothing was run or
+  written. It is not a provider or persistence failure. `status` is a read and never takes
+  the lock.
+- **Commit ambiguity.** A connection lost while the final commit was in flight is reported
+  as an UNCERTAIN persistence outcome (still exit 7), never as a known failure: the commit
+  may have succeeded. For a completed run, the same command run again finds out
+  (`ALREADY_COMPLETED` if it did, with no provider called); for a failed or blocked attempt
+  or a control change the operator inspects `status` first, because a rerun may do work again.
+- **Not done.** No historical import, no production or shadow database, no cutover, no
+  scheduled PostgreSQL run: the Git runtime remains the scheduled one.

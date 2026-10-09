@@ -2,23 +2,37 @@
 
 import inspect
 import json
+import shutil
+from collections.abc import Callable
+from contextlib import ExitStack
 from pathlib import Path
+from types import TracebackType
+from typing import Any, ClassVar
 
 import httpx
 import pytest
 from pydantic import SecretStr
 
 from daily_digest.config import Settings
+from daily_digest.config.schema import PricingConfig
 from daily_digest.providers.brave import BraveSearchProvider
+from daily_digest.providers.errors import ProviderAuthError
 from daily_digest.providers.openai import OpenAIProvider
 from daily_digest.shadow import __main__ as cli
-from daily_digest.shadow.gitstate import MARKER_FILENAME
-from daily_digest.shadow.orchestrator import RunResult
+from daily_digest.shadow.gitstate import (
+    MARKER_FILENAME,
+    LocalStateStore,
+    PersistenceOutcomeUncertainError,
+    RuntimeBusyError,
+    StatePersistenceError,
+)
+from daily_digest.shadow.orchestrator import RunResult, _uncertain_message
 from daily_digest.shadow.pipeline import Registries, load_registries
-from daily_digest.shadow.records import Outcome, load_records
+from daily_digest.shadow.records import EXIT_CODES, Outcome, load_records
 from daily_digest.telemetry.client import TelemetryClient
 from tests.factories_shadow import World, capture_packets, git
 from tests.factories_telemetry import STANDARD_PRICING, RecordingSink
+from tests.test_shadow_orchestrator import msc_service, world_with
 
 REPO = Path(__file__).resolve().parent.parent
 
@@ -235,7 +249,12 @@ class TestPreflightAndProviders:
             _env_file=None, brave_search_api_key=SecretStr("b"), openai_api_key=SecretStr("o")
         )
         plain = cli.live_providers(settings, registries)()
-        watched = cli.live_providers(settings, registries, RecordingSink(), STANDARD_PRICING)()
+        with ExitStack() as stack:
+            watched = cli.live_providers(
+                settings, registries, RecordingSink(), STANDARD_PRICING, stack=stack
+            )()
+            clients = [getattr(watched, name)._client for name in vars(watched)]
+            assert all(isinstance(c, TelemetryClient) and not c.is_closed for c in clients)
 
         for name in (
             "search",
@@ -259,6 +278,8 @@ class TestPreflightAndProviders:
         assert watched.search._client.timeout.read == (  # type: ignore[union-attr]
             registries.app.collection.request_timeout_seconds
         )
+        # The caller's stack owns the telemetry clients: closed when it unwinds, once each.
+        assert all(c.is_closed for c in clients)
 
     def test_a_sink_without_prices_or_prices_without_a_sink_is_refused_up_front(
         self, registries: Registries
@@ -270,6 +291,8 @@ class TestPreflightAndProviders:
             cli.live_providers(settings, registries, RecordingSink())
         with pytest.raises(ValueError, match="both a sink and a pricing configuration"):
             cli.live_providers(settings, registries, pricing=STANDARD_PRICING)
+        with pytest.raises(ValueError, match="ExitStack"):
+            cli.live_providers(settings, registries, RecordingSink(), STANDARD_PRICING)
 
     def test_the_stated_model_timeout_is_the_providers_own_default(self) -> None:
         default = inspect.signature(OpenAIProvider.__init__).parameters["timeout_seconds"].default
@@ -282,3 +305,396 @@ class TestPreflightAndProviders:
         assert "**WAITING_ON_BLOCKED** (exit 4)" in text
         assert "- retries: 0" in text
         assert json.dumps(0) in text
+
+
+# ---------------------------------------------------------------------------
+# Choosing the runtime (ADR-0031): the CLI wiring, without a server
+# ---------------------------------------------------------------------------
+
+DSN = "postgresql://runtime_role:s3cret-pw@db.invalid:5432/runtime_db"
+ENV = cli.RUNTIME_DSN_ENV
+
+
+class StandIn(LocalStateStore):
+    """A directory store behind ``PostgresRuntimeStore``'s constructor and context manager, so
+    the CLI's PostgreSQL wiring runs end to end here. The real store is tested against a
+    server in ``test_postgres_cli.py``."""
+
+    created: ClassVar[list["StandIn"]] = []
+    busy = False
+    uncertain = False
+    unreadable = False
+
+    def __init__(self, dsn: str, root: Path) -> None:
+        super().__init__(root)
+        self.dsn, self.entered, self.closed, self.verified = dsn, 0, 0, 0
+        StandIn.created.append(self)
+
+    def __enter__(self) -> "StandIn":
+        self.entered += 1
+        return self
+
+    def __exit__(
+        self,
+        kind: type[BaseException] | None,
+        error: BaseException | None,
+        trace: TracebackType | None,
+    ) -> None:
+        self.closed += 1
+        EVENTS.append("store")
+
+    def verify(self) -> str | None:
+        self.verified += 1
+        if StandIn.busy:
+            raise RuntimeBusyError("another state-changing command holds the runtime lock")
+        return super().verify()
+
+    def persist(self, message: str, *, base: str | None, outcome: Any = None) -> str | None:
+        if StandIn.uncertain:
+            raise PersistenceOutcomeUncertainError("the connection failed while committing")
+        return super().persist(message, base=base, outcome=outcome)
+
+    def records(self) -> dict[str, Any]:
+        if StandIn.unreadable:
+            raise StatePersistenceError("the runtime database is unreachable")
+        return super().records()
+
+
+EVENTS: list[str] = []
+
+
+class WatchedSink(RecordingSink):
+    """A recording sink with the context-manager protocol, standing in for the real
+    ``PostgresTelemetrySink`` (which never connects until a request is recorded)."""
+
+    created: ClassVar[list["WatchedSink"]] = []
+
+    def __init__(self, dsn: str) -> None:
+        super().__init__()
+        self.dsn = dsn
+        WatchedSink.created.append(self)
+
+    def __enter__(self) -> "WatchedSink":
+        return self
+
+    def __exit__(
+        self,
+        kind: type[BaseException] | None,
+        error: BaseException | None,
+        trace: TracebackType | None,
+    ) -> None:
+        self.close()
+        EVENTS.append("sink")
+
+
+class Built:
+    """What the CLI handed ``live_providers`` for a PostgreSQL command."""
+
+    def __init__(self) -> None:
+        self.calls = 0
+        self.telemetry: Any = None
+        self.pricing: PricingConfig | None = None
+        self.stack: ExitStack | None = None
+        self.world: World | None = None
+
+
+@pytest.fixture
+def wired(monkeypatch: pytest.MonkeyPatch, registries: Registries) -> Built:
+    """The CLI with its PostgreSQL pieces replaced by stand-ins, and a fake ``live_providers``
+    that records what it was given and registers its 'clients' on the caller's stack."""
+    StandIn.created, WatchedSink.created = [], []
+    StandIn.busy = StandIn.uncertain = StandIn.unreadable = False
+    EVENTS.clear()
+    built = Built()
+    world = built.world = World(registries=registries)
+    capture_packets(monkeypatch, world)
+
+    def fake(
+        settings: Settings,
+        regs: Registries,
+        telemetry: Any = None,
+        pricing: PricingConfig | None = None,
+        *,
+        stack: ExitStack | None = None,
+    ) -> Callable[[], Any]:
+        built.telemetry, built.pricing, built.stack = telemetry, pricing, stack
+
+        def factory() -> Any:
+            built.calls += 1
+            if stack is not None:
+                stack.callback(EVENTS.append, "clients")
+            return world.providers()
+
+        return factory
+
+    monkeypatch.setattr(cli, "PostgresRuntimeStore", StandIn)
+    monkeypatch.setattr(cli, "PostgresTelemetrySink", WatchedSink)
+    monkeypatch.setattr(cli, "live_providers", fake)
+    monkeypatch.setenv(ENV, DSN)
+    return built
+
+
+def postgres(command: str, state: Path, *extra: str) -> list[str]:
+    return [command, "--state-dir", str(state), "--runtime", "postgres", *extra]
+
+
+class TestRuntimeSelection:
+    def test_the_default_is_git_and_never_touches_postgresql(
+        self,
+        tmp_path: Path,
+        registries: Registries,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        def forbidden(*args: Any, **kwargs: Any) -> Any:
+            raise AssertionError("the git runtime reached PostgreSQL")
+
+        monkeypatch.setattr(cli, "PostgresRuntimeStore", forbidden)
+        monkeypatch.setattr(cli, "PostgresTelemetrySink", forbidden)
+        monkeypatch.setattr("psycopg.connect", forbidden)
+        monkeypatch.setenv(ENV, DSN)  # even with a runtime DSN in the environment
+        state = _init_local(tmp_path)
+        world = World(registries=registries)
+        capture_packets(monkeypatch, world)
+        seen: list[tuple[Any, ...]] = []
+
+        def live(*args: Any, **kwargs: Any) -> Callable[[], Any]:
+            seen.append((args, kwargs))
+            return world.providers
+
+        monkeypatch.setattr(cli, "live_providers", live)
+
+        assert cli.main(["daily", "--state-dir", str(state), "--local-only"]) == 0
+        assert cli.main(["status", "--state-dir", str(state), "--local-only"]) == 0
+
+        # Exactly today's call: two arguments, no sink, no prices, no stack.
+        assert [len(args) for args, _ in seen] == [2] and seen[0][1] == {}
+        assert "COMPLETED" in capsys.readouterr().out
+
+    def test_the_git_runtime_needs_no_valid_pricing_file(
+        self,
+        tmp_path: Path,
+        registries: Registries,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        config = tmp_path / "config"
+        shutil.copytree(REPO / "config", config)
+        (config / "pricing.yaml").write_text("prices: [not, a, price]\n", encoding="utf-8")
+        monkeypatch.setenv("CONFIG_DIR", str(config))
+        state = _init_local(tmp_path)
+        world = World(registries=registries)
+        capture_packets(monkeypatch, world)
+        monkeypatch.setattr(cli, "live_providers", lambda _s, _r: world.providers)
+
+        assert cli.main(["daily", "--state-dir", str(state), "--local-only"]) == 0
+
+    def test_an_unknown_runtime_is_a_cli_error(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        with pytest.raises(SystemExit) as stopped:
+            cli.main(["status", "--state-dir", str(tmp_path), "--runtime", "oracle"])
+        assert stopped.value.code == 2
+        assert "invalid choice: 'oracle'" in capsys.readouterr().err
+
+    def test_postgres_is_chosen_explicitly_and_builds_the_postgresql_store(
+        self, tmp_path: Path, wired: Built, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        state = _init_local(tmp_path)
+
+        assert cli.main(postgres("status", state)) == 0
+
+        (store,) = StandIn.created
+        assert (store.dsn, store.root) == (DSN, state)
+        assert store.entered == 1 and store.closed == 1
+        assert WatchedSink.created == [] and wired.calls == 0  # status builds no telemetry
+        assert "s3cret-pw" not in capsys.readouterr().out
+
+    def test_postgres_without_a_runtime_dsn_is_a_config_error_that_does_not_echo_anything(
+        self,
+        tmp_path: Path,
+        wired: Built,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        monkeypatch.delenv(ENV)
+
+        assert cli.main(postgres("daily", tmp_path)) == 2
+
+        out = capsys.readouterr().out
+        assert ENV in out and "~/.pgpass" in out
+        assert StandIn.created == [] and WatchedSink.created == []
+
+    def test_postgres_cannot_be_combined_with_local_only_or_init(
+        self, tmp_path: Path, wired: Built, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        assert cli.main(postgres("daily", tmp_path, "--local-only")) == 2
+        assert cli.main(postgres("init", tmp_path)) == 2
+        out = capsys.readouterr().out
+        assert "--local-only is for the git runtime" in out
+        assert "python -m daily_digest.db migrate" in out
+        assert StandIn.created == []
+
+    def test_a_status_the_database_cannot_serve_is_a_persistence_failure(
+        self, tmp_path: Path, wired: Built, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        StandIn.unreadable = True
+
+        assert cli.main(postgres("status", _init_local(tmp_path))) == 7
+        assert "unreachable" in capsys.readouterr().out
+        assert StandIn.created[0].closed == 1
+
+
+class TestAPostgresCommandsLifecycle:
+    def test_daily_enables_telemetry_loads_pricing_and_closes_in_reverse_order(
+        self, tmp_path: Path, wired: Built, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        state = _init_local(tmp_path)
+
+        assert cli.main(postgres("daily", state)) == 0
+
+        (store,), (sink,) = StandIn.created, WatchedSink.created
+        assert sink.dsn == DSN and sink.closed
+        assert wired.telemetry is sink
+        assert isinstance(wired.pricing, PricingConfig) and wired.pricing.prices
+        assert isinstance(wired.stack, ExitStack)
+        assert wired.calls == 1
+        # Provider clients first, then the telemetry sink, then the store (the lock).
+        assert EVENTS == ["clients", "sink", "store"]
+        assert store.entered == 1 and store.closed == 1
+        assert "**COMPLETED**" in capsys.readouterr().out
+
+    def test_a_completed_window_builds_no_providers_but_still_closes_everything(
+        self, tmp_path: Path, wired: Built
+    ) -> None:
+        state = _init_local(tmp_path)
+        assert cli.main(postgres("daily", state)) == 0
+        EVENTS.clear()
+
+        assert cli.main(postgres("daily", state)) == 0
+
+        assert wired.calls == 1  # the first run's; the rerun built nothing
+        assert EVENTS == ["sink", "store"]
+        assert WatchedSink.created[-1].records == []
+
+    def test_malformed_pricing_stops_a_telemetry_command_before_any_provider(
+        self, tmp_path: Path, wired: Built, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:  # fmt: skip
+        config = tmp_path / "config"
+        shutil.copytree(REPO / "config", config)
+        (config / "pricing.yaml").write_text("prices: [not, a, price]\n", encoding="utf-8")
+        monkeypatch.setenv("CONFIG_DIR", str(config))
+
+        assert cli.main(postgres("daily", _init_local(tmp_path))) == 2
+
+        assert "pricing configuration" in capsys.readouterr().out
+        assert wired.calls == 0 and WatchedSink.created == []
+        assert StandIn.created[0].verified == 0 and StandIn.created[0].closed == 1
+
+    def test_a_missing_secret_fails_the_preflight_before_anything_is_built(
+        self, tmp_path: Path, wired: Built, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(cli, "Settings", lambda: Settings(_env_file=None))
+        monkeypatch.delenv("OPENAI_API_KEY")
+
+        assert cli.main(postgres("daily", _init_local(tmp_path))) == 2
+        assert wired.calls == 0 and WatchedSink.created == []
+
+    def test_a_busy_runtime_is_reported_distinctly_and_builds_nothing(
+        self, tmp_path: Path, wired: Built, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        StandIn.busy = True
+        state = _init_local(tmp_path)
+
+        assert cli.main(postgres("daily", state)) == 9 == EXIT_CODES[Outcome.RUNTIME_BUSY]
+        assert cli.main(postgres("weekly", state, "--week-ending", "2026-09-20")) == 9
+        resolve = postgres("resolve", state, "--abandon", "--reason", "r")
+        assert cli.main([*resolve, "--run", "shadow-daily-2026-09-20-asia-dubai"]) == 9
+
+        out = capsys.readouterr().out
+        assert "**RUNTIME_BUSY** (exit 9)" in out and "runtime busy" in out
+        assert "another DailyDigest command is running" in out
+        assert wired.calls == 0 and not any(s.records for s in WatchedSink.created)
+        assert all(store.closed == 1 for store in StandIn.created)
+        assert load_records(state) == {}
+
+    def test_status_does_not_need_the_runtime_lock(self, tmp_path: Path, wired: Built) -> None:
+        StandIn.busy = True  # a held lock refuses verify(); status never calls it
+
+        assert cli.main(postgres("status", _init_local(tmp_path))) == 0
+        assert StandIn.created[0].verified == 0
+
+    def test_a_persistence_outcome_the_client_cannot_know_is_reported_as_uncertain(
+        self, tmp_path: Path, wired: Built, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        StandIn.uncertain = True
+
+        assert cli.main(postgres("daily", _init_local(tmp_path))) == 7
+
+        out = capsys.readouterr().out
+        assert "Persistence outcome is UNCERTAIN" in out
+        assert "completed run may already be durable" in out
+        assert "Re-run the same command" in out
+        assert "ALREADY_COMPLETED without provider spend" in out
+        assert "could not be made durable" not in out  # not described as a definite failure
+        assert EVENTS == ["clients", "sink", "store"]
+
+
+class TestTheUncertainMessageFollowsWhatWasBeingCommitted:
+    """What a rerun does depends on the outcome, so the advice is not one-size-fits-all."""
+
+    def uncertain(self, outcome: Outcome) -> str:
+        result = RunResult(outcome, "shadow-daily-2026-10-01-asia-dubai", "m")
+        return _uncertain_message(result, PersistenceOutcomeUncertainError("connection lost"))
+
+    def test_through_the_command_a_failed_attempt_and_a_control_change_get_their_own_advice(
+        self,
+        tmp_path: Path,
+        wired: Built,
+        registries: Registries,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        state = _init_local(tmp_path)
+        StandIn.uncertain = True
+
+        resolve = postgres("resolve", state, "--abandon", "--reason", "closed")
+        assert cli.main([*resolve, "--run", "shadow-daily-2026-09-20-asia-dubai"]) == 7
+        control = capsys.readouterr().out
+        assert "control change may already be durable" in control
+        assert "ALREADY_COMPLETED" not in control
+
+        assert wired.world is not None
+        wired.world.pages = world_with(registries, SHIPPING_MARITIME=[msc_service()]).pages
+        wired.world.model_failures["extraction"] = ProviderAuthError("401")
+        assert cli.main(postgres("daily", state)) == 7  # FAILED_PROVIDER, then an unknown commit
+        attempt = capsys.readouterr().out
+        assert "attempt may already be durable" in attempt
+        assert "ALREADY_COMPLETED" not in attempt
+
+    def test_a_completed_run_may_be_rerun_and_costs_nothing_if_it_committed(self) -> None:
+        text = self.uncertain(Outcome.COMPLETED)
+        assert "Persistence outcome is UNCERTAIN" in text
+        assert "completed run may already be durable" in text
+        assert "ALREADY_COMPLETED without provider spend" in text
+
+    @pytest.mark.parametrize(
+        "outcome",
+        [Outcome.BLOCKED_COLLISION, Outcome.FAILED_PROVIDER, Outcome.FAILED_PIPELINE],
+    )
+    def test_a_failed_or_blocked_attempt_is_not_promised_a_free_rerun(
+        self, outcome: Outcome
+    ) -> None:
+        text = self.uncertain(outcome)
+        assert "attempt may already be durable" in text
+        assert "Inspect status before rerunning" in text
+        assert "provider and model work again" in text
+        assert "ALREADY_COMPLETED" not in text and "without provider spend" not in text
+
+    @pytest.mark.parametrize("outcome", [Outcome.DECISION_RECORDED, Outcome.ABANDONED])
+    def test_a_control_change_says_to_inspect_status_not_to_expect_already_completed(
+        self, outcome: Outcome
+    ) -> None:
+        text = self.uncertain(outcome)
+        assert "control change may already be durable" in text
+        assert "Inspect status before repeating the command" in text
+        assert "ALREADY_COMPLETED" not in text and "spend" not in text

@@ -718,9 +718,15 @@ The intelligence code learns no SQL. Changes are confined to:
 >   a persist that fails consumes no attempt number, so its retry rewrites the same path.
 > - **`runs.summary`** drops `collision.pairs` (their authority is `domain_runs.collisions`)
 >   and keeps the `canonical_ledger` stamp under a reserved key, so a record round-trips.
-> - **One story per indicator release** (the unique index) is enforced; a reviewed
->   ALLOW_DISTINCT of a *release-identity* collision therefore cannot be made durable
->   (`docs/operations/database.md`, "Known difference").
+> - **One story per indicator release** (the unique index) is enforced, and since the
+>   wiring milestone a *release-identity* collision cannot be allowed at all: `allow-distinct`
+>   refuses a hard pair and a retry ignores an older decision on one
+>   (`docs/operations/database.md`). The index is the backstop, not the guard.
+> - **The runtime is selected with `--runtime postgres`** (default `git`), from
+>   `DAILYDIGEST_RUNTIME_DATABASE_URL`; a busy runtime is `RUNTIME_BUSY` (exit 9); a lost
+>   connection during the final commit is an UNCERTAIN outcome, resolved by running the same
+>   command again. See `docs/operations/database.md`, "Running a command against PostgreSQL".
+>   No import or cutover has been done.
 
 Target: PostgreSQL 16 (Ubuntu 24.04 default), one instance, one database per mode
 (section 21). All identifiers are `text` with `CHECK` patterns, so that `evt_…`, `mst_…`

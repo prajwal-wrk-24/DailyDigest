@@ -234,3 +234,19 @@ class TestClosing:
         sink.record(row())
         sink.close()
         assert conn.closed
+
+    def test_as_a_context_manager_it_closes_once_even_when_the_block_raises(self) -> None:
+        conn = FakeConnection()
+        opener = Opener(conn)
+
+        with (
+            pytest.raises(RuntimeError, match="the command failed"),
+            PostgresTelemetrySink(DSN, opener=opener) as sink,
+        ):
+            sink.record(row())
+            raise RuntimeError("the command failed")
+
+        assert conn.closed
+        sink.record(row())  # closed: dropped, never reconnected
+        assert sink.dropped == 1 and opener.calls == 1
+        sink.close()  # and closing again is harmless

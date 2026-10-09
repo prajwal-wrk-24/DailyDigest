@@ -64,6 +64,7 @@ class TelemetryClient(httpx.Client):
         self._observe = observe
         self._pricing = pricing
         self._warned = False
+        self._warned_unscoped = False
 
     def send(self, request: httpx.Request, **kwargs: Any) -> httpx.Response:
         if current_command() is None:  # no run to attribute it to
@@ -89,11 +90,18 @@ class TelemetryClient(httpx.Client):
         latency_ms = round((time.monotonic() - started) * _MILLISECONDS)
         try:
             observation = self._observe(request, response, error)
-            self._sink.record(
-                build_record(
-                    observation, self._pricing, started_at=started_at, latency_ms=latency_ms
-                )
+            record = build_record(
+                observation, self._pricing, started_at=started_at, latency_ms=latency_ms
             )
+            if record.stage == UNSCOPED and not self._warned_unscoped:
+                # Recorded, not lost, but a complete run labels every request: this is a seam
+                # (a provider call made outside a logical-call scope) that should be fixed.
+                self._warned_unscoped = True
+                logger.warning(
+                    "provider-call telemetry recorded a request outside any stage scope",
+                    extra={"provider": record.provider, "operation": record.operation},
+                )
+            self._sink.record(record)
         except Exception as exc:  # telemetry never reaches the provider
             if not self._warned:
                 self._warned = True

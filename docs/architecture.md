@@ -1623,7 +1623,9 @@ weekly: identity -> refuse if settled / waiting -> read the retained COMPLETED d
 - **Collision decisions.** A person may record ALLOW_DISTINCT for one exact pair a
   BLOCKED run reported, by the fingerprint of both sides' source URLs;
   `apply_plans(allowed_collisions=...)` then lets only that pair through (ADR-0019
-  amendment).
+  amendment). A hard release-identity collision (two stories for one indicator release) is
+  never allowed: `allow-distinct` refuses it and a retry ignores an older decision on it
+  (ADR-0029 amendment, V2 wiring).
 - **Lifecycle.** Durable statuses COMPLETED, BLOCKED, FAILED, ABANDONED. A completed or
   abandoned window is a no-op (`ALREADY_COMPLETED`, `ABANDONED`); a FAILED one may be
   retried from the untouched state; a BLOCKED one only with `--retry-blocked`. While a
@@ -1640,7 +1642,9 @@ weekly: identity -> refuse if settled / waiting -> read the retained COMPLETED d
   items and failed on all is a failed run, never a quiet day.
 - **Outcomes and exit codes.** 0 COMPLETED / ALREADY_COMPLETED / ABANDONED,
   1 FAILED_PIPELINE, 2 FAILED_CONFIG, 3 BLOCKED_COLLISION, 4 WAITING_ON_BLOCKED,
-  5 FAILED_PROVIDER, 6 FAILED_VALIDATION, 7 FAILED_STATE_PERSISTENCE, 8 WAITING_ON_DAILY
+  5 FAILED_PROVIDER, 6 FAILED_VALIDATION, 7 FAILED_STATE_PERSISTENCE, 8 WAITING_ON_DAILY,
+  9 RUNTIME_BUSY (PostgreSQL runtime only: another state-changing command currently holds
+  the advisory lock, so nothing ran or was written; run it again later)
   (and 0 DECISION_RECORDED for `allow-distinct`). Each run prints a
   summary (also written to the Actions job summary) and writes
   `shadow_runs/<run_id>/review.md` for the human reviewer.

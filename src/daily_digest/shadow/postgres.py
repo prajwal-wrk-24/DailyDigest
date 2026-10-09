@@ -54,7 +54,11 @@ from daily_digest.logging_setup import get_logger
 from daily_digest.models.events import VerifiedEvent
 from daily_digest.models.story import StoryEvent
 from daily_digest.models.verification import DuplicateAdjudication
-from daily_digest.shadow.gitstate import StatePersistenceError
+from daily_digest.shadow.gitstate import (
+    PersistenceOutcomeUncertainError,
+    RuntimeBusyError,
+    StatePersistenceError,
+)
 from daily_digest.shadow.outcome import ArtifactRef, RunOutcome
 from daily_digest.shadow.records import CollisionDecision, RunRecord
 from daily_digest.shadow.rows import (
@@ -91,10 +95,6 @@ ORDER BY wanted.n, d.attempt_number, d.position, v.ordinal"""
 """Verdicts in the order the file layout reads them: the caller's run order, then the
 domains in the order they ran, then verification order - never the domain name, a
 timestamp or an enum. Documented in ``docs/operations/database.md``."""
-
-
-class RuntimeBusyError(StatePersistenceError):
-    """Another state-changing command holds the runtime lock; nothing was run."""
 
 
 class StateConflictError(StatePersistenceError):
@@ -195,15 +195,33 @@ def _insert(table: str, row: Mapping[str, Any], tail: str = "") -> sql.Composed:
     )
 
 
+def _connection_failure(exc: BaseException) -> bool:
+    """Whether ``exc`` is the client losing its connection rather than the server refusing a
+    statement: libpq connection errors carry no SQLSTATE, SQL errors always do."""
+    return isinstance(exc, psycopg.OperationalError | psycopg.InterfaceError) and (
+        getattr(exc, "sqlstate", None) is None
+    )
+
+
 @contextmanager
-def _failing_as_persistence(action: str) -> Iterator[None]:
+def _failing_as_persistence(action: str, *, commit: bool = False) -> Iterator[None]:
     """A database failure is a ``StatePersistenceError``, which the orchestrator reports as
-    ``FAILED_STATE_PERSISTENCE`` instead of crashing."""
+    ``FAILED_STATE_PERSISTENCE`` instead of crashing.
+
+    With ``commit``, the block is the final transaction: a *connection* failure there may
+    have struck after the server committed, so it is reported as
+    :class:`PersistenceOutcomeUncertainError`, never as a definite failure.
+    """
     try:
         yield
     except StatePersistenceError:
         raise
     except (psycopg.Error, MigrationError) as exc:
+        if commit and _connection_failure(exc):
+            raise PersistenceOutcomeUncertainError(
+                f"the connection failed while committing ({exc}); the outcome may or may not "
+                "be durable"
+            ) from exc
         raise StatePersistenceError(f"could not {action}: {exc}") from exc
 
 
@@ -417,7 +435,7 @@ class PostgresRuntimeStore:
         if plan.empty:
             return base
         conn = self.connection
-        with _failing_as_persistence("make the outcome durable"), conn.transaction():
+        with _failing_as_persistence("make the outcome durable", commit=True), conn.transaction():
             new_version = self._swap(conn, snapshot.version, plan)
             self._apply(conn, plan)
         logger.info("runtime state committed", extra={"version": new_version, "run": message})

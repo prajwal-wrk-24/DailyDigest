@@ -11,15 +11,25 @@
     python -m daily_digest.shadow allow-distinct --state-dir shadow-state --run <run_id>
                                           --fingerprint cfp_... --reviewer NAME --reason "..."
 
-``--state-dir`` is a checkout of the shadow state branch (``shadow.state_branch``
-in ``config/app.yaml``); every outcome is committed and pushed from it.
-``--local-only`` runs on a plain directory and pushes nothing - development
-only, never the scheduled path.
+**The runtime is chosen explicitly** with ``--runtime``. ``git`` (the default, and the only
+one the scheduled M9B workflow uses) keeps state on the shadow branch: ``--state-dir`` is a
+checkout of it (``shadow.state_branch`` in ``config/app.yaml``) and every outcome is committed
+and pushed from it. ``--local-only`` runs on a plain directory and pushes nothing -
+development only, never the scheduled path.
+
+``--runtime postgres`` keeps state in PostgreSQL (ADR-0031). The database is named by
+``DAILYDIGEST_RUNTIME_DATABASE_URL`` (a DSN with no password: libpq finds it in ``~/.pgpass``;
+use the runtime role, not the migration role), ``--state-dir`` is only where run artefacts
+and review packets are written, and the database must already be migrated
+(``python -m daily_digest.db migrate``): a command never migrates. Daily and Weekly then
+record provider-call telemetry (ADR-0032) on a second connection; ``status`` is a read that
+does not wait for, or take, the runtime lock.
 
 Exit codes: 0 COMPLETED, ALREADY_COMPLETED, ABANDONED or DECISION_RECORDED;
 1 FAILED_PIPELINE; 2 FAILED_CONFIG; 3 BLOCKED_COLLISION; 4 WAITING_ON_BLOCKED;
 5 FAILED_PROVIDER; 6 FAILED_VALIDATION; 7 FAILED_STATE_PERSISTENCE;
-8 WAITING_ON_DAILY. Nothing is delivered to
+8 WAITING_ON_DAILY; 9 RUNTIME_BUSY (another command holds the PostgreSQL runtime lock:
+nothing ran, run it again). Nothing is delivered to
 anyone: digests are written for human review only.
 """
 
@@ -27,15 +37,17 @@ import argparse
 import json
 import os
 from collections.abc import Callable
+from contextlib import ExitStack
 from datetime import date
 from pathlib import Path
 
 import httpx
 from pydantic import SecretStr, ValidationError
 
-from daily_digest.config import Settings
+from daily_digest.config import Settings, load_pricing_config
 from daily_digest.config.errors import ConfigError
 from daily_digest.config.schema import PricingConfig
+from daily_digest.db.telemetry import PostgresTelemetrySink
 from daily_digest.extraction.extractor import EXTRACTION_STAGE
 from daily_digest.ledger.store import default_ledger_path
 from daily_digest.logging_setup import configure_logging
@@ -63,6 +75,7 @@ from daily_digest.shadow.orchestrator import (
     run_weekly,
 )
 from daily_digest.shadow.pipeline import Registries, load_registries
+from daily_digest.shadow.postgres import PostgresRuntimeStore
 from daily_digest.shadow.records import EXIT_CODES, Outcome
 from daily_digest.shadow.runtime import RuntimeStore
 from daily_digest.telemetry.client import Observer, TelemetryClient
@@ -72,6 +85,10 @@ from daily_digest.verification.adjudication import ADJUDICATION_STAGE
 from daily_digest.verification.adjudication import PROMPT_FILENAME as ADJUDICATION_PROMPT_FILENAME
 from daily_digest.verification.verifier import VERIFICATION_STAGE
 
+RUNTIME_DSN_ENV = "DAILYDIGEST_RUNTIME_DATABASE_URL"
+"""The PostgreSQL runtime's DSN (``--runtime postgres``). Not ``DAILYDIGEST_DATABASE_URL``,
+which is the migration role's, and never ``DAILYDIGEST_TEST_DATABASE_URL``, which is tests'."""
+RUNTIMES = ("git", "postgres")
 SOL_TIMEOUT_SECONDS = 300.0
 MODEL_TIMEOUT_SECONDS = 30.0
 """``OpenAIProvider``'s own default timeout, which the Luna stages use. Stated here only so a
@@ -128,6 +145,8 @@ def live_providers(
     registries: Registries,
     telemetry: TelemetrySink | None = None,
     pricing: PricingConfig | None = None,
+    *,
+    stack: ExitStack | None = None,
 ) -> Callable[[], Providers]:
     """Build the real providers, only when a run needs them.
 
@@ -142,9 +161,17 @@ def live_providers(
     stops a telemetry-enabled command before any provider call and never touches a command
     that has no sink. A sink without prices, or prices without a sink, is a programming
     error and raises here rather than silently running unpriced or unobserved.
+
+    **Ownership.** A provider closes only an ``httpx`` client it made itself, so the telemetry
+    clients this function creates are owned by the caller's ``stack``: each is entered on it
+    when the providers are built, and closed (once) when the stack unwinds, before the sink
+    and the store that were entered earlier. Providers built without telemetry are exactly
+    as they were and own their clients.
     """
     if (telemetry is None) != (pricing is None):
         raise ValueError("telemetry needs both a sink and a pricing configuration, or neither")
+    if telemetry is not None and stack is None:
+        raise ValueError("telemetry clients need an ExitStack that will close them")
 
     def build() -> Providers:
         app, stages = registries.app, registries.models.stages
@@ -152,10 +179,11 @@ def live_providers(
         daily, weekly = stages[DAILY_WRITER_STAGE], stages[WEEKLY_WRITER_STAGE]
 
         def client(observe: Observer, timeout: float) -> httpx.Client | None:
-            if telemetry is None or pricing is None:
+            if telemetry is None:
                 return None
-            return TelemetryClient(
-                sink=telemetry, observe=observe, pricing=pricing, timeout=timeout
+            assert pricing is not None and stack is not None  # checked together above
+            return stack.enter_context(
+                TelemetryClient(sink=telemetry, observe=observe, pricing=pricing, timeout=timeout)
             )
 
         def openai(model: str, timeout: float, effort: str | None = None) -> OpenAIProvider:
@@ -236,7 +264,16 @@ def _failed(outcome: Outcome, run_id: str, message: str) -> int:
     return _report(RunResult(outcome, run_id, message))
 
 
-def main(argv: list[str] | None = None) -> int:
+def _store_for(args: argparse.Namespace, app_branch: str, stack: ExitStack) -> RuntimeStore:
+    """The runtime the command selected, owned (and closed) by ``stack``."""
+    if args.runtime == "postgres":
+        return stack.enter_context(PostgresRuntimeStore(args.runtime_dsn, args.state_dir))
+    if args.local_only:
+        return LocalStateStore(args.state_dir)
+    return GitStateStore(args.state_dir, branch=app_branch, remote=args.remote)
+
+
+def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m daily_digest.shadow",
         description="Scheduled shadow operation: persistent shadow state, never delivered.",
@@ -245,6 +282,12 @@ def main(argv: list[str] | None = None) -> int:
     for name in ("init", "daily", "weekly", "status", "resolve", "allow-distinct"):
         sub = commands.add_parser(name)
         sub.add_argument("--state-dir", type=Path, required=True)
+        sub.add_argument(
+            "--runtime",
+            choices=RUNTIMES,
+            default="git",
+            help=f"where run state lives (default: git; postgres needs ${RUNTIME_DSN_ENV})",
+        )
         sub.add_argument(
             "--local-only",
             action="store_true",
@@ -268,7 +311,30 @@ def main(argv: list[str] | None = None) -> int:
             sub.add_argument("--fingerprint", required=True)
             sub.add_argument("--reviewer", required=True)
             sub.add_argument("--reason", required=True)
-    args = parser.parse_args(argv)
+    return parser
+
+
+def _runtime_problem(args: argparse.Namespace) -> str | None:
+    """Why the selected runtime cannot serve this command, checked before anything is opened."""
+    if args.runtime != "postgres":
+        return None
+    if args.local_only:
+        return "--local-only is for the git runtime; it cannot be combined with --runtime postgres"
+    if args.command == "init":
+        return (
+            "init prepares git shadow state; the PostgreSQL runtime is prepared with "
+            "`python -m daily_digest.db migrate`"
+        )
+    if not os.environ.get(RUNTIME_DSN_ENV):
+        return (
+            f"--runtime postgres needs {RUNTIME_DSN_ENV} (a DSN for the runtime role; "
+            "libpq reads the password from ~/.pgpass)"
+        )
+    return None
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = _build_parser().parse_args(argv)
 
     settings = Settings()
     try:
@@ -278,60 +344,83 @@ def main(argv: list[str] | None = None) -> int:
     app = registries.app
     configure_logging(app.logging.level, app.logging.format)
 
-    remote = getattr(args, "remote", "origin")
-    store: RuntimeStore = (
-        LocalStateStore(args.state_dir)
-        if args.local_only
-        else GitStateStore(args.state_dir, branch=app.shadow.state_branch, remote=remote)
-    )
-    if args.command == "init":
-        try:
-            if isinstance(store, GitStateStore):
-                commit = store.initialise()
-            else:
-                write_layout(args.state_dir, branch=app.shadow.state_branch)
-                commit = None
-        except StatePersistenceError as exc:
-            return _failed(Outcome.FAILED_STATE_PERSISTENCE, "init", str(exc))
-        print(f"shadow state initialised in {args.state_dir} ({commit or 'local only'})")
-        return 0
+    if problem := _runtime_problem(args):
+        return _failed(Outcome.FAILED_CONFIG, args.command, problem)
+    args.runtime_dsn = os.environ.get(RUNTIME_DSN_ENV) if args.runtime == "postgres" else None
 
-    ctx = ShadowContext(
-        registries=registries,
-        store=store,
-        canonical_ledger=default_ledger_path(app.paths.state_dir),
-        config_fingerprint=config_fingerprint(
-            Path(settings.config_dir), Path(app.paths.prompts_dir)
-        ),
-        code_version=code_version(Path.cwd()),
-    )
-    if args.command == "status":
-        for record in sorted(store.records().values(), key=lambda r: r.run_id):
-            last = record.attempts[-1].outcome if record.attempts else "-"
-            print(f"{record.run_id:48} {record.status:10} attempts={len(record.attempts)} "
-                  f"last={last}")  # fmt: skip
-        return 0
-    if args.command == "resolve":
-        return _report(abandon(ctx, args.run, reason=args.reason))
-    if args.command == "allow-distinct":
-        return _report(
-            allow_distinct(
-                ctx,
-                args.run,
-                fingerprint=args.fingerprint,
-                reviewer=args.reviewer,
-                reason=args.reason,
-            )
+    # Everything a command opens is entered on this stack and closed, in reverse, however it
+    # ends: provider clients, then the telemetry sink, then the store (which releases the
+    # PostgreSQL runtime lock). Nothing here connects to anything until a run needs it.
+    with ExitStack() as stack:
+        store = _store_for(args, app.shadow.state_branch, stack)
+        if args.command == "init":
+            try:
+                if isinstance(store, GitStateStore):
+                    commit = store.initialise()
+                else:
+                    write_layout(args.state_dir, branch=app.shadow.state_branch)
+                    commit = None
+            except StatePersistenceError as exc:
+                return _failed(Outcome.FAILED_STATE_PERSISTENCE, "init", str(exc))
+            print(f"shadow state initialised in {args.state_dir} ({commit or 'local only'})")
+            return 0
+
+        ctx = ShadowContext(
+            registries=registries,
+            store=store,
+            canonical_ledger=default_ledger_path(app.paths.state_dir),
+            config_fingerprint=config_fingerprint(
+                Path(settings.config_dir), Path(app.paths.prompts_dir)
+            ),
+            code_version=code_version(Path.cwd()),
         )
+        if args.command == "status":
+            return _status(store)
+        if args.command == "resolve":
+            return _report(abandon(ctx, args.run, reason=args.reason))
+        if args.command == "allow-distinct":
+            return _report(
+                allow_distinct(
+                    ctx,
+                    args.run,
+                    fingerprint=args.fingerprint,
+                    reviewer=args.reviewer,
+                    reason=args.reason,
+                )
+            )
 
-    if problems := preflight(args.command, settings, registries):
-        return _failed(Outcome.FAILED_CONFIG, args.command, "; ".join(problems))
-    providers = live_providers(settings, registries)
-    if args.command == "daily":
-        result = run_daily(ctx, providers, run_date=args.date, retry_blocked=args.retry_blocked)
-    else:
-        result = run_weekly(ctx, providers, week_ending=args.week_ending)
-    return _report(result)
+        if problems := preflight(args.command, settings, registries):
+            return _failed(Outcome.FAILED_CONFIG, args.command, "; ".join(problems))
+        if args.runtime_dsn is None:
+            providers = live_providers(settings, registries)
+        else:
+            # Telemetry is enabled for a PostgreSQL run, and only then is pricing needed: a
+            # malformed price file stops the command here, before any provider exists.
+            try:
+                pricing = load_pricing_config(settings.config_dir)
+            except (ConfigError, ValidationError, OSError) as exc:
+                return _failed(Outcome.FAILED_CONFIG, args.command, f"pricing configuration: {exc}")
+            sink = stack.enter_context(PostgresTelemetrySink(args.runtime_dsn))
+            providers = live_providers(settings, registries, sink, pricing, stack=stack)
+        if args.command == "daily":
+            result = run_daily(ctx, providers, run_date=args.date, retry_blocked=args.retry_blocked)
+        else:
+            result = run_weekly(ctx, providers, week_ending=args.week_ending)
+        return _report(result)
+
+
+def _status(store: RuntimeStore) -> int:
+    """List the runs. A read: on PostgreSQL it takes no runtime lock, so it works while
+    another command is running."""
+    try:
+        records = store.records()
+    except StatePersistenceError as exc:
+        return _failed(Outcome.FAILED_STATE_PERSISTENCE, "status", str(exc))
+    for record in sorted(records.values(), key=lambda r: r.run_id):
+        last = record.attempts[-1].outcome if record.attempts else "-"
+        print(f"{record.run_id:48} {record.status:10} attempts={len(record.attempts)} "
+              f"last={last}")  # fmt: skip
+    return 0
 
 
 assert set(EXIT_CODES) == set(Outcome)

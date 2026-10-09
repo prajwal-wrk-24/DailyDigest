@@ -699,15 +699,17 @@ class TestAWeeklyReadsOnlyWhatCompleted:
         window = weekly_window(WEEK_END, timezone="Asia/Dubai", week_ends_on="sunday")
         first_day, *later_days = week_days(window)
 
-        # BLOCKED -> a person's ALLOW_DISTINCT -> retry -> COMPLETED.
+        # BLOCKED by a hard release-identity collision, which no decision can waive -> the
+        # day's pages change (the second forecast is gone) -> retry -> COMPLETED.
         clock.at(dubai(first_day))
         blocked = run_daily(ctx, world.providers)
         assert blocked.outcome is Outcome.BLOCKED_COLLISION and blocked.record is not None
         (fingerprint,) = blocked.record.collision_pairs()
-        decided = allow_distinct(
+        refused = allow_distinct(
             ctx, blocked.run_id, fingerprint=fingerprint, reviewer="operator", reason="reviewed"
         )
-        assert decided.outcome is Outcome.DECISION_RECORDED
+        assert refused.outcome is Outcome.FAILED_CONFIG
+        world.pages[MonitoringDomain.MACROECONOMICS_TRADE] = [macro_forecast("imf", 3.4)]
         retried = run_daily(ctx, world.providers, retry_blocked=True)
         assert retried.outcome is Outcome.COMPLETED, retried.message
         assert retried.record is not None and len(retried.record.attempts) == 2

@@ -168,3 +168,12 @@ model was uncertain, and never because an ordinary pair *might* be one developme
   (ADR-0019).
 - **Use Sol.** It would be more expensive for a narrow classification; the design needs
   the cheap class.
+
+## Amendment (V2 wiring): the one hard collision is not waivable
+
+`BLOCKED_COLLISION` arises only for a hard collision (two stories for one indicator release
+identity). ADR-0029 decision 6a let a reviewer ALLOW_DISTINCT any pair a BLOCKED run
+reported, which for this pair contradicts "one release identity, one story" (ADR-0024). It no
+longer can: `allow-distinct` refuses a hard pair before recording anything, and a retry
+ignores an older decision on one. See the ADR-0029 amendment. Possible duplicates are
+unaffected: they are adjudicated, merged or flagged, never blocked.

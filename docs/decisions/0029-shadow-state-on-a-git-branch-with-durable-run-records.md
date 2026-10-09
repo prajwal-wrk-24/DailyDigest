@@ -228,3 +228,26 @@ Unchanged:
 
 After V2 cutover the `shadow-state` branch is frozen as historical evidence and never
 written again.
+
+## Amendment (V2 wiring): a hard release-identity collision cannot be allowed
+
+Decision 6a said a person may record ALLOW_DISTINCT for one exact pair a BLOCKED run
+reported. After ADR-0030 the only pair a shadow run blocks on is a **hard** collision: two
+CREATEs for one indicator release identity (`same release: <identity>`). Allowing it would
+open two stories for one release, which ADR-0024 forbids and the PostgreSQL runtime's
+unique index refuses at commit. So the decision is corrected:
+
+- `allow-distinct` **refuses** a hard pair, immediately, before anything is recorded or
+  committed, and says so (exit 2, `FAILED_CONFIG`). The BLOCKED run stays BLOCKED; the ways
+  out are a retry once the cause is gone (extraction variance) and `resolve --abandon`.
+- "Hard" is read from the pair's stored `reasons` (`CollisionPair.hard`,
+  `verification.preflight.reasons_are_hard`), so it holds for records written before the
+  rule, in the Git and PostgreSQL runtimes alike.
+- A retry **ignores** a decision recorded earlier for a hard pair (`run_domain` waives only
+  non-hard fingerprints), so the invariant never depends on how a decision was made.
+- A pair that is not a release collision can still be allowed exactly as before (the
+  decision, `waivers_used`, `collision_waivers.json`). The shadow policy no longer produces
+  such a BLOCKED pair, so in practice this serves records an earlier policy wrote.
+
+This is a deliberate behaviour correction, not a relaxation of anything else: the preflight,
+the fingerprint, once-only decisions and the BLOCKED procedure are unchanged.

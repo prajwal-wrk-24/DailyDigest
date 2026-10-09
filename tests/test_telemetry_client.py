@@ -203,6 +203,34 @@ class TestEveryActualRequestIsOneRecord:
         assert first.logical_call_id != second.logical_call_id
         assert (first.retry_number, second.retry_number) == (0, 0)
 
+    def test_an_unscoped_request_is_kept_and_warned_about_once_per_client(
+        self, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        sink = RecordingSink()
+        client = telemetry_client(sink, lambda r: answered())
+
+        with caplog.at_level(logging.WARNING), command():
+            client.post(OPENAI_URL, json={"model": "gpt-6-sol"})
+            client.post(OPENAI_URL, json={"model": "gpt-6-sol"})
+
+        assert len(sink.records) == 2  # recorded, not lost
+        warnings = [r for r in caplog.records if "outside any stage scope" in r.getMessage()]
+        assert len(warnings) == 1
+        assert (warnings[0].provider, warnings[0].operation) == (  # type: ignore[attr-defined]
+            "openai",
+            "responses",
+        )
+
+    def test_a_scoped_request_raises_no_unscoped_warning(
+        self, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        provider, _ = model_provider(RecordingSink(), answered())
+
+        with caplog.at_level(logging.WARNING), command():
+            ask(provider)
+
+        assert not [r for r in caplog.records if "outside any stage scope" in r.getMessage()]
+
     def test_nothing_is_recorded_without_a_command(self) -> None:
         sink = RecordingSink()
         provider, seen = model_provider(sink, answered())

@@ -14,7 +14,8 @@ once, not on every request.
 """
 
 from collections.abc import Callable
-from typing import Any, Final
+from types import TracebackType
+from typing import Any, Final, Self
 
 from psycopg.types.json import Jsonb
 
@@ -102,6 +103,17 @@ class PostgresTelemetrySink:
                 "provider-call telemetry disabled for the rest of this command",
                 extra={"error": type(exc).__name__, "sqlstate": getattr(exc, "sqlstate", None)},
             )
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(
+        self,
+        kind: type[BaseException] | None,
+        error: BaseException | None,
+        trace: TracebackType | None,
+    ) -> None:
+        self.close()
 
     def close(self) -> None:
         self._closed = True

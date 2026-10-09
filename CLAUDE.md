@@ -160,7 +160,9 @@ recommendation is more shadow data before any provider decision.
   (`--retry-blocked`) or abandons it. A weekly waits (`WAITING_ON_DAILY`) until its seven
   days are settled.
 - **Collision decisions:** a person may record `ALLOW_DISTINCT` for one exact pair a
-  BLOCKED run reported (`allow-distinct`, fingerprint of both sides' source URLs). Never
+  BLOCKED run reported (`allow-distinct`, fingerprint of both sides' source URLs), **except a
+  hard release-identity collision, which is refused: one release identity is one story**
+  (ADR-0029 amendment; a retry also ignores an older decision on one). Never
   waive by entity, domain or wildcard, never decide automatically, and never weaken the
   preflight itself (ADR-0019 amendment).
 - **Fail fast:** `insufficient_quota` is a non-retryable `ProviderQuotaExhaustedError`;
@@ -235,11 +237,16 @@ What does not exist, by design:
 
 **The test suite makes no external API calls** and must stay that way.
 
-**The PostgreSQL runtime store exists but is not wired in** (ADR-0031,
+**The PostgreSQL runtime store is selectable, never the default** (ADR-0031,
 `docs/operations/database.md`). `daily_digest.db` has connections, ordered SQL migrations
 (`src/daily_digest/db/migrations/`, applied migrations are immutable) and the schema with
 least-privilege grants; `shadow.postgres.PostgresRuntimeStore` is the `RuntimeStore` over it.
-No command can select it and the JSONL/Git runtime is unchanged, so M9B is untouched.
+`python -m daily_digest.shadow ... --runtime postgres` selects it (explicitly: the default is
+`git`, nothing is detected), from `DAILYDIGEST_RUNTIME_DATABASE_URL` (the runtime role, no
+password; never `DAILYDIGEST_DATABASE_URL` or `DAILYDIGEST_TEST_DATABASE_URL`). A command never
+migrates: a database behind the code is refused before any provider is built. The JSONL/Git
+runtime is unchanged and is what M9B runs, so M9B is untouched. No import of Git history, no
+production or shadow database and no cutover exist.
 - **The store's rules.** One global advisory lock per command, taken in `verify()`. No SQL
   transaction is ever open across provider work. Stories are an in-memory snapshot; nothing
   is written until the one completion transaction, which compare-and-swaps
@@ -254,16 +261,25 @@ No command can select it and the JSONL/Git runtime is unchanged, so M9B is untou
   coverage; `pytest -m postgres --cov-config=tests/postgres.coveragerc` requires it at 100%.
 - **The shadow package never calls a method named like a ledger write** (`_write`,
   `create_story`, ...): a test enforces it, so the store's SQL step is `_apply`.
-- **Provider-call telemetry exists but is not wired in** (ADR-0032, migration 0002,
+- **Commands under `--runtime postgres`.** One `ExitStack` closes the telemetry clients, then
+  the sink, then the store (the lock). Providers are built lazily after `verify`, so
+  `ALREADY_COMPLETED` and a busy runtime (`RUNTIME_BUSY`, exit 9, nothing ran) build none and
+  open no telemetry connection. `status` takes no lock. A connection lost during the final
+  commit is an UNCERTAIN outcome (exit 7), never "failed": for a completed run rerun the
+  same command (`ALREADY_COMPLETED`); for a failed/blocked attempt or a control change inspect
+  `status` first.
+- **Provider-call telemetry is wired only into `--runtime postgres`** (ADR-0032, migration 0002,
   `daily_digest.telemetry`, `db/telemetry.py`, `config/pricing.yaml`). One append-only
   `provider_calls` row per *actual* request, recorded at the injected `httpx` client
   (`TelemetryClient.send`), never in the providers' retry loops. It is non-authoritative: it
   must never decide a run's status, Story state, a digest, the version check or
   `ledger_version`, and a failure to record it must never fail a run (the sink is
   fail-open). It must never use the advisory-lock connection, and `ALREADY_COMPLETED` opens
-  none. No command creates a sink yet: `live_providers(..., telemetry=, pricing=)` is the seam,
-  and `config/pricing.yaml` is loaded only when telemetry is enabled (`load_pricing_config`),
-  never by `load_registries`, so it is no dependency of a command without a sink.
+  none. Only `--runtime postgres` Daily and Weekly create a sink
+  (`live_providers(..., telemetry=, pricing=, stack=)`), and `config/pricing.yaml` is loaded
+  only then (`load_pricing_config`), never by `load_registries`, so the Git runtime has no
+  dependency on it. The first real run must inspect the recorded `service_tier` before any
+  request tier is considered; provider requests are unchanged.
   Unknown usage is NULL, never 0; an unpriced call is NULL, never 0; `estimated_cost_usd` is
   an estimate at list price (never "billed"), with its `pricing_basis` snapshot, and prices
   are changed by adding an entry with a later `effective_from`. `ProviderUsage` and

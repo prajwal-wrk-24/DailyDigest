@@ -63,7 +63,11 @@ from daily_digest.reporting.writer import (
     DraftValidationError,
     InvalidPacketError,
 )
-from daily_digest.shadow.gitstate import StatePersistenceError
+from daily_digest.shadow.gitstate import (
+    PersistenceOutcomeUncertainError,
+    RuntimeBusyError,
+    StatePersistenceError,
+)
 from daily_digest.shadow.outcome import RunOutcome, daily_outcome, weekly_outcome
 from daily_digest.shadow.pipeline import DomainRun, Registries, StageFailedError, run_domain
 from daily_digest.shadow.providers import (
@@ -224,6 +228,53 @@ def _refusal(ctx: ShadowContext, run_id: str) -> RunResult | None:
     return None
 
 
+def _verify_refused(run_id: str, exc: IsolationError | StatePersistenceError) -> RunResult:
+    """What a failed ``verify`` is. A busy runtime is not a failure: another command holds the
+    lock, nothing was run, and the same command can simply be run again later."""
+    if isinstance(exc, RuntimeBusyError):
+        return RunResult(
+            Outcome.RUNTIME_BUSY,
+            run_id,
+            f"runtime busy: another DailyDigest command is running against this database "
+            f"({exc}). Nothing was run or written; run this command again when it has finished",
+        )
+    return RunResult(Outcome.FAILED_STATE_PERSISTENCE, run_id, str(exc))
+
+
+def _uncertain_message(result: RunResult, exc: StatePersistenceError) -> str:
+    """What to tell an operator when the commit's fate is unknown. What a rerun does depends
+    on what was being committed, so the advice is per outcome: only a COMPLETED window is
+    certain to come back as ``ALREADY_COMPLETED`` (no provider spend)."""
+    head = f"Persistence outcome is UNCERTAIN ({exc})."
+    if result.outcome is Outcome.COMPLETED:
+        return (
+            f"{head} The completed run may already be durable. Re-run the same command; if it "
+            "committed, the rerun will return ALREADY_COMPLETED without provider spend."
+        )
+    if result.outcome in (Outcome.DECISION_RECORDED, Outcome.ABANDONED):
+        return (
+            f"{head} The control change may already be durable. Inspect status before "
+            "repeating the command."
+        )
+    return (
+        f"{head} The attempt may already be durable. Inspect status before rerunning; a "
+        "rerun may legitimately perform provider and model work again."
+    )
+
+
+def _not_durable(result: RunResult, exc: StatePersistenceError) -> RunResult:
+    """A run whose final write failed. A connection lost *during the commit* is not a known
+    failure: the commit may have reached the server, so the outcome is described as uncertain
+    (never retried here) and the operator is told how to find out."""
+    if isinstance(exc, PersistenceOutcomeUncertainError):
+        message = _uncertain_message(result, exc)
+    else:
+        message = f"{result.outcome} could not be made durable: {exc}"
+    return RunResult(
+        Outcome.FAILED_STATE_PERSISTENCE, result.run_id, message, result.record, result.summary
+    )
+
+
 def _persist(
     ctx: ShadowContext, result: RunResult, base: str | None, facts: RunOutcome | None = None
 ) -> RunResult:
@@ -235,13 +286,7 @@ def _persist(
             f"shadow: {result.run_id} {result.outcome} ({status})", base=base, outcome=facts
         )
     except StatePersistenceError as exc:
-        return RunResult(
-            Outcome.FAILED_STATE_PERSISTENCE,
-            result.run_id,
-            f"{result.outcome} could not be made durable: {exc}",
-            result.record,
-            result.summary,
-        )
+        return _not_durable(result, exc)
     return result
 
 
@@ -325,7 +370,7 @@ def run_daily(
         ctx.check_isolation()
         base = ctx.store.verify()
     except (IsolationError, StatePersistenceError) as exc:
-        return RunResult(Outcome.FAILED_STATE_PERSISTENCE, run_id, str(exc))
+        return _verify_refused(run_id, exc)
 
     if (refused := _refusal(ctx, run_id)) is not None:
         return refused
@@ -606,7 +651,7 @@ def run_weekly(
         ctx.check_isolation()
         base = ctx.store.verify()
     except (IsolationError, StatePersistenceError) as exc:
-        return RunResult(Outcome.FAILED_STATE_PERSISTENCE, run_id, str(exc))
+        return _verify_refused(run_id, exc)
     if (refused := _refusal(ctx, run_id)) is not None:
         return refused
     records = ctx.store.records()
@@ -776,7 +821,7 @@ def _operator_base(ctx: ShadowContext, run_id: str) -> tuple[str | None, RunResu
         ctx.check_isolation()
         return ctx.store.verify(), None
     except (IsolationError, StatePersistenceError) as exc:
-        return None, RunResult(Outcome.FAILED_STATE_PERSISTENCE, run_id, str(exc))
+        return None, _verify_refused(run_id, exc)
 
 
 def abandon(ctx: ShadowContext, run_id: str, *, reason: str) -> RunResult:
@@ -854,6 +899,16 @@ def allow_distinct(
             run_id,
             f"{fingerprint} is not a pair {run_id} reported: {', '.join(sorted(pairs)) or 'none'}",
         )
+    if pair.hard:
+        return RunResult(
+            Outcome.FAILED_CONFIG,
+            run_id,
+            f"{fingerprint} is a hard release-identity collision ({', '.join(pair.reasons)}): "
+            "one indicator release and reference period is one story (ADR-0024), so no "
+            "reviewer can allow two. Nothing was recorded. The run stays BLOCKED; close it "
+            f"with `resolve --run {run_id} --abandon --reason ...` "
+            "(docs/operations/shadow_runbook.md)",
+        )
     if not reviewer.strip() or not reason.strip():
         return RunResult(Outcome.FAILED_CONFIG, run_id, "a decision needs a reviewer and a reason")
     if fingerprint in ctx.store.decisions():
@@ -879,5 +934,5 @@ def allow_distinct(
     try:
         ctx.store.persist(f"shadow: {status} {fingerprint} for {run_id}", base=base)
     except StatePersistenceError as exc:
-        return RunResult(Outcome.FAILED_STATE_PERSISTENCE, run_id, str(exc))
+        return _not_durable(result, exc)
     return result

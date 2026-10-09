@@ -277,8 +277,22 @@ open and change none of them.
   `live_providers(settings, registries, telemetry, pricing)`. A command without telemetry
   needs no valid price file, so telemetry configuration cannot stop the M9B path. The file
   is still hashed into `config_fingerprint` with every other `config/*.yaml`.
-- **Not wired.** The shadow CLI creates no sink, so no command records telemetry yet;
-  `live_providers` with a sink and prices is the seam CLI wiring will use.
+- **Wired for the PostgreSQL runtime only.** `--runtime postgres` Daily and Weekly commands
+  create a `PostgresTelemetrySink` on the runtime DSN, load `config/pricing.yaml`
+  (`load_pricing_config`; a malformed file stops that command with exit 2 before any
+  provider exists), and call `live_providers(settings, registries, sink, pricing, stack=)`.
+  The command's `ExitStack` closes the telemetry clients, then the sink, then the store. The
+  Git runtime passes no sink and needs no pricing file. The sink connects lazily, so
+  `ALREADY_COMPLETED`, a busy runtime and control commands (`resolve`, `allow-distinct`)
+  open no telemetry connection.
+- **An unscoped request warns.** A request recorded inside a command but outside any
+  logical-call scope still becomes an `unscoped` row, and now logs one warning per client.
+  A complete Daily or Weekly produces none (tested).
+- **First live run: read `service_tier` before changing anything.** Pricing is unchanged: a
+  row is priced only when the response's `service_tier` matches a configured entry
+  (`default`). The first real PostgreSQL run must inspect the recorded `service_tier` (and
+  how many rows are unpriced) before anyone decides whether an explicit request tier should
+  be configured. This milestone changes no provider request.
 
 ## Relationship to existing ADRs
 

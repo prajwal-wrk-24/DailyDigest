@@ -64,6 +64,20 @@ class StatePersistenceError(Exception):
     """The shadow state could not be read or written safely."""
 
 
+class RuntimeBusyError(StatePersistenceError):
+    """Another state-changing command holds the runtime lock; nothing was run.
+
+    Raised by a store that serialises commands with a lock (PostgreSQL). The orchestrator
+    reports it as ``RUNTIME_BUSY``, not as a persistence failure: nothing failed.
+    """
+
+
+class PersistenceOutcomeUncertainError(StatePersistenceError):
+    """The connection failed while the final commit was in flight, so whether the outcome
+    became durable is unknown. It is not a definite failure: the commit may have succeeded.
+    Asking for the same window again finds out (a completed window is a no-op)."""
+
+
 class LocalStateStore(FileRuntimeStore):
     """A plain directory. Development and tests only: nothing leaves the disk."""
 

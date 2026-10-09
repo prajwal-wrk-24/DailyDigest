@@ -64,6 +64,7 @@ summary's `per_domain`).
 | `ALREADY_COMPLETED` | 0 | This window already completed; nothing was processed | none |
 | `ABANDONED` | 0 | An operator closed this window; nothing was processed | none |
 | `DECISION_RECORDED` | 0 | An ALLOW_DISTINCT decision was committed (section 5) | retry the blocked day with `--retry-blocked` |
+| `RUNTIME_BUSY` | 9 | PostgreSQL runtime only (`--runtime postgres`): another state-changing command holds the runtime lock; nothing ran | run it again when the other command has finished |
 | `FAILED_PIPELINE` | 1 | Unexpected error; recorded as FAILED, nothing promoted | read the attempt's error; fix; rerun the same day |
 | `FAILED_CONFIG` | 2 | Preflight failed (key, config, prompt, model stage), a day that has not ended, a day out of window order, or a bad invocation | fix the configuration or the date; rerun |
 | `BLOCKED_COLLISION` | 3 | A hard collision: two stories for one indicator release (ADR-0030) | section 5 |
@@ -128,7 +129,10 @@ run through.
      11). Nothing from the blocked attempt was applied, so the retry starts clean; if the
      preflight refuses again, it is BLOCKED again.
    - *Record that the pair is distinct, then retry* (ADR-0029 6a, the ADR-0019
-     amendment). Only when you can confidently say, from the sources, that the two are
+     amendment). **Not for a release-identity collision**: the pair a shadow run blocks on
+     is two stories for one indicator release (`same release: ...`), which can never be
+     two developments, so `allow-distinct` refuses it (`FAILED_CONFIG`, nothing recorded).
+     Retry or abandon instead. For any other pair, only when you can confidently say, from the sources, that the two are
      different developments (different asset, route, measure, party or event), not two
      reports of one:
      `python -m daily_digest.shadow allow-distinct --state-dir shadow-state --run <run_id>

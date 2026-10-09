@@ -24,7 +24,7 @@ from daily_digest.models.enums import MonitoringDomain
 from daily_digest.models.events import VerifiedEvent
 from daily_digest.providers.errors import ProviderAuthError
 from daily_digest.shadow import orchestrator
-from daily_digest.shadow.gitstate import StatePersistenceError
+from daily_digest.shadow.gitstate import RuntimeBusyError, StatePersistenceError
 from daily_digest.shadow.orchestrator import (
     ShadowContext,
     abandon,
@@ -37,10 +37,16 @@ from daily_digest.shadow.pipeline import DomainRun, Registries, load_registries,
 from daily_digest.shadow.postgres import (
     ADVISORY_LOCK_KEY,
     PostgresRuntimeStore,
-    RuntimeBusyError,
     StateConflictError,
 )
-from daily_digest.shadow.records import Outcome, RunStatus, daily_run_id, week_days, weekly_window
+from daily_digest.shadow.records import (
+    CollisionDecision,
+    Outcome,
+    RunStatus,
+    daily_run_id,
+    week_days,
+    weekly_window,
+)
 from tests.factories_shadow import Clock, World, capture_packets, context, dubai
 from tests.postgres_support import APP_ROLE, app_dsn
 from tests.test_collision_decisions import _blocked
@@ -135,6 +141,19 @@ def versions(db: Connection) -> tuple[int, int]:
     row = db.execute("SELECT version, ledger_version FROM dailydigest.runtime_state").fetchone()
     assert row is not None
     return int(row[0]), int(row[1])
+
+
+def make_pairs_waivable(db: Connection) -> None:
+    """Rewrite the reasons a BLOCKED run stored for its refused pairs to those of a pair that
+    is *not* a release-identity collision (what the earlier refuse-everything policy
+    produced). The shadow policy now blocks only on hard collisions, which no decision can
+    waive, so a waivable BLOCKED pair can no longer be produced by running: it is made by
+    rewriting the record, the way an older run wrote it."""
+    db.execute(
+        "UPDATE dailydigest.domain_runs SET collisions = (SELECT jsonb_agg(jsonb_set(c, "
+        "'{reasons}', '[\"same intelligence domain: x\", \"similar headline\"]'::jsonb)) "
+        "FROM jsonb_array_elements(collisions) c) WHERE jsonb_array_length(collisions) > 0"
+    )
 
 
 def ctx(
@@ -396,7 +415,7 @@ class TestFailedAndBlockedAttemptsWriteNoCanonicalState:
 
 
 class TestBlockedDecisionRetry:
-    def blocked_day(
+    def blocked_run(
         self,
         registries: Registries,
         first: PostgresRuntimeStore,
@@ -408,7 +427,26 @@ class TestBlockedDecisionRetry:
         capture_packets(monkeypatch, world)
         blocked = run_daily(ctx(registries, first, clock, canonical), world.providers)
         assert blocked.outcome is Outcome.BLOCKED_COLLISION
-        fingerprint = blocked.summary["collision"]["pairs"][0]["fingerprint"]
+        return world, blocked, blocked.summary["collision"]["pairs"][0]["fingerprint"]
+
+    def blocked_day(
+        self,
+        registries: Registries,
+        first: PostgresRuntimeStore,
+        database: Connection,
+        clock: Clock,
+        canonical: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> tuple[World, Any, str]:
+        """A BLOCKED day whose pair a person has decided is two developments. Only a pair that
+        is not a release-identity collision can be decided, so the stored pair is rewritten
+        as one (see ``make_pairs_waivable``)."""
+        world, blocked, fingerprint = self.blocked_run(
+            registries, first, clock, canonical, monkeypatch
+        )
+        make_pairs_waivable(database)
+        first.close()
+        first = PostgresRuntimeStore(first._dsn, first.root)  # a fresh unit of work
         decided = allow_distinct(
             ctx(registries, first, clock, canonical),
             blocked.run_id,
@@ -417,6 +455,7 @@ class TestBlockedDecisionRetry:
             reason="reviewed in a test",
         )
         assert decided.outcome is Outcome.DECISION_RECORDED
+        first.close()
         return world, blocked, fingerprint
 
     def test_a_decision_then_a_retry_applies_the_stories_exactly_once(
@@ -429,11 +468,12 @@ class TestBlockedDecisionRetry:
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
         first = make_store("one")
-        world, blocked, _ = self.blocked_day(registries, first, clock, canonical, monkeypatch)
+        world, blocked, _ = self.blocked_day(
+            registries, first, database, clock, canonical, monkeypatch
+        )
         assert versions(database) == (2, 0)  # the block, then the decision: both durable
         assert counts(database)["collision_decisions"] == 1
         assert counts(database)["stories"] == 0
-        first.close()
         # The collision came from extraction variance, so the retry no longer has it.
         world.pages[MonitoringDomain.MACROECONOMICS_TRADE] = [macro_forecast("imf", 3.4)]
         runs = capture_runs(monkeypatch)
@@ -463,7 +503,7 @@ class TestBlockedDecisionRetry:
             "SELECT status FROM dailydigest.runs WHERE run_id = %s", (blocked.run_id,)
         ).fetchone() == ("COMPLETED",)
 
-    def test_waiving_a_release_identity_collision_cannot_be_made_durable_and_changes_nothing(
+    def test_a_release_identity_pair_cannot_be_decided_and_an_old_decision_is_not_honoured(
         self,
         registries: Registries,
         make_store: Callable[..., PostgresRuntimeStore],
@@ -472,31 +512,58 @@ class TestBlockedDecisionRetry:
         canonical: Path,
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
-        # The orchestrator lets a person waive the pair (two forecasts of one GDP year); the
-        # database holds the ADR-0024 backstop, one story per indicator release. The run is
-        # refused whole, and the day stays blocked rather than half-written.
+        # One release identity is one story (ADR-0024): no reviewer can allow two, so the
+        # command refuses before anything is written, and the database's own backstop (a
+        # unique index) is never what stops it.
         first = make_store("one")
-        world, _blocked_run, fingerprint = self.blocked_day(
+        world, blocked, fingerprint = self.blocked_run(
             registries, first, clock, canonical, monkeypatch
         )
-        first.close()
         tables, version = counts(database), versions(database)
 
-        second = make_store("two")
-        retried = run_daily(
-            ctx(registries, second, clock, canonical), world.providers, retry_blocked=True
+        refused = allow_distinct(
+            ctx(registries, first, clock, canonical),
+            blocked.run_id,
+            fingerprint=fingerprint,
+            reviewer="operator",
+            reason="reviewed in a test",
         )
 
-        assert retried.outcome is Outcome.FAILED_STATE_PERSISTENCE
-        assert "one indicator release is one story" in retried.message
+        assert refused.outcome is Outcome.FAILED_CONFIG
+        assert "hard release-identity collision" in refused.message
         assert counts(database) == tables and versions(database) == version
+        first.close()
+
+        # A decision recorded before the rule existed is stored, but the retry ignores it.
+        pair = blocked.record.collision_pairs()[fingerprint]
+        with make_store("old") as old:
+            base = old.verify()
+            old.save_decision(
+                CollisionDecision(
+                    fingerprint=fingerprint,
+                    run_id=blocked.run_id,
+                    reviewer="operator",
+                    reason="before the rule",
+                    decided_at=dubai(DAY1),
+                    headlines=pair.headlines,
+                    sources=pair.sources,
+                    collision_reasons=pair.reasons,
+                )
+            )
+            old.persist("decision", base=base)
+        assert counts(database)["collision_decisions"] == 1
+        version = versions(database)
+
+        with make_store("two") as second:
+            retried = run_daily(
+                ctx(registries, second, clock, canonical), world.providers, retry_blocked=True
+            )
+
+        assert retried.outcome is Outcome.BLOCKED_COLLISION
+        assert retried.summary["collision"]["waived"] == []
+        assert counts(database)["stories"] == 0
         assert database.execute("SELECT status FROM dailydigest.runs").fetchone() == ("BLOCKED",)
-        assert fingerprint in {
-            d
-            for (d,) in database.execute(
-                "SELECT fingerprint FROM dailydigest.collision_decisions"
-            ).fetchall()
-        }
+        assert versions(database) == (version[0] + 1, version[1])  # only the blocked attempt
 
 
 class TestAlreadyCompletedCostsNothing:
@@ -1040,8 +1107,8 @@ class TestTheAdvisoryLock:
 
         result = run_daily(ctx(registries, waiting, clock, canonical), never_providers)
 
-        assert result.outcome is Outcome.FAILED_STATE_PERSISTENCE
-        assert "holds the runtime lock" in result.message
+        assert result.outcome is Outcome.RUNTIME_BUSY and result.exit_code == 9
+        assert "holds the runtime lock" in result.message and "runtime busy" in result.message
         assert counts(database) == {t: 0 for t in DATA_TABLES} and versions(database) == (0, 0)
 
     def test_taking_it_twice_needs_only_one_release(
@@ -1746,9 +1813,11 @@ class TestACommitTheClientNeverHeardAbout:
         monkeypatch.setattr(PostgresRuntimeStore, "_apply", real_apply)
         monkeypatch.setattr(psycopg.Transaction, "__exit__", real_exit)
 
-        # To that command the commit failed (wording for this case is deferred to the CLI)...
+        # That command cannot know the commit succeeded, and says so rather than "failed"...
         assert ambiguous.outcome is Outcome.FAILED_STATE_PERSISTENCE
         assert "server closed the connection" in ambiguous.message
+        assert "Persistence outcome is UNCERTAIN" in ambiguous.message
+        assert "could not be made durable" not in ambiguous.message
         # ...but everything is durable, and the run is COMPLETED.
         durable, version = counts(database), versions(database)
         assert version == (1, 1)
@@ -1774,6 +1843,48 @@ class TestACommitTheClientNeverHeardAbout:
             world.adjudicator_calls,
         ) == calls
         assert len(second.stories()) == 3
+
+
+class TestWhatCountsAsALostConnection:
+    """Only the client losing its connection leaves a commit's fate unknown; the server
+    refusing a statement is a definite failure (the transaction rolled back)."""
+
+    def test_a_connection_error_with_no_sqlstate_is_uncertain(self) -> None:
+        from daily_digest.shadow.postgres import _connection_failure
+
+        assert _connection_failure(psycopg.OperationalError("server closed the connection"))
+        assert _connection_failure(psycopg.InterfaceError("the connection is closed"))
+
+    def test_an_error_the_server_reported_is_a_known_failure(self) -> None:
+        from daily_digest.shadow.postgres import _connection_failure
+
+        assert not _connection_failure(psycopg.errors.SerializationFailure("could not serialize"))
+        assert not _connection_failure(psycopg.errors.CheckViolation("violates a check"))
+        assert not _connection_failure(ValueError("not a database error"))
+
+    def test_a_server_refusal_during_the_commit_is_reported_as_a_failure_not_uncertain(
+        self,
+        registries: Registries,
+        make_store: Callable[..., PostgresRuntimeStore],
+        database: Connection,
+        clock: Clock,
+        canonical: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        world = three_stories(registries)
+        capture_packets(monkeypatch, world)
+
+        def refuse(self: PostgresRuntimeStore, *args: Any, **kwargs: Any) -> None:
+            raise psycopg.errors.SerializationFailure("could not serialize access")
+
+        monkeypatch.setattr(PostgresRuntimeStore, "_apply", refuse)
+        with make_store("one") as store:
+            result = run_daily(ctx(registries, store, clock, canonical), world.providers)
+
+        assert result.outcome is Outcome.FAILED_STATE_PERSISTENCE
+        assert "could not be made durable" in result.message
+        assert "UNCERTAIN" not in result.message
+        assert counts(database)["runs"] == 0 and versions(database) == (0, 0)
 
 
 class TestFailedFailedCompleted:
@@ -1898,17 +2009,22 @@ class TestLastRunIsTheRunOfTheLatestAttempt:
         world = _blocked(registries)
         capture_packets(monkeypatch, world)
         with make_store("block") as blocking:
-            ctx_ = ctx(registries, blocking, clock, canonical)
-            blocked = run_daily(ctx_, world.providers)
-            assert blocked.outcome is Outcome.BLOCKED_COLLISION
-            assert last_run() == blocked.run_id  # a BLOCKED attempt is an attempt
-            fingerprint = blocked.summary["collision"]["pairs"][0]["fingerprint"]
+            blocked = run_daily(ctx(registries, blocking, clock, canonical), world.providers)
+        assert blocked.outcome is Outcome.BLOCKED_COLLISION
+        assert last_run() == blocked.run_id  # a BLOCKED attempt is an attempt
+        fingerprint = blocked.summary["collision"]["pairs"][0]["fingerprint"]
+        make_pairs_waivable(database)  # only a pair that is not a release collision can be decided
+        with make_store("decide") as deciding:
             decided = allow_distinct(
-                ctx_, blocked.run_id, fingerprint=fingerprint, reviewer="o", reason="r"
+                ctx(registries, deciding, clock, canonical),
+                blocked.run_id,
+                fingerprint=fingerprint,
+                reviewer="o",
+                reason="r",
             )
-            assert decided.outcome is Outcome.DECISION_RECORDED
-            assert versions(database) == (2, 0)  # a durable commit...
-            assert last_run() == blocked.run_id  # ...that added no attempt
+        assert decided.outcome is Outcome.DECISION_RECORDED
+        assert versions(database) == (2, 0)  # a durable commit...
+        assert last_run() == blocked.run_id  # ...that added no attempt
         earlier = daily_run_id(DAY1 - timedelta(days=1), timezone="Asia/Dubai")
         with make_store("abandon") as abandoning:
             gone = abandon(ctx(registries, abandoning, clock, canonical), earlier, reason="no run")

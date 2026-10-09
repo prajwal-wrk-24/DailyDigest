@@ -72,6 +72,14 @@ def test_only_the_command_builds_live_providers() -> None:
     assert reaching == ["__main__.py"]
 
 
+def test_the_scheduled_workflow_keeps_the_git_runtime() -> None:
+    """M9B runs on the Git shadow branch: the workflow selects no runtime, so the command's
+    default (git) applies, and it holds no PostgreSQL setting or credential."""
+    text = WORKFLOW.read_text(encoding="utf-8")
+    assert "--runtime" not in text
+    assert "DATABASE_URL" not in text and "postgres" not in text.lower()
+
+
 def _workflow() -> dict[Any, Any]:
     loaded = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
     assert isinstance(loaded, dict)

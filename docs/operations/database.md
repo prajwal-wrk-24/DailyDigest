@@ -1,12 +1,13 @@
 # PostgreSQL foundation (V2, ADR-0031)
 
-**Status: the foundation, the runtime store and provider-call telemetry exist; no command
-uses them yet.** The live runtime is still the JSONL Story Ledger and the Git `shadow-state`
-branch (M9B). The PostgreSQL runtime store and the telemetry sink are built and tested
-against `dailydigest_test`, but the shadow CLI cannot select either: there is no import, and
-no scheduled Daily or Weekly run touches a database. This page describes only what is
-built: connections, migrations, the initial schema and its privileges, the runtime store,
-provider-call telemetry, and the tests.
+**Status: the foundation, the runtime store and provider-call telemetry exist, and the shadow
+command can run against PostgreSQL when asked (`--runtime postgres`).** The live, scheduled
+runtime is still the JSONL Story Ledger and the Git `shadow-state` branch (M9B), which is the
+default and never touches a database. There is no import of historical Git state, no
+production or shadow database, no scheduled PostgreSQL run and no cutover. This page
+describes only what is built: connections, migrations, the initial schema and its
+privileges, the runtime store, running a command against PostgreSQL, provider-call
+telemetry, and the tests.
 
 Design: [`../DATABASE_RUNTIME_ARCHITECTURE_V2.md`](../DATABASE_RUNTIME_ARCHITECTURE_V2.md)
 (section 11 is the schema), [ADR-0031](../decisions/0031-v2-postgresql-vps-runtime-persistence.md)
@@ -348,21 +349,81 @@ a persist that fails consumes no attempt number: the retry writes the same path 
 (replacing the first packet, whose file may otherwise be left unindexed) and the index
 records the packet that was committed.
 
-**Known difference from the Git runtime.** The database holds the ADR-0024 backstop, one
-story per indicator release. The orchestrator can be told, by a reviewed ALLOW_DISTINCT, to
-let a *release-identity* collision through (the only collision that blocks a day after
-ADR-0030), which would open two stories for one release. On PostgreSQL that commit is
-refused whole (`FAILED_STATE_PERSISTENCE`, naming the two stories), the day stays BLOCKED,
-and nothing is half-written. Resolve such a day by retrying once the collision is gone, or
-by abandoning it. Whether the waiver should exist for such pairs, or the index be relaxed,
-is a decision for the owner of ADR-0024; it is not made here.
+**A release-identity collision is never waivable (both runtimes).** The database holds the
+ADR-0024 backstop, one story per indicator release, and the orchestrator now agrees with it:
+`allow-distinct` refuses a *hard* pair (two CREATEs for one indicator release, the only
+collision that blocks a day after ADR-0030) before recording anything, and a retry ignores an
+older decision on one. The day stays BLOCKED; resolve it by retrying once the collision is
+gone (extraction variance) or by `resolve --abandon`. The unique index stays as the
+backstop; it is no longer what stops this. A pair that is not a release collision can still
+be allowed, exactly as before.
+
+## Running a command against PostgreSQL
+
+Select the runtime explicitly; nothing is detected:
+
+```bash
+export DAILYDIGEST_RUNTIME_DATABASE_URL=postgresql://dailydigest_app@127.0.0.1:5432/<database>
+python -m daily_digest.shadow daily  --state-dir <artefacts-dir> --runtime postgres [--date D]
+python -m daily_digest.shadow weekly --state-dir <artefacts-dir> --runtime postgres
+python -m daily_digest.shadow status --state-dir <artefacts-dir> --runtime postgres
+python -m daily_digest.shadow resolve|allow-distinct ... --runtime postgres
+```
+
+- **`--runtime git` is the default** (the scheduled M9B workflow passes nothing and so keeps
+  it). `--runtime postgres` cannot be combined with `--local-only`, and `init` does not apply
+  to it (the database is prepared with `python -m daily_digest.db migrate`).
+- **The DSN** is `DAILYDIGEST_RUNTIME_DATABASE_URL`: the **runtime role** (`dailydigest_app`),
+  no password in the string (libpq reads `~/.pgpass`), never printed. It is not
+  `DAILYDIGEST_DATABASE_URL` (the migration role's, for `python -m daily_digest.db`) and not
+  `DAILYDIGEST_TEST_DATABASE_URL` (tests only, and only ever `dailydigest_test`). Without
+  it the command exits 2 and names the variable.
+- **`--state-dir`** is only where run artefacts (`runs/`, `digests/`) and review packets are
+  written; the database is the authority for every decision.
+- **Migrate first.** A command never migrates. A database missing a migration is refused at
+  the store's first connection with `N migration(s) behind this code; run python -m
+  daily_digest.db migrate with the migration role` (exit 7), before any provider is built,
+  any API is called or any telemetry connection is opened.
+- **Telemetry is on for `daily` and `weekly`** (ADR-0032): a `PostgresTelemetrySink` on the
+  same DSN, its own connection. `config/pricing.yaml` is loaded for these commands and
+  validated strictly; a malformed file stops the command with exit 2 before any provider
+  exists. `status`, `resolve` and `allow-distinct` never build a sink or providers.
+- **Lifecycle.** One `ExitStack` owns, and closes in this order, the telemetry clients, the
+  telemetry sink and the store (closing the store releases the advisory lock). Providers are
+  built lazily by the orchestrator after the lock and the refusal checks, so:
+  - `ALREADY_COMPLETED` builds no provider, makes no call, opens no telemetry session,
+    writes no `provider_calls` row and does not move `runtime_state.version`;
+  - a busy runtime builds none either.
+- **Busy (exit 9, `RUNTIME_BUSY`).** If another state-changing command (`daily`, `weekly`,
+  `resolve`, `allow-distinct`) holds the lock, this one stops at once, before any provider
+  or telemetry, writes nothing, and prints `runtime busy: another DailyDigest command is
+  running`. It is not a failure: run it again when the other has finished.
+- **`status` is a read.** It takes no lock (one short read-only snapshot), so it works while
+  a Daily is running, and shows the last committed state.
+- **An uncertain commit.** If the connection is lost while the final transaction is being
+  committed, the server may or may not have committed. The command says `Persistence outcome
+  is UNCERTAIN` (exit 7), not that it failed, and does **not** retry. What to do depends on
+  what was being committed, and the message says which:
+  - a **completed** run: re-run the same command; if it committed, the rerun reports
+    `ALREADY_COMPLETED` and spends nothing (if not, it runs the window afresh);
+  - a **failed or blocked attempt**: inspect `status` first. A rerun is not free: it may
+    legitimately do provider and model work again;
+  - a **control change** (`allow-distinct`, `resolve --abandon`): inspect `status` before
+    repeating the command.
+
+  Never assume either outcome from the first message.
+- **Exit codes** are the shadow command's, with one addition: `9 RUNTIME_BUSY`.
+- **First live run.** Pricing only prices a response whose `service_tier` matches a
+  configured entry (`default`). Before anyone decides whether the OpenAI request should name
+  a tier, inspect the `service_tier` recorded on the first real rows and how many are
+  unpriced (`WHERE estimated_cost_usd IS NULL`). The provider requests are not changed.
+- **Not done.** No import of the Git history, no production or shadow database, no systemd,
+  backups, retention or CI job for this runtime.
 
 ## Provider-call telemetry
 
-**Status: implemented, and not yet used by any command.** `live_providers(settings,
-registries, telemetry=sink)` can build the providers with telemetry on, but the shadow CLI
-passes no sink, so the Git/JSONL runtime (M9B) records none and behaves exactly as before.
-Nothing selects PostgreSQL for a run yet. Decisions: [ADR-0032](../decisions/0032-provider-call-telemetry-and-cost-accounting.md).
+**Status: used by `--runtime postgres` Daily and Weekly commands only.** The Git/JSONL
+runtime (M9B) passes no sink, loads no pricing file and behaves exactly as before. Decisions: [ADR-0032](../decisions/0032-provider-call-telemetry-and-cost-accounting.md).
 
 `dailydigest.provider_calls` (migration 0002) is **non-authoritative operational
 telemetry**: one append-only row per **actual external request**. No run, Story, digest,

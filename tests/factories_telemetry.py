@@ -183,30 +183,28 @@ class SpentCalls:
     sink: Any
     openai_requests: list[httpx.Request] = field(default_factory=list)
     brave_requests: list[httpx.Request] = field(default_factory=list)
+    during: Callable[[], None] | None = None
+    """Called as each scripted request is answered, i.e. while a run is in progress."""
 
-
-@contextmanager
-def scripted_pipeline_spends(
-    monkeypatch: pytest.MonkeyPatch, sink: Any, config: PricingConfig = STANDARD_PRICING
-) -> Iterator[SpentCalls]:
-    """Make the scripted providers send one real request per call through telemetry clients.
-
-    Each ``ScriptedSearch.search`` and ``ScriptedModel.generate`` first sends a request over a
-    ``TelemetryClient`` on a mock transport (a paid request that has happened), then does what
-    it always did, including raising its scripted failure.
-    """
-    spent = SpentCalls(sink)
-
-    def brave(request: httpx.Request) -> httpx.Response:
-        spent.brave_requests.append(request)
+    def brave(self, request: httpx.Request) -> httpx.Response:
+        self.brave_requests.append(request)
+        if self.during is not None:
+            self.during()
         return json_response(200, {"web": {"results": []}})
 
-    def openai(request: httpx.Request) -> httpx.Response:
-        spent.openai_requests.append(request)
+    def openai(self, request: httpx.Request) -> httpx.Response:
+        self.openai_requests.append(request)
+        if self.during is not None:
+            self.during()
         return json_response(200, openai_body())
 
-    brave_client = telemetry_client(sink, brave, brave=True, config=config)
-    openai_client = telemetry_client(sink, openai, config=config)
+
+def route_scripted_through(
+    patched: pytest.MonkeyPatch, brave_client: httpx.Client, openai_client: httpx.Client
+) -> None:
+    """Make each ``ScriptedSearch.search`` and ``ScriptedModel.generate`` first send one real
+    request over the given client (a paid request that has happened), then do what it always
+    did, including raising its scripted failure."""
     real_search, real_generate = ScriptedSearch.search, ScriptedModel.generate
 
     def search(self: ScriptedSearch, request: SearchRequest, *, query_id: str) -> SearchResponse:
@@ -231,10 +229,26 @@ def scripted_pipeline_spends(
             json_schema=json_schema,
         )
 
+    patched.setattr(ScriptedSearch, "search", search)
+    patched.setattr(ScriptedModel, "generate", generate)
+
+
+@contextmanager
+def scripted_pipeline_spends(
+    monkeypatch: pytest.MonkeyPatch, sink: Any, config: PricingConfig = STANDARD_PRICING
+) -> Iterator[SpentCalls]:
+    """Make the scripted providers send one real request per call through telemetry clients.
+
+    Each ``ScriptedSearch.search`` and ``ScriptedModel.generate`` first sends a request over a
+    ``TelemetryClient`` on a mock transport (a paid request that has happened), then does what
+    it always did, including raising its scripted failure.
+    """
+    spent = SpentCalls(sink)
+    brave_client = telemetry_client(sink, spent.brave, brave=True, config=config)
+    openai_client = telemetry_client(sink, spent.openai, config=config)
     try:
         with monkeypatch.context() as patched:  # undone on exit, so a second use starts clean
-            patched.setattr(ScriptedSearch, "search", search)
-            patched.setattr(ScriptedModel, "generate", generate)
+            route_scripted_through(patched, brave_client, openai_client)
             yield spent
     finally:
         brave_client.close()
