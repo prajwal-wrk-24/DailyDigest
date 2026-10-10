@@ -71,8 +71,7 @@ from daily_digest.config.schema import (
     SourcesConfig,
 )
 from daily_digest.logging_setup import get_logger
-from daily_digest.models.enums import ReleaseKind
-from daily_digest.models.enums import SourceTier
+from daily_digest.models.enums import ReleaseKind, SourceTier
 from daily_digest.models.events import CandidateEvent, Source
 from daily_digest.models.search import ResultOrigin
 from daily_digest.models.verification import (
