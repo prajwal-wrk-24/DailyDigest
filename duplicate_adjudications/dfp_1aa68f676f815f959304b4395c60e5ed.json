@@ -1,0 +1,37 @@
+{
+  "cached": false,
+  "error": null,
+  "fingerprint": "dfp_1aa68f676f815f959304b4395c60e5ed",
+  "group_ids": [
+    "grp_01a127a1-9cdf-7318-b29f-ff8b0f325372",
+    "grp_01a127a2-cda4-70e3-bda4-fbeda6828309"
+  ],
+  "headlines": [
+    "FedEx\u2019s Dubai hub gains pharma logistics certification in the UAE",
+    "FedEx\u2019s Dubai World Central hub achieves IATA CEIV Pharma certification, strengthening pharmaceutical logistics capability"
+  ],
+  "input_tokens": 1759,
+  "model": "gpt-6-luna",
+  "output_tokens": 64,
+  "prompt_sha256": "3d2c06cf72301d2ef6a4649b43887bcb9f56f3322dd4b2213c3a8e03d0862b8a",
+  "reason": "All reports describe FedEx\u2019s same Dubai World Central hub receiving IATA CEIV Pharma certification. The facility details, publication dates, and wording vary, but no report indicates a separate certification or event.",
+  "signals": [
+    "same intelligence domain: LOGISTICS",
+    "same event type: LOGISTICS_MARKET_EXPANSION",
+    "shared entity: dubai world central (dwc)",
+    "shared words: achieved, capability, ceiv, certification, certified, establishing, fedex, iata, pharma, pharmaceutical",
+    "event dates unknown"
+  ],
+  "urls": [
+    [
+      "https://www.cbnme.com/logistics-news/fedex-dubai-hub-earns-iata-pharma-logistics-certification"
+    ],
+    [
+      "https://cargoconnect.co.in/air-cargo/fedex-dubai-world-central-hub-secures-iata-ceiv-pharma-certification",
+      "https://newsroom.fedex.com/newsroom/meisa-english/fedex-dubai-world-central-hub-achieves-iata-ceiv-pharma-certification",
+      "https://www.aircargonews.net/ground-handler/2026/10/fedex-dubai-facility-gains-iata-ceiv-pharma-certification",
+      "https://www.indexbox.io/blog/fedex-dubai-world-central-hub-earns-iata-ceiv-pharma-certification"
+    ]
+  ],
+  "verdict": "SAME_DEVELOPMENT"
+}

@@ -1,0 +1,5 @@
+{"candidate_id":"cnd_01a127a1-08ee-7143-b309-92b2b4eeeaa8","action":"CREATE","target_event_id":null,"new_status":"ACTIVE","reason":"NEW judged worth tracking; opens as ACTIVE"}
+{"candidate_id":"cnd_01a127a1-9cdf-7318-b29f-ff8b0f325372","action":"NONE","target_event_id":null,"new_status":null,"reason":"NEW but not judged worth persistent tracking"}
+{"candidate_id":"cnd_01a127a2-84b0-731b-bebe-187b5e227972","action":"CREATE","target_event_id":null,"new_status":"MONITORING","reason":"MONITOR judged worth tracking; opens as MONITORING"}
+{"candidate_id":"cnd_01a127a2-b487-7172-8756-a0b34eafe499","action":"NONE","target_event_id":null,"new_status":null,"reason":"NEW but not judged worth persistent tracking"}
+{"candidate_id":"cnd_01a127a3-42c1-7292-a621-62804863de94","action":"NONE","target_event_id":null,"new_status":null,"reason":"NEW but not judged worth persistent tracking"}

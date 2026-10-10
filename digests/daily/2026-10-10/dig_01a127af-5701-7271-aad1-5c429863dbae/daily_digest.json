@@ -1,0 +1,308 @@
+{
+  "digest_id": "dig_01a127af-5701-7271-aad1-5c429863dbae",
+  "digest_date": "2026-10-10",
+  "window": {
+    "start": "2026-10-08T20:00:00Z",
+    "end": "2026-10-09T20:00:00Z",
+    "timezone": "Asia/Dubai"
+  },
+  "generated_at": "2026-10-10T21:19:24.929441Z",
+  "status": "PUBLISHED",
+  "executive_summary": [
+    {
+      "text": "Dredging is under way at Aktau port, while Iraq and Turkey are reportedly discussing Development Road financing. The projected traffic gain and a financing agreement remain prospective.",
+      "entry_refs": [
+        "E01",
+        "E09"
+      ]
+    },
+    {
+      "text": "ESR has set a GCC logistics and digital infrastructure asset target, and Lucid is moving its KAEC facility towards full production. Neither development establishes completed new capacity.",
+      "entry_refs": [
+        "E03",
+        "E02"
+      ]
+    },
+    {
+      "text": "FCSC reported UAE real GDP at constant prices of AED 961.9 billion in the first half of 2026, up 0.4% year on year.",
+      "entry_refs": [
+        "E07"
+      ]
+    },
+    {
+      "text": "FedEx’s Dubai World Central hub has gained pharmaceutical logistics certification, establishing a specialised capability at its regional hub.",
+      "entry_refs": [
+        "E04"
+      ]
+    },
+    {
+      "text": "Six 21,700-TEU ships have reportedly been added to MSC’s orderbook, but the order awaits confirmation and no Gulf deployment is established.",
+      "entry_refs": [
+        "E08"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "entry_ref": "E01",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "Dredging begins at Kazakhstan’s Aktau port",
+      "development": "Kazakhstan’s Ministry of Transport says dredging has begun at Aktau port to increase cargo-handling capacity. It expects the work to help increase traffic along the Trans-Caspian International Transport Route (TITR) by up to 30%; that gain has not yet been realised.",
+      "why_it_matters": "The work could affect future routing options along the TITR, although its projected traffic impact remains unproven.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E01-S1",
+          "url": "https://www.adriaports.com/en/shipping-en/middle-corridor-kazakhstan-cuts-transit-time-to-china-to-13-17-days/",
+          "publisher": "AdriaPorts",
+          "title": "Middle Corridor, Kazakhstan cuts transit time to China to 13–17 days - AdriaPorts"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a12791-aa6a-72d9-9309-4127120beee9",
+          "story_id": "evt_01a12797-d246-726d-bcd1-6669acde473c",
+          "milestone_id": "mst_01a12797-d246-726e-9f30-1d9a0d5418b8",
+          "decision": "NEW",
+          "verified_at": "2026-10-09T19:00:54Z",
+          "source_urls": [
+            "https://www.adriaports.com/en/shipping-en/middle-corridor-kazakhstan-cuts-transit-time-to-china-to-13-17-days/"
+          ]
+        }
+      ],
+      "selection_rationale": "Work is under way at a trade-corridor port, making this more consequential than a corridor plan alone."
+    },
+    {
+      "entry_ref": "E03",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "ESR targets GCC logistics and digital infrastructure assets in Middle East expansion",
+      "development": "ESR has announced a Middle East expansion and is targeting more than 3 million square metres of logistics and digital infrastructure assets across the GCC. Its pipeline is under development; no individual facility commitment is established.",
+      "why_it_matters": "The scale of the target makes ESR’s market entry relevant to GCC logistics infrastructure, though its commercial effect depends on projects being committed.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E03-S1",
+          "url": "https://sbr.com.sg/transport-logistics/news/esr-targets-3-million-sqm-in-middle-east-logistics-expansion",
+          "publisher": "Singapore Business Review",
+          "title": "ESR targets 3 million sqm in Middle East logistics expansion | Singapore Business Review"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a127a1-08ee-7143-b309-92b2b4eeeaa8",
+          "story_id": "evt_01a127a4-adf0-71e4-8be4-7dcbb8e3964d",
+          "milestone_id": "mst_01a127a4-adf0-71e5-8bf2-29466c26d70e",
+          "decision": "NEW",
+          "verified_at": "2026-10-09T19:01:13Z",
+          "source_urls": [
+            "https://sbr.com.sg/transport-logistics/news/esr-targets-3-million-sqm-in-middle-east-logistics-expansion"
+          ]
+        }
+      ],
+      "selection_rationale": "The scale and GCC focus warrant attention, while the item can clearly distinguish the pipeline from committed facilities."
+    },
+    {
+      "entry_ref": "E02",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "Lucid moves KAEC vehicle facility towards full production",
+      "development": "Lucid Motors says it is moving its AMP-2 manufacturing facility in King Abdullah Economic City from initial assembly towards full production and is hiring in Saudi Arabia. A start of full production has not been established.",
+      "why_it_matters": "The transition is relevant to prospective manufacturing and logistics activity at KAEC, but its full-production stage remains ahead.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E02-S1",
+          "url": "https://lucidmotors.com/en-ae/stories/amp2-hiring-announcement",
+          "publisher": "Lucid Motors",
+          "title": "Lucid Expands AMP-2 and Hiring in Saudi Arabia"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a1279a-c334-706c-9e49-cac41d43d2ba",
+          "story_id": "evt_01a1279f-2043-70b8-b65c-9d67c80840f0",
+          "milestone_id": "mst_01a1279f-2043-70b9-8327-a5ebfc9530af",
+          "decision": "NEW",
+          "verified_at": "2026-10-09T19:01:07Z",
+          "source_urls": [
+            "https://lucidmotors.com/en-ae/stories/amp2-hiring-announcement"
+          ]
+        }
+      ],
+      "selection_rationale": "The announced transition at a KAEC manufacturing facility is more substantial than a routine tenant update."
+    },
+    {
+      "entry_ref": "E04",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "FedEx’s Dubai World Central hub gains pharmaceutical logistics certification",
+      "development": "Federal Express Corporation (FedEx) says its Middle East, Indian Subcontinent and Africa hub at Dubai World Central has achieved IATA CEIV Pharma certification.",
+      "why_it_matters": "The certification gives FedEx a verified pharmaceutical-logistics capability at its regional UAE hub, relevant to specialised logistics competition.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E04-S1",
+          "url": "https://newsroom.fedex.com/newsroom/meisa-english/fedex-dubai-world-central-hub-achieves-iata-ceiv-pharma-certification",
+          "publisher": "FedEx",
+          "title": "FedEx Dubai World Central Hub Achieves IATA CEIV Pharma Certification"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a127a1-9cdf-7318-b29f-ff8b0f325372",
+          "story_id": null,
+          "milestone_id": null,
+          "decision": "NEW",
+          "verified_at": "2026-10-09T19:01:14Z",
+          "source_urls": [
+            "https://newsroom.fedex.com/newsroom/meisa-english/fedex-dubai-world-central-hub-achieves-iata-ceiv-pharma-certification",
+            "https://www.aircargonews.net/ground-handler/2026/10/fedex-dubai-facility-gains-iata-ceiv-pharma-certification/"
+          ]
+        }
+      ],
+      "selection_rationale": "The certification establishes a specialised capability at a UAE hub, and this entry offers FedEx’s own announcement."
+    },
+    {
+      "entry_ref": "E07",
+      "section": "MACRO_TRADE_PULSE",
+      "headline": "FCSC reports UAE real GDP of AED 961.9 billion in first half of 2026",
+      "development": "The Federal Competitiveness and Statistics Centre reported UAE real GDP at constant prices of AED 961.9 billion in the first half of 2026, up 0.4% year on year.",
+      "why_it_matters": "The GDP reading provides an economic backdrop for UAE port, zone and logistics planning without itself establishing a change in cargo demand.",
+      "figures": [
+        "Real GDP at constant prices: AED 961.9 billion (H1 2026, official figure, Federal Competitiveness and Statistics Centre)",
+        "Real GDP growth, year on year: 0.4% (H1 2026, official figure, Federal Competitiveness and Statistics Centre)"
+      ],
+      "sources": [
+        {
+          "ref": "E07-S1",
+          "url": "https://gulfnews.com/business/economy/uae-economy-reaches-dh9619-billion-in-first-half-of-2026-growing-04-1.500704442",
+          "publisher": "Gulf News",
+          "title": "UAE economy hits Dh961.9bn as non-oil sectors account for nearly 80% of GDP"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a127a6-2d12-7309-9ff2-c6c930638281",
+          "story_id": "evt_01a127af-56f7-713b-8b38-923c65f8a8eb",
+          "milestone_id": "mst_01a127af-56f7-713c-a5e0-a848e241f436",
+          "decision": "NEW",
+          "verified_at": "2026-10-09T19:01:21Z",
+          "source_urls": [
+            "https://gulfnews.com/business/economy/uae-economy-reaches-dh9619-billion-in-first-half-of-2026-growing-04-1.500704442"
+          ]
+        }
+      ],
+      "selection_rationale": "A new UAE real GDP reading merits space as a relevant economic indicator, with no comparable forecast or earlier-period figure supplied."
+    },
+    {
+      "entry_ref": "E09",
+      "section": "WATCHLIST",
+      "headline": "Iraq and Turkey reportedly in talks on oil-backed Development Road fund",
+      "development": "964media reports that Iraq is negotiating with Turkey on an oil-backed fund to finance the proposed Development Road rail-and-highway corridor linking Iraq’s southern ports with Turkey and Europe. No financing agreement or fund has been established; a signed pact or official financing commitment would settle the signal.",
+      "why_it_matters": "A funding mechanism could advance a corridor connecting Iraqi ports with Turkey and Europe, with potential implications for future cargo-routing options.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E09-S1",
+          "url": "https://en.964media.com/53592/",
+          "publisher": "964media",
+          "title": "Iraq negotiating oil-backed fund with Turkey to finance Development Road"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a12792-4f1a-709e-989a-4aa9457d9d7e",
+          "story_id": "evt_01a12797-d246-726f-8fda-7f302791d867",
+          "milestone_id": "mst_01a12797-d246-7270-9110-733dafef989a",
+          "decision": "MONITOR",
+          "verified_at": "2026-10-09T19:00:55Z",
+          "source_urls": [
+            "https://en.964media.com/53592/"
+          ]
+        }
+      ],
+      "selection_rationale": "The reported talks concern a specific financing mechanism for a port-linked corridor, despite the absence of an agreement."
+    },
+    {
+      "entry_ref": "E08",
+      "section": "WATCHLIST",
+      "headline": "MSC reportedly adds six 21,700-TEU ships to its orderbook",
+      "development": "iMarine reports that six 21,700-TEU ships have been added to MSC’s orderbook, representing 130,200 TEU of capacity in its combined fleet and orderbook. The order awaits confirmation from MSC or the shipyard, and no Gulf-service deployment is established.",
+      "why_it_matters": "If confirmed, the order would add to prospective liner capacity, though its implications for Gulf services are not established.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E08-S1",
+          "url": "https://www.imarinenews.com/39682.html",
+          "publisher": "iMarine",
+          "title": "MSC's Fleet and Orderbook Surpass 10 Million TEU, Matching Global Liner Capacity of 20 Years Ago - iMarine"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a1277a-fd11-7004-8b80-a01523ed2e01",
+          "story_id": "evt_01a1277e-8021-717b-a284-a31e6edc34bf",
+          "milestone_id": "mst_01a1277e-8021-717c-9454-e456ec411b8b",
+          "decision": "MONITOR",
+          "verified_at": "2026-10-09T19:00:06Z",
+          "source_urls": [
+            "https://www.imarinenews.com/39682.html"
+          ]
+        }
+      ],
+      "selection_rationale": "The reported order is a material fleet-capacity signal, even without confirmation or a stated Gulf deployment."
+    }
+  ],
+  "omitted": [
+    {
+      "entry_ref": "E05",
+      "development_ids": [
+        "cnd_01a127a2-b487-7172-8756-a0b34eafe499"
+      ],
+      "reason": "A separate item would repeat the FedEx certification already covered using the company’s own announcement."
+    },
+    {
+      "entry_ref": "E06",
+      "development_ids": [
+        "cnd_01a127a3-42c1-7292-a621-62804863de94"
+      ],
+      "reason": "It describes the same FedEx certification covered elsewhere in the digest and adds no distinct development."
+    },
+    {
+      "entry_ref": "E10",
+      "development_ids": [
+        "cnd_01a127a2-84b0-731b-bebe-187b5e227972"
+      ],
+      "reason": "Zajel’s planned GCC locations remain unidentified, making this a less concrete expansion signal than the selected items."
+    }
+  ],
+  "writer_model": "gpt-6-sol",
+  "writer_usage": {
+    "run_id": "run_01a127af-ee65-72d6-aa42-33c8615d0bcf",
+    "provider": "openai",
+    "model": "gpt-6-sol",
+    "stage": "daily_writer",
+    "input_tokens": 5618,
+    "output_tokens": 4218,
+    "cached_tokens": 0,
+    "reasoning_tokens": 2737,
+    "reasoning_effort": "high",
+    "search_requests": 0,
+    "model_calls": 1,
+    "retry_count": 0,
+    "estimated_cost_usd": 0.0,
+    "duration_seconds": 38.76167262700028
+  },
+  "record": {
+    "digest_id": "dig_01a127af-5701-7271-aad1-5c429863dbae",
+    "digest_type": "DAILY",
+    "digest_date": "2026-10-10",
+    "generated_at": "2026-10-10T21:19:24.929441Z",
+    "story_ids": [
+      "evt_01a12797-d246-726d-bcd1-6669acde473c",
+      "evt_01a127a4-adf0-71e4-8be4-7dcbb8e3964d",
+      "evt_01a1279f-2043-70b8-b65c-9d67c80840f0",
+      "evt_01a127af-56f7-713b-8b38-923c65f8a8eb",
+      "evt_01a12797-d246-726f-8fda-7f302791d867",
+      "evt_01a1277e-8021-717b-a284-a31e6edc34bf"
+    ]
+  }
+}

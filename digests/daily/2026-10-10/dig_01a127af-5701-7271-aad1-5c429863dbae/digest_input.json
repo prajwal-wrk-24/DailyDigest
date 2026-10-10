@@ -1,0 +1,1304 @@
+{
+  "digest_date": "2026-10-10",
+  "window": {
+    "start": "2026-10-08T20:00:00Z",
+    "end": "2026-10-09T20:00:00Z",
+    "timezone": "Asia/Dubai"
+  },
+  "verified_count": 87,
+  "entries": [
+    {
+      "ref": "E01",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a12791-aa6a-72d9-9309-4127120beee9",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-09T19:00:54Z",
+          "story_id": "evt_01a12797-d246-726d-bcd1-6669acde473c",
+          "milestone_id": "mst_01a12797-d246-726e-9f30-1d9a0d5418b8",
+          "intelligence_domain": "TRADE_CORRIDORS",
+          "monitoring_area": "Trade Corridors",
+          "event_type": "CORRIDOR_INFRASTRUCTURE_MILESTONE",
+          "event_type_label": "Corridor Infrastructure Milestone",
+          "headline": "Dredging begins at Aktau port to support higher TITR traffic",
+          "summary": "New dredging work has begun at Kazakhstan’s Aktau port to increase cargo-handling capacity. Kazakhstan’s Ministry of Transport says the work is expected to help increase traffic along the Trans-Caspian International Transport Route (TITR) by up to 30%; the projected increase has not yet been realized.",
+          "previous_state": null,
+          "new_state": "Dredging under way at Aktau port; projected TITR traffic gains have not been realised.",
+          "event_date": null,
+          "entities": [
+            "Kazakhstan’s Ministry of Transport",
+            "Aktau port"
+          ],
+          "geographies": [
+            "Kazakhstan"
+          ],
+          "corridors": [
+            "Trans-Caspian International Transport Route (TITR)"
+          ],
+          "business_lines": [
+            "PORTS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "Multiple reports citing Kazakhstan’s Ministry of Transport say major dredging has begun at a TITR port. The projected increase of up to 30% in corridor traffic is material, but remains a forecast, not an achieved gain.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://www.adriaports.com/en/shipping-en/middle-corridor-kazakhstan-cuts-transit-time-to-china-to-13-17-days/"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a12797-d246-726d-bcd1-6669acde473c",
+        "title": "Dredging begins at Aktau port to support higher TITR traffic",
+        "status": "ACTIVE",
+        "first_seen_on": "2026-10-09",
+        "event_date": null,
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E01-S1",
+          "url": "https://www.adriaports.com/en/shipping-en/middle-corridor-kazakhstan-cuts-transit-time-to-china-to-13-17-days/",
+          "publisher": "AdriaPorts",
+          "title": "Middle Corridor, Kazakhstan cuts transit time to China to 13–17 days - AdriaPorts",
+          "publication_date": "2026-10-09",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E02",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a1279a-c334-706c-9e49-cac41d43d2ba",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-09T19:01:07Z",
+          "story_id": "evt_01a1279f-2043-70b8-b65c-9d67c80840f0",
+          "milestone_id": "mst_01a1279f-2043-70b9-8327-a5ebfc9530af",
+          "intelligence_domain": "ECONOMIC_ZONES_INDUSTRIAL_CITIES",
+          "monitoring_area": "Economic Zones & Industrial Cities",
+          "event_type": "ZONE_OPERATIONS_START",
+          "event_type_label": "Zone Operations Start",
+          "headline": "Lucid advances vehicle manufacturing at KAEC’s AMP-2 toward full production",
+          "summary": "Lucid says it is taking its King Abdullah Economic City manufacturing facility, AMP-2, from initial assembly to full production and is hiring in Saudi Arabia.",
+          "previous_state": null,
+          "new_state": "Lucid has announced a transition of AMP-2 from initial assembly toward full production; the start of full production is not established.",
+          "event_date": null,
+          "entities": [
+            "Lucid Motors",
+            "King Abdullah Economic City (KAEC)"
+          ],
+          "geographies": [
+            "Saudi Arabia"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "PARKS_AND_ZONES"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "Lucid’s first-party statement establishes a new manufacturing transition at a major KAEC facility, but does not establish that full production has begun.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://lucidmotors.com/en-ae/stories/amp2-hiring-announcement"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a1279f-2043-70b8-b65c-9d67c80840f0",
+        "title": "Lucid advances vehicle manufacturing at KAEC’s AMP-2 toward full production",
+        "status": "ACTIVE",
+        "first_seen_on": "2026-10-09",
+        "event_date": null,
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E02-S1",
+          "url": "https://lucidmotors.com/en-ae/stories/amp2-hiring-announcement",
+          "publisher": "Lucid Motors",
+          "title": "Lucid Expands AMP-2 and Hiring in Saudi Arabia",
+          "publication_date": "2026-10-08",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E03",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a127a1-08ee-7143-b309-92b2b4eeeaa8",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-09T19:01:13Z",
+          "story_id": "evt_01a127a4-adf0-71e4-8be4-7dcbb8e3964d",
+          "milestone_id": "mst_01a127a4-adf0-71e5-8bf2-29466c26d70e",
+          "intelligence_domain": "LOGISTICS",
+          "monitoring_area": "Logistics",
+          "event_type": "LOGISTICS_MARKET_EXPANSION",
+          "event_type_label": "Logistics Market Expansion",
+          "headline": "ESR targets 3 million sqm of logistics and digital infrastructure assets across the GCC",
+          "summary": "ESR is expanding into the Middle East and targeting more than 3 million square metres in logistics and digital infrastructure assets across the GCC. The result describes a regional market expansion target, not a named facility project.",
+          "previous_state": null,
+          "new_state": "Regional expansion announced; pipeline under development",
+          "event_date": null,
+          "entities": [
+            "ESR"
+          ],
+          "geographies": [],
+          "corridors": [],
+          "business_lines": [
+            "PARKS_AND_ZONES"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "ESR's press release announces a Middle East expansion and identifies a pipeline exceeding 3 million sqm across logistics and digital infrastructure. The scale and GCC focus make the market entry material, though the pipeline is not evidence that individual projects are committed.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://sbr.com.sg/transport-logistics/news/esr-targets-3-million-sqm-in-middle-east-logistics-expansion"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a127a4-adf0-71e4-8be4-7dcbb8e3964d",
+        "title": "ESR targets 3 million sqm of logistics and digital infrastructure assets across the GCC",
+        "status": "ACTIVE",
+        "first_seen_on": "2026-10-09",
+        "event_date": null,
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E03-S1",
+          "url": "https://sbr.com.sg/transport-logistics/news/esr-targets-3-million-sqm-in-middle-east-logistics-expansion",
+          "publisher": "Singapore Business Review",
+          "title": "ESR targets 3 million sqm in Middle East logistics expansion | Singapore Business Review",
+          "publication_date": "2026-10-09",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E04",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a127a1-9cdf-7318-b29f-ff8b0f325372",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-09T19:01:14Z",
+          "story_id": null,
+          "milestone_id": null,
+          "intelligence_domain": "LOGISTICS",
+          "monitoring_area": "Logistics",
+          "event_type": "LOGISTICS_MARKET_EXPANSION",
+          "event_type_label": "Logistics Market Expansion",
+          "headline": "FedEx’s Dubai hub gains pharma logistics certification in the UAE",
+          "summary": "Federal Express Corporation (FedEx) announced that its Middle East, Indian Subcontinent and Africa hub at Dubai World Central achieved IATA CEIV Pharma certification, establishing a certified pharmaceutical logistics capability at the hub.",
+          "previous_state": null,
+          "new_state": "FedEx's Dubai World Central hub has achieved IATA CEIV Pharma certification.",
+          "event_date": null,
+          "entities": [
+            "Federal Express Corporation (FedEx)",
+            "Dubai World Central (DWC)",
+            "IATA"
+          ],
+          "geographies": [
+            "United Arab Emirates"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "LOGISTICS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "FedEx's announcement establishes a certified pharmaceutical logistics capability at its regional UAE hub, a material sector capability under the logistics guidance.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://newsroom.fedex.com/newsroom/meisa-english/fedex-dubai-world-central-hub-achieves-iata-ceiv-pharma-certification",
+            "https://www.aircargonews.net/ground-handler/2026/10/fedex-dubai-facility-gains-iata-ceiv-pharma-certification/"
+          ]
+        }
+      ],
+      "story": null,
+      "release": null,
+      "sources": [
+        {
+          "ref": "E04-S1",
+          "url": "https://newsroom.fedex.com/newsroom/meisa-english/fedex-dubai-world-central-hub-achieves-iata-ceiv-pharma-certification",
+          "publisher": "FedEx",
+          "title": "FedEx Dubai World Central Hub Achieves IATA CEIV Pharma Certification",
+          "publication_date": "2026-10-06",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        },
+        {
+          "ref": "E04-S2",
+          "url": "https://www.aircargonews.net/ground-handler/2026/10/fedex-dubai-facility-gains-iata-ceiv-pharma-certification/",
+          "publisher": "Air Cargo News",
+          "title": "FedEx Dubai facility gains IATA CEIV Pharma certification - Air Cargo News",
+          "publication_date": "2026-10-09",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E05",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a127a2-b487-7172-8756-a0b34eafe499",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-09T19:01:16Z",
+          "story_id": null,
+          "milestone_id": null,
+          "intelligence_domain": "LOGISTICS",
+          "monitoring_area": "Logistics",
+          "event_type": "OTHER_LOGISTICS_DEVELOPMENT",
+          "event_type_label": "Other Logistics Development",
+          "headline": "FedEx gains pharma logistics certification for its DWC hub",
+          "summary": "FedEx’s DWC hub gained IATA CEIV Pharma certification, a concrete development supporting its healthcare logistics capability in the UAE.",
+          "previous_state": null,
+          "new_state": "FedEx’s DWC hub holds IATA CEIV Pharma certification.",
+          "event_date": null,
+          "entities": [
+            "FedEx",
+            "FedEx DWC hub"
+          ],
+          "geographies": [
+            "United Arab Emirates"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "LOGISTICS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "FedEx’s announcement establishes a certified pharmaceutical-logistics capability at its GCC regional hub.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://www.stattimes.com/amp/pharma/fedex-dwc-hub-gains-iata-ceiv-pharma-certification-1360852",
+            "https://www.itln.in/pharma/fedex-dwc-hub-serving-india-gains-iata-ceiv-pharma-certification-1360854"
+          ]
+        }
+      ],
+      "story": null,
+      "release": null,
+      "sources": [
+        {
+          "ref": "E05-S1",
+          "url": "https://www.stattimes.com/amp/pharma/fedex-dwc-hub-gains-iata-ceiv-pharma-certification-1360852",
+          "publisher": "The STAT Trade Times",
+          "title": "FedEx DWC hub gains IATA CEIV Pharma certification",
+          "publication_date": "2026-10-06",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        },
+        {
+          "ref": "E05-S2",
+          "url": "https://www.itln.in/pharma/fedex-dwc-hub-serving-india-gains-iata-ceiv-pharma-certification-1360854",
+          "publisher": "Itln",
+          "title": "FedEx DWC hub serving India gains IATA CEIV Pharma certification",
+          "publication_date": "2026-10-06",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E06",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a127a3-42c1-7292-a621-62804863de94",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-09T19:01:17Z",
+          "story_id": null,
+          "milestone_id": null,
+          "intelligence_domain": "LOGISTICS",
+          "monitoring_area": "Logistics",
+          "event_type": "OTHER_LOGISTICS_DEVELOPMENT",
+          "event_type_label": "Other Logistics Development",
+          "headline": "FedEx’s Dubai World Central hub earns pharma-logistics certification",
+          "summary": "FedEx’s Dubai World Central hub won IATA CEIV Pharma Certification, a credential for handling temperature-sensitive healthcare shipments.",
+          "previous_state": null,
+          "new_state": "FedEx's Dubai World Central hub has achieved IATA CEIV Pharma certification.",
+          "event_date": null,
+          "entities": [
+            "FedEx",
+            "Dubai World Central hub"
+          ],
+          "geographies": [
+            "United Arab Emirates"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "LOGISTICS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "FedEx confirms the certification of its Dubai World Central hub, a relevant pharmaceutical-logistics credential in the GCC. The evidence does not establish an expansion in capacity or a new service.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://www.gdnonline.com/Details/1408770"
+          ]
+        }
+      ],
+      "story": null,
+      "release": null,
+      "sources": [
+        {
+          "ref": "E06-S1",
+          "url": "https://www.gdnonline.com/Details/1408770",
+          "publisher": "Gulf Digital News",
+          "title": "UAE Business: FedEx Dubai World Central hub wins IATA CEIV Pharma Certification",
+          "publication_date": "2026-10-06",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E07",
+      "section": "MACRO_TRADE_PULSE",
+      "developments": [
+        {
+          "development_id": "cnd_01a127a6-2d12-7309-9ff2-c6c930638281",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-09T19:01:21Z",
+          "story_id": "evt_01a127af-56f7-713b-8b38-923c65f8a8eb",
+          "milestone_id": "mst_01a127af-56f7-713c-a5e0-a848e241f436",
+          "intelligence_domain": "MACROECONOMICS_TRADE",
+          "monitoring_area": "Macroeconomic & Trade Releases",
+          "event_type": "INDICATOR_ACTUAL",
+          "event_type_label": "Indicator Actual",
+          "headline": "FCSC actual: UAE real GDP reached AED 961.9bn in 2026-H1",
+          "summary": "FCSC reported real GDP at constant prices of AED 961.9bn in the first half of 2026, up 0.4% year on year. The headline says non-oil sectors accounted for nearly 80% of GDP.",
+          "previous_state": null,
+          "new_state": "FCSC reports UAE real GDP of AED 961.9bn for 2026-H1, up 0.4% year on year; release stage unresolved.",
+          "event_date": null,
+          "entities": [
+            "Federal Competitiveness and Statistics Centre"
+          ],
+          "geographies": [
+            "United Arab Emirates"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "CROSS_BUSINESS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "FCSC's site displays a new figure for UAE GDP in 2026-H1, a configured indicator and reference period not represented by the supplied stories.",
+          "evidence_conflicts": [
+            "The candidate classifies the figure as ACTUAL, while The Peninsula calls FCSC's data preliminary; the supplied FCSC snippet does not resolve the stage."
+          ],
+          "release": {
+            "indicator_id": "uae-gdp",
+            "reference_period": "2026-H1",
+            "kind": "ACTUAL",
+            "issuer_id": "fcsc",
+            "figures": [
+              {
+                "measure": "real-gdp-aed-bn",
+                "value": 961.9,
+                "previous_value": null,
+                "previous_period": null
+              },
+              {
+                "measure": "real-growth-yoy-pct",
+                "value": 0.4,
+                "previous_value": null,
+                "previous_period": null
+              }
+            ]
+          },
+          "source_urls": [
+            "https://gulfnews.com/business/economy/uae-economy-reaches-dh9619-billion-in-first-half-of-2026-growing-04-1.500704442"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a127af-56f7-713b-8b38-923c65f8a8eb",
+        "title": "FCSC actual: UAE real GDP reached AED 961.9bn in 2026-H1",
+        "status": "ACTIVE",
+        "first_seen_on": "2026-10-09",
+        "event_date": null,
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": {
+        "indicator_id": "uae-gdp",
+        "indicator_name": "UAE GDP",
+        "geography": "United Arab Emirates",
+        "reference_period": "2026-H1",
+        "latest_kind": "ACTUAL",
+        "stages": [
+          {
+            "kind": "ACTUAL",
+            "issuer_id": "fcsc",
+            "issuer_name": "Federal Competitiveness and Statistics Centre",
+            "recorded_on": "2026-10-09",
+            "occurred_on": null,
+            "reported_today": true,
+            "figures": [
+              {
+                "measure": "real-gdp-aed-bn",
+                "label": "Real GDP at constant prices",
+                "unit": "AED billion",
+                "value": 961.9,
+                "previous_value": null,
+                "previous_period": null
+              },
+              {
+                "measure": "real-growth-yoy-pct",
+                "label": "Real GDP growth, year on year",
+                "unit": "percent",
+                "value": 0.4,
+                "previous_value": null,
+                "previous_period": null
+              }
+            ]
+          }
+        ],
+        "comparisons": []
+      },
+      "sources": [
+        {
+          "ref": "E07-S1",
+          "url": "https://gulfnews.com/business/economy/uae-economy-reaches-dh9619-billion-in-first-half-of-2026-growing-04-1.500704442",
+          "publisher": "Gulf News",
+          "title": "UAE economy hits Dh961.9bn as non-oil sectors account for nearly 80% of GDP",
+          "publication_date": "2026-10-09",
+          "tier": "TIER_2",
+          "source_type": "NEWS_MEDIA"
+        }
+      ]
+    },
+    {
+      "ref": "E08",
+      "section": "WATCHLIST",
+      "developments": [
+        {
+          "development_id": "cnd_01a1277a-fd11-7004-8b80-a01523ed2e01",
+          "decision": "MONITOR",
+          "report_eligible": true,
+          "verified_at": "2026-10-09T19:00:06Z",
+          "story_id": "evt_01a1277e-8021-717b-a284-a31e6edc34bf",
+          "milestone_id": "mst_01a1277e-8021-717c-9454-e456ec411b8b",
+          "intelligence_domain": "OCEAN_CARRIERS",
+          "monitoring_area": "Shipping & Maritime",
+          "event_type": "FLEET_ORDER",
+          "event_type_label": "Fleet Order",
+          "headline": "MSC adds 130,200 TEU of capacity, taking its fleet and orderbook to approximately 10.47 million TEU",
+          "summary": "The result reports 130,200 TEU of new capacity added to MSC’s combined existing fleet and orderbook. It does not specify the order details or when the capacity was added.",
+          "previous_state": null,
+          "new_state": "Six 21,700-TEU ships reportedly added to MSC’s orderbook; the order is not independently confirmed in the supplied evidence.",
+          "event_date": null,
+          "entities": [
+            "MSC"
+          ],
+          "geographies": [],
+          "corridors": [],
+          "business_lines": [
+            "LOGISTICS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "Splash247 cites Alphaliner’s specific report of six ships adding 130,200 TEU, but no MSC or shipyard confirmation is supplied. The scale makes this a material fleet-capacity signal now; confirmation of the order by MSC or the shipyard would settle it. No Gulf-service deployment is established.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://www.imarinenews.com/39682.html"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a1277e-8021-717b-a284-a31e6edc34bf",
+        "title": "MSC adds 130,200 TEU of capacity, taking its fleet and orderbook to approximately 10.47 million TEU",
+        "status": "MONITORING",
+        "first_seen_on": "2026-10-09",
+        "event_date": null,
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E08-S1",
+          "url": "https://www.imarinenews.com/39682.html",
+          "publisher": "iMarine",
+          "title": "MSC's Fleet and Orderbook Surpass 10 Million TEU, Matching Global Liner Capacity of 20 Years Ago - iMarine",
+          "publication_date": "2026-10-07",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E09",
+      "section": "WATCHLIST",
+      "developments": [
+        {
+          "development_id": "cnd_01a12792-4f1a-709e-989a-4aa9457d9d7e",
+          "decision": "MONITOR",
+          "report_eligible": true,
+          "verified_at": "2026-10-09T19:00:55Z",
+          "story_id": "evt_01a12797-d246-726f-8fda-7f302791d867",
+          "milestone_id": "mst_01a12797-d246-7270-9110-733dafef989a",
+          "intelligence_domain": "TRADE_CORRIDORS",
+          "monitoring_area": "Trade Corridors",
+          "event_type": "CORRIDOR_AGREEMENT",
+          "event_type_label": "Corridor Agreement",
+          "headline": "Iraq and Turkey negotiate an oil-backed fund to finance the Development Road",
+          "summary": "Iraq is negotiating with Turkey on an oil-backed fund to finance the Development Road, a proposed rail-and-highway corridor linking Iraq’s southern ports with Turkey and Europe. The result reports negotiations, not a concluded agreement.",
+          "previous_state": null,
+          "new_state": "Oil-backed financing pact for the Development Road under negotiation; no agreement or fund established.",
+          "event_date": null,
+          "entities": [
+            "Iraq",
+            "Turkey"
+          ],
+          "geographies": [
+            "Iraq",
+            "Turkey"
+          ],
+          "corridors": [
+            "Development Road"
+          ],
+          "business_lines": [
+            "LOGISTICS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The reported negotiations do not establish a signed financing agreement. A specific funding mechanism for the Development Road matters now because it could advance the corridor; a signed pact or official financing commitment would settle the signal.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://en.964media.com/53592/"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a12797-d246-726f-8fda-7f302791d867",
+        "title": "Iraq and Turkey negotiate an oil-backed fund to finance the Development Road",
+        "status": "MONITORING",
+        "first_seen_on": "2026-10-09",
+        "event_date": null,
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E09-S1",
+          "url": "https://en.964media.com/53592/",
+          "publisher": "964media",
+          "title": "Iraq negotiating oil-backed fund with Turkey to finance Development Road",
+          "publication_date": "2026-10-10",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E10",
+      "section": "WATCHLIST",
+      "developments": [
+        {
+          "development_id": "cnd_01a127a2-84b0-731b-bebe-187b5e227972",
+          "decision": "MONITOR",
+          "report_eligible": true,
+          "verified_at": "2026-10-09T19:01:15Z",
+          "story_id": "evt_01a127a4-adf0-71e6-affb-1cd21c2dd298",
+          "milestone_id": "mst_01a127a4-adf0-71e7-bd0d-3accd040a2fd",
+          "intelligence_domain": "LOGISTICS",
+          "monitoring_area": "Logistics",
+          "event_type": "LOGISTICS_MARKET_EXPANSION",
+          "event_type_label": "Logistics Market Expansion",
+          "headline": "Zajel plans four GCC locations to expand its delivery network",
+          "summary": "Zajel says four planned GCC locations will add a regional layer to its domestic delivery ambitions. The result does not identify the locations or countries.",
+          "previous_state": null,
+          "new_state": null,
+          "event_date": null,
+          "entities": [
+            "Zajel"
+          ],
+          "geographies": [],
+          "corridors": [],
+          "business_lines": [
+            "LOGISTICS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "A specialist trade publication reports Zajel’s plan for four GCC locations, but no openings or committed rollout are established. A multi-location regional expansion could be material; identification of the sites and confirmation of their opening would settle it.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://www.logisticsmiddleeast.com/logistics/the-grater-journey"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a127a4-adf0-71e6-affb-1cd21c2dd298",
+        "title": "Zajel plans four GCC locations to expand its delivery network",
+        "status": "MONITORING",
+        "first_seen_on": "2026-10-09",
+        "event_date": null,
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E10-S1",
+          "url": "https://www.logisticsmiddleeast.com/logistics/the-grater-journey",
+          "publisher": "Logisticsmiddleeast",
+          "title": "The grater Journey: Nabeel AlKharabsheh leading Zajel",
+          "publication_date": "2026-10-08",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    }
+  ],
+  "excluded": [
+    {
+      "development_id": "cnd_01a12779-5040-731f-8328-4e55ae427146",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:00Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Hapag-Lloyd reports Jebel Ali is currently operating with ad-hoc vessels only"
+    },
+    {
+      "development_id": "cnd_01a12779-7d0c-7159-8c80-624d4c506c58",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:01Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE-bound transit cargo is being rerouted via Omani ports and Saudi Arabia’s Red Sea coast"
+    },
+    {
+      "development_id": "cnd_01a12779-ce19-7260-a2d2-9f243e006cdd",
+      "decision": "REJECT",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:02Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Surcharge eliminated for cargo moving through Brazil’s interior"
+    },
+    {
+      "development_id": "cnd_01a1277a-4d40-7090-b2a3-74dc97439ef4",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:03Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "War-risk insurance premiums for Strait of Hormuz tanker voyages surge"
+    },
+    {
+      "development_id": "cnd_01a1277a-72fd-70e9-a22a-b96de105de5f",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:04Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "War-risk insurance costs surge for tankers operating in the Strait of Hormuz"
+    },
+    {
+      "development_id": "cnd_01a1277a-da24-715b-b86f-f7af2eec2778",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:05Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Contships signs LOI for up to 30 feeder container ships"
+    },
+    {
+      "development_id": "cnd_01a1277b-34d8-7250-a26c-b74c640ad95f",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:07Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Iraqi Line to resume Persian Gulf cargo service linking Jebel Ali and Umm Qasr"
+    },
+    {
+      "development_id": "cnd_01a1277b-600b-71cf-a3ea-5f7bec3b8111",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:08Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Ongoing Strait of Hormuz closure disrupts Maersk bookings and routing"
+    },
+    {
+      "development_id": "cnd_01a1277b-ba5f-7280-be4b-b6eac52c6fb5",
+      "decision": "REJECT",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:09Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "MSC Joanna to phase out from Singapore"
+    },
+    {
+      "development_id": "cnd_01a1277b-f8d1-72e3-ad23-733cc9cbdb35",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:10Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Maersk and Hapag-Lloyd plan to resume Suez routing for AE12 service"
+    },
+    {
+      "development_id": "cnd_01a1277c-4555-71f8-b6a8-b63ea993f9be",
+      "decision": "NEW",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:11Z",
+      "reason": "NOT_REPORT_ELIGIBLE",
+      "headline": "Oil tanker catches fire; UAE National Guard rescues 22 people"
+    },
+    {
+      "development_id": "cnd_01a1277e-cf78-70db-8006-c49528e46490",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:12Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE and Saudi Arabia sign rail and energy agreement"
+    },
+    {
+      "development_id": "cnd_01a1277f-0bca-7224-b41c-c3244c16de94",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:13Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE–EAEU trade agreement takes effect, granting preferential tariff access"
+    },
+    {
+      "development_id": "cnd_01a1277f-1a58-7387-9a7e-23c05b39327e",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:14Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE and Thailand conclude CEPA negotiations"
+    },
+    {
+      "development_id": "cnd_01a1277f-b06d-732f-879d-1e7ea2e80529",
+      "decision": "MONITOR",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:15Z",
+      "reason": "NOT_REPORT_ELIGIBLE",
+      "headline": "Bahrain introduces customs-duty deferral rules for warehouse storage"
+    },
+    {
+      "development_id": "cnd_01a1277f-ef78-718a-af09-97915fd6e8c7",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:16Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Iran establishes authority to regulate maritime transit through the Strait of Hormuz"
+    },
+    {
+      "development_id": "cnd_01a12780-49a2-738d-80b3-2b2996142452",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:17Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "US sanctions UAE firms over trade involving Iranian petrochemicals"
+    },
+    {
+      "development_id": "cnd_01a12780-1ec9-7249-81dd-4b387068f47d",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:18Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "US sanctions UAE-based firms over Iranian oil trade"
+    },
+    {
+      "development_id": "cnd_01a12780-655f-7170-9473-342dfa650a8c",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:19Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE bans 421 ships from its waters and ports"
+    },
+    {
+      "development_id": "cnd_01a12781-23bb-7138-8eea-c56680dea445",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:20Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE maritime pre-load cargo information programme takes full effect"
+    },
+    {
+      "development_id": "cnd_01a12781-6868-7390-9d89-a780f9556faf",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:21Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE–Philippines CEPA signed"
+    },
+    {
+      "development_id": "cnd_01a12781-a600-71eb-b410-a8cb68ad4676",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:22Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE and Thailand conclude negotiations for a Comprehensive Economic Partnership Agreement"
+    },
+    {
+      "development_id": "cnd_01a12783-86cd-72ed-9c62-201ad9651b31",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:23Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "DP World signs 15-year concession for New Mooring Container Terminal at Chittagong port"
+    },
+    {
+      "development_id": "cnd_01a12783-c480-72df-b147-2150416e849a",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:24Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "AD Ports Group Expands to South America with $835M Acquisition of Brazil's CLI"
+    },
+    {
+      "development_id": "cnd_01a12783-e97d-73c9-a5c3-661195f74beb",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:25Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "US naval blockade of Iranian ports remains an issue in proposed negotiations"
+    },
+    {
+      "development_id": "cnd_01a12784-5c54-7320-9b42-516b3e5559e1",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:26Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "AD Ports Group and ADC sign an agreement to develop a multi-purpose port"
+    },
+    {
+      "development_id": "cnd_01a12784-aed5-7359-b729-60947b348678",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:27Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "AD Ports closes USD 835 million acquisition of Brazilian agri-bulk terminal operator CLI"
+    },
+    {
+      "development_id": "cnd_01a12785-11dd-7373-b17b-b882b3976230",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:28Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Saudi Global Ports launches Terminal Operating System at King Abdulaziz Port"
+    },
+    {
+      "development_id": "cnd_01a12785-3cf9-716e-a4c1-0c86775eff43",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:29Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Saudi Ports Authority expresses interest in investing in India port projects"
+    },
+    {
+      "development_id": "cnd_01a12785-8514-71c6-aa12-18e2f176a2c2",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:30Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Bangladesh begins process to appoint RSGTI to operate Chattogram Container Terminal"
+    },
+    {
+      "development_id": "cnd_01a12785-9b1c-7292-aa70-9e202ab1e139",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:31Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Saudi RSGTI named in process to become Chittagong Container Terminal operator"
+    },
+    {
+      "development_id": "cnd_01a12785-be25-72cd-bf8d-4a8292077e90",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:32Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Bangladesh gives in-principle approval for a 15-year concession covering Chattogram’s NCT and OCY"
+    },
+    {
+      "development_id": "cnd_01a12785-dcee-72b0-ac8d-2bce05b03fbe",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:33Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Bangladesh shipping ministry moves to appoint RSGT as Chattogram Container Terminal operator"
+    },
+    {
+      "development_id": "cnd_01a12786-1d8e-73e0-9058-a3f6ab2c8e81",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:34Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Cabinet committee approves draft 15-year concession for Chittagong Port’s NCT, with DP World due to sign"
+    },
+    {
+      "development_id": "cnd_01a12786-d06f-7130-abff-227b69c85595",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:35Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Federal construction permit granted for planned Louisiana International Terminal"
+    },
+    {
+      "development_id": "cnd_01a12786-ff5e-70cf-b179-27e097ad2f61",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:36Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Gulftainer expands Khorfakkan Port container capacity"
+    },
+    {
+      "development_id": "cnd_01a12787-48b6-71bb-9c0f-f42af176f301",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:37Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "DP World signs a 15-year Chittagong Port operating and maintenance deal"
+    },
+    {
+      "development_id": "cnd_01a12787-5d29-7326-a6fe-d230c81738dc",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:38Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Port of Khor Fakkan unveils a capacity expansion"
+    },
+    {
+      "development_id": "cnd_01a12787-7340-7400-9460-8fb62231d7e2",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:39Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "DP World’s concession for the Luanda terminal has been extended to 2051"
+    },
+    {
+      "development_id": "cnd_01a12787-d14e-7286-b227-014ac2e9ebb3",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:40Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "CK Hutchison announced plans to sell an 80% stake in its global port business"
+    },
+    {
+      "development_id": "cnd_01a12787-eb49-71a6-a20c-c3b6e5b2aa6b",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:41Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "BlackRock reaches a 5% holding in Hutchison Port Holdings Trust"
+    },
+    {
+      "development_id": "cnd_01a12788-332a-7011-b5b7-20892d41b794",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:42Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Flagship project hits headwinds at Durban port"
+    },
+    {
+      "development_id": "cnd_01a12788-43a6-7071-8e35-565e14f8414f",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:43Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "ICTSI plans capacity upgrade at Durban Gateway Terminal"
+    },
+    {
+      "development_id": "cnd_01a12788-562e-7338-b84b-9a85b41789ef",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:44Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Contecon Manzanillo takes delivery of two STS cranes for fourth expansion phase"
+    },
+    {
+      "development_id": "cnd_01a12788-aa9b-7072-8060-0bd0c42009b1",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:45Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "APM Terminals and Peru’s transport ministry discussed a US$231 million investment to expand and modernize Callao’s North Multipurpose Terminal."
+    },
+    {
+      "development_id": "cnd_01a12788-b65a-70fa-b921-d13e0a33b32e",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:46Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "APM Terminals fast-tracks a $350 million Phase III investment at Lázaro Cárdenas"
+    },
+    {
+      "development_id": "cnd_01a12788-c919-7175-a83e-3013e98520db",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:47Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "APM Terminals and Georgian government discuss proposed $300 million Poti port expansion"
+    },
+    {
+      "development_id": "cnd_01a12788-da76-725f-9524-4af30981abde",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:48Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "APM Terminals Callao begins phase 3B modernization of North Multipurpose Terminal"
+    },
+    {
+      "development_id": "cnd_01a12789-208b-7148-8883-0c410cf28b64",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:49Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Valencia port’s northern expansion investment rises to €1.656 billion"
+    },
+    {
+      "development_id": "cnd_01a12789-8339-716a-948c-939aeb51585c",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:50Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Adani’s 49% stake in Vizhinjam awaits Kerala government approval for transfer to MSC through Terminal Investment Limited"
+    },
+    {
+      "development_id": "cnd_01a1278a-9e3f-7150-b925-cf9e8e16557d",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:51Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Port of Fujairah resumes oil loadings after an attack"
+    },
+    {
+      "development_id": "cnd_01a1278b-a5e2-71cf-8423-6a3beb01e35e",
+      "decision": "NEW",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:52Z",
+      "reason": "NOT_REPORT_ELIGIBLE",
+      "headline": "CSP Abu Dhabi Terminal expands automated vehicle fleet at Khalifa Port"
+    },
+    {
+      "development_id": "cnd_01a12791-ee3f-703e-b5f5-b90f1263fc59",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:53Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Rhenus Group plans 14 terminals along the Middle Corridor, starting with Aktau"
+    },
+    {
+      "development_id": "cnd_01a12792-8f65-736a-8f4f-59f1326e4c32",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:56Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "153-km railway to the Bulgarian border reported ready for inauguration as the western end of the Development Road"
+    },
+    {
+      "development_id": "cnd_01a12792-d24e-7344-a9a0-7f3d8980ab90",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:57Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Türkiye considers turning the Development Road into an energy corridor"
+    },
+    {
+      "development_id": "cnd_01a12793-9903-72b4-a778-b5eb78449a0f",
+      "decision": "REJECT",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:58Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE and Jordan discuss a $2.5 billion railway project"
+    },
+    {
+      "development_id": "cnd_01a12793-d547-720a-bb25-ab8a80a5abee",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:00:59Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE and Jordan break ground on 403km railway linking Aqaba with inland logistics and production sites"
+    },
+    {
+      "development_id": "cnd_01a12794-7fa3-712e-b1d4-0ce7dbe93e48",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:01:00Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Freight flows shift from Gulf hubs toward Saudi Arabia’s Red Sea coast and Oman"
+    },
+    {
+      "development_id": "cnd_01a12794-9f2f-71c0-9351-82d5e4693d80",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:01:01Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Saudi Ports Authority launches Sharjah–Saudi trade corridor"
+    },
+    {
+      "development_id": "cnd_01a12794-b980-7022-8ea2-013ebbacad75",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:01:02Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE and Saudi Arabia agree principles for cross-border rail freight connectivity"
+    },
+    {
+      "development_id": "cnd_01a12794-df71-73cb-a57c-d8b5d3fb016a",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:01:03Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Etihad Rail and AD Ports Group launch direct Fujairah-to-ICAD freight service"
+    },
+    {
+      "development_id": "cnd_01a12798-b536-7200-98a9-11491c0fe636",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:01:04Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "KEZAD and JINGDONG Property to Develop 150,000 sqm Smart Logistics Facility in Abu Dhabi"
+    },
+    {
+      "development_id": "cnd_01a12799-d25f-7152-b2c1-713da2e25449",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:01:05Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Dubai CommerCity plans 91,000 sqm expansion for digital trade"
+    },
+    {
+      "development_id": "cnd_01a12799-f29b-73eb-a3f3-8932bc973d54",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:01:06Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Dubai CommerCity launches a $490.1 million expansion adding 91,000 sqm"
+    },
+    {
+      "development_id": "cnd_01a1279b-d4e3-704d-9a00-e1b36e1598ef",
+      "decision": "MONITOR",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:01:08Z",
+      "reason": "NOT_REPORT_ELIGIBLE",
+      "headline": "RO 3.465m pet food plant investment reported in Salalah Free Zone"
+    },
+    {
+      "development_id": "cnd_01a1279c-17e6-71b8-abb3-6563498357df",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:01:09Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Salalah Free Zone and Raysut Industrial City develop pharmaceutical and medical industries cluster"
+    },
+    {
+      "development_id": "cnd_01a1279c-6a37-71d4-aae3-d4f0b75ead8b",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:01:10Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "890 MW gas-fired power plant under construction in SEZAD"
+    },
+    {
+      "development_id": "cnd_01a1279c-97bc-7215-a627-16d6da5c8d03",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:01:11Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "RO6.2mn marine aquaculture equipment manufacturing facility listed as an investment opportunity in SEZAD"
+    },
+    {
+      "development_id": "cnd_01a1279c-f4d8-739c-b3aa-1e0a95da91ca",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:01:12Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "LUPRO outlines plans for green ammonia production facility in Duqm"
+    },
+    {
+      "development_id": "cnd_01a127ad-889a-7092-b055-281a6b10c3e6",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:01:18Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "World Bank forecast: GCC real GDP to contract 4.3% in 2026"
+    },
+    {
+      "development_id": "cnd_01a127a5-76ad-70db-9c8b-06119c557f80",
+      "decision": "REJECT",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:01:19Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "IMF forecast: GCC real GDP growth of 2.0% in 2026"
+    },
+    {
+      "development_id": "cnd_01a127a5-aae9-732b-aa31-49218bc33398",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:01:20Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "World Bank forecast: Saudi real GDP growth of 7.9% in 2027"
+    },
+    {
+      "development_id": "cnd_01a127a7-4659-7342-a87e-9b8701030bf4",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:01:22Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "S&P Global Dubai PMI: headline index 54.5 in September 2026"
+    },
+    {
+      "development_id": "cnd_01a127a7-5820-721c-a57e-4bf40909d685",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:01:23Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "S&P Global actual: UAE PMI at 55.3 in September 2026"
+    },
+    {
+      "development_id": "cnd_01a127aa-2e1a-7309-a8f3-93dda7fcbeff",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:01:24Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "S&P Global Saudi PMI: headline index 55.3 in September 2026"
+    },
+    {
+      "development_id": "cnd_01a127ac-d995-72c8-b2c9-759842647d23",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:01:25Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "World Bank forecast: UAE GDP could grow 8% in 2027"
+    },
+    {
+      "development_id": "cnd_01a127ad-1d4e-700c-9b46-df4b1e7254f6",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-09T19:01:26Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "World Bank forecast: GCC real GDP growth of 10.3% in 2027"
+    }
+  ]
+}

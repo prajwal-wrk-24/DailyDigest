@@ -1,0 +1,105 @@
+{
+  "candidates": 10,
+  "duplicate_adjudication": {
+    "adjudicator_calls": 6,
+    "ambiguous_pairs": 6,
+    "cache_hits": 0,
+    "different": 0,
+    "errors": 0,
+    "input_tokens": 9162,
+    "merged_clusters": 2,
+    "output_tokens": 390,
+    "same": 6,
+    "uncertain": 0
+  },
+  "event_type_disagreements": [
+    {
+      "candidate_ids": [
+        "cnd_01a127a2-b487-7172-8756-a0b34eafe499",
+        "cnd_01a127a2-cda4-70e3-bda4-fbeda6828309"
+      ],
+      "event_types": [
+        "OTHER_LOGISTICS_DEVELOPMENT",
+        "LOGISTICS_MARKET_EXPANSION"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a127a2-b487-7172-8756-a0b34eafe499",
+        "cnd_01a127a2-de99-7082-a351-9188bfdb9bfd"
+      ],
+      "event_types": [
+        "OTHER_LOGISTICS_DEVELOPMENT",
+        "LOGISTICS_MARKET_EXPANSION"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a127a2-b487-7172-8756-a0b34eafe499",
+        "cnd_01a127a3-2875-71f5-87c0-803840b3ac9f"
+      ],
+      "event_types": [
+        "OTHER_LOGISTICS_DEVELOPMENT",
+        "LOGISTICS_MARKET_EXPANSION"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a127a2-cda4-70e3-bda4-fbeda6828309",
+        "cnd_01a127a3-42c1-7292-a621-62804863de94"
+      ],
+      "event_types": [
+        "LOGISTICS_MARKET_EXPANSION",
+        "OTHER_LOGISTICS_DEVELOPMENT"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a127a2-de99-7082-a351-9188bfdb9bfd",
+        "cnd_01a127a3-42c1-7292-a621-62804863de94"
+      ],
+      "event_types": [
+        "LOGISTICS_MARKET_EXPANSION",
+        "OTHER_LOGISTICS_DEVELOPMENT"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a127a2-ed85-7160-9955-2dc22cfe29c6",
+        "cnd_01a127a3-42c1-7292-a621-62804863de94"
+      ],
+      "event_types": [
+        "LOGISTICS_MARKET_EXPANSION",
+        "OTHER_LOGISTICS_DEVELOPMENT"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a127a3-2875-71f5-87c0-803840b3ac9f",
+        "cnd_01a127a3-42c1-7292-a621-62804863de94"
+      ],
+      "event_types": [
+        "LOGISTICS_MARKET_EXPANSION",
+        "OTHER_LOGISTICS_DEVELOPMENT"
+      ]
+    }
+  ],
+  "groups": 5,
+  "issues": [],
+  "merged_clusters": [
+    [
+      "grp_01a127a1-9cdf-7318-b29f-ff8b0f325372",
+      "grp_01a127a2-cda4-70e3-bda4-fbeda6828309"
+    ],
+    [
+      "grp_01a127a2-b487-7172-8756-a0b34eafe499",
+      "grp_01a127a3-171f-7234-bcc6-43e9a13874ab"
+    ]
+  ],
+  "not_merged": [
+    "grp_01a127a2-b487-7172-8756-a0b34eafe499 and grp_01a127a2-cda4-70e3-bda4-fbeda6828309 judged SAME_DEVELOPMENT but kept apart: grp_01a127a2-b487-7172-8756-a0b34eafe499 vs grp_01a127a1-9cdf-7318-b29f-ff8b0f325372 is not a possible duplicate",
+    "grp_01a127a2-b487-7172-8756-a0b34eafe499 and grp_01a127a3-42c1-7292-a621-62804863de94 judged SAME_DEVELOPMENT but kept apart: grp_01a127a3-171f-7234-bcc6-43e9a13874ab vs grp_01a127a3-42c1-7292-a621-62804863de94 is not a possible duplicate",
+    "grp_01a127a2-cda4-70e3-bda4-fbeda6828309 and grp_01a127a3-171f-7234-bcc6-43e9a13874ab judged SAME_DEVELOPMENT but kept apart: grp_01a127a1-9cdf-7318-b29f-ff8b0f325372 vs grp_01a127a2-b487-7172-8756-a0b34eafe499 is not a possible duplicate",
+    "grp_01a127a2-cda4-70e3-bda4-fbeda6828309 and grp_01a127a3-42c1-7292-a621-62804863de94 judged SAME_DEVELOPMENT but kept apart: grp_01a127a1-9cdf-7318-b29f-ff8b0f325372 vs grp_01a127a3-42c1-7292-a621-62804863de94 is not a possible duplicate"
+  ]
+}
