@@ -5,11 +5,13 @@ import json
 import shutil
 from collections.abc import Callable
 from contextlib import ExitStack
+from datetime import date
 from pathlib import Path
 from types import TracebackType
 from typing import Any, ClassVar
 
 import httpx
+import psycopg
 import pytest
 from pydantic import SecretStr
 
@@ -19,6 +21,7 @@ from daily_digest.providers.brave import BraveSearchProvider
 from daily_digest.providers.errors import ProviderAuthError
 from daily_digest.providers.openai import OpenAIProvider
 from daily_digest.shadow import __main__ as cli
+from daily_digest.shadow.equivalence import InputComparison, Mismatch
 from daily_digest.shadow.gitstate import (
     MARKER_FILENAME,
     LocalStateStore,
@@ -26,6 +29,12 @@ from daily_digest.shadow.gitstate import (
     RuntimeBusyError,
     StatePersistenceError,
 )
+from daily_digest.shadow.import_postgres import (
+    ImportBusyError,
+    ImportRefusedError,
+    ImportReport,
+)
+from daily_digest.shadow.importer import SourceStateError
 from daily_digest.shadow.orchestrator import RunResult, _uncertain_message
 from daily_digest.shadow.pipeline import Registries, load_registries
 from daily_digest.shadow.records import EXIT_CODES, Outcome, load_records
@@ -698,3 +707,203 @@ class TestTheUncertainMessageFollowsWhatWasBeingCommitted:
         assert "control change may already be durable" in text
         assert "Inspect status before repeating the command" in text
         assert "ALREADY_COMPLETED" not in text and "spend" not in text
+
+
+# ---------------------------------------------------------------------------
+# import-state and verify-import: explicit, operator-driven, never part of a run
+# ---------------------------------------------------------------------------
+
+
+class TestImportCommands:
+    @pytest.fixture
+    def calls(self, monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, Path, dict[str, Any]]]:
+        monkeypatch.setenv(ENV, DSN)
+        seen: list[tuple[str, Path, dict[str, Any]]] = []
+
+        def fake_import(
+            dsn: str,
+            root: Path,
+            *,
+            config: Any = None,
+            allow_plain: bool = False,
+            dry_run: bool = False,
+        ) -> Any:
+            assert dsn == DSN and config is not None
+            seen.append(("import", root, {"allow_plain": allow_plain, "dry_run": dry_run}))
+            return ImportReport(
+                import_id=None if dry_run else 7,
+                source="shadow-state@" + "a" * 40,
+                fingerprint="f" * 64,
+                counts={"runs": 3},
+                version=3,
+                ledger_version=2,
+                dry_run=dry_run,
+                commit="a" * 40,
+                tree="b" * 40,
+                inputs=InputComparison([], 3, (date(2026, 10, 4),), ()),
+            )
+
+        def fake_verify(
+            dsn: str, root: Path, *, config: Any = None, allow_plain: bool = False
+        ) -> list[Mismatch]:
+            seen.append(("verify", root, {"allow_plain": allow_plain}))
+            return []
+
+        monkeypatch.setattr(cli, "import_state", fake_import)
+        monkeypatch.setattr(cli, "verify_import", fake_verify)
+        return seen
+
+    def test_import_reads_a_named_source_and_prints_what_it_did(
+        self,
+        tmp_path: Path,
+        calls: list[tuple[str, Path, dict[str, Any]]],
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        assert cli.main(["import-state", "--source-dir", str(tmp_path)]) == 0
+
+        out = capsys.readouterr().out
+        assert calls == [("import", tmp_path, {"allow_plain": False, "dry_run": False})]
+        assert "import-state: EXECUTE" in out
+        assert f"source: {tmp_path.resolve()}" in out
+        assert "target: runtime_role@db.invalid:5432/runtime_db" in out
+        assert f"imported shadow-state@{'a' * 40} as import 7 (version 3, ledger_version 2)" in out
+        assert f"commit {'a' * 40}, tree {'b' * 40}" in out and f"fingerprint: {'f' * 64}" in out
+        assert "Daily input of 3 completed day(s) and the Weekly input of 1 week(s)" in out
+        assert '"runs": 3' in out and "s3cret-pw" not in out
+
+    def test_a_dry_run_says_it_would_import_and_that_nothing_was_committed(
+        self,
+        tmp_path: Path,
+        calls: list[tuple[str, Path, dict[str, Any]]],
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        assert cli.main(["import-state", "--source-dir", str(tmp_path), "--dry-run"]) == 0
+
+        out = capsys.readouterr().out
+        assert calls == [("import", tmp_path, {"allow_plain": False, "dry_run": True})]
+        assert "DRY RUN (nothing will be committed)" in out
+        assert "WOULD import" in out and "nothing was committed" in out
+        assert "imported shadow-state" not in out and "as import" not in out
+        assert "s3cret-pw" not in out
+
+    def test_a_plain_directory_is_allowed_only_by_the_flag_and_the_flag_is_passed(
+        self,
+        tmp_path: Path,
+        calls: list[tuple[str, Path, dict[str, Any]]],
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        assert cli.main(["import-state", "--source-dir", str(tmp_path)]) == 0
+        assert (
+            cli.main(["import-state", "--source-dir", str(tmp_path), "--allow-plain-directory"])
+            == 0
+        )
+        assert (
+            cli.main(["verify-import", "--source-dir", str(tmp_path), "--allow-plain-directory"])
+            == 0
+        )
+
+        assert [c[2].get("allow_plain") for c in calls] == [False, True, True]
+
+    def test_an_import_without_a_git_checkout_prints_that(
+        self,
+        tmp_path: Path,
+        calls: list[tuple[str, Path, dict[str, Any]]],
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        monkeypatch.setattr(
+            cli,
+            "import_state",
+            lambda *a, **k: ImportReport(
+                import_id=1,
+                source="directory:/x",
+                fingerprint="f" * 64,
+                counts={},
+                version=0,
+                ledger_version=0,
+            ),
+        )
+        assert (
+            cli.main(["import-state", "--source-dir", str(tmp_path), "--allow-plain-directory"])
+            == 0
+        )
+        out = capsys.readouterr().out
+        assert "not a Git checkout" in out and "compared the Daily" not in out
+
+    def test_verify_changes_nothing_and_says_so(
+        self,
+        tmp_path: Path,
+        calls: list[tuple[str, Path, dict[str, Any]]],
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        assert cli.main(["verify-import", "--source-dir", str(tmp_path)]) == 0
+        out = capsys.readouterr().out
+        assert calls == [("verify", tmp_path, {"allow_plain": False})]
+        assert "verify-import: read only" in out and "target: runtime_role@db.invalid" in out
+        assert "holds exactly the source's logical state" in out
+
+    def test_verify_lists_every_difference_and_fails(
+        self,
+        tmp_path: Path,
+        calls: list[tuple[str, Path, dict[str, Any]]],
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        monkeypatch.setattr(
+            cli, "verify_import", lambda *a, **k: [Mismatch("stories", "evt_x differs (title)")]
+        )
+        assert cli.main(["verify-import", "--source-dir", str(tmp_path)]) == 7
+        out = capsys.readouterr().out
+        assert "1 difference(s)" in out and "stories: evt_x differs (title)" in out
+
+    @pytest.mark.parametrize(
+        ("error", "code", "text"),
+        [
+            (SourceStateError("a milestone has no verdict"), 2, "the source: a milestone has no"),
+            (ImportRefusedError("the target is not empty"), 2, "the target is not empty"),
+            (ImportBusyError("runtime busy: another command"), 9, "runtime busy"),
+            (psycopg.OperationalError("connection refused"), 7, "run verify-import to see"),
+        ],
+        ids=["source", "target", "busy", "database"],
+    )
+    def test_each_failure_has_its_own_clear_exit(
+        self,
+        error: Exception,
+        code: int,
+        text: str,
+        tmp_path: Path,
+        calls: list[tuple[str, Path, dict[str, Any]]],
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        def fail(*args: Any, **kwargs: Any) -> Any:
+            raise error
+
+        monkeypatch.setattr(cli, "import_state", fail)
+
+        assert cli.main(["import-state", "--source-dir", str(tmp_path)]) == code
+        out = capsys.readouterr().out
+        assert text in out and "s3cret-pw" not in out
+
+    def test_a_dry_run_that_loses_the_connection_does_not_suggest_it_might_have_landed(
+        self,
+        tmp_path: Path,
+        calls: list[tuple[str, Path, dict[str, Any]]],
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        def fail(*args: Any, **kwargs: Any) -> Any:
+            raise psycopg.OperationalError("connection refused")
+
+        monkeypatch.setattr(cli, "import_state", fail)
+
+        assert cli.main(["import-state", "--source-dir", str(tmp_path), "--dry-run"]) == 7
+        out = capsys.readouterr().out
+        assert "OperationalError" in out and "verify-import" not in out
+
+    def test_the_command_needs_the_runtime_dsn(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        monkeypatch.delenv(ENV, raising=False)
+        assert cli.main(["import-state", "--source-dir", str(tmp_path)]) == 2
+        assert ENV in capsys.readouterr().out

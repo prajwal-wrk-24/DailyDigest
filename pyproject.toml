@@ -75,5 +75,9 @@ markers = [
 # The PostgreSQL runtime store is SQL and a lock around pure, fully covered logic
 # (shadow/rows.py, db/stories.py, shadow/outcome.py). Only a real server can run it, so the
 # default suite does not measure it: `pytest -m postgres --cov-config=tests/postgres.coveragerc`
-# measures it, and requires 100%, against the dedicated test database.
-omit = ["src/daily_digest/shadow/postgres.py"]
+# measures it, and requires 100%, against the dedicated test database. The same goes for
+# shadow/import_postgres.py, the SQL around the pure importer (shadow/importer.py).
+omit = [
+    "src/daily_digest/shadow/postgres.py",
+    "src/daily_digest/shadow/import_postgres.py",
+]

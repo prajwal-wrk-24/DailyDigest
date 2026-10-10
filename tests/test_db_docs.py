@@ -96,3 +96,22 @@ def test_the_uncertain_persistence_advice_is_documented_per_outcome(repo_root: P
 
     assert "a **completed** run" in text and "a **failed or blocked attempt**" in text
     assert "a **control change**" in text and "inspect `status` first" in text
+
+
+def test_the_importer_is_documented_with_its_gaps(repo_root: Path) -> None:
+    from daily_digest.shadow.importer import GAPS
+
+    text = (repo_root / DOCUMENTS[0]).read_text(encoding="utf-8")
+
+    assert "## Importing Git state into PostgreSQL" in text
+    assert "import-state --source-dir" in text and "verify-import --source-dir" in text
+    assert "not a cutover" in text and "never a live working tree" in text
+    assert "Empty-target rule" in text and "One transaction" in text
+    assert "runtime role" in text and "is produced by exactly one verdict" in text
+    assert "imports.checksums.gaps" in text and "run_tokens" in text
+    assert len(GAPS) >= 8 and all(isinstance(gap, str) and gap for gap in GAPS)
+    assert "Verified on the real M9B state" in text
+    assert "`--dry-run`" in text and "`--allow-plain-directory`" in text
+    assert "git ls-tree -r HEAD" in text and "--no-optional-locks" in text
+    assert "column by column" in text and "deterministic bootstrap" in text
+    assert "never a live working tree" in text

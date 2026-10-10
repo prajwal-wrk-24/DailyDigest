@@ -25,6 +25,19 @@ and review packets are written, and the database must already be migrated
 record provider-call telemetry (ADR-0032) on a second connection; ``status`` is a read that
 does not wait for, or take, the runtime lock.
 
+    python -m daily_digest.shadow import-state  --source-dir DIR [--dry-run]
+    python -m daily_digest.shadow verify-import --source-dir DIR
+
+``import-state`` copies a prepared Git state directory (a clean checkout of one ``shadow-state``
+commit, whose top level is DIR) into an EMPTY PostgreSQL runtime database in one transaction, and
+commits only if the result reconciles with the source row by row; ``--dry-run`` does all of it
+and rolls back instead of committing. ``verify-import`` re-checks a database against its source
+and changes nothing. A directory that is not a Git checkout is refused unless
+``--allow-plain-directory`` is given. Both use ``DAILYDIGEST_RUNTIME_DATABASE_URL`` (the runtime
+role: no owner privilege is needed). Neither fetches a remote, and neither is part of a Daily or
+a Weekly. Exit: 0 done; 2 the source or the target is not importable, or arguments are wrong; 7
+the database failed, or does not hold the source's state; 9 runtime busy.
+
 Exit codes: 0 COMPLETED, ALREADY_COMPLETED, ABANDONED or DECISION_RECORDED;
 1 FAILED_PIPELINE; 2 FAILED_CONFIG; 3 BLOCKED_COLLISION; 4 WAITING_ON_BLOCKED;
 5 FAILED_PROVIDER; 6 FAILED_VALIDATION; 7 FAILED_STATE_PERSISTENCE;
@@ -42,6 +55,7 @@ from datetime import date
 from pathlib import Path
 
 import httpx
+import psycopg
 from pydantic import SecretStr, ValidationError
 
 from daily_digest.config import Settings, load_pricing_config
@@ -57,12 +71,22 @@ from daily_digest.reporting.context import PROMPT_FILENAME
 from daily_digest.reporting.weekly_context import WEEKLY_PROMPT_FILENAME
 from daily_digest.reporting.weekly_writer import WEEKLY_WRITER_STAGE
 from daily_digest.reporting.writer import DAILY_WRITER_STAGE
+from daily_digest.shadow.equivalence import InputConfig
 from daily_digest.shadow.gitstate import (
     GitStateStore,
     LocalStateStore,
     StatePersistenceError,
     write_layout,
 )
+from daily_digest.shadow.import_postgres import (
+    ImportBusyError,
+    ImportRefusedError,
+    ImportReport,
+    describe_target,
+    import_state,
+    verify_import,
+)
+from daily_digest.shadow.importer import SourceStateError
 from daily_digest.shadow.orchestrator import (
     Providers,
     RunResult,
@@ -89,6 +113,7 @@ RUNTIME_DSN_ENV = "DAILYDIGEST_RUNTIME_DATABASE_URL"
 """The PostgreSQL runtime's DSN (``--runtime postgres``). Not ``DAILYDIGEST_DATABASE_URL``,
 which is the migration role's, and never ``DAILYDIGEST_TEST_DATABASE_URL``, which is tests'."""
 RUNTIMES = ("git", "postgres")
+IMPORT_COMMANDS = ("import-state", "verify-import")
 SOL_TIMEOUT_SECONDS = 300.0
 MODEL_TIMEOUT_SECONDS = 30.0
 """``OpenAIProvider``'s own default timeout, which the Luna stages use. Stated here only so a
@@ -311,7 +336,108 @@ def _build_parser() -> argparse.ArgumentParser:
             sub.add_argument("--fingerprint", required=True)
             sub.add_argument("--reviewer", required=True)
             sub.add_argument("--reason", required=True)
+    for name in IMPORT_COMMANDS:
+        sub = commands.add_parser(name)
+        sub.add_argument(
+            "--source-dir",
+            type=Path,
+            required=True,
+            help="a prepared shadow state: a clean Git checkout of one commit (its top level)",
+        )
+        sub.add_argument(
+            "--allow-plain-directory",
+            action="store_true",
+            help="accept a source directory that is not a Git checkout (never assumed)",
+        )
+        if name == "import-state":
+            sub.add_argument(
+                "--dry-run",
+                action="store_true",
+                help="do everything in the same transaction, then roll back: nothing is imported",
+            )
     return parser
+
+
+def _import_command(args: argparse.Namespace, registries: Registries) -> int:
+    """``import-state`` and ``verify-import``: explicit, operator-driven, never part of a run."""
+    dsn = os.environ.get(RUNTIME_DSN_ENV)
+    if not dsn:
+        return _failed(
+            Outcome.FAILED_CONFIG,
+            args.command,
+            f"{args.command} needs {RUNTIME_DSN_ENV} (the runtime role; libpq reads ~/.pgpass)",
+        )
+    config = InputConfig.of(registries)
+    dry_run = bool(getattr(args, "dry_run", False))
+    mode = "DRY RUN (nothing will be committed)" if dry_run else "EXECUTE"
+    print(
+        f"{args.command}: {mode if args.command == 'import-state' else 'read only'}\n"
+        f"  source: {args.source_dir.resolve()}\n"
+        f"  target: {describe_target(dsn)}"
+    )
+    try:
+        if args.command == "verify-import":
+            problems = verify_import(
+                dsn, args.source_dir, config=config, allow_plain=args.allow_plain_directory
+            )
+            if problems:
+                lines = "\n".join(f"  {problem}" for problem in problems[:50])
+                return _failed(
+                    Outcome.FAILED_STATE_PERSISTENCE,
+                    args.command,
+                    f"the database does not hold the source's state ({len(problems)} "
+                    f"difference(s)):\n{lines}",
+                )
+            print("verify-import: the database holds exactly the source's logical state")
+            return 0
+        report = import_state(
+            dsn,
+            args.source_dir,
+            config=config,
+            allow_plain=args.allow_plain_directory,
+            dry_run=dry_run,
+        )
+    except SourceStateError as exc:
+        return _failed(Outcome.FAILED_CONFIG, args.command, f"the source: {exc}")
+    except ImportBusyError as exc:
+        return _failed(Outcome.RUNTIME_BUSY, args.command, str(exc))
+    except ImportRefusedError as exc:
+        return _failed(Outcome.FAILED_CONFIG, args.command, str(exc))
+    except psycopg.Error as exc:
+        return _failed(
+            Outcome.FAILED_STATE_PERSISTENCE,
+            args.command,
+            f"{type(exc).__name__}: {exc}"
+            + (
+                ""
+                if dry_run
+                else "\n  if the connection was lost at the commit, run verify-import to see "
+                "whether the import landed (a second import is refused either way)"
+            ),
+        )
+    _print_import(report)
+    return 0
+
+
+def _print_import(report: ImportReport) -> None:
+    where = f"commit {report.commit}, tree {report.tree}" if report.commit else "not a Git checkout"
+    versions = f"version {report.version}, ledger_version {report.ledger_version}"
+    if report.dry_run:
+        print(
+            f"import-state --dry-run: WOULD import {report.source} ({versions}); nothing was "
+            "committed and the database is unchanged (its import id sequence may have advanced)"
+        )
+    else:
+        print(f"import-state: imported {report.source} as import {report.import_id} ({versions})")
+    print(f"  source: {where}\n  fingerprint: {report.fingerprint}")
+    if report.inputs is not None:
+        inputs = report.inputs
+        print(
+            f"  compared the Daily input of {inputs.daily_inputs} completed day(s) and the "
+            f"Weekly input of {len(inputs.weekly_inputs)} week(s) "
+            f"({len(inputs.weekly_with_stories)} with stories), equal on both sides"
+        )
+    print(json.dumps(report.counts, sort_keys=True))
 
 
 def _runtime_problem(args: argparse.Namespace) -> str | None:
@@ -344,6 +470,8 @@ def main(argv: list[str] | None = None) -> int:
     app = registries.app
     configure_logging(app.logging.level, app.logging.format)
 
+    if args.command in IMPORT_COMMANDS:
+        return _import_command(args, registries)
     if problem := _runtime_problem(args):
         return _failed(Outcome.FAILED_CONFIG, args.command, problem)
     args.runtime_dsn = os.environ.get(RUNTIME_DSN_ENV) if args.runtime == "postgres" else None

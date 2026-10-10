@@ -32,6 +32,7 @@ from daily_digest.shadow.pipeline import Registries, load_registries
 from daily_digest.shadow.postgres import APPLICATION_NAME, PostgresRuntimeStore
 from daily_digest.shadow.records import daily_run_id
 from daily_digest.telemetry.client import TelemetryClient
+from tests.factories_import import Source, commit_state, days_with_updates
 from tests.factories_shadow import Clock, World, capture_packets, dubai
 from tests.factories_telemetry import SpentCalls, route_scripted_through, telemetry_client
 from tests.postgres_rows import scalar
@@ -822,3 +823,170 @@ class TestWhatItDoesNotDo:
         assert (
             count(database, "provider_calls", "provider = 'openai' AND service_tier IS NULL") == 0
         )
+
+
+# ---------------------------------------------------------------------------
+# import-state and verify-import, through the command
+# ---------------------------------------------------------------------------
+
+
+class TestImportingThroughTheCommand:
+    @pytest.fixture
+    def source(
+        self,
+        tmp_path: Path,
+        registries: Registries,
+        monkeypatch: pytest.MonkeyPatch,
+        wiring: Wiring,
+    ) -> Source:
+        source = days_with_updates(tmp_path, registries, monkeypatch)
+        commit_state(source.root)  # a prepared snapshot is a clean checkout of one commit
+        return source
+
+    def test_import_then_verify_then_the_imported_days_are_settled(
+        self,
+        source: Source,
+        wiring: Wiring,
+        database: Connection,
+        artifacts: Path,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        assert cli.main(["import-state", "--source-dir", str(source.root)]) == 0
+        out = capsys.readouterr().out
+        assert "imported shadow-state@" in out and "version 3, ledger_version 2" in out
+        assert "target: dailydigest_app@" in out and "/dailydigest_test" in out
+        assert "compared the Daily input of 3 completed day(s)" in out
+        assert versions(database) == (3, 2) and last_run(database) == (
+            "shadow-daily-2026-10-03-asia-dubai"
+        )
+
+        assert cli.main(["verify-import", "--source-dir", str(source.root)]) == 0
+        assert "holds exactly the source's logical state" in capsys.readouterr().out
+
+        # the imported database is an ordinary runtime: status reads it, a settled day is a no-op
+        assert cli.main(command("status", artifacts)) == 0
+        listing = capsys.readouterr().out
+        assert listing.count(" COMPLETED  attempts=1") == 3
+        assert cli.main(daily(artifacts)) == 0  # 2026-10-01: already completed
+        assert "ALREADY_COMPLETED" in capsys.readouterr().out
+        assert wiring.factory_calls == 0 and wiring.requests == 0
+        assert versions(database) == (3, 2)
+        assert count(database, "provider_calls") == 0
+        assert_everything_released(wiring, database)
+
+    def test_a_second_import_is_refused_and_a_held_lock_is_busy(
+        self,
+        source: Source,
+        wiring: Wiring,
+        database: Connection,
+        test_dsn: str,
+        tmp_path: Path,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        assert cli.main(["import-state", "--source-dir", str(source.root)]) == 0
+        state = (versions(database), count(database, "runs"))
+        capsys.readouterr()
+
+        assert cli.main(["import-state", "--source-dir", str(source.root)]) == 2
+        assert "the target is not empty" in capsys.readouterr().out
+
+        with PostgresRuntimeStore(app_dsn(test_dsn), tmp_path / "holder") as holder:
+            holder.verify()
+            assert cli.main(["import-state", "--source-dir", str(source.root)]) == 9
+            assert "runtime busy" in capsys.readouterr().out
+        assert (versions(database), count(database, "runs")) == state
+
+    def test_a_tampered_database_fails_verification_with_what_differs(
+        self,
+        source: Source,
+        wiring: Wiring,
+        database: Connection,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        assert cli.main(["import-state", "--source-dir", str(source.root)]) == 0
+        database.execute(
+            "UPDATE dailydigest.stories SET canonical_title = 'tampered' "
+            "WHERE event_id = (SELECT min(event_id) FROM dailydigest.stories)"
+        )
+        capsys.readouterr()
+
+        assert cli.main(["verify-import", "--source-dir", str(source.root)]) == 7
+
+        out = capsys.readouterr().out
+        assert "stories:" in out and "canonical_title" in out
+
+    def test_a_source_that_is_not_shadow_state_is_refused_and_nothing_is_written(
+        self,
+        wiring: Wiring,
+        database: Connection,
+        tmp_path: Path,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        args = ["import-state", "--source-dir", str(tmp_path), "--allow-plain-directory"]
+        assert cli.main(args) == 2
+
+        assert "is not shadow state" in capsys.readouterr().out
+        assert count(database, "runs") == 0 and versions(database) == (0, 0)
+
+    def test_a_dry_run_reports_what_it_would_import_and_changes_nothing(
+        self,
+        source: Source,
+        wiring: Wiring,
+        database: Connection,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        assert cli.main(["import-state", "--source-dir", str(source.root), "--dry-run"]) == 0
+
+        out = capsys.readouterr().out
+        assert "DRY RUN (nothing will be committed)" in out and "WOULD import" in out
+        assert "as import" not in out
+        assert count(database, "runs") == 0 and count(database, "stories") == 0
+        assert count(database, "imports") == 0 and versions(database) == (0, 0)
+        assert wiring.sinks == [] and wiring.factory_calls == 0
+
+        # and the real import then does what the dry run said
+        assert cli.main(["import-state", "--source-dir", str(source.root)]) == 0
+        assert count(database, "runs") == 3 and versions(database) == (3, 2)
+
+    def test_a_plain_directory_is_refused_unless_it_is_allowed_deliberately(
+        self,
+        tmp_path: Path,
+        registries: Registries,
+        monkeypatch: pytest.MonkeyPatch,
+        wiring: Wiring,
+        database: Connection,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        plain = days_with_updates(tmp_path, registries, monkeypatch)
+
+        assert cli.main(["import-state", "--source-dir", str(plain.root)]) == 2
+        assert "--allow-plain-directory" in capsys.readouterr().out
+        assert count(database, "runs") == 0
+
+        args = ["import-state", "--source-dir", str(plain.root), "--allow-plain-directory"]
+        assert cli.main(args) == 0
+        assert "imported directory:" in capsys.readouterr().out
+        assert count(database, "runs") == 3
+
+    def test_a_dirty_checkout_is_refused_and_nothing_is_written(
+        self,
+        source: Source,
+        wiring: Wiring,
+        database: Connection,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        (source.root / "runs" / "stray.json").write_text("{}", encoding="utf-8")
+
+        assert cli.main(["import-state", "--source-dir", str(source.root), "--dry-run"]) == 2
+
+        assert "uncommitted changes" in capsys.readouterr().out
+        assert count(database, "runs") == 0
+
+    def test_an_import_opens_no_telemetry_and_builds_no_provider(
+        self, source: Source, wiring: Wiring, database: Connection
+    ) -> None:
+        assert cli.main(["import-state", "--source-dir", str(source.root)]) == 0
+
+        assert wiring.sinks == [] and wiring.stores == [] and wiring.factory_calls == 0
+        assert wait_until(lambda: not sessions(database, "daily-digest-import"))
+        assert advisory_lock_holders(database) == []

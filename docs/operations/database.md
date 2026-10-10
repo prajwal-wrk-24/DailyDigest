@@ -3,11 +3,12 @@
 **Status: the foundation, the runtime store and provider-call telemetry exist, and the shadow
 command can run against PostgreSQL when asked (`--runtime postgres`).** The live, scheduled
 runtime is still the JSONL Story Ledger and the Git `shadow-state` branch (M9B), which is the
-default and never touches a database. There is no import of historical Git state, no
-production or shadow database, no scheduled PostgreSQL run and no cutover. This page
-describes only what is built: connections, migrations, the initial schema and its
-privileges, the runtime store, running a command against PostgreSQL, provider-call
-telemetry, and the tests.
+default and never touches a database. A Git/file state can be **imported** into an empty
+PostgreSQL runtime database and proved logically equivalent (`import-state`,
+`verify-import`); that is not a cutover. There is no production or shadow database, no
+scheduled PostgreSQL run and no cutover. This page describes only what is built:
+connections, migrations, the initial schema and its privileges, the runtime store, running a
+command against PostgreSQL, importing Git state, provider-call telemetry, and the tests.
 
 Design: [`../DATABASE_RUNTIME_ARCHITECTURE_V2.md`](../DATABASE_RUNTIME_ARCHITECTURE_V2.md)
 (section 11 is the schema), [ADR-0031](../decisions/0031-v2-postgresql-vps-runtime-persistence.md)
@@ -30,6 +31,9 @@ src/daily_digest/shadow/
   postgres.py     PostgresRuntimeStore: the lock, the snapshot, the one commit (SQL)
   rows.py         objects <-> table rows, and what a commit writes (pure)
   outcome.py      RunOutcome: what an attempt hands a database store (pure)
+  importer.py     a Git/file state read, validated and turned into rows (pure)
+  equivalence.py  logical equivalence of two states, and their Daily/Weekly inputs (pure)
+  import_postgres.py   the import's SQL: one transaction, reconciled before commit
 
 src/daily_digest/telemetry/        provider-call telemetry (ADR-0032), non-authoritative
   context.py      the command, domain and logical-call scopes (contextvars)
@@ -420,6 +424,205 @@ python -m daily_digest.shadow resolve|allow-distinct ... --runtime postgres
 - **Not done.** No import of the Git history, no production or shadow database, no systemd,
   backups, retention or CI job for this runtime.
 
+## Importing Git state into PostgreSQL
+
+`python -m daily_digest.shadow import-state --source-dir DIR` copies a Git/file shadow state
+into an **empty** PostgreSQL runtime database, and `verify-import --source-dir DIR` proves a
+database still holds exactly that state. **This is not a cutover:** nothing is scheduled
+against PostgreSQL, the Git runtime stays the source of truth, and the import can be repeated
+into a scratch database as often as needed.
+
+```bash
+git clone --branch shadow-state --single-branch <repository> shadow-state-snapshot
+git -C shadow-state-snapshot checkout <commit>          # one commit, no local edits
+export DAILYDIGEST_RUNTIME_DATABASE_URL=postgresql://dailydigest_app@127.0.0.1:5432/<database>
+python -m daily_digest.db migrate                        # first, with the migration role
+python -m daily_digest.shadow import-state  --source-dir shadow-state-snapshot --dry-run
+python -m daily_digest.shadow import-state  --source-dir shadow-state-snapshot
+python -m daily_digest.shadow verify-import --source-dir shadow-state-snapshot
+```
+
+Both commands print the mode, the source directory and the target as `user@host:port/database`
+(never a password) before they act, and the commit, tree, fingerprint, counts and what the
+Daily and Weekly comparison covered after.
+
+- **The source** is a prepared directory: **a clean checkout of one Git commit, whose top
+  level is the directory itself**. The importer fetches nothing and never uses the branch it
+  happens to be on. It is never a live working tree, and is refused, never quietly read as
+  something looser, when:
+  - it has no `.git` (a plain directory needs the explicit `--allow-plain-directory`, and is
+    then recorded as `directory:`, with no commit);
+  - Git cannot inspect it (a `.git` that does not work, or no `git` executable), it is not the
+    repository's top level, or it has no commit (this is not softened by
+    `--allow-plain-directory`: if `.git` is there, the source is meant to be Git);
+  - a tracked file is modified or deleted, anything is untracked, or any ignored file lies in
+    a state area (`state/`, `shadow_runs/`, `collision_decisions/`, `duplicate_adjudications/`,
+    `runs/`, `digests/`);
+  - the state files on disk are not **exactly** the files `git ls-tree -r HEAD` lists for those
+    areas. This does not depend on any Git status or ignore setting (`status.showUntrackedFiles`,
+    `core.excludesFile`, `.git/info/exclude` cannot hide a file from it). Only `.staging/`
+    directories and `*.tmp` files, which the shadow runtime treats as scratch, are allowed to
+    differ.
+
+  The check runs before the source is read and again after the rows are built, and must see the
+  same commit and fingerprint both times. Git is run as `git --no-optional-locks -c
+  core.fsmonitor=false ...`, so the validation does not rewrite the source's index or run a
+  hook its configuration names. The commit and tree are recorded.
+- **The target** is named by `DAILYDIGEST_RUNTIME_DATABASE_URL`, as for a Daily, and the
+  importer runs as the **runtime role** (`dailydigest_app`): migration 0001 already grants it
+  `INSERT` on every table and `UPDATE` on `runtime_state`, and the importer never deletes,
+  truncates or clears anything, so it needs no owner privilege and no password on the command
+  line. Exit codes: 0 done; 2 the source or target is not importable; 7 the database failed
+  or does not hold the source; 9 runtime busy.
+- **`--dry-run`** is the same import with a different last step. It reads and validates the
+  source (including Git cleanliness), connects, checks the migrations, takes the **same
+  advisory lock**, checks the target is empty, builds every row, **executes every insert and
+  the full reconciliation inside one transaction, then rolls back instead of committing**. It
+  prints that it WOULD import, with the counts, the fingerprint and what was compared. There
+  is no separate "validate only" path that could be weaker: a dry run fails wherever an import
+  fails (a bad source, a non-empty target, a busy runtime, a database error, a result that does
+  not reconcile). It leaves every table and `runtime_state` as they were. The one thing a
+  rollback does not undo is PostgreSQL's identity sequence for `imports.import_id`, which
+  advances: after a dry run, the real import's `import_id` is not 1. That is intrinsic to
+  sequences, and harmless.
+- **Empty-target rule.** The database must be at the current migration and hold nothing: no
+  runs, attempts, domain runs, stories, milestones, sources, verdicts, digests, artefacts,
+  decisions, cached adjudications, earlier imports or provider calls, and an untouched
+  version row (`0, 0`, no last run). It takes the runtime advisory lock for the duration, so
+  no Daily can run beside it. Anything else is refused with the reason; there is no merge and
+  no overwrite.
+- **One transaction.** Every row, the version row and the `imports` row are written in one
+  transaction, and **before it commits the result is read back** the way the runtime reads it
+  and compared with the source (below). A mismatch, a database error or an interrupt rolls
+  everything back.
+
+### What is preserved
+
+Logical semantics, not file layout. Story, milestone and candidate ids are never re-minted;
+story, milestone and source order are the `seq` of their tuples; every timestamp is kept;
+stories come back in canonical id order. Runs keep their kind, window, status, summary and
+config fingerprint; attempts their numbers, outcomes, errors and waivers; domain runs their
+order (`position`), preflight and collision pairs; completed runs their verdicts (in
+verification order), digest and Markdown checksum; the reviewed decisions and the
+duplicate-adjudication cache come across as they are; the artefacts of each attempt are
+indexed (path, checksum, size) under their original paths.
+
+**Provenance is proved, not inferred.** Each applied verdict is tied to the story and
+milestone it produced with the mapping the reporting layer has always used (`story_for` and
+`produced_milestone`: an exact match on `verified_at` and the decision). The import refuses
+unless it is exact: every CREATE or UPDATE finds one milestone, no two verdicts share one, and
+**every milestone of every story is produced by exactly one verdict**. A story's
+`created_run_id` and `last_run_id` come from those verdicts. Domain-run counts are read from
+each run directory and **cross-checked against the totals the run recorded** (searches, results,
+unique pages, candidates, groups, created, updated, errors), and the ledger checksums chain from
+one completed day to the next and end at the ledger file.
+
+**Versions are a deterministic bootstrap, not history.** Git never numbered its commits, and
+nothing reads these numbers as history; the version only has to be a stable base for the
+compare-and-swap of the next command. `runtime_state.version` is the number of imported
+outcomes (every attempt, every abandonment, every decision), ordered by their recorded times;
+`ledger_version` is the ordinal of the last that applied verdicts; `last_run_id` is the run of
+the last attempt (a decision or an abandonment leaves it, as the live runtime does). The same
+source always gives the same numbers. Imported runs have no ledger counter
+(`ledger_version_before/after` and `base_version` are NULL); the Git runtime's checksums and
+base commits are kept per run in `imports.checksums.run_tokens`.
+
+### What the Git runtime never stored (the gaps, listed in `imports.checksums.gaps`)
+
+Left NULL, omitted or derived, never guessed:
+
+- `runs.ledger_version_before/after` and `run_attempts.base_version`: NULL (Git tokens are in
+  `run_tokens`); `host` and `pid`: NULL.
+- `domain_runs.finished_at` is **derived**: the start plus the run summary's recorded seconds
+  (0.1 s), and for an attempt that is no longer the latest, the earliest instant the files
+  prove (the next domain's start, or the attempt's end), never before the start.
+- `domain_runs.usage` has `search`, `extraction` and `verification`; the adjudication stage's
+  usage is omitted (the files hold its totals, not a `ProviderUsage`).
+- `domain_runs.collisions` are imported for each run's latest attempt only: the Git record keeps
+  one summary, the latest attempt's. An earlier attempt's pairs survive, where its files do, in
+  its `mutation_preflight.json`, which is indexed as an artefact. This changes no status,
+  retry or decision: `allow-distinct` and a retry read the latest attempt's pairs only, and a
+  recorded decision keeps its pair's headlines, sources and reasons.
+- `verified_developments.event_date_filled` is NULL.
+- `duplicate_adjudications.decided_at` is the import time and `first_run_id` NULL.
+- Artefact `created_at` is the import time. Only files present are indexed (only the latest
+  attempt's review packet exists). **The files themselves are not copied:** the artefact tree
+  (`runs/`, `digests/`, `shadow_runs/`) is moved with the database at cutover, which is a later
+  step.
+
+### The fingerprint
+
+`imports.checksums.fingerprint` is the SHA-256 of the lines `"<sha256 of file>  <path>\n"`,
+sorted by path (relative to the source, `/`-separated), over every file under `state/`,
+`shadow_runs/`, `collision_decisions/`, `duplicate_adjudications/`, `runs/` and `digests/`.
+`.staging/` and `*.tmp` are scratch and the layout files (`README.md`, `.gitignore`, the
+marker) are not state, so the same state fingerprints the same however it was checked out.
+Together with `source_commit` and `source_tree` (for a Git checkout) it answers which exact
+state was imported.
+
+### Equivalence
+
+`verify-import` (and the import itself, before it commits) compares the source with the
+database in four independent layers and names every difference:
+
+- **The logical state**, read the way the runtime reads it: stories (the same set, in the same
+  order, field by field); run records, with their attempts, domain-run references, summaries,
+  collision pairs and digest directory (the Git tokens aside); reviewed decisions; each
+  completed daily's verdicts in the order the Weekly reads them; each completed run's digest
+  and Markdown checksum; the adjudication cache.
+- **Every row, column by column.** Each row built from the source is matched to the stored row
+  by its key and compared on every column the import wrote, for all eleven tables: so wrong
+  provenance (`verified_developments.applied_event_id` / `applied_milestone_id`, a story's
+  `created_run_id` / `last_run_id`), a wrong plan column, a wrong domain-run count, usage or
+  order, a wrong digest `writer_usage` / `story_ids` / `item_count`, or a wrong artefact
+  checksum fails even when every row count matches. A row missing from the database, or extra
+  in it, is named. Outside the comparison is only what PostgreSQL generates or the import time
+  sets: identity ids, `created_at` / `updated_at`, the cache's `decided_at`.
+- **The provenance row**: the `imports` row for this source has the same source kind (and, for
+  Git, label), counts, fingerprint, file count, ledger checksum, commit, tree and per-run Git
+  tokens. The path the source was read from is not compared (a source can be moved).
+- **The version row** (exact at import; "not behind" when verifying later).
+- **The Daily and Weekly inputs** the reporting layer would assemble from each side are equal:
+  every completed day, and the Weekly input of **every week that holds at least one completed
+  day**, settled or not (a Weekly input is a function of the verdicts and stories alone, so
+  an open week has one to compare). The import prints how many of each it compared, and how
+  many of those weeks had story bundles, because an input with no stories proves little.
+
+What the input comparison is: the **current** input, assembled from the final state of each
+side, with no provider and no clock. It is not a reconstruction of every historical packet. A
+Daily or Weekly packet written during the shadow run saw the ledger as it was then, and the
+source never stored the ledger at each point, so it cannot be reproduced from one final state.
+Measured on the real M9B state: rebuilding the eleven stored `digest_input.json` packets gives
+seven that differ in one field only, `entries[].story.event_date`, which ADR-0012 fills in later
+and the assembler does not cut at the window's end. Nothing else differs.
+
+`verify-import` takes no lock and changes nothing, so it can run beside a Daily; it is meant
+to be run straight after an import, since later runs legitimately add rows. It validates the
+source exactly as an import does, and requires an `imports` row whose fingerprint is the
+source's.
+
+On the imported database, a window the Git runtime had completed is `ALREADY_COMPLETED`
+(no provider, no telemetry, no write, no version change), an abandoned day is still
+abandoned, a BLOCKED run keeps its pairs, a hard release-identity pair is still not
+allowable, and the next day runs as it would have on Git (tested on both backends).
+
+**Verified on the real M9B state.** The `shadow-state` branch at `0886463` (11 completed
+dailies, 29 September to 9 October 2026), as a clean clone, imported into `dailydigest_test` as
+the runtime role in under 3 seconds, after a `--dry-run` that changed nothing: 11 runs, 11
+attempts, 77 domain runs, 109 stories with 134 milestones and 178 sources, 733 verdicts (109
+CREATE, 25 UPDATE, 599 NONE; every milestone accounted for by one verdict), 11 digests, 230
+cached adjudications, 1,353 indexed artefacts; version 11, ledger version 11. Every row of every
+table reconciled, `verify-import` passed, a second import was refused, the source clone's
+commit, status and index were identical afterwards, and `ALREADY_COMPLETED` held for an imported
+day with no provider built.
+
+What the input comparison covered there, truthfully: the Daily input of all **11** completed
+days, and the Weekly input of **2** weeks (the week ending 4 October, and the still-open week
+ending 11 October), both with story bundles, equal on both sides. Neither Weekly is a Weekly the
+shadow run produced: no week was settled, so M9B has written none, and these are the inputs
+the code would assemble now. The historical Daily packets differ from a rebuild in one field,
+as described above. That run is a manual check, not a test (the suite never reads a remote).
+
 ## Provider-call telemetry
 
 **Status: used by `--runtime postgres` Daily and Weekly commands only.** The Git/JSONL
@@ -583,7 +786,8 @@ telemetry, and candidate- or Story-level attribution.
 
 ## Tests
 
-The default `pytest` is unchanged: no database, no network, 100% coverage. The migration
+The default `pytest` is unchanged: no database, no network, 100% coverage (`test_importer.py`
+covers the pure importer and equivalence code on states built by the real orchestrator). The migration
 logic is tested against a fake connection, and the PostgreSQL tests are deselected.
 
 ```bash
@@ -601,6 +805,12 @@ What they cover:
   DST-safe windows (including a whole year of the real shadow windows), every verdict and
   plan combination, a shadow-shaped dataset read back in the stored order, blocked, failed,
   retried, abandoned and weekly runs, and the runtime role's sequence and import rights.
+- `test_postgres_import.py`: the import against a real server, as the runtime role: every
+  table, the runtime store reading the same stories, records and verdicts, the provenance
+  keys, the `imports` row, `ALREADY_COMPLETED` for every imported window, the next day on both
+  backends, a weekly, a history with retried, failed, abandoned and decided days and a cache,
+  the refusals (non-empty, touched version row, behind, busy) and rollbacks (a refused row, a
+  result that does not reconcile), and `verify-import`.
 - `test_postgres_telemetry.py`: `provider_calls` (columns, key, no foreign keys, every CHECK,
   append-only grants), the real sink (round trip, its own short session, a rejected insert,
   a dead database), and telemetry through the real orchestrator and runtime store: a second
@@ -635,8 +845,8 @@ client never heard about (the rerun is `ALREADY_COMPLETED` at zero cost), and on
 that fails twice and then completes. `test_shadow_runtime.py` runs the `RuntimeStore`
 contract against the local, Git and PostgreSQL stores.
 
-The default suite measures every module except `shadow/postgres.py` (the SQL, which only a
-server can run); the logic it relies on is pure and fully covered. Measure the SQL, and
+The default suite measures every module except `shadow/postgres.py` and
+`shadow/import_postgres.py` (the SQL, which only a server can run); the logic it relies on is pure and fully covered. Measure the SQL, and
 require 100%:
 
 ```bash

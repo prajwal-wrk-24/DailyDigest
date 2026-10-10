@@ -326,3 +326,29 @@ runtime and never touches a database. Nothing is detected automatically.
   or a control change the operator inspects `status` first, because a rerun may do work again.
 - **Not done.** No historical import, no production or shadow database, no cutover, no
   scheduled PostgreSQL run: the Git runtime remains the scheduled one.
+
+## Amendment (importer): Git state can be imported, and proved equivalent, before any cutover
+
+`python -m daily_digest.shadow import-state --source-dir DIR` fills an **empty** PostgreSQL
+runtime database from a prepared, clean Git/file state in one transaction, as the runtime role,
+and `verify-import` re-proves it later. The rules:
+
+- **Explicit, never part of a run; no cutover.** Nothing is scheduled against PostgreSQL and the
+  Git runtime stays authoritative until a later decision.
+- **Empty target only**, at the current migration, with the runtime lock held; never merge,
+  clear or overwrite.
+- **Logical semantics, not layout.** Ids, order, timestamps, attempts, decisions, verdicts,
+  digests and the cache are preserved. Provenance is proved with the reporting layer's exact
+  mapping (every milestone produced by exactly one verdict) or the import refuses.
+- **The source is a clean checkout of one Git commit** (its top level), validated before it is
+  read and again after; a plain directory only with `--allow-plain-directory`; a `.git` Git
+  cannot inspect is refused. The state files must equal `git ls-tree HEAD` for the state areas,
+  independent of any Git ignore setting.
+- **Reconciled before it commits**, and re-checkable with `verify-import`: the logical state, the
+  Daily and Weekly inputs (of every week with a completed day), and **every built row against the
+  stored row, column by column**, so wrong provenance fails even when the counts match.
+- **`--dry-run` is the same transaction, rolled back**, not a separate validation path.
+- **Versions are a deterministic bootstrap** (outcomes counted in time order), not history.
+- **Gaps are explicit.** What the Git runtime never stored (ledger counters, base versions,
+  `event_date_filled`, per-domain finish times beyond the summary) is NULL, derived and said so,
+  or omitted, and listed in `imports.checksums.gaps`; the opaque Git tokens are kept per run.

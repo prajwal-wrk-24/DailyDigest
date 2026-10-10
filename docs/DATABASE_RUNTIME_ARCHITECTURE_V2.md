@@ -1233,6 +1233,20 @@ row.
    - **Authority.** With the imported artefact tree moved aside, every packet
      re-assembly above must still succeed, and give the same result (section 10.5).
 
+> **Implemented** (`import-state`, `verify-import`; `docs/operations/database.md`, "Importing
+> Git state into PostgreSQL"). Deliberate differences from the plan above: the source is a
+> prepared clean checkout directory the operator makes (no `git archive` snapshot is taken, and
+> the importer fetches nothing); the artefact files are indexed, not copied (the tree moves at
+> cutover); the reconciliation runs **inside** the import transaction, so a mismatch rolls the
+> import back; the Daily and Weekly input comparison assembles both sides from the same final
+> state rather than replaying a historical ledger; and `version` counts attempts, abandonments
+> and decisions, ordered by their recorded times (a deterministic bootstrap, not Git's commit
+> order or any history). The source must be a clean checkout of one commit (state files equal to
+> `git ls-tree HEAD`), `--dry-run` is the same transaction rolled back, and every built row is
+> compared with the stored row. Provenance uses `story_for` and
+> `produced_milestone` and refuses anything not exact. The real M9B state at `0886463` imported
+> and reconciled. No cutover has been done.
+
 **Repeatable and fail-safe.**
 - The importer runs against a scratch database (`dropdb` / `createdb`).
 - It is deterministic for one source commit.

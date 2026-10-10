@@ -8,6 +8,8 @@
 source = daily_digest
 
 [report]
-include = */daily_digest/shadow/postgres.py
+include =
+    */daily_digest/shadow/postgres.py
+    */daily_digest/shadow/import_postgres.py
 show_missing = True
 fail_under = 100

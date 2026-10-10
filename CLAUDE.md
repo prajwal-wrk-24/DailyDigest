@@ -261,6 +261,18 @@ production or shadow database and no cutover exist.
   coverage; `pytest -m postgres --cov-config=tests/postgres.coveragerc` requires it at 100%.
 - **The shadow package never calls a method named like a ledger write** (`_write`,
   `create_story`, ...): a test enforces it, so the store's SQL step is `_apply`.
+- **The importer is explicit and not a cutover** (`import-state`, `verify-import`;
+  `shadow/importer.py`, `shadow/import_postgres.py`, `docs/operations/database.md`). It reads a
+  prepared **clean Git checkout of one commit** (its top level; a plain directory only with the
+  explicit `--allow-plain-directory`, and a `.git` Git cannot inspect is refused, never read as
+  plain), fetches nothing, and fills an **empty** PostgreSQL runtime database in one transaction
+  as the runtime role, reconciling every built row with the stored row before it commits
+  (`--dry-run` is the same code path, rolled back). Ids and order are preserved; provenance is
+  proved by the reporting layer's exact mapping or the import refuses; what Git never stored
+  stays NULL or is listed in `GAPS`. Never merge into a non-empty database, never clear one,
+  never infer provenance from anything looser, never weaken the source check (the state files
+  must equal `git ls-tree HEAD`, whatever Git's ignore settings say), and never run it from a
+  Daily or Weekly.
 - **Commands under `--runtime postgres`.** One `ExitStack` closes the telemetry clients, then
   the sink, then the store (the lock). Providers are built lazily after `verify`, so
   `ALREADY_COMPLETED` and a busy runtime (`RUNTIME_BUSY`, exit 9, nothing ran) build none and
