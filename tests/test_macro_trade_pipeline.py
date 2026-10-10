@@ -37,6 +37,7 @@ from daily_digest.extraction.routing import load_routing_cases
 from daily_digest.extraction.schema import schema_for_release
 from daily_digest.ledger.store import StoryLedger
 from daily_digest.models.enums import (
+    BusinessLine,
     IntelligenceDomain,
     MonitoringDomain,
     ReleaseKind,
@@ -711,18 +712,47 @@ class TestConsolidation:
         assert len(result.groups) == 2
         assert len(result.event_type_disagreements) == 1
 
-    def test_m9b_fcsc_h1_gdp_estimate_and_actual_coverage_is_one_development(self) -> None:
-        """Regression: shadow-daily-2026-10-10 was BLOCKED by a hard CREATE collision.
+    @staticmethod
+    def _fcsc_h1_gdp_candidates() -> tuple[CandidateEvent, CandidateEvent, CandidateEvent]:
+        """The three extracted candidates of the FCSC H1 2026 GDP release.
 
-        Headlines, URLs, publishers, labels and the shared growth figure come from the
-        retained review.md; the occurrence and publication dates were not retained, so
-        the reports are dated the day of the Peninsula's URL (9 Oct)."""
+        Copied from `candidates.jsonl` of run_01a124c0-bd90-704c-b155-f0ef1e719945
+        (shadow-daily-2026-10-10, `shadow-state` branch): ids, headlines, summaries,
+        dates, tiers, source types and release facts as extracted."""
+        common: dict[str, Any] = {
+            "publication_date": date(2026, 10, 9),
+            "entities": ("Federal Competitiveness and Statistics Centre",),
+            "countries": ("United Arab Emirates",),
+            "business_lines": (BusinessLine.CROSS_BUSINESS,),
+            "corridors": (),
+        }
         fcsc = {"indicator_id": "uae-gdp", "reference_period": "2026-H1", "issuer_id": "fcsc"}
+
+        def source(url: str, title: str, publisher: str, tier: SourceTier) -> Any:
+            return make_source(
+                url=url,
+                title=title,
+                publisher=publisher,
+                publication_date=date(2026, 10, 9),
+                tier=tier,
+                source_type=SourceType.NEWS_MEDIA
+                if tier is SourceTier.TIER_2
+                else SourceType.OTHER,
+            )
+
         gulf_news = release_candidate(
+            **common,
+            candidate_id="cnd_01a124c2-68f5-7057-a4a9-38e5dcd4e598",
             headline="FCSC UAE GDP: real GDP reached AED 961.9bn in H1 2026, up 0.4% year on year",
-            summary="UAE real GDP reached AED 961.9bn in H1 2026, up 0.4% year on year.",
-            publication_date=date(2026, 10, 9),
+            summary=(
+                "UAE real GDP at constant prices was AED 961.9bn in the first half of 2026, "
+                "recording 0.4% growth compared with the same period in 2025."
+            ),
             possible_event_date=None,
+            reason_for_candidate=(
+                "This result reports the UAE GDP actual for H1 2026 from the Federal "
+                "Competitiveness and Statistics Centre."
+            ),
             release=release(
                 **fcsc,
                 kind=ReleaseKind.ACTUAL,
@@ -732,40 +762,103 @@ class TestConsolidation:
                 ],
             ),
             sources=(
-                make_source(
-                    url="https://gulfnews.com/business/economy/uae-economy-reaches-dh9619-billion-in-first-half-of-2026-growing-04-1.500704442",
-                    publisher="Gulf News",
+                source(
+                    "https://gulfnews.com/business/economy/uae-economy-reaches-dh9619-billion-in-first-half-of-2026-growing-04-1.500704442",
+                    "UAE economy hits Dh961.9bn as non-oil sectors account for nearly 80% of GDP",
+                    "Gulf News",
+                    SourceTier.TIER_2,
+                ),
+            ),
+        )
+        emirates247 = release_candidate(
+            **(common | {"entities": ("FCSC", "Emirates 24|7")}),
+            candidate_id="cnd_01a124c2-8553-7274-aba4-b2f44fe21de3",
+            headline=(
+                "FCSC actual: UAE real GDP reached AED 961.9 billion in H1 2026, "
+                "up 0.4% year on year"
+            ),
+            summary=(
+                "FCSC reports real UAE GDP of AED 961.9 billion in H1 2026, up 0.4% year on year, "
+                "with non-oil GDP growing 1.8%."
+            ),
+            reason_for_candidate="This result reports FCSC's official UAE GDP figures for H1 2026.",
+            possible_event_date=None,
+            release=release(
+                **fcsc,
+                kind=ReleaseKind.ACTUAL,
+                figures=[
+                    {"measure": "real-gdp-aed-bn", "value": 961.9},
+                    {"measure": "real-growth-yoy-pct", "value": 0.4},
+                    {"measure": "non-oil-real-growth-yoy-pct", "value": 1.8},
+                ],
+            ),
+            sources=(
+                source(
+                    "https://www.emirates247.com/business/uae-gdp-hits-aed9619bn-in-h1-2026-as-non-oil-economy-grows-18-fcsc-says/6543",
+                    (
+                        "UAE GDP hits AED961.9bn in H1 2026 as non-oil economy grows 1.8%, "
+                        "FCSC says - Emirates 24|7"
+                    ),
+                    "Emirates 24|7",
+                    SourceTier.TIER_3,
                 ),
             ),
         )
         peninsula = release_candidate(
+            **common,
+            candidate_id="cnd_01a124c2-d2f6-7221-893c-10ed05a1740a",
             headline="FCSC preliminary estimate: UAE real GDP grew 0.4% year on year in H1 2026",
-            summary="Preliminary UAE real GDP growth was 0.4% year on year in H1 2026.",
-            publication_date=date(2026, 10, 9),
+            summary=(
+                "Preliminary data reported UAE real GDP growth of 0.4% year on year in H1 2026. "
+                "The result\u2019s title also states that GDP contracted 2.1% in Q2 2026."
+            ),
             possible_event_date=date(2026, 10, 9),
+            reason_for_candidate=(
+                "This result reports a preliminary estimate of UAE GDP from the Federal "
+                "Competitiveness and Statistics Centre."
+            ),
             release=release(
                 **fcsc,
                 kind=ReleaseKind.ESTIMATE,
                 figures=[{"measure": "real-growth-yoy-pct", "value": 0.4}],
             ),
             sources=(
-                make_source(
-                    url="http://thepeninsulaqatar.com/article/09/10/2026/uae-economy-grows-04-pct-in-h1-2026-contracts-21-pct-in-q2",
-                    publisher="The Peninsula Qatar",
+                source(
+                    "http://thepeninsulaqatar.com/article/09/10/2026/uae-economy-grows-04-pct-in-h1-2026-contracts-21-pct-in-q2",
+                    (
+                        "UAE economy grows 0.4 pct in H1 2026, contracts 2.1 pct in Q2 "
+                        "| The Peninsula Qatar"
+                    ),
+                    "The Peninsula Qatar",
+                    SourceTier.TIER_3,
                 ),
             ),
         )
+        return gulf_news, emirates247, peninsula
 
-        for candidates in ((gulf_news, peninsula), (peninsula, gulf_news)):
+    def test_m9b_fcsc_h1_gdp_estimate_and_actual_coverage_is_one_development(self) -> None:
+        """Regression: shadow-daily-2026-10-10 was BLOCKED by a hard CREATE collision.
+
+        Uses the original extracted candidates (see `_fcsc_h1_gdp_candidates`). Before
+        the fix, the ESTIMATE kept The Peninsula apart from the two ACTUAL reports."""
+        gulf_news, emirates247, peninsula = self._fcsc_h1_gdp_candidates()
+
+        for candidates in (
+            (gulf_news, emirates247, peninsula),
+            (peninsula, gulf_news, emirates247),
+        ):
             result = consolidate(candidates)
 
             (group,) = result.groups
             assert result.event_type_disagreements == ()
+            assert {m.candidate_id for m in group.members} == {c.candidate_id for c in candidates}
             assert {s.publisher for s in group.representative.sources} == {
                 "Gulf News",
+                "Emirates 24|7",
                 "The Peninsula Qatar",
             }
-            # The fuller release leads, so the AED figure is not lost to the bare estimate.
+            # The strongest source with the fullest facts leads, never the bare estimate.
+            assert group.representative.candidate_id == gulf_news.candidate_id
             assert group.representative.release is not None
             assert group.representative.release.kind is ReleaseKind.ACTUAL
             assert group.representative.release.figure("real-gdp-aed-bn") is not None
@@ -776,6 +869,20 @@ class TestConsolidation:
                 report_eligible=True,
             )
             assert find_create_collisions((plan_for(verified),), (verified,)) == ()
+
+    def test_the_fuller_release_leads_when_source_tiers_are_equal(self) -> None:
+        """With equal tiers, the estimate (which has a known event date) must not win
+        over the ACTUAL that carries the AED figure."""
+        gulf_news, _, peninsula = self._fcsc_h1_gdp_candidates()
+        same_tier = peninsula.model_copy(
+            update={
+                "sources": (peninsula.sources[0].model_copy(update={"tier": SourceTier.TIER_2}),)
+            }
+        )
+
+        (group,) = consolidate((same_tier, gulf_news)).groups
+
+        assert group.representative.candidate_id == gulf_news.candidate_id
 
     @staticmethod
     def _stage_pair(
