@@ -320,9 +320,7 @@ def _compare_releases(left: CandidateEvent, right: CandidateEvent) -> _Compariso
         reasons.append(f"event dates {gap} day(s) apart")
     if left.event_type != right.event_type:
         disagreement = _Comparison(same=False, type_only=True, reasons=tuple(reasons))
-        if {left.release.kind, right.release.kind} != {
-            ReleaseKind.ESTIMATE, ReleaseKind.ACTUAL
-        }:
+        if {left.release.kind, right.release.kind} != {ReleaseKind.ESTIMATE, ReleaseKind.ACTUAL}:
             return disagreement
         publication_gap = date_gap(left.publication_date, right.publication_date)
         if publication_gap is None or publication_gap > DATE_TOLERANCE_DAYS:
