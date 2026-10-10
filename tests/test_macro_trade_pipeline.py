@@ -715,17 +715,21 @@ class TestConsolidation:
             publication_date=date(2026, 10, 9),
             possible_event_date=None,
             release=release(
-                indicator_id="uae-gdp", reference_period="2026-H1",
-                kind=ReleaseKind.ACTUAL, issuer_id="fcsc",
+                indicator_id="uae-gdp",
+                reference_period="2026-H1",
+                kind=ReleaseKind.ACTUAL,
+                issuer_id="fcsc",
                 figures=[
                     {"measure": "real-gdp-aed-bn", "value": 961.9},
                     {"measure": "real-growth-yoy-pct", "value": 0.4},
                 ],
             ),
-            sources=(make_source(
-                url="https://gulfnews.com/business/economy/uae-economy-reaches-dh9619-billion-in-first-half-of-2026-growing-04-1.500704442",
-                publisher="Gulf News",
-            ),),
+            sources=(
+                make_source(
+                    url="https://gulfnews.com/business/economy/uae-economy-reaches-dh9619-billion-in-first-half-of-2026-growing-04-1.500704442",
+                    publisher="Gulf News",
+                ),
+            ),
         )
         estimate = release_candidate(
             headline="FCSC preliminary estimate: UAE real GDP grew 0.4% year on year in H1 2026",
@@ -733,14 +737,18 @@ class TestConsolidation:
             publication_date=date(2026, 10, 9),
             possible_event_date=date(2026, 10, 9),
             release=release(
-                indicator_id="uae-gdp", reference_period="2026-H1",
-                kind=ReleaseKind.ESTIMATE, issuer_id="fcsc",
+                indicator_id="uae-gdp",
+                reference_period="2026-H1",
+                kind=ReleaseKind.ESTIMATE,
+                issuer_id="fcsc",
                 figures=[{"measure": "real-growth-yoy-pct", "value": 0.4}],
             ),
-            sources=(make_source(
-                url="http://thepeninsulaqatar.com/article/09/10/2026/uae-economy-grows-04-pct-in-h1-2026-contracts-21-pct-in-q2",
-                publisher="The Peninsula Qatar",
-            ),),
+            sources=(
+                make_source(
+                    url="http://thepeninsulaqatar.com/article/09/10/2026/uae-economy-grows-04-pct-in-h1-2026-contracts-21-pct-in-q2",
+                    publisher="The Peninsula Qatar",
+                ),
+            ),
         )
 
         result = consolidate((actual, estimate))
@@ -749,18 +757,25 @@ class TestConsolidation:
         assert len(result.event_type_disagreements) == 0
         (group,) = result.groups
         assert {m.candidate_id for m in group.members} == {
-            actual.candidate_id, estimate.candidate_id,
+            actual.candidate_id,
+            estimate.candidate_id,
         }
         assert {s.publisher for s in group.representative.sources} == {
-            "Gulf News", "The Peninsula Qatar",
+            "Gulf News",
+            "The Peninsula Qatar",
         }
         assert group.representative.release is not None
         assert group.representative.release.kind is ReleaseKind.ACTUAL
         assert group.representative.release.figure("real-gdp-aed-bn") is not None
-        assert len(find_create_collisions(
-            (plan_for(make_verified(candidate=group.representative)),),
-            (make_verified(candidate=group.representative),),
-        )) == 0
+        assert (
+            len(
+                find_create_collisions(
+                    (plan_for(make_verified(candidate=group.representative)),),
+                    (make_verified(candidate=group.representative),),
+                )
+            )
+            == 0
+        )
 
     @pytest.mark.parametrize(
         ("kind", "figure", "published", "expected_groups"),
@@ -777,7 +792,8 @@ class TestConsolidation:
         self, kind: ReleaseKind, figure: float | None, published: date, expected_groups: int
     ) -> None:
         first = release_candidate(
-            publication_date=date(2026, 10, 9), possible_event_date=None,
+            publication_date=date(2026, 10, 9),
+            possible_event_date=None,
             release=release(
                 indicator_id="uae-gdp", reference_period="2026-H1",
                 kind=ReleaseKind.ACTUAL, issuer_id="fcsc",
@@ -785,13 +801,16 @@ class TestConsolidation:
             ),
         )
         second = release_candidate(
-            publication_date=published, possible_event_date=None,
+            publication_date=published,
+            possible_event_date=None,
             release=release(
-                indicator_id="uae-gdp", reference_period="2026-H1",
-                kind=kind, issuer_id="fcsc",
-                figures=[] if figure is None else [
-                    {"measure": "real-growth-yoy-pct", "value": figure}
-                ],
+                indicator_id="uae-gdp",
+                reference_period="2026-H1",
+                kind=kind,
+                issuer_id="fcsc",
+                figures=[]
+                if figure is None
+                else [{"measure": "real-growth-yoy-pct", "value": figure}],
             ),
         )
 
