@@ -39,10 +39,13 @@ pair is grouped only when none of them fires:
    ("plant", "build", "lease"), never count as shared words.
 
 **Indicator releases (Milestone 5.7, ADR-0024) replace rules 3-7 with their
-configured identity.** Two release candidates are one development only when
-they report the same indicator, reference period, stage (rule 1) and issuer,
-with no conflicting dates (rule 2) - an official release and its wire and
-newspaper coverage. Different issuers' forecasts of one period stay apart:
+configured identity.** Two release candidates are one development when they
+report the same indicator, reference period, stage and issuer, with no
+conflicting occurrence dates - an official release and its media coverage.
+A narrow exception covers ESTIMATE/ACTUAL stage-label disagreement when both
+reports were published within one day and their overlapping reported measures
+agree. Forecasts, revisions, contradictory figures and reports with no common
+figures remain separate. Different issuers' forecasts of one period stay apart:
 each is attributed. Entities and headline words decide nothing here, because
 outlets name a statistics office in a dozen ways while the release identity
 is exact.
@@ -68,6 +71,7 @@ from daily_digest.config.schema import (
     SourcesConfig,
 )
 from daily_digest.logging_setup import get_logger
+from daily_digest.models.enums import ReleaseKind
 from daily_digest.models.enums import SourceTier
 from daily_digest.models.events import CandidateEvent, Source
 from daily_digest.models.search import ResultOrigin
@@ -291,8 +295,13 @@ class _Comparison:
 
 
 def _compare_releases(left: CandidateEvent, right: CandidateEvent) -> _Comparison:
-    """The release rules: same indicator, period, stage and issuer, and no
-    conflicting dates. A release and a non-release are never one development."""
+    """Group one release's media coverage without hiding distinct lifecycle stages.
+
+    An ESTIMATE/ACTUAL label split can be extraction disagreement rather than
+    two releases. Only reconcile it when publication dates are near and a
+    common reported measure has exactly the same value with no contradictions.
+    A later actual, forecast or revision remains a separate milestone.
+    """
     apart = _Comparison(same=False, type_only=False)
     if left.release is None or right.release is None:
         return apart
@@ -311,7 +320,28 @@ def _compare_releases(left: CandidateEvent, right: CandidateEvent) -> _Compariso
     if gap is not None:
         reasons.append(f"event dates {gap} day(s) apart")
     if left.event_type != right.event_type:
-        return _Comparison(same=False, type_only=True, reasons=tuple(reasons))
+        disagreement = _Comparison(same=False, type_only=True, reasons=tuple(reasons))
+        if {left.release.kind, right.release.kind} != {
+            ReleaseKind.ESTIMATE, ReleaseKind.ACTUAL
+        }:
+            return disagreement
+        publication_gap = date_gap(left.publication_date, right.publication_date)
+        if publication_gap is None or publication_gap > DATE_TOLERANCE_DAYS:
+            return disagreement
+        left_figures = {figure.measure: figure.value for figure in left.release.figures}
+        right_figures = {figure.measure: figure.value for figure in right.release.figures}
+        shared = left_figures.keys() & right_figures.keys()
+        if not shared or any(left_figures[measure] != right_figures[measure] for measure in shared):
+            return disagreement
+        return _Comparison(
+            same=True,
+            type_only=False,
+            reasons=(
+                "compatible ESTIMATE/ACTUAL stage labels on contemporaneous coverage",
+                f"same reported figures: {', '.join(sorted(shared))}",
+                *reasons,
+            ),
+        )
     return _Comparison(
         same=True, type_only=False, reasons=(f"same event type: {left.event_type}", *reasons)
     )
