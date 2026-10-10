@@ -37,6 +37,7 @@ from daily_digest.extraction.routing import load_routing_cases
 from daily_digest.extraction.schema import schema_for_release
 from daily_digest.ledger.store import StoryLedger
 from daily_digest.models.enums import (
+    BusinessLine,
     IntelligenceDomain,
     MonitoringDomain,
     ReleaseKind,
@@ -53,7 +54,11 @@ from daily_digest.verification.consolidation import consolidate
 from daily_digest.verification.evaluation import load_verification_cases
 from daily_digest.verification.evidence import build_verification_queries
 from daily_digest.verification.mutations import apply_plans, plan_for
-from daily_digest.verification.preflight import CreateCollisionError, find_create_collisions
+from daily_digest.verification.preflight import (
+    CreateCollisionError,
+    find_create_collisions,
+    is_hard_collision,
+)
 from daily_digest.verification.schema import VerificationOutcome
 from daily_digest.verification.shortlist import shortlist_stories
 from daily_digest.verification.validation import semantic_conflicts
@@ -700,12 +705,299 @@ class TestConsolidation:
         assert len(result.groups) == 2
 
     def test_a_different_stage_is_only_a_type_disagreement(self) -> None:
-        estimate = release_candidate(release=release(kind=ReleaseKind.ESTIMATE))
+        forecast = release_candidate(release=release(kind=ReleaseKind.FORECAST))
 
-        result = consolidate((release_candidate(), estimate))
+        result = consolidate((release_candidate(), forecast))
 
         assert len(result.groups) == 2
         assert len(result.event_type_disagreements) == 1
+
+    @staticmethod
+    def _fcsc_h1_gdp_candidates() -> tuple[CandidateEvent, CandidateEvent, CandidateEvent]:
+        """The three extracted candidates of the FCSC H1 2026 GDP release.
+
+        Copied from `candidates.jsonl` of run_01a124c0-bd90-704c-b155-f0ef1e719945
+        (shadow-daily-2026-10-10, `shadow-state` branch): ids, headlines, summaries,
+        dates, tiers, source types and release facts as extracted."""
+        common: dict[str, Any] = {
+            "publication_date": date(2026, 10, 9),
+            "entities": ("Federal Competitiveness and Statistics Centre",),
+            "countries": ("United Arab Emirates",),
+            "business_lines": (BusinessLine.CROSS_BUSINESS,),
+            "corridors": (),
+        }
+        fcsc = {"indicator_id": "uae-gdp", "reference_period": "2026-H1", "issuer_id": "fcsc"}
+
+        def source(url: str, title: str, publisher: str, tier: SourceTier) -> Any:
+            return make_source(
+                url=url,
+                title=title,
+                publisher=publisher,
+                publication_date=date(2026, 10, 9),
+                tier=tier,
+                source_type=SourceType.NEWS_MEDIA
+                if tier is SourceTier.TIER_2
+                else SourceType.OTHER,
+            )
+
+        gulf_news = release_candidate(
+            **common,
+            candidate_id="cnd_01a124c2-68f5-7057-a4a9-38e5dcd4e598",
+            headline="FCSC UAE GDP: real GDP reached AED 961.9bn in H1 2026, up 0.4% year on year",
+            summary=(
+                "UAE real GDP at constant prices was AED 961.9bn in the first half of 2026, "
+                "recording 0.4% growth compared with the same period in 2025."
+            ),
+            possible_event_date=None,
+            reason_for_candidate=(
+                "This result reports the UAE GDP actual for H1 2026 from the Federal "
+                "Competitiveness and Statistics Centre."
+            ),
+            release=release(
+                **fcsc,
+                kind=ReleaseKind.ACTUAL,
+                figures=[
+                    {"measure": "real-gdp-aed-bn", "value": 961.9},
+                    {"measure": "real-growth-yoy-pct", "value": 0.4},
+                ],
+            ),
+            sources=(
+                source(
+                    "https://gulfnews.com/business/economy/uae-economy-reaches-dh9619-billion-in-first-half-of-2026-growing-04-1.500704442",
+                    "UAE economy hits Dh961.9bn as non-oil sectors account for nearly 80% of GDP",
+                    "Gulf News",
+                    SourceTier.TIER_2,
+                ),
+            ),
+        )
+        emirates247 = release_candidate(
+            **(common | {"entities": ("FCSC", "Emirates 24|7")}),
+            candidate_id="cnd_01a124c2-8553-7274-aba4-b2f44fe21de3",
+            headline=(
+                "FCSC actual: UAE real GDP reached AED 961.9 billion in H1 2026, "
+                "up 0.4% year on year"
+            ),
+            summary=(
+                "FCSC reports real UAE GDP of AED 961.9 billion in H1 2026, up 0.4% year on year, "
+                "with non-oil GDP growing 1.8%."
+            ),
+            reason_for_candidate="This result reports FCSC's official UAE GDP figures for H1 2026.",
+            possible_event_date=None,
+            release=release(
+                **fcsc,
+                kind=ReleaseKind.ACTUAL,
+                figures=[
+                    {"measure": "real-gdp-aed-bn", "value": 961.9},
+                    {"measure": "real-growth-yoy-pct", "value": 0.4},
+                    {"measure": "non-oil-real-growth-yoy-pct", "value": 1.8},
+                ],
+            ),
+            sources=(
+                source(
+                    "https://www.emirates247.com/business/uae-gdp-hits-aed9619bn-in-h1-2026-as-non-oil-economy-grows-18-fcsc-says/6543",
+                    (
+                        "UAE GDP hits AED961.9bn in H1 2026 as non-oil economy grows 1.8%, "
+                        "FCSC says - Emirates 24|7"
+                    ),
+                    "Emirates 24|7",
+                    SourceTier.TIER_3,
+                ),
+            ),
+        )
+        peninsula = release_candidate(
+            **common,
+            candidate_id="cnd_01a124c2-d2f6-7221-893c-10ed05a1740a",
+            headline="FCSC preliminary estimate: UAE real GDP grew 0.4% year on year in H1 2026",
+            summary=(
+                "Preliminary data reported UAE real GDP growth of 0.4% year on year in H1 2026. "
+                "The result\u2019s title also states that GDP contracted 2.1% in Q2 2026."
+            ),
+            possible_event_date=date(2026, 10, 9),
+            reason_for_candidate=(
+                "This result reports a preliminary estimate of UAE GDP from the Federal "
+                "Competitiveness and Statistics Centre."
+            ),
+            release=release(
+                **fcsc,
+                kind=ReleaseKind.ESTIMATE,
+                figures=[{"measure": "real-growth-yoy-pct", "value": 0.4}],
+            ),
+            sources=(
+                source(
+                    "http://thepeninsulaqatar.com/article/09/10/2026/uae-economy-grows-04-pct-in-h1-2026-contracts-21-pct-in-q2",
+                    (
+                        "UAE economy grows 0.4 pct in H1 2026, contracts 2.1 pct in Q2 "
+                        "| The Peninsula Qatar"
+                    ),
+                    "The Peninsula Qatar",
+                    SourceTier.TIER_3,
+                ),
+            ),
+        )
+        return gulf_news, emirates247, peninsula
+
+    def test_m9b_fcsc_h1_gdp_estimate_and_actual_coverage_is_one_development(self) -> None:
+        """Regression: shadow-daily-2026-10-10 was BLOCKED by a hard CREATE collision.
+
+        Uses the original extracted candidates (see `_fcsc_h1_gdp_candidates`). Before
+        the fix, the ESTIMATE kept The Peninsula apart from the two ACTUAL reports."""
+        gulf_news, emirates247, peninsula = self._fcsc_h1_gdp_candidates()
+
+        for candidates in (
+            (gulf_news, emirates247, peninsula),
+            (peninsula, gulf_news, emirates247),
+        ):
+            result = consolidate(candidates)
+
+            (group,) = result.groups
+            assert result.event_type_disagreements == ()
+            assert {m.candidate_id for m in group.members} == {c.candidate_id for c in candidates}
+            assert {s.publisher for s in group.representative.sources} == {
+                "Gulf News",
+                "Emirates 24|7",
+                "The Peninsula Qatar",
+            }
+            # The strongest source with the fullest facts leads, never the bare estimate.
+            assert group.representative.candidate_id == gulf_news.candidate_id
+            assert group.representative.release is not None
+            assert group.representative.release.kind is ReleaseKind.ACTUAL
+            assert group.representative.release.figure("real-gdp-aed-bn") is not None
+            verified = make_verified(
+                candidate=group.representative,
+                decision=VerificationDecision.NEW,
+                should_track=True,
+                report_eligible=True,
+            )
+            assert find_create_collisions((plan_for(verified),), (verified,)) == ()
+
+    def test_the_fuller_release_leads_when_source_tiers_are_equal(self) -> None:
+        """With equal tiers, the estimate (which has a known event date) must not win
+        over the ACTUAL that carries the AED figure."""
+        gulf_news, _, peninsula = self._fcsc_h1_gdp_candidates()
+        same_tier = peninsula.model_copy(
+            update={
+                "sources": (peninsula.sources[0].model_copy(update={"tier": SourceTier.TIER_2}),)
+            }
+        )
+
+        (group,) = consolidate((same_tier, gulf_news)).groups
+
+        assert group.representative.candidate_id == gulf_news.candidate_id
+
+    @staticmethod
+    def _stage_pair(
+        kind: ReleaseKind,
+        figures: list[dict[str, Any]],
+        *,
+        published: date | None = date(2026, 10, 9),
+        issuer: str = "fcsc",
+    ) -> tuple[CandidateEvent, CandidateEvent]:
+        base = {"indicator_id": "uae-gdp", "reference_period": "2026-H1"}
+        actual = release_candidate(
+            publication_date=date(2026, 10, 9),
+            release=release(
+                **base,
+                kind=ReleaseKind.ACTUAL,
+                issuer_id="fcsc",
+                figures=[{"measure": "real-growth-yoy-pct", "value": 0.4}],
+            ),
+        )
+        other = release_candidate(
+            publication_date=published,
+            release=release(**base, kind=kind, issuer_id=issuer, figures=figures),
+        )
+        return actual, other
+
+    @pytest.mark.parametrize(
+        ("kind", "figures", "published", "issuer", "grouped"),
+        [
+            (ReleaseKind.ESTIMATE, [("real-growth-yoy-pct", 0.4)], date(2026, 10, 9), "fcsc", True),
+            (
+                ReleaseKind.ESTIMATE,
+                [("real-growth-yoy-pct", 0.4)],
+                date(2026, 10, 10),
+                "fcsc",
+                True,
+            ),
+            # An extra, unshared measure does not disturb a shared, equal one.
+            (
+                ReleaseKind.ESTIMATE,
+                [("real-growth-yoy-pct", 0.4), ("real-gdp-aed-bn", 961.9)],
+                date(2026, 10, 9),
+                "fcsc",
+                True,
+            ),
+            # A shared figure that differs is a different release.
+            (
+                ReleaseKind.ESTIMATE,
+                [("real-growth-yoy-pct", 0.5)],
+                date(2026, 10, 9),
+                "fcsc",
+                False,
+            ),
+            # Nothing in common proves nothing.
+            (ReleaseKind.ESTIMATE, [("real-gdp-aed-bn", 961.9)], date(2026, 10, 9), "fcsc", False),
+            (ReleaseKind.ESTIMATE, [], date(2026, 10, 9), "fcsc", False),
+            # Coverage days apart, or undated, could be a later release.
+            (
+                ReleaseKind.ESTIMATE,
+                [("real-growth-yoy-pct", 0.4)],
+                date(2026, 10, 12),
+                "fcsc",
+                False,
+            ),
+            (ReleaseKind.ESTIMATE, [("real-growth-yoy-pct", 0.4)], None, "fcsc", False),
+            # Only ESTIMATE/ACTUAL labels are reconciled.
+            (
+                ReleaseKind.FORECAST,
+                [("real-growth-yoy-pct", 0.4)],
+                date(2026, 10, 9),
+                "fcsc",
+                False,
+            ),
+            (
+                ReleaseKind.REVISION,
+                [("real-growth-yoy-pct", 0.4)],
+                date(2026, 10, 9),
+                "fcsc",
+                False,
+            ),
+            # Another issuer's figure is attributed separately.
+            (ReleaseKind.ESTIMATE, [("real-growth-yoy-pct", 0.4)], date(2026, 10, 9), "imf", False),
+        ],
+    )
+    def test_stage_labels_are_reconciled_only_on_equal_figures(
+        self,
+        kind: ReleaseKind,
+        figures: list[tuple[str, float]],
+        published: date | None,
+        issuer: str,
+        grouped: bool,
+    ) -> None:
+        actual, other = self._stage_pair(
+            kind,
+            [{"measure": m, "value": v} for m, v in figures],
+            published=published,
+            issuer=issuer,
+        )
+
+        result = consolidate((actual, other))
+
+        assert len(result.groups) == (1 if grouped else 2)
+
+    def test_an_unreconciled_estimate_actual_split_still_hard_collides(self) -> None:
+        """The backstop is untouched: an unresolved split of one release still blocks."""
+        actual, estimate = self._stage_pair(
+            ReleaseKind.ESTIMATE, [{"measure": "real-growth-yoy-pct", "value": 0.5}]
+        )
+        groups = consolidate((actual, estimate)).groups
+        assert len(groups) == 2
+        pairs = [_create(g.representative) for g in groups]
+        plans, verified = tuple(p for p, _ in pairs), tuple(v for _, v in pairs)
+
+        (collision,) = find_create_collisions(plans, verified)
+
+        assert is_hard_collision(collision, verified)
 
     def test_a_release_and_a_non_release_never_group(self) -> None:
         plain = make_candidate(

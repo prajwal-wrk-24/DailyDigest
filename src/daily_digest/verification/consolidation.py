@@ -42,7 +42,12 @@ pair is grouped only when none of them fires:
 configured identity.** Two release candidates are one development only when
 they report the same indicator, reference period, stage (rule 1) and issuer,
 with no conflicting dates (rule 2) - an official release and its wire and
-newspaper coverage. Different issuers' forecasts of one period stay apart:
+newspaper coverage. One exception (M9B, ADR-0024 amendment): an ESTIMATE and an
+ACTUAL report of one issuer's release are one development when both were
+published within the date tolerance and every measure they both state has the
+same value - "preliminary" is an outlet's wording, not a second release. A
+FORECAST or REVISION, differing or disjoint figures, or a missing publication
+date keep them apart. Different issuers' forecasts of one period stay apart:
 each is attributed. Entities and headline words decide nothing here, because
 outlets name a statistics office in a dozen ways while the release identity
 is exact.
@@ -68,8 +73,9 @@ from daily_digest.config.schema import (
     SourcesConfig,
 )
 from daily_digest.logging_setup import get_logger
-from daily_digest.models.enums import SourceTier
+from daily_digest.models.enums import ReleaseKind, SourceTier
 from daily_digest.models.events import CandidateEvent, Source
+from daily_digest.models.release import IndicatorRelease
 from daily_digest.models.search import ResultOrigin
 from daily_digest.models.verification import (
     CandidateGroup,
@@ -311,10 +317,45 @@ def _compare_releases(left: CandidateEvent, right: CandidateEvent) -> _Compariso
     if gap is not None:
         reasons.append(f"event dates {gap} day(s) apart")
     if left.event_type != right.event_type:
+        shared = _estimate_actual_shared_figures(left.release, right.release, left, right)
+        if shared:
+            return _Comparison(
+                same=True,
+                type_only=False,
+                reasons=(
+                    "ESTIMATE and ACTUAL coverage of one release with equal figures",
+                    f"same figures: {', '.join(shared)}",
+                    *reasons,
+                ),
+            )
         return _Comparison(same=False, type_only=True, reasons=tuple(reasons))
     return _Comparison(
         same=True, type_only=False, reasons=(f"same event type: {left.event_type}", *reasons)
     )
+
+
+def _estimate_actual_shared_figures(
+    left_release: IndicatorRelease,
+    right_release: IndicatorRelease,
+    left: CandidateEvent,
+    right: CandidateEvent,
+) -> list[str]:
+    """The measures proving an ESTIMATE/ACTUAL split is one release, or none.
+
+    Non-empty only when the stages are exactly ESTIMATE and ACTUAL, both reports
+    carry a publication date within the tolerance, and every measure both state
+    has the same value. Disjoint or contradicting figures prove nothing."""
+    if {left_release.kind, right_release.kind} != {ReleaseKind.ESTIMATE, ReleaseKind.ACTUAL}:
+        return []
+    published = date_gap(left.publication_date, right.publication_date)
+    if published is None or published > DATE_TOLERANCE_DAYS:
+        return []
+    mine = {f.measure: f.value for f in left_release.figures}
+    theirs = {f.measure: f.value for f in right_release.figures}
+    shared = sorted(mine.keys() & theirs.keys())
+    if any(mine[m] != theirs[m] for m in shared):
+        return []
+    return shared
 
 
 def _compare(a: _Profile, b: _Profile) -> _Comparison:
@@ -391,14 +432,19 @@ def _compare(a: _Profile, b: _Profile) -> _Comparison:
     )
 
 
-def _representative_rank(position: int, candidate: CandidateEvent) -> tuple[int, int, int, int]:
-    """Lower is better: the strongest source, then a known occurrence date,
-    then the more fully identified candidate, then extraction order.
+def _representative_rank(
+    position: int, candidate: CandidateEvent
+) -> tuple[int, int, int, int, int]:
+    """Lower is better: the strongest source, then (a release only) the most
+    stated figures, so a merged release keeps its fullest facts, then a known
+    occurrence date, then the more fully identified candidate, then extraction
+    order.
 
     Extraction order is search-plan order, so the tie-break is stable - but it
     comes last, so provider ranking never outranks a first-party source."""
     return (
         min(_TIER_RANK[source.tier] for source in candidate.sources),
+        -(len(candidate.release.figures) if candidate.release is not None else 0),
         0 if candidate.possible_event_date is not None else 1,
         -len(candidate.entities),
         position,
