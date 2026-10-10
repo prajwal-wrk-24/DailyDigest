@@ -707,6 +707,98 @@ class TestConsolidation:
         assert len(result.groups) == 2
         assert len(result.event_type_disagreements) == 1
 
+    def test_october_10_fcsc_gdp_estimate_actual_coverage_is_one_group(self) -> None:
+        """Regression: M9B's 2026-10-10 hard CREATE collision (real extracted values)."""
+        actual = release_candidate(
+            headline="FCSC UAE GDP: real GDP reached AED 961.9bn in H1 2026, up 0.4% year on year",
+            summary="UAE real GDP was AED 961.9bn in H1 2026, up 0.4% year on year.",
+            publication_date=date(2026, 10, 9),
+            possible_event_date=None,
+            release=release(
+                indicator_id="uae-gdp", reference_period="2026-H1",
+                kind=ReleaseKind.ACTUAL, issuer_id="fcsc",
+                figures=[
+                    {"measure": "real-gdp-aed-bn", "value": 961.9},
+                    {"measure": "real-growth-yoy-pct", "value": 0.4},
+                ],
+            ),
+            sources=(make_source(
+                url="https://gulfnews.com/business/economy/uae-economy-reaches-dh9619-billion-in-first-half-of-2026-growing-04-1.500704442",
+                publisher="Gulf News",
+            ),),
+        )
+        estimate = release_candidate(
+            headline="FCSC preliminary estimate: UAE real GDP grew 0.4% year on year in H1 2026",
+            summary="Preliminary UAE real GDP growth was 0.4% year on year in H1 2026.",
+            publication_date=date(2026, 10, 9),
+            possible_event_date=date(2026, 10, 9),
+            release=release(
+                indicator_id="uae-gdp", reference_period="2026-H1",
+                kind=ReleaseKind.ESTIMATE, issuer_id="fcsc",
+                figures=[{"measure": "real-growth-yoy-pct", "value": 0.4}],
+            ),
+            sources=(make_source(
+                url="http://thepeninsulaqatar.com/article/09/10/2026/uae-economy-grows-04-pct-in-h1-2026-contracts-21-pct-in-q2",
+                publisher="The Peninsula Qatar",
+            ),),
+        )
+
+        result = consolidate((actual, estimate))
+
+        assert len(result.groups) == 1
+        assert len(result.event_type_disagreements) == 0
+        (group,) = result.groups
+        assert {m.candidate_id for m in group.members} == {
+            actual.candidate_id, estimate.candidate_id,
+        }
+        assert {s.publisher for s in group.representative.sources} == {
+            "Gulf News", "The Peninsula Qatar",
+        }
+        assert group.representative.release is not None
+        assert group.representative.release.kind is ReleaseKind.ACTUAL
+        assert group.representative.release.figure("real-gdp-aed-bn") is not None
+        assert len(find_create_collisions(
+            (plan_for(make_verified(candidate=group.representative)),),
+            (make_verified(candidate=group.representative),),
+        )) == 0
+
+    @pytest.mark.parametrize(
+        ("kind", "figure", "published", "expected_groups"),
+        [
+            (ReleaseKind.ESTIMATE, 0.4, date(2026, 10, 9), 1),
+            (ReleaseKind.ESTIMATE, 0.5, date(2026, 10, 9), 2),
+            (ReleaseKind.ESTIMATE, None, date(2026, 10, 9), 2),
+            (ReleaseKind.ESTIMATE, 0.4, date(2026, 10, 12), 2),
+            (ReleaseKind.FORECAST, 0.4, date(2026, 10, 9), 2),
+            (ReleaseKind.REVISION, 0.4, date(2026, 10, 9), 2),
+        ],
+    )
+    def test_stage_disagreement_requires_matching_figures_and_recent_coverage(
+        self, kind: ReleaseKind, figure: float | None, published: date, expected_groups: int
+    ) -> None:
+        first = release_candidate(
+            publication_date=date(2026, 10, 9), possible_event_date=None,
+            release=release(
+                indicator_id="uae-gdp", reference_period="2026-H1",
+                kind=ReleaseKind.ACTUAL, issuer_id="fcsc",
+                figures=[{"measure": "real-growth-yoy-pct", "value": 0.4}],
+            ),
+        )
+        second = release_candidate(
+            publication_date=published, possible_event_date=None,
+            release=release(
+                indicator_id="uae-gdp", reference_period="2026-H1",
+                kind=kind, issuer_id="fcsc",
+                figures=[] if figure is None else [
+                    {"measure": "real-growth-yoy-pct", "value": figure}
+                ],
+            ),
+        )
+
+        result = consolidate((first, second))
+
+        assert len(result.groups) == expected_groups
+
     def test_a_release_and_a_non_release_never_group(self) -> None:
         plain = make_candidate(
             headline="Saudi inflation holds at 1.8% in August",
