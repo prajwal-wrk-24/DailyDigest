@@ -1,0 +1,35 @@
+{
+  "cached": false,
+  "error": null,
+  "fingerprint": "dfp_063eda6c90b15644cc031eb228483fbd",
+  "group_ids": [
+    "grp_01a124b8-011a-7206-abbb-446ccd768832",
+    "grp_01a124bb-105e-71f5-b715-059268ac8b17"
+  ],
+  "headlines": [
+    "Dubai CommerCity unveils Dh1.8 billion expansion adding more than 91,000 sqm",
+    "Dubai CommerCity launches Dhs 1.8 billion expansion for digital commerce"
+  ],
+  "input_tokens": 1264,
+  "model": "gpt-6-luna",
+  "output_tokens": 324,
+  "prompt_sha256": "3d2c06cf72301d2ef6a4649b43887bcb9f56f3322dd4b2213c3a8e03d0862b8a",
+  "reason": "A1 and B both describe Dubai CommerCity\u2019s Dh1.8 billion expansion, but A2 reports a Dh1 billion expansion plan and provides no details to establish whether it is the same project or a separate one.",
+  "signals": [
+    "same intelligence domain: ECONOMIC_ZONES_INDUSTRIAL_CITIES",
+    "same event type: ZONE_EXPANSION",
+    "shared entity: dubai commercity",
+    "shared words: billion, expansion",
+    "event dates unknown"
+  ],
+  "urls": [
+    [
+      "https://gulfnews.com/amp/story/business/markets/dubai-commercity-to-add-91000-sqm-in-dh18-billion-expansion-1.500697923",
+      "https://www.mepmiddleeast.com/projects/dubai-commercity-digital-commerce"
+    ],
+    [
+      "https://www.gulftoday.ae/business/2026/10/04/dubai-commercity-launches-dhs-18-billion-expansion-to-accelerate-future-commerce-digital-economy-growth"
+    ]
+  ],
+  "verdict": "UNCERTAIN"
+}

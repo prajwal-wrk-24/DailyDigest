@@ -1,0 +1,34 @@
+{
+  "cached": false,
+  "error": null,
+  "fingerprint": "dfp_7477685d62c91915b92d45e4cd6aee15",
+  "group_ids": [
+    "grp_01a124a3-11ae-7358-b693-c9b6c773c42d",
+    "grp_01a124a3-6ff4-7371-84e7-96bc3909048c"
+  ],
+  "headlines": [
+    "Saudi RSGTI named for proposed CCT operator appointment",
+    "Saudi RSGT moves toward appointment as Chattogram Container Terminal operator"
+  ],
+  "input_tokens": 1433,
+  "model": "gpt-6-luna",
+  "output_tokens": 124,
+  "prompt_sha256": "3d2c06cf72301d2ef6a4649b43887bcb9f56f3322dd4b2213c3a8e03d0862b8a",
+  "reason": "All reports describe Bangladesh\u2019s move to appoint Saudi RSGT/RSGTI as operator of the same Chattogram Container Terminal, with the appointment still proposed and its terms to be determined later. The differences are in wording and detail, not the development.",
+  "signals": [
+    "same intelligence domain: PORTS_TERMINALS",
+    "shared entity: shipping ministry",
+    "shared words: appointment, bangladesh, gateway, named, process, proposed, red, saudi, sea, toward",
+    "event dates unknown"
+  ],
+  "urls": [
+    [
+      "https://thevoice.news/325567/two-more-chattogram-port-terminals-set-to-come-under-foreign-operators",
+      "https://www.dailywaadaa.com/business/2026/10/03/shipping-ministry-moves-to-appoint-saudi-rsgt-as-cct-operator"
+    ],
+    [
+      "https://www.tbsnews.net/bangladesh/shipping-ministry-moves-appoint-saudi-rsgt-chattogram-container-terminal-operator-1560386"
+    ]
+  ],
+  "verdict": "SAME_DEVELOPMENT"
+}

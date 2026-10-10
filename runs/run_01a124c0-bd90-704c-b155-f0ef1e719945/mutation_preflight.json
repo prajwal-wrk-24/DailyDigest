@@ -1,0 +1,43 @@
+{
+  "collisions": [
+    {
+      "candidate_ids": [
+        "cnd_01a124c2-68f5-7057-a4a9-38e5dcd4e598",
+        "cnd_01a124c2-d2f6-7221-893c-10ed05a1740a"
+      ],
+      "corridors": [
+        [],
+        []
+      ],
+      "entities": [
+        [
+          "Federal Competitiveness and Statistics Centre"
+        ],
+        [
+          "Federal Competitiveness and Statistics Centre"
+        ]
+      ],
+      "event_dates": [
+        null,
+        "2026-10-09"
+      ],
+      "event_types": [
+        "INDICATOR_ACTUAL",
+        "INDICATOR_ESTIMATE"
+      ],
+      "group_ids": [
+        "grp_01a124c2-68f5-7057-a4a9-38e5dcd4e598",
+        "grp_01a124c2-d2f6-7221-893c-10ed05a1740a"
+      ],
+      "headlines": [
+        "FCSC UAE GDP: real GDP reached AED 961.9bn in H1 2026, up 0.4% year on year",
+        "FCSC preliminary estimate: UAE real GDP grew 0.4% year on year in H1 2026"
+      ],
+      "reasons": [
+        "same intelligence domain: MACROECONOMICS_TRADE",
+        "same release: uae-gdp|2026-H1"
+      ]
+    }
+  ],
+  "status": "blocked"
+}

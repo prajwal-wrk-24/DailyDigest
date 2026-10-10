@@ -1,0 +1,170 @@
+[
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:wam-ae",
+    "subject": "wam.ae",
+    "text": "site:wam.ae (GDP OR inflation OR \"non-oil\" OR PMI OR \"foreign trade\" OR exports)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:mediaoffice-ae",
+    "subject": "mediaoffice.ae",
+    "text": "site:mediaoffice.ae (GDP OR inflation OR \"non-oil\" OR PMI OR \"foreign trade\" OR exports)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:thenationalnews-com",
+    "subject": "thenationalnews.com",
+    "text": "site:thenationalnews.com (GDP OR inflation OR \"non-oil\" OR PMI OR \"foreign trade\" OR exports)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:gulfnews-com",
+    "subject": "gulfnews.com",
+    "text": "site:gulfnews.com (GDP OR inflation OR \"non-oil\" OR PMI OR \"foreign trade\" OR exports)"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:spa-gov-sa",
+    "subject": "spa.gov.sa",
+    "text": "site:spa.gov.sa (GDP OR inflation OR \"non-oil\" OR PMI OR \"foreign trade\" OR exports)"
+  },
+  {
+    "kind": "INDICATOR",
+    "query_id": "indicator:gcc-gdp",
+    "subject": "GCC GDP",
+    "text": "GCC GDP growth forecast"
+  },
+  {
+    "kind": "INDICATOR",
+    "query_id": "indicator:uae-gdp",
+    "subject": "UAE GDP",
+    "text": "UAE GDP growth"
+  },
+  {
+    "kind": "INDICATOR",
+    "query_id": "indicator:uae-non-oil-trade",
+    "subject": "UAE non-oil foreign trade",
+    "text": "UAE non-oil foreign trade"
+  },
+  {
+    "kind": "INDICATOR",
+    "query_id": "indicator:uae-pmi",
+    "subject": "UAE PMI",
+    "text": "UAE PMI non-oil private sector"
+  },
+  {
+    "kind": "INDICATOR",
+    "query_id": "indicator:uae-fdi",
+    "subject": "UAE FDI inflows",
+    "text": "UAE FDI inflows"
+  },
+  {
+    "kind": "INDICATOR",
+    "query_id": "indicator:dubai-gdp",
+    "subject": "Dubai GDP",
+    "text": "Dubai GDP growth quarter"
+  },
+  {
+    "kind": "INDICATOR",
+    "query_id": "indicator:dubai-pmi",
+    "subject": "Dubai PMI",
+    "text": "Dubai PMI non-oil private sector"
+  },
+  {
+    "kind": "INDICATOR",
+    "query_id": "indicator:abu-dhabi-gdp",
+    "subject": "Abu Dhabi GDP",
+    "text": "Abu Dhabi GDP growth non-oil"
+  },
+  {
+    "kind": "INDICATOR",
+    "query_id": "indicator:abu-dhabi-non-oil-trade",
+    "subject": "Abu Dhabi non-oil foreign trade",
+    "text": "Abu Dhabi non-oil foreign trade"
+  },
+  {
+    "kind": "INDICATOR",
+    "query_id": "indicator:saudi-gdp",
+    "subject": "Saudi GDP",
+    "text": "Saudi GDP growth GASTAT"
+  },
+  {
+    "kind": "INDICATOR",
+    "query_id": "indicator:saudi-cpi",
+    "subject": "Saudi inflation",
+    "text": "Saudi inflation GASTAT"
+  },
+  {
+    "kind": "INDICATOR",
+    "query_id": "indicator:saudi-merchandise-trade",
+    "subject": "Saudi merchandise exports",
+    "text": "Saudi non-oil exports GASTAT"
+  },
+  {
+    "kind": "INDICATOR",
+    "query_id": "indicator:saudi-industrial-production",
+    "subject": "Saudi industrial production",
+    "text": "Saudi industrial production index GASTAT"
+  },
+  {
+    "kind": "INDICATOR",
+    "query_id": "indicator:saudi-pmi",
+    "subject": "Saudi PMI",
+    "text": "Riyad Bank Saudi Arabia PMI"
+  },
+  {
+    "kind": "INDICATOR",
+    "query_id": "indicator:saudi-fdi",
+    "subject": "Saudi FDI inflows",
+    "text": "Saudi FDI inflows"
+  },
+  {
+    "kind": "INDICATOR",
+    "query_id": "indicator:oman-gdp",
+    "subject": "Oman GDP",
+    "text": "Oman GDP growth NCSI"
+  },
+  {
+    "kind": "INDICATOR",
+    "query_id": "indicator:qatar-gdp",
+    "subject": "Qatar GDP",
+    "text": "Qatar GDP growth National Planning Council"
+  },
+  {
+    "kind": "INDICATOR",
+    "query_id": "indicator:qatar-pmi",
+    "subject": "Qatar PMI",
+    "text": "Qatar Financial Centre PMI"
+  },
+  {
+    "kind": "INDICATOR",
+    "query_id": "indicator:bahrain-gdp",
+    "subject": "Bahrain GDP",
+    "text": "Bahrain GDP growth"
+  },
+  {
+    "kind": "INDICATOR",
+    "query_id": "indicator:kuwait-gdp",
+    "subject": "Kuwait GDP",
+    "text": "Kuwait GDP growth"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:imf-gcc-forecast",
+    "subject": "imf-gcc-forecast",
+    "text": "IMF growth forecast Gulf Saudi UAE"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:world-bank-gcc-forecast",
+    "subject": "world-bank-gcc-forecast",
+    "text": "World Bank Gulf Economic Update growth forecast GCC"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:gcc-stat-gdp",
+    "subject": "gcc-stat-gdp",
+    "text": "GCC Statistical Center GDP growth"
+  }
+]
