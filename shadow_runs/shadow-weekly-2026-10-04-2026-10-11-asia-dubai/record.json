@@ -1,0 +1,92 @@
+{
+  "attempts": [
+    {
+      "base_commit": "3c110448a51ccb142e4dafdb36886b64af251a64",
+      "domain_runs": [],
+      "error": null,
+      "error_classification": null,
+      "finished_at": "2026-10-11T10:15:59.187149Z",
+      "number": 1,
+      "outcome": "COMPLETED",
+      "started_at": "2026-10-11T10:14:44.124065Z",
+      "waivers_used": []
+    }
+  ],
+  "canonical_ledger": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "code_version": "39c10423eb36a143189debfabb9f19804addbcea",
+  "config_fingerprint": "fb7310cfa66838f71bee6db3e291cd1e4db027fcfd6417b5224293062122bcaf",
+  "digest_dir": "digests/weekly/2026-10-11/dig_01a12a75-2d0a-72fc-b6bf-2666e77fb709",
+  "domain_runs": [],
+  "kind": "weekly",
+  "mode": "shadow",
+  "resolution": null,
+  "resolved_at": null,
+  "run_date": "2026-10-11",
+  "run_id": "shadow-weekly-2026-10-04-2026-10-11-asia-dubai",
+  "shadow_ledger_after": "e125ce2ccda7f0de156aa4426801497443b69191b967df040a0a26180f872401",
+  "shadow_ledger_before": "e125ce2ccda7f0de156aa4426801497443b69191b967df040a0a26180f872401",
+  "status": "COMPLETED",
+  "summary": {
+    "daily_runs_read": [
+      "shadow-daily-2026-09-29-asia-dubai",
+      "shadow-daily-2026-09-30-asia-dubai",
+      "shadow-daily-2026-10-01-asia-dubai",
+      "shadow-daily-2026-10-02-asia-dubai",
+      "shadow-daily-2026-10-03-asia-dubai",
+      "shadow-daily-2026-10-04-asia-dubai",
+      "shadow-daily-2026-10-05-asia-dubai",
+      "shadow-daily-2026-10-06-asia-dubai",
+      "shadow-daily-2026-10-07-asia-dubai",
+      "shadow-daily-2026-10-08-asia-dubai",
+      "shadow-daily-2026-10-09-asia-dubai",
+      "shadow-daily-2026-10-10-asia-dubai",
+      "shadow-daily-2026-10-11-asia-dubai"
+    ],
+    "days": {
+      "2026-10-05": "COMPLETED",
+      "2026-10-06": "COMPLETED",
+      "2026-10-07": "COMPLETED",
+      "2026-10-08": "COMPLETED",
+      "2026-10-09": "COMPLETED",
+      "2026-10-10": "COMPLETED",
+      "2026-10-11": "COMPLETED"
+    },
+    "domain_runs_read": 91,
+    "outcome": "COMPLETED",
+    "run_id": "shadow-weekly-2026-10-04-2026-10-11-asia-dubai",
+    "runtime_seconds": 75.1,
+    "weekly": {
+      "bundles_by_section": {
+        "MACRO_TRADE_PULSE": 5,
+        "NEW_DEVELOPMENTS": 53,
+        "STORY_PROGRESSION": 3,
+        "WATCH_AHEAD": 25
+      },
+      "bundles_offered": 86,
+      "carry_forwards": 14,
+      "excluded_stories": 15,
+      "in_window": 529,
+      "items": 12,
+      "omitted": 74,
+      "status": "PUBLISHED",
+      "verified_in_packet": 900,
+      "watch_ahead": 2,
+      "words": 1190,
+      "writer": {
+        "calls": 1,
+        "input_tokens": 51240,
+        "output_tokens": 8580,
+        "reasoning_tokens": 4058,
+        "retries": 0,
+        "searches": 0,
+        "seconds": 74.4
+      }
+    }
+  },
+  "timezone": "Asia/Dubai",
+  "window": {
+    "end": "2026-10-10T20:00:00Z",
+    "start": "2026-10-03T20:00:00Z",
+    "timezone": "Asia/Dubai"
+  }
+}

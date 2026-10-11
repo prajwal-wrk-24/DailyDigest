@@ -1,0 +1,1281 @@
+{
+  "digest_id": "dig_01a12a75-2d0a-72fc-b6bf-2666e77fb709",
+  "window": {
+    "start": "2026-10-03T20:00:00Z",
+    "end": "2026-10-10T20:00:00Z",
+    "timezone": "Asia/Dubai"
+  },
+  "period_start": "2026-10-04",
+  "period_end": "2026-10-10",
+  "generated_at": "2026-10-11T10:14:44.746491Z",
+  "status": "PUBLISHED",
+  "executive_summary": [
+    {
+      "text": "DP World signed a 15-year concession for Bangladesh’s New Mooring Container Terminal and overflow yard. Its Luanda terminal concession was also extended through 2051, alongside an announced $90 million expansion.",
+      "entry_refs": [
+        "E17",
+        "E21"
+      ],
+      "story_ids": [
+        "evt_01a11545-7b13-726f-b7ab-e5cc31c933ea",
+        "evt_01a11545-7b14-7203-a551-63cb3a661827"
+      ]
+    },
+    {
+      "text": "Hormuz remained disrupted amid reported tanker attacks and rates of up to $1.3 million per day. Separately, US blockade enforcement continued to redirect vessels from Iranian ports, while Hapag-Lloyd reported current constraints at Jebel Ali, Jeddah and Salalah.",
+      "entry_refs": [
+        "E56",
+        "E15",
+        "E31"
+      ],
+      "story_ids": [
+        "evt_01a0efea-6e18-73b6-8c8b-0eaa2fb99551",
+        "evt_01a11533-8a26-72e0-8f45-69713b56e7a9",
+        "evt_01a11f8a-dc3e-73fe-9205-a92dd5d502c5"
+      ]
+    },
+    {
+      "text": "The UAE–EAEU trade agreement entered into force, providing preferential access across more than 86% of tariff lines.",
+      "entry_refs": [
+        "E08"
+      ],
+      "story_ids": [
+        "evt_01a11025-5506-72e1-a852-533f24e1fc69"
+      ]
+    },
+    {
+      "text": "Dubai CommerCity announced an expansion exceeding AED1.8 billion; subsequent reporting specified more than 91,000 sqm of added space.",
+      "entry_refs": [
+        "E05"
+      ],
+      "story_ids": [
+        "evt_01a10af2-cbfc-701c-a621-97423c17988a"
+      ]
+    },
+    {
+      "text": "The World Bank confirmed its forecast of -4.3 percent real GDP growth, year on year, for the GCC in calendar year 2026. A separately reported IMF contraction forecast remains unverified.",
+      "entry_refs": [
+        "E59"
+      ],
+      "story_ids": [
+        "evt_01a1155e-d8fe-721f-ae2b-36b332a5bf33"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "entry_ref": "E17",
+      "section": "NEW_DEVELOPMENTS",
+      "story_id": "evt_01a11545-7b13-726f-b7ab-e5cc31c933ea",
+      "headline": "DP World signs 15-year concession for Bangladesh’s New Mooring Container Terminal and overflow yard",
+      "what_changed": "Early in the week, government approval for a concession covering the terminal and its overflow yard was reported, but signing and the operator were unconfirmed; some earlier accounts named RSGT. By 8 October 2026, multiple outlets reported that DP World and the Chittagong Port Authority had signed a 15-year operating concession. The agreement is now signed, although the reports do not explain the earlier operator attribution.",
+      "why_it_matters": "The signed concession establishes a material terminal operating commitment for DP World in Bangladesh.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E17-S1",
+          "url": "https://www.thenationalnews.com/business/economy/2026/10/08/dp-world-signs-15-year-concession-for-terminal-at-bangladeshs-chittagong-port/",
+          "publisher": "The National",
+          "title": "DP World signs 15-year concession for terminal at Bangladesh's Chittagong port | The National"
+        },
+        {
+          "ref": "E17-S2",
+          "url": "https://asia.nikkei.com/business/business-deals/bangladesh-hands-uae-s-dp-world-key-port-contract-after-years-of-delay",
+          "publisher": "Nikkei Asia",
+          "title": "Bangladesh hands UAE's DP World key port contract after years of delay - Nikkei Asia"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a11539-ff0a-7238-a13d-d6f7d21a06c9",
+          "story_id": "evt_01a11545-7b13-726f-b7ab-e5cc31c933ea",
+          "milestone_id": "mst_01a11545-7b13-7270-9115-2aae347d1c4b",
+          "decision": "MONITOR",
+          "verified_at": "2026-10-06T19:00:29Z",
+          "source_urls": [
+            "https://www.maritimegateway.com/bangladesh-moves-to-hand-chattogram-container-terminal-to-saudi-arabias-rsgt/"
+          ]
+        },
+        {
+          "development_id": "cnd_01a11a70-8b57-7050-82fd-0249842e9fc5",
+          "story_id": "evt_01a11545-7b13-726f-b7ab-e5cc31c933ea",
+          "milestone_id": "mst_01a11a77-df79-70a9-8cfb-90c292462b39",
+          "decision": "MONITOR",
+          "verified_at": "2026-10-07T19:00:51Z",
+          "source_urls": [
+            "https://today.thefinancialexpress.com.bd/first-page/crucial-nct-deal-signing-with-foreign-port-operator-today-1791395892?amp=true"
+          ]
+        },
+        {
+          "development_id": "cnd_01a11a70-ff8d-70d0-aba0-9a103ff5cdd3",
+          "story_id": "evt_01a11545-7b13-726f-b7ab-e5cc31c933ea",
+          "milestone_id": "mst_01a11a77-df79-70aa-bf7f-8b7fcf445270",
+          "decision": "MONITOR",
+          "verified_at": "2026-10-07T19:00:52Z",
+          "source_urls": [
+            "https://tob.news/cpa-to-get-40-67-nct-revenue/"
+          ]
+        },
+        {
+          "development_id": "cnd_01a11f91-6d24-72f1-baf4-3240060acb4d",
+          "story_id": "evt_01a11545-7b13-726f-b7ab-e5cc31c933ea",
+          "milestone_id": "mst_01a11fa0-5d93-7379-8cb1-693484724bcd",
+          "decision": "UPDATE",
+          "verified_at": "2026-10-08T19:00:24Z",
+          "source_urls": [
+            "https://www.thenationalnews.com/business/economy/2026/10/08/dp-world-signs-15-year-concession-for-terminal-at-bangladeshs-chittagong-port/"
+          ]
+        },
+        {
+          "development_id": "cnd_01a11f94-2fc4-72ce-8051-cc63c19dc4c4",
+          "story_id": "evt_01a11545-7b13-726f-b7ab-e5cc31c933ea",
+          "milestone_id": "mst_01a11fa0-5d94-7393-a37a-ba5193936d00",
+          "decision": "UPDATE",
+          "verified_at": "2026-10-08T19:00:35Z",
+          "source_urls": [
+            "https://en.prothomalo.com/business/local/s7di5y8vwm",
+            "https://www.thedailystar.net/news/bangladesh/news/nct-operator-govt-okays-deal-foreign-firm-4288471"
+          ]
+        },
+        {
+          "development_id": "cnd_01a11f94-ef74-72af-a597-f1fdb8d8ee43",
+          "story_id": "evt_01a11545-7b13-726f-b7ab-e5cc31c933ea",
+          "milestone_id": "mst_01a11fa0-5d94-7394-9320-82f43b750e37",
+          "decision": "UPDATE",
+          "verified_at": "2026-10-08T19:00:39Z",
+          "source_urls": [
+            "https://www.dailywaadaa.com/bangladesh/2026/10/08/pm-seeks-dp-world-investment-in-free-trade-zones-rail-based-icds",
+            "https://asia.nikkei.com/business/business-deals/bangladesh-hands-uae-s-dp-world-key-port-contract-after-years-of-delay"
+          ]
+        }
+      ],
+      "milestone_ids": [
+        "mst_01a11545-7b13-7270-9115-2aae347d1c4b",
+        "mst_01a11a77-df79-70a9-8cfb-90c292462b39",
+        "mst_01a11a77-df79-70aa-bf7f-8b7fcf445270",
+        "mst_01a11fa0-5d93-7379-8cb1-693484724bcd",
+        "mst_01a11fa0-5d94-7393-a37a-ba5193936d00",
+        "mst_01a11fa0-5d94-7394-9320-82f43b750e37"
+      ],
+      "lifecycle": "ESTABLISHED",
+      "carry_forward": false,
+      "last_material_change_on": "2026-10-08",
+      "selection_rationale": "A developing terminal concession became a signed DP World agreement during the week."
+    },
+    {
+      "entry_ref": "E08",
+      "section": "NEW_DEVELOPMENTS",
+      "story_id": "evt_01a11025-5506-72e1-a852-533f24e1fc69",
+      "headline": "UAE–EAEU trade agreement enters into force",
+      "what_changed": "The agreement first entered this week’s reporting as an in-force trade measure. It took effect on 6 October 2026, providing preferential access across more than 86% of tariff lines and covering about 96% of the value of goods traded between the UAE and the Eurasian Economic Union.",
+      "why_it_matters": "The tariff provisions may affect goods flows between the UAE and EAEU markets.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E08-S1",
+          "url": "https://gulfnews.com/business/economy/uae-eaeu-trade-deal-takes-effect-as-bilateral-trade-hits-336-billion-1.500699990",
+          "publisher": "Gulf News",
+          "title": "UAE-EAEU Trade Deal Boosts Bilateral Trade to $33.6 Billion, Aiming for $50 Billion by 2032"
+        },
+        {
+          "ref": "E08-S2",
+          "url": "https://www.dubaiprnetwork.com/local-news/194321-uae-eaeu-economic-partnership-agreement-enters-into-force-opening-new-trade-corr",
+          "publisher": "Dubaiprnetwork",
+          "title": "UAE-EAEU Economic Partnership Agreement Enters Into Force, Opening New Trade Corridor Across Eurasia | Dubai PR Network"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a11020-d76a-71f6-a0ce-6b037a348f97",
+          "story_id": "evt_01a11025-5506-72e1-a852-533f24e1fc69",
+          "milestone_id": "mst_01a11025-5506-72e2-b6e6-49276c30a453",
+          "decision": "NEW",
+          "verified_at": "2026-10-05T19:00:15Z",
+          "source_urls": [
+            "https://gulfnews.com/business/economy/uae-eaeu-trade-deal-takes-effect-as-bilateral-trade-hits-336-billion-1.500699990",
+            "https://www.dubaiprnetwork.com/local-news/194321-uae-eaeu-economic-partnership-agreement-enters-into-force-opening-new-trade-corr"
+          ]
+        }
+      ],
+      "milestone_ids": [
+        "mst_01a11025-5506-72e2-b6e6-49276c30a453"
+      ],
+      "lifecycle": "ESTABLISHED",
+      "carry_forward": false,
+      "last_material_change_on": "2026-10-05",
+      "selection_rationale": "Entry into force makes this a consequential change to UAE trade access."
+    },
+    {
+      "entry_ref": "E15",
+      "section": "NEW_DEVELOPMENTS",
+      "story_id": "evt_01a11533-8a26-72e0-8f45-69713b56e7a9",
+      "headline": "US blockade enforcement continues to redirect vessels from Iranian ports",
+      "what_changed": "The active restriction first entered this week’s reporting with US Central Command’s account of continuing enforcement. It said 130 commercial vessels had been redirected since the blockade of Iranian ports resumed on July 14; the latest vessel was turned away on October 5. Access restrictions remained active at week’s end.",
+      "why_it_matters": "Continued vessel redirections may constrain shipping options involving Iranian ports and affect Gulf voyage planning.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E15-S1",
+          "url": "https://gulfnews.com/world/mena/us-iran-conflict-iran-conflict-white-house-denies-trump-urged-us-city-attacks-as-houthis-claim-riyadh-airport-strike-1.500699715",
+          "publisher": "Gulf News",
+          "title": "Trump Open to Iran Talks as Mecca Alliance Strengthens Against Houthi Threats"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a11530-5798-7285-aabd-3410fc6d7e41",
+          "story_id": "evt_01a11533-8a26-72e0-8f45-69713b56e7a9",
+          "milestone_id": "mst_01a11533-8a26-72e1-8f88-bb1efbae24c8",
+          "decision": "NEW",
+          "verified_at": "2026-10-06T19:00:15Z",
+          "source_urls": [
+            "https://gulfnews.com/world/mena/us-iran-conflict-iran-conflict-white-house-denies-trump-urged-us-city-attacks-as-houthis-claim-riyadh-airport-strike-1.500699715"
+          ]
+        }
+      ],
+      "milestone_ids": [
+        "mst_01a11533-8a26-72e1-8f88-bb1efbae24c8"
+      ],
+      "lifecycle": "ESTABLISHED",
+      "carry_forward": false,
+      "last_material_change_on": "2026-10-06",
+      "selection_rationale": "The reported scale and continued enforcement make this a material Gulf shipping restriction distinct from tanker attacks."
+    },
+    {
+      "entry_ref": "E31",
+      "section": "NEW_DEVELOPMENTS",
+      "story_id": "evt_01a11f8a-dc3e-73fe-9205-a92dd5d502c5",
+      "headline": "Hapag-Lloyd reports operating constraints at Jebel Ali, Jeddah and Salalah",
+      "what_changed": "Hapag-Lloyd’s operational update first reported this week says Jebel Ali is currently handling ad-hoc vessels only. It puts yard density at 70% in Jeddah and 72% in Salalah, with berthing delays of up to 36 hours at Salalah. These are current conditions; the Salalah delay should not be read as a new deterioration.",
+      "why_it_matters": "The carrier’s reported constraints are relevant to scheduling cargo movements through Gulf and nearby ports.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E31-S1",
+          "url": "https://www.hapag-lloyd.com/en/services-information/operational-updates/updates/2026/10/ops-update-middle-east-week41.html",
+          "publisher": "Hapag-Lloyd",
+          "title": "Week 40 – Middle East Operational Update - Hapag-Lloyd"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a11f85-7cf6-7123-b622-9472c4d50b7d",
+          "story_id": "evt_01a11f8a-dc3e-73fe-9205-a92dd5d502c5",
+          "milestone_id": "mst_01a11f8a-dc3e-73ff-9a30-761be0f5f1c3",
+          "decision": "NEW",
+          "verified_at": "2026-10-08T19:00:01Z",
+          "source_urls": [
+            "https://www.hapag-lloyd.com/en/services-information/operational-updates/updates/2026/10/ops-update-middle-east-week41.html"
+          ]
+        }
+      ],
+      "milestone_ids": [
+        "mst_01a11f8a-dc3e-73ff-9a30-761be0f5f1c3"
+      ],
+      "lifecycle": "ESTABLISHED",
+      "carry_forward": false,
+      "last_material_change_on": "2026-10-08",
+      "selection_rationale": "A carrier-reported operating constraint at Jebel Ali warrants attention alongside the wider maritime disruption."
+    },
+    {
+      "entry_ref": "E05",
+      "section": "NEW_DEVELOPMENTS",
+      "story_id": "evt_01a10af2-cbfc-701c-a621-97423c17988a",
+      "headline": "Dubai CommerCity expansion gains a defined space plan",
+      "what_changed": "Dubai CommerCity announced a second-phase expansion this week with investment exceeding AED1.8 billion and delivery planned between Q1 2027 and Q4 2028. A subsequent report specified more than 91,000 sqm of added space. The investment and planned delivery window remain unchanged.",
+      "why_it_matters": "The defined scale makes this a material addition to planned economic-zone space in Dubai.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E05-S1",
+          "url": "https://mediaoffice.ae/en/news/2026/october/04-10/dubai-commercity-launches-aed1bn-expansion-to-drive-digital-economy-growth",
+          "publisher": "Dubai Media Office",
+          "title": "Dubai CommerCity launches AED1.8 billion expansion to accelerate future commerce and digital economy growth"
+        },
+        {
+          "ref": "E05-S2",
+          "url": "https://www.arabianbusiness.com/real-estate/dubai-commercity-plans-490m-expansion-as-occupancy-nears-96-per-cent",
+          "publisher": "Arabian Business",
+          "title": "Dubai CommerCity plans $490m expansion as occupancy nears 96 per cent - Arabian Business: Latest News on the Middle East, Real Estate, Finance, and More"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a10aee-4823-7197-bbac-03447e5f7b57",
+          "story_id": "evt_01a10af2-cbfc-701c-a621-97423c17988a",
+          "milestone_id": "mst_01a10af2-cbfc-701d-ba35-b939beacfd6f",
+          "decision": "NEW",
+          "verified_at": "2026-10-04T19:00:48Z",
+          "source_urls": [
+            "https://mediaoffice.ae/en/news/2026/october/04-10/dubai-commercity-launches-aed1bn-expansion-to-drive-digital-economy-growth"
+          ]
+        },
+        {
+          "development_id": "cnd_01a11a7e-39f7-72c5-82c7-b11e07635bdc",
+          "story_id": "evt_01a10af2-cbfc-701c-a621-97423c17988a",
+          "milestone_id": "mst_01a11a81-e474-7004-9673-d12c65871615",
+          "decision": "UPDATE",
+          "verified_at": "2026-10-07T19:01:01Z",
+          "source_urls": [
+            "https://www.arabianbusiness.com/real-estate/dubai-commercity-plans-490m-expansion-as-occupancy-nears-96-per-cent"
+          ]
+        }
+      ],
+      "milestone_ids": [
+        "mst_01a10af2-cbfc-701d-ba35-b939beacfd6f",
+        "mst_01a11a81-e474-7004-9673-d12c65871615"
+      ],
+      "lifecycle": "ESTABLISHED",
+      "carry_forward": false,
+      "last_material_change_on": "2026-10-07",
+      "selection_rationale": "A committed zone expansion acquired a material capacity detail during the week."
+    },
+    {
+      "entry_ref": "E21",
+      "section": "NEW_DEVELOPMENTS",
+      "story_id": "evt_01a11545-7b14-7203-a551-63cb3a661827",
+      "headline": "DP World’s Luanda terminal concession extended through 2051",
+      "what_changed": "First reported this week, DP World was granted a 10-year extension of its Luanda terminal concession through 2051. It also announced a $90 million expansion. The concession extension is granted; the expansion remains an announcement rather than completed works.",
+      "why_it_matters": "The extension secures a longer operating term for a DP World terminal, while the announced investment signals planned development.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E21-S1",
+          "url": "https://www.gccbusinessnews.com/dp-world-extends-luanda-port-concession/",
+          "publisher": "GCC Business News",
+          "title": "DP World extends Luanda Port concession to 2051"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a1153f-c149-7218-a5d8-18f2921eeabf",
+          "story_id": "evt_01a11545-7b14-7203-a551-63cb3a661827",
+          "milestone_id": "mst_01a11545-7b14-7204-9c87-3f7d194b95ef",
+          "decision": "NEW",
+          "verified_at": "2026-10-06T19:00:50Z",
+          "source_urls": [
+            "https://www.gccbusinessnews.com/dp-world-extends-luanda-port-concession/"
+          ]
+        }
+      ],
+      "milestone_ids": [
+        "mst_01a11545-7b14-7204-9c87-3f7d194b95ef"
+      ],
+      "lifecycle": "ESTABLISHED",
+      "carry_forward": false,
+      "last_material_change_on": "2026-10-06",
+      "selection_rationale": "A granted concession extension and announced expansion are consequential terminal developments."
+    },
+    {
+      "entry_ref": "E13",
+      "section": "NEW_DEVELOPMENTS",
+      "story_id": "evt_01a11037-8041-71fe-8ad0-4a452525ca5c",
+      "headline": "Ground broken for railway linking Aqaba port with Jordanian mining centres",
+      "what_changed": "The Aqaba–Al-Shidiya–Maan railway first entered reporting this week when a groundbreaking was held on 5 October 2026. The planned line links the Port of Aqaba with mining centres. Groundbreaking is established; an operating freight connection is not.",
+      "why_it_matters": "The construction milestone may advance a port-to-inland freight corridor relevant to regional cargo flows.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E13-S1",
+          "url": "https://www.thenationalnews.com/podcasts/trending-middle-east/2026/10/06/yemeni-forces-secure-bab-al-mandeb-uae-jordan-launch-23bn-railway-and-eagle-hills-signs-syria-projects/",
+          "publisher": "The National",
+          "title": "Yemeni forces secure Bab Al Mandeb, UAE-Jordan launch $2.3bn railway and Eagle Hills signs Syria projects | The National"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a11032-3823-728f-8560-a1657cff33ee",
+          "story_id": "evt_01a11037-8041-71fe-8ad0-4a452525ca5c",
+          "milestone_id": "mst_01a11037-8041-71ff-8989-c34353ebda36",
+          "decision": "NEW",
+          "verified_at": "2026-10-05T19:00:42Z",
+          "source_urls": [
+            "https://www.thenationalnews.com/podcasts/trending-middle-east/2026/10/06/yemeni-forces-secure-bab-al-mandeb-uae-jordan-launch-23bn-railway-and-eagle-hills-signs-syria-projects/"
+          ]
+        }
+      ],
+      "milestone_ids": [
+        "mst_01a11037-8041-71ff-8989-c34353ebda36"
+      ],
+      "lifecycle": "ESTABLISHED",
+      "carry_forward": false,
+      "last_material_change_on": "2026-10-05",
+      "selection_rationale": "Groundbreaking is a tangible milestone for a port-linked regional freight corridor."
+    },
+    {
+      "entry_ref": "E35",
+      "section": "NEW_DEVELOPMENTS",
+      "story_id": "evt_01a11f91-3181-7047-86ef-9a8826e80702",
+      "headline": "United States sanctions vessels and counterparties linked to Iran’s oil trade",
+      "what_changed": "A new sanctions action first emerged this week. On 8 October 2026, the United States imposed sanctions on 22 vessels, 27 companies and six individuals linked to Iran’s oil trade. The designations are imposed, rather than merely proposed.",
+      "why_it_matters": "The action is relevant to counterparty screening and shipping decisions involving Gulf oil trade.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E35-S1",
+          "url": "https://straits.live/",
+          "publisher": "Straits",
+          "title": "Strait of Hormuz Closed, Day 222 | Live Tracker & Monitor"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a11f8c-f155-70f5-8fd4-8de0a7a3ebe8",
+          "story_id": "evt_01a11f91-3181-7047-86ef-9a8826e80702",
+          "milestone_id": "mst_01a11f91-3181-7048-9078-e66d7e0e782a",
+          "decision": "NEW",
+          "verified_at": "2026-10-08T19:00:21Z",
+          "source_urls": [
+            "https://straits.live/"
+          ]
+        }
+      ],
+      "milestone_ids": [
+        "mst_01a11f91-3181-7048-9078-e66d7e0e782a"
+      ],
+      "lifecycle": "ESTABLISHED",
+      "carry_forward": false,
+      "last_material_change_on": "2026-10-08",
+      "selection_rationale": "The new vessel and counterparty designations have direct relevance to Gulf maritime trade."
+    },
+    {
+      "entry_ref": "E56",
+      "section": "STORY_PROGRESSION",
+      "story_id": "evt_01a0efea-6e18-73b6-8c8b-0eaa2fb99551",
+      "headline": "Hormuz disruption persists as tanker attacks and charter costs rise",
+      "what_changed": "At the start of the week, the Hormuz disruption had prompted Iraq to import gasoline through a Syrian port, and three tanker strikes had been reported. This week, tanker rates were reported at up to $1.3 million per day. Reports also recorded at least 12 attacks, attempted attacks or harassment incidents involving tankers from September 28 to October 5. The corridor remained disrupted at week’s end.",
+      "why_it_matters": "The reported security incidents and transport costs may complicate Gulf maritime movements and shipping decisions.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E56-S2",
+          "url": "https://www.thenationalnews.com/business/2026/10/08/hormuz-traffic-hits-lowest-level-in-two-months-as-tanker-attacks-surge/",
+          "publisher": "The National",
+          "title": "Hormuz traffic hits lowest level in two months as tanker attacks surge | The National"
+        },
+        {
+          "ref": "E56-S3",
+          "url": "https://biz.chosun.com/en/en-international/2026/10/07/XECQG6GZE5DI7HNYDSTH7XAZ5Q/",
+          "publisher": "CHOSUNBIZ",
+          "title": "Hormuz attacks drive tanker rates and seafarer pay to record highs - CHOSUNBIZ"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a1152e-7d9f-709c-8de7-e15d2bb9eedf",
+          "story_id": "evt_01a0efea-6e18-73b6-8c8b-0eaa2fb99551",
+          "milestone_id": "mst_01a11533-8a24-72fa-9420-6cf9e78c3893",
+          "decision": "UPDATE",
+          "verified_at": "2026-10-06T19:00:07Z",
+          "source_urls": [
+            "https://finance.biggo.com/news/610a4256-fe38-4f42-812f-894a8668d565"
+          ]
+        },
+        {
+          "development_id": "cnd_01a1152e-dff4-71fa-b994-bdcaea4f4e77",
+          "story_id": "evt_01a0efea-6e18-73b6-8c8b-0eaa2fb99551",
+          "milestone_id": "mst_01a11533-8a25-71d9-9ca7-d565349ff831",
+          "decision": "UPDATE",
+          "verified_at": "2026-10-06T19:00:08Z",
+          "source_urls": [
+            "https://biz.chosun.com/en/en-international/2026/10/07/XECQG6GZE5DI7HNYDSTH7XAZ5Q/"
+          ]
+        },
+        {
+          "development_id": "cnd_01a11a5e-91c5-72ff-b40f-0641eea64cef",
+          "story_id": "evt_01a0efea-6e18-73b6-8c8b-0eaa2fb99551",
+          "milestone_id": "mst_01a11a63-870e-701b-9b9a-93157e2134d9",
+          "decision": "UPDATE",
+          "verified_at": "2026-10-07T19:00:08Z",
+          "source_urls": [
+            "https://www.thenationalnews.com/business/2026/10/08/hormuz-traffic-hits-lowest-level-in-two-months-as-tanker-attacks-surge/"
+          ]
+        },
+        {
+          "development_id": "cnd_01a11a5e-fcf9-7065-bac0-52f2900fdd79",
+          "story_id": "evt_01a0efea-6e18-73b6-8c8b-0eaa2fb99551",
+          "milestone_id": "mst_01a11a63-870f-7219-b8ee-393eab67baa0",
+          "decision": "UPDATE",
+          "verified_at": "2026-10-07T19:00:20Z",
+          "source_urls": [
+            "https://gulfnews.com/business/energy/oil-prices-remain-volatile-amid-hormuz-risks-gulf-export-recovery-brent-crude-stays-at-100-wti-at-8883-per-barrel-1.500702443"
+          ]
+        }
+      ],
+      "milestone_ids": [
+        "mst_01a0efea-6e18-73b7-86f4-1a685f93751b",
+        "mst_01a0fb69-ff80-7053-9194-d246aef8eff2",
+        "mst_01a11533-8a24-72fa-9420-6cf9e78c3893",
+        "mst_01a11533-8a25-71d9-9ca7-d565349ff831",
+        "mst_01a11a63-870e-701b-9b9a-93157e2134d9",
+        "mst_01a11a63-870f-7219-b8ee-393eab67baa0"
+      ],
+      "lifecycle": "ESTABLISHED",
+      "carry_forward": false,
+      "last_material_change_on": "2026-10-07",
+      "selection_rationale": "New security and cost milestones materially advanced a disruption tracked before the week."
+    },
+    {
+      "entry_ref": "E59",
+      "section": "MACRO_TRADE_PULSE",
+      "story_id": "evt_01a1155e-d8fe-721f-ae2b-36b332a5bf33",
+      "headline": "World Bank confirms GCC contraction forecast; separate IMF signal remains unverified",
+      "what_changed": "A reported World Bank forecast of -4.3 percent real GDP growth, year on year, for the GCC in calendar year 2026 began the week without issuer confirmation. The World Bank’s October 2026 economic update subsequently confirmed that forecast; it is an expectation, not an outturn. A separate IMF contraction forecast was later reported, but its figure and issuer confirmation remain outstanding.",
+      "why_it_matters": "The World Bank forecast is a material GCC-wide economic signal for trade planning, while the reported IMF view remains unresolved.",
+      "figures": [
+        "Real GDP growth, year on year: -4.3% (2026, forecast, World Bank) · previous forecast: -4.3%"
+      ],
+      "sources": [
+        {
+          "ref": "E59-S3",
+          "url": "https://maaal.com/en/news/details/world-bank-forecasts-43/",
+          "publisher": "ماال",
+          "title": "World Bank Forecasts 4.3% Contraction in Gulf Economies by 2026 - Maaal"
+        },
+        {
+          "ref": "E59-S1",
+          "url": "https://www.thenationalnews.com/business/economy/2026/10/06/world-bank-says-middle-east-economy-to-contract-21-in-2026-on-iran-war/",
+          "publisher": "The National",
+          "title": "World Bank says Middle East economy to contract 2.1% in 2026 on Iran war | The National"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a11553-e1e5-7134-afa8-371228d07fc3",
+          "story_id": "evt_01a1155e-d8fe-721f-ae2b-36b332a5bf33",
+          "milestone_id": "mst_01a1155e-d8fe-7220-b66e-157da3feab85",
+          "decision": "MONITOR",
+          "verified_at": "2026-10-06T19:01:04Z",
+          "source_urls": [
+            "https://www.thenationalnews.com/business/economy/2026/10/06/world-bank-says-middle-east-economy-to-contract-21-in-2026-on-iran-war/",
+            "https://maaal.com/en/news/details/world-bank-forecasts-43/"
+          ]
+        },
+        {
+          "development_id": "cnd_01a11a91-f112-7233-ba9f-1cf6f0d2e3e9",
+          "story_id": "evt_01a1155e-d8fe-721f-ae2b-36b332a5bf33",
+          "milestone_id": "mst_01a11a93-aaa5-736f-9fd7-e6f414ad4513",
+          "decision": "UPDATE",
+          "verified_at": "2026-10-07T19:01:17Z",
+          "source_urls": [
+            "https://www.nation.com.pk/07-Oct-2026/middle-east-conflict-contract-regional-output-2-1-percent-2026-wb"
+          ]
+        }
+      ],
+      "milestone_ids": [
+        "mst_01a1155e-d8fe-7220-b66e-157da3feab85",
+        "mst_01a11a93-aaa5-736f-9fd7-e6f414ad4513",
+        "mst_01a11fbb-09de-73f1-adad-a2419d7ecf9e"
+      ],
+      "lifecycle": "DEVELOPING",
+      "carry_forward": false,
+      "last_material_change_on": "2026-10-08",
+      "selection_rationale": "Issuer confirmation materially advanced a GCC-wide forecast, with a separate developing signal still open."
+    },
+    {
+      "entry_ref": "E62",
+      "section": "WATCH_AHEAD",
+      "story_id": "evt_01a10ade-7099-7246-9504-5cc8313bbd8e",
+      "headline": "Reported UAE vessel-access restriction awaits official confirmation",
+      "what_changed": "A report this week described instructions for shipping agents to check vessel names and IMO numbers against a 472-entry list and avoid dealing with listed vessels. The reported restriction on access to UAE waters and ports remains unconfirmed by a supplied official notification. That notice and the vessel list would establish its scope.",
+      "why_it_matters": "If confirmed, the restriction could affect vessel access and dealings at UAE ports.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E62-S1",
+          "url": "https://www.steelorbis.com/steel-news/latest-news/uae-bans-hundreds-of-vessels-from-its-waters-and-ports-iranian-ships-prominent-on-list-1481322.htm",
+          "publisher": "Steel Orbis",
+          "title": "UAE bans hundreds of vessels from its waters and ports, Iranian ships prominent on list"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a10adb-b7fe-7241-8de9-f86d67f728bd",
+          "story_id": "evt_01a10ade-7099-7246-9504-5cc8313bbd8e",
+          "milestone_id": "mst_01a10ade-7099-7247-90fc-137d8e740a1d",
+          "decision": "MONITOR",
+          "verified_at": "2026-10-04T19:00:21Z",
+          "source_urls": [
+            "https://www.steelorbis.com/steel-news/latest-news/uae-bans-hundreds-of-vessels-from-its-waters-and-ports-iranian-ships-prominent-on-list-1481322.htm"
+          ]
+        }
+      ],
+      "milestone_ids": [
+        "mst_01a10ade-7099-7247-90fc-137d8e740a1d"
+      ],
+      "lifecycle": "DEVELOPING",
+      "carry_forward": false,
+      "last_material_change_on": "2026-10-04",
+      "selection_rationale": "The potential scope of the reported access restriction merits attention despite its unresolved official status."
+    },
+    {
+      "entry_ref": "E64",
+      "section": "WATCH_AHEAD",
+      "story_id": "evt_01a11545-7b13-7272-8378-1ab08b91d0fc",
+      "headline": "Proposed Vizhinjam stake transfer to Terminal Investment Limited awaits Kerala approval",
+      "what_changed": "A proposed transfer of a 49% stake in the Vizhinjam concessionaire from Adani to MSC’s Terminal Investment Limited was reported this week, alongside a proposed ₹13,270 crore investment in AVPPL. Kerala government approval remains pending. Neither the transfer nor the investment is established as completed; a government decision would clarify the proposal’s status.",
+      "why_it_matters": "Approval could change the ownership of an Indian port concessionaire relevant to routes serving the Gulf.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E64-S1",
+          "url": "https://www.onmanorama.com/news/kerala/2026/10/07/adani-vizhinjam-stake-transfer-awaits-kerala-govt-nod-contract-breach-question-unanswered.html",
+          "publisher": "Onmanorama",
+          "title": "Adani's 49% Vizhinjam stake transfer awaits Kerala govt nod; contract breach question unanswered | Kerala News | Onmanorama"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a1153e-56f2-7133-af26-4e02a3c16c20",
+          "story_id": "evt_01a11545-7b13-7272-8378-1ab08b91d0fc",
+          "milestone_id": "mst_01a11545-7b14-7202-b83b-683db5343891",
+          "decision": "MONITOR",
+          "verified_at": "2026-10-06T19:00:46Z",
+          "source_urls": [
+            "https://www.onmanorama.com/news/kerala/2026/10/07/adani-vizhinjam-stake-transfer-awaits-kerala-govt-nod-contract-breach-question-unanswered.html"
+          ]
+        }
+      ],
+      "milestone_ids": [
+        "mst_01a11545-7b14-7202-b83b-683db5343891"
+      ],
+      "lifecycle": "DEVELOPING",
+      "carry_forward": false,
+      "last_material_change_on": "2026-10-06",
+      "selection_rationale": "The proposed ownership transfer is a material competitive signal with a clear pending decision."
+    }
+  ],
+  "omitted": [
+    {
+      "entry_ref": "E01",
+      "story_id": "evt_01a10ada-5976-728b-a664-cd9b3a743e51",
+      "development_ids": [
+        "cnd_01a10ad1-889a-7264-90f9-660c51c55b8b"
+      ],
+      "reason": "The reported insurance-rate comparison is less consequential this week than the selected Hormuz security and transport-cost developments."
+    },
+    {
+      "entry_ref": "E02",
+      "story_id": null,
+      "development_ids": [
+        "cnd_01a10ad2-0640-7149-bfe2-5b415cf4c3bd"
+      ],
+      "reason": "The tanker strike is narrower than the selected account of the tracked Hormuz disruption."
+    },
+    {
+      "entry_ref": "E03",
+      "story_id": "evt_01a10ada-5976-728d-aaaf-cc9f6bae427d",
+      "development_ids": [
+        "cnd_01a10ad4-e103-7045-98a3-04e4db24f7d6"
+      ],
+      "reason": "The reported tanker redeployment is less consequential than the selected corridor disruption and restrictions."
+    },
+    {
+      "entry_ref": "E04",
+      "story_id": null,
+      "development_ids": [
+        "cnd_01a10ae2-bac3-717a-8e06-d7b6bbee6013"
+      ],
+      "reason": "A minority port-trust holding has less immediate operating consequence than the selected terminal agreements."
+    },
+    {
+      "entry_ref": "E06",
+      "story_id": "evt_01a10af2-cbfc-701e-8219-9dc0e99f2e0c",
+      "development_ids": [
+        "cnd_01a10aee-5528-735e-856d-49ba4b74a5c5"
+      ],
+      "reason": "It repeats the selected Dubai CommerCity expansion without the subsequent space detail."
+    },
+    {
+      "entry_ref": "E07",
+      "story_id": null,
+      "development_ids": [
+        "cnd_01a1101b-77aa-72b8-a76d-f88f321dfe8a"
+      ],
+      "reason": "The reported tanker-rate milestone is covered in the selected Hormuz progression."
+    },
+    {
+      "entry_ref": "E09",
+      "story_id": null,
+      "development_ids": [
+        "cnd_01a11027-7460-7150-8347-bfdd840a3aff"
+      ],
+      "reason": "The terminal operating-system launch is less consequential than the selected port and corridor developments."
+    },
+    {
+      "entry_ref": "E10",
+      "story_id": null,
+      "development_ids": [
+        "cnd_01a11027-56fa-719f-85a0-ce4f7cd6336b"
+      ],
+      "reason": "It covers the same Saudi terminal operating-system launch as other candidates and does not warrant separate space."
+    },
+    {
+      "entry_ref": "E11",
+      "story_id": "evt_01a11031-cc55-734a-abcd-35126920c2cc",
+      "development_ids": [
+        "cnd_01a1102a-b7e6-73c8-aba8-52753ca874b1"
+      ],
+      "reason": "The Mexican crane delivery has less regional relevance than the selected infrastructure milestones."
+    },
+    {
+      "entry_ref": "E12",
+      "story_id": "evt_01a11031-cc55-734c-8dc1-192358084bd1",
+      "development_ids": [
+        "cnd_01a1102b-b087-7241-82f4-e1db016ff2bd",
+        "cnd_01a1153d-acd0-70d3-b8e6-61bbcb554629"
+      ],
+      "reason": "The Valencia project changes are material, but the investment remains planned and nearer-region developments take priority."
+    },
+    {
+      "entry_ref": "E14",
+      "story_id": "evt_01a11533-8a25-71da-8c09-adffe492ba52",
+      "development_ids": [
+        "cnd_01a1152f-4bd8-7126-a5cb-cb96e22706ac"
+      ],
+      "reason": "The Jebel Ali–Umm Qasr resumption is scheduled, but its first sailing has not occurred and other maritime changes take priority."
+    },
+    {
+      "entry_ref": "E16",
+      "story_id": "evt_01a11545-7b12-7071-9fe3-9fe0c744cac2",
+      "development_ids": [
+        "cnd_01a11539-aa5c-7038-b385-6540b03b0a51"
+      ],
+      "reason": "The Saudi operating-system launch is a narrower capability change than the selected port developments."
+    },
+    {
+      "entry_ref": "E18",
+      "story_id": null,
+      "development_ids": [
+        "cnd_01a1153c-b341-73fd-b296-815429a79891"
+      ],
+      "reason": "The minority port-trust holding has less immediate strategic consequence than the selected concession changes."
+    },
+    {
+      "entry_ref": "E19",
+      "story_id": null,
+      "development_ids": [
+        "cnd_01a1153d-e835-73a8-971b-c854ae825b80"
+      ],
+      "reason": "The Durban meeting established no remedial decision, limiting its progression this week."
+    },
+    {
+      "entry_ref": "E20",
+      "story_id": null,
+      "development_ids": [
+        "cnd_01a1153f-a7e8-7354-aa5f-9d345db0cb82"
+      ],
+      "reason": "The reported automation fleet is a narrower operating change than the selected terminal commitments."
+    },
+    {
+      "entry_ref": "E22",
+      "story_id": null,
+      "development_ids": [
+        "cnd_01a11551-9283-7048-8eb0-5eeecacffab6"
+      ],
+      "reason": "The FedEx certification is repeated across candidates and ranks below the selected logistics and trade changes."
+    },
+    {
+      "entry_ref": "E23",
+      "story_id": null,
+      "development_ids": [
+        "cnd_01a11551-b1bd-71dc-9c62-0f6801be93e3"
+      ],
+      "reason": "It repeats the FedEx pharmaceutical-handling certification without a further milestone."
+    },
+    {
+      "entry_ref": "E24",
+      "story_id": null,
+      "development_ids": [
+        "cnd_01a11a5e-d024-71e1-a86d-7f6fb771707f"
+      ],
+      "reason": "The Qatar tanker strike is narrower than the selected account of attacks around Hormuz."
+    },
+    {
+      "entry_ref": "E25",
+      "story_id": null,
+      "development_ids": [
+        "cnd_01a11a5e-e939-70c9-9526-ea9e8fb318a3"
+      ],
+      "reason": "It repeats the Qatar tanker incident covered within the wider maritime-security picture."
+    },
+    {
+      "entry_ref": "E26",
+      "story_id": null,
+      "development_ids": [
+        "cnd_01a11a65-0dd4-71da-b763-54634823b1e9"
+      ],
+      "reason": "The duty measures have no established decision date and rank below the selected trade-policy change."
+    },
+    {
+      "entry_ref": "E27",
+      "story_id": "evt_01a11a69-54be-72ad-a380-6e0c17d5ce2f",
+      "development_ids": [
+        "cnd_01a11a66-a2db-73ed-9f81-8a19ab89a76b"
+      ],
+      "reason": "The reported route coordinates have not been communicated or put into use, while active shipping restrictions take priority."
+    },
+    {
+      "entry_ref": "E28",
+      "story_id": "evt_01a11a77-df78-7158-9c31-e763542341fe",
+      "development_ids": [
+        "cnd_01a11a6d-6824-72be-9c0f-20fa51b1c265"
+      ],
+      "reason": "The Port Canaveral land lease has less relevance to the selected Gulf-linked developments."
+    },
+    {
+      "entry_ref": "E29",
+      "story_id": null,
+      "development_ids": [
+        "cnd_01a11a85-2d47-7261-b269-6da50dfa31c7"
+      ],
+      "reason": "It repeats the FedEx certification without adding a separate development."
+    },
+    {
+      "entry_ref": "E30",
+      "story_id": null,
+      "development_ids": [
+        "cnd_01a11a85-afaa-7007-a109-aedb3fdedb98"
+      ],
+      "reason": "It repeats the FedEx certification without adding a separate development."
+    },
+    {
+      "entry_ref": "E32",
+      "story_id": "evt_01a11f91-3181-703f-80ad-db8ac783710b",
+      "development_ids": [
+        "cnd_01a11f8b-2c4f-71a0-a2de-3e400e4d20f8"
+      ],
+      "reason": "The rail cooperation memorandum does not establish implementation of a cross-border link."
+    },
+    {
+      "entry_ref": "E33",
+      "story_id": "evt_01a11f91-3181-7041-853e-3cc07712dc8a",
+      "development_ids": [
+        "cnd_01a11f8b-6bc4-7301-b48b-ad5f9d7458d2"
+      ],
+      "reason": "Concluded UAE–Thailand negotiations rank below the selected agreement that entered into force."
+    },
+    {
+      "entry_ref": "E34",
+      "story_id": null,
+      "development_ids": [
+        "cnd_01a11f8c-396d-70fd-be05-379eed3e3f84"
+      ],
+      "reason": "It repeats the reported Qatari duty measures without establishing when they were decided."
+    },
+    {
+      "entry_ref": "E36",
+      "story_id": "evt_01a11f91-3182-70c4-be06-2d750c005bde",
+      "development_ids": [
+        "cnd_01a11f8e-0493-7187-8780-a7a3e2ff46b3"
+      ],
+      "reason": "It repeats the concluded UAE–Thailand talks; signing and implementation remain outstanding."
+    },
+    {
+      "entry_ref": "E37",
+      "story_id": null,
+      "development_ids": [
+        "cnd_01a11f92-c1e3-701d-8e51-76d18af1f3d8"
+      ],
+      "reason": "The Colombo capacity milestone is substantial, but the selected port and corridor developments have greater immediate regional relevance."
+    },
+    {
+      "entry_ref": "E38",
+      "story_id": null,
+      "development_ids": [
+        "cnd_01a11f9a-50b4-72b0-bf7c-d7d999c3353b"
+      ],
+      "reason": "It repeats the Khalifa Port automation-fleet report without establishing when the change occurred."
+    },
+    {
+      "entry_ref": "E39",
+      "story_id": null,
+      "development_ids": [
+        "cnd_01a11faf-360f-726c-800a-2e21ee6b8d53"
+      ],
+      "reason": "It repeats the FedEx certification without adding a separate development."
+    },
+    {
+      "entry_ref": "E40",
+      "story_id": null,
+      "development_ids": [
+        "cnd_01a11fb0-50db-733e-ac83-55b6a39144bc"
+      ],
+      "reason": "It repeats the FedEx certification without adding a separate development."
+    },
+    {
+      "entry_ref": "E41",
+      "story_id": null,
+      "development_ids": [
+        "cnd_01a11fb0-775c-7005-8223-57f017346a9e"
+      ],
+      "reason": "It repeats the FedEx certification without adding a separate development."
+    },
+    {
+      "entry_ref": "E42",
+      "story_id": null,
+      "development_ids": [
+        "cnd_01a11fb0-9acc-70b8-8086-eb0f2b0c465f"
+      ],
+      "reason": "It repeats the FedEx certification without adding a separate development."
+    },
+    {
+      "entry_ref": "E43",
+      "story_id": "evt_01a12797-d246-726d-bcd1-6669acde473c",
+      "development_ids": [
+        "cnd_01a12791-aa6a-72d9-9309-4127120beee9"
+      ],
+      "reason": "Aktau dredging has begun, but the projected corridor-traffic gain has not been realised."
+    },
+    {
+      "entry_ref": "E44",
+      "story_id": "evt_01a1279f-2043-70b8-b65c-9d67c80840f0",
+      "development_ids": [
+        "cnd_01a1279a-c334-706c-9e49-cac41d43d2ba"
+      ],
+      "reason": "Lucid announced a manufacturing transition, but the start of full production is not established."
+    },
+    {
+      "entry_ref": "E45",
+      "story_id": "evt_01a127a4-adf0-71e4-8be4-7dcbb8e3964d",
+      "development_ids": [
+        "cnd_01a127a1-08ee-7143-b309-92b2b4eeeaa8"
+      ],
+      "reason": "ESR’s GCC pipeline is a target rather than a set of committed facility projects."
+    },
+    {
+      "entry_ref": "E46",
+      "story_id": null,
+      "development_ids": [
+        "cnd_01a127a1-9cdf-7318-b29f-ff8b0f325372"
+      ],
+      "reason": "It repeats the FedEx certification without adding a separate development."
+    },
+    {
+      "entry_ref": "E47",
+      "story_id": null,
+      "development_ids": [
+        "cnd_01a127a2-b487-7172-8756-a0b34eafe499"
+      ],
+      "reason": "It repeats the FedEx certification without adding a separate development."
+    },
+    {
+      "entry_ref": "E48",
+      "story_id": null,
+      "development_ids": [
+        "cnd_01a127a3-42c1-7292-a621-62804863de94"
+      ],
+      "reason": "It repeats the FedEx certification without adding a separate development."
+    },
+    {
+      "entry_ref": "E49",
+      "story_id": "evt_01a11f91-3181-7045-aae5-0b3a54ad5cd3",
+      "development_ids": [
+        "cnd_01a129cb-7622-726f-a04a-5d13deb06145"
+      ],
+      "reason": "The confirmation of a UAE-based ship manager’s role is narrower than the selected vessel-focused sanctions action."
+    },
+    {
+      "entry_ref": "E50",
+      "story_id": "evt_01a10aee-13b2-712e-a4a1-0979267fe738",
+      "development_ids": [
+        "cnd_01a129dd-3cd1-729f-b1a9-cc42ccc29584"
+      ],
+      "reason": "The railway opening is a corridor milestone, but commercial freight service remains unestablished and the regional railway takes priority."
+    },
+    {
+      "entry_ref": "E51",
+      "story_id": null,
+      "development_ids": [
+        "cnd_01a129eb-c95f-7329-8d2a-9e9f5decdbbf"
+      ],
+      "reason": "It repeats the FedEx certification without adding a separate development."
+    },
+    {
+      "entry_ref": "E52",
+      "story_id": null,
+      "development_ids": [
+        "cnd_01a129ec-bad1-7087-bb8e-d47200031853"
+      ],
+      "reason": "It repeats the FedEx certification without adding a separate development."
+    },
+    {
+      "entry_ref": "E53",
+      "story_id": null,
+      "development_ids": [
+        "cnd_01a129ed-39b4-71ee-bc8c-5b75e4e0226b"
+      ],
+      "reason": "It repeats the FedEx certification without adding a separate development."
+    },
+    {
+      "entry_ref": "E54",
+      "story_id": "evt_01a0ed05-8da1-7205-a899-53dae6e108da",
+      "development_ids": [
+        "cnd_01a10ad0-0e40-7119-a7f4-7128744b3062"
+      ],
+      "reason": "The surcharge effective date is actionable but narrower than the selected maritime operating changes."
+    },
+    {
+      "entry_ref": "E55",
+      "story_id": "evt_01a10075-7208-72f3-8adc-5867bfba3fad",
+      "development_ids": [
+        "cnd_01a11021-ddd0-70c6-9f39-6a7affd3c01a",
+        "cnd_01a11534-daf8-7378-b203-74083b373e32"
+      ],
+      "reason": "The confirmed sanctions and later company names rank below the selected new vessel-focused sanctions action."
+    },
+    {
+      "entry_ref": "E57",
+      "story_id": "evt_01a1104b-5aaa-7216-a02d-5d3555136f65",
+      "development_ids": [
+        "cnd_01a11042-0752-72d2-953a-f883553556b0"
+      ],
+      "reason": "The Dubai PMI release ranks below the selected GCC-wide forecast within the available macro space."
+    },
+    {
+      "entry_ref": "E58",
+      "story_id": "evt_01a1104b-5aaa-7218-a855-362edcd7fb6b",
+      "development_ids": [
+        "cnd_01a11046-105f-71fa-a3df-0fe4ba9845a8"
+      ],
+      "reason": "The Saudi PMI release ranks below the selected GCC-wide forecast within the available macro space."
+    },
+    {
+      "entry_ref": "E60",
+      "story_id": "evt_01a10aff-3675-7086-bc7f-28808e1297dc",
+      "development_ids": [
+        "cnd_01a11555-09bb-7073-92da-8ddd09876e32"
+      ],
+      "reason": "The UAE PMI confirmation ranks below the selected GCC-wide forecast within the available macro space."
+    },
+    {
+      "entry_ref": "E61",
+      "story_id": "evt_01a127af-56f7-713b-8b38-923c65f8a8eb",
+      "development_ids": [
+        "cnd_01a127a6-2d12-7309-9ff2-c6c930638281"
+      ],
+      "reason": "The UAE GDP release is relevant, but the GCC-wide forecast and selected physical trade changes take priority."
+    },
+    {
+      "entry_ref": "E63",
+      "story_id": "evt_01a11031-cc54-71a5-8438-ab20f5b0c1b8",
+      "development_ids": [
+        "cnd_01a1102a-7204-713a-917a-03385c2e23b4"
+      ],
+      "reason": "The Durban upgrade remains planned, with its commitment, start and capacity target unconfirmed."
+    },
+    {
+      "entry_ref": "E65",
+      "story_id": "evt_01a11a77-df79-70a7-9918-fa04fafdb929",
+      "development_ids": [
+        "cnd_01a11a6e-2458-737c-acc3-b074f0d12111"
+      ],
+      "reason": "The reported minority port-trust holding has less prospective operating impact than the selected ownership proposal."
+    },
+    {
+      "entry_ref": "E66",
+      "story_id": "evt_01a11fa0-5d93-737a-ba82-cec0121b66d5",
+      "development_ids": [
+        "cnd_01a11f92-effc-715d-9d20-54c51e344edf"
+      ],
+      "reason": "Saudi participation in the Indian port projects remains at the discussion stage without an investment commitment."
+    },
+    {
+      "entry_ref": "E67",
+      "story_id": "evt_01a11fa0-5d95-722e-b5c9-f68b8f369b2e",
+      "development_ids": [
+        "cnd_01a11f96-e87d-739b-9ac0-d989dc57a51e"
+      ],
+      "reason": "The specific Callao pier investment lacks confirmation and has less regional relevance than the selected ownership proposal."
+    },
+    {
+      "entry_ref": "E68",
+      "story_id": "evt_01a11fa0-5d95-7230-9d7f-d5df8aa0cd6e",
+      "development_ids": [
+        "cnd_01a11f97-1e8b-7253-888d-b2b48175f57b"
+      ],
+      "reason": "It repeats the unconfirmed specific Callao pier investment proposal."
+    },
+    {
+      "entry_ref": "E69",
+      "story_id": "evt_01a11fac-9974-7049-9321-6c08fc498609",
+      "development_ids": [
+        "cnd_01a11fa9-e073-723f-9974-ca05678dcd76"
+      ],
+      "reason": "The Omani pharmaceutical cluster remains a proposal without a confirmed zone expansion commitment."
+    },
+    {
+      "entry_ref": "E70",
+      "story_id": "evt_01a1277e-8021-717b-a284-a31e6edc34bf",
+      "development_ids": [
+        "cnd_01a1277a-fd11-7004-8b80-a01523ed2e01"
+      ],
+      "reason": "The reported MSC ship order lacks independent confirmation and has no established Gulf deployment."
+    },
+    {
+      "entry_ref": "E71",
+      "story_id": "evt_01a12797-d246-726f-8fda-7f302791d867",
+      "development_ids": [
+        "cnd_01a12792-4f1a-709e-989a-4aa9457d9d7e"
+      ],
+      "reason": "Development Road financing remains under negotiation, and the selected developing signals have clearer near-term access or ownership implications."
+    },
+    {
+      "entry_ref": "E72",
+      "story_id": "evt_01a127a4-adf0-71e6-affb-1cd21c2dd298",
+      "development_ids": [
+        "cnd_01a127a2-84b0-731b-bebe-187b5e227972"
+      ],
+      "reason": "Zajel’s proposed locations are unnamed and no openings or committed rollout are established."
+    },
+    {
+      "entry_ref": "E73",
+      "story_id": "evt_01a0ed0a-6bdc-73e8-9238-1ef5ddb8ad1a",
+      "development_ids": [
+        "cnd_01a0ed08-3c1d-73c6-99cd-d60cae887082"
+      ],
+      "reason": "The UAE–Argentina talks had no reportable change this week."
+    },
+    {
+      "entry_ref": "E74",
+      "story_id": "evt_01a0ed0a-6bdc-73ea-9a28-00e3010b50fb",
+      "development_ids": [
+        "cnd_01a0ed08-5272-7188-967b-01c8380a3437"
+      ],
+      "reason": "It repeats the unchanged UAE–Argentina negotiation signal."
+    },
+    {
+      "entry_ref": "E75",
+      "story_id": "evt_01a0ed14-fc60-7386-8a60-c4515f34efba",
+      "development_ids": [
+        "cnd_01a0ed0b-b88a-7341-93f5-21e65354e060"
+      ],
+      "reason": "The reported AD Ports ownership change had no reportable development this week."
+    },
+    {
+      "entry_ref": "E76",
+      "story_id": "evt_01a0ed31-b3b7-7024-b244-265a6a179314",
+      "development_ids": [
+        "cnd_01a0ed2d-a086-731e-8a98-2fcf8e1565da"
+      ],
+      "reason": "The reported Saudi trade figures had no reportable update or issuer confirmation this week."
+    },
+    {
+      "entry_ref": "E77",
+      "story_id": "evt_01a0f520-a629-7232-ae70-a81e280d26ec",
+      "development_ids": [
+        "cnd_01a0f519-8143-711b-97ea-161eebabc2b4"
+      ],
+      "reason": "The AD Ports acquisition signal remained without an established stage, acquirer or outcome this week."
+    },
+    {
+      "entry_ref": "E78",
+      "story_id": "evt_01a0f520-a629-7234-9ddc-a7de5598a286",
+      "development_ids": [
+        "cnd_01a0f51c-2891-70ed-a25d-4e461a18afc1"
+      ],
+      "reason": "The Gdynia bid had no reportable change toward partner selection or concession award."
+    },
+    {
+      "entry_ref": "E79",
+      "story_id": "evt_01a0ed14-fc61-70ad-9ff7-06681be28af2",
+      "development_ids": [
+        "cnd_01a0f51c-3b8c-709c-9804-5e274b200e3c"
+      ],
+      "reason": "The Dunkirk concession signal remained unresolved without a reportable change this week."
+    },
+    {
+      "entry_ref": "E80",
+      "story_id": "evt_01a0f537-d1ed-70f3-9105-d30da72a9017",
+      "development_ids": [
+        "cnd_01a0f535-9ac0-728d-bc64-37c132e98882"
+      ],
+      "reason": "The reported Qatar GDP figure had no reportable issuer confirmation this week."
+    },
+    {
+      "entry_ref": "E81",
+      "story_id": "evt_01a0fb69-ff80-7054-806d-79a14615d50d",
+      "development_ids": [
+        "cnd_01a0fb65-7707-729f-9de0-d7a0c7448093"
+      ],
+      "reason": "The proposed Suez routing had no carrier confirmation or reportable change this week."
+    },
+    {
+      "entry_ref": "E82",
+      "story_id": "evt_01a0fb7a-a787-7160-ac58-dd1714f34a2f",
+      "development_ids": [
+        "cnd_01a0fb77-9147-72bb-8a51-f3341ec6cf26"
+      ],
+      "reason": "The proposed Middle Corridor financing had no reportable commitment this week."
+    },
+    {
+      "entry_ref": "E83",
+      "story_id": "evt_01a10080-213b-718e-b7a3-ba920d224649",
+      "development_ids": [
+        "cnd_01a10077-39b3-72e2-a044-5a613b3a83db"
+      ],
+      "reason": "The unchanged appointment process concerns other Chattogram facilities and has no reported award."
+    },
+    {
+      "entry_ref": "E84",
+      "story_id": "evt_01a10080-213b-7190-ae88-2d74fb0f9ea0",
+      "development_ids": [
+        "cnd_01a10078-1ff1-70d9-ad17-702845b905e1"
+      ],
+      "reason": "The proposed Chattogram Container Terminal appointment had no reportable change or award this week."
+    },
+    {
+      "entry_ref": "E85",
+      "story_id": "evt_01a0fb75-cb4d-726a-bbe2-4df0c2ec1917",
+      "development_ids": [
+        "cnd_01a10077-aaf9-72ad-8ae3-110c85fdcc70"
+      ],
+      "reason": "The earlier developing New Mooring Container Terminal concession account is superseded by this week’s signed agreement."
+    },
+    {
+      "entry_ref": "E86",
+      "story_id": "evt_01a105ae-07eb-732b-9190-13a733a48f93",
+      "development_ids": [
+        "cnd_01a105aa-b43a-71ba-b533-d96e209884d8"
+      ],
+      "reason": "The Iraqi crude-tanker purchase talks had no reportable change or confirmed order this week."
+    }
+  ],
+  "writer_model": "gpt-6-sol",
+  "writer_usage": {
+    "run_id": "run_01a12a76-4f34-7013-bf26-205f488b9c45",
+    "provider": "openai",
+    "model": "gpt-6-sol",
+    "stage": "weekly_writer",
+    "input_tokens": 51240,
+    "output_tokens": 8580,
+    "cached_tokens": 0,
+    "reasoning_tokens": 4058,
+    "reasoning_effort": "high",
+    "search_requests": 0,
+    "model_calls": 1,
+    "retry_count": 0,
+    "estimated_cost_usd": 0.0,
+    "duration_seconds": 74.35744645300002
+  },
+  "record": {
+    "digest_id": "dig_01a12a75-2d0a-72fc-b6bf-2666e77fb709",
+    "digest_type": "WEEKLY",
+    "digest_date": "2026-10-11",
+    "generated_at": "2026-10-11T10:14:44.746491Z",
+    "story_ids": [
+      "evt_01a11545-7b13-726f-b7ab-e5cc31c933ea",
+      "evt_01a11025-5506-72e1-a852-533f24e1fc69",
+      "evt_01a11533-8a26-72e0-8f45-69713b56e7a9",
+      "evt_01a11f8a-dc3e-73fe-9205-a92dd5d502c5",
+      "evt_01a10af2-cbfc-701c-a621-97423c17988a",
+      "evt_01a11545-7b14-7203-a551-63cb3a661827",
+      "evt_01a11037-8041-71fe-8ad0-4a452525ca5c",
+      "evt_01a11f91-3181-7047-86ef-9a8826e80702",
+      "evt_01a0efea-6e18-73b6-8c8b-0eaa2fb99551",
+      "evt_01a1155e-d8fe-721f-ae2b-36b332a5bf33",
+      "evt_01a10ade-7099-7246-9504-5cc8313bbd8e",
+      "evt_01a11545-7b13-7272-8378-1ab08b91d0fc"
+    ]
+  }
+}
