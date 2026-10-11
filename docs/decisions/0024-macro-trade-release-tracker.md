@@ -162,3 +162,30 @@ tolerance band, averaging, score or judgement of the economy.
   verification judges it.
 - **Tolerance bands for "in line".** Rejected: that is economic judgement. Exact
   relations and raw values let the Digest writer describe closeness.
+
+## Amendment (M9B, 2026-10-10): an ESTIMATE/ACTUAL label split with equal figures is one development
+
+`shadow-daily-2026-10-10-asia-dubai` was BLOCKED by a hard CREATE collision. Outlets
+reported the FCSC's H1 2026 GDP release (`uae-gdp|2026-H1`) as `INDICATOR_ACTUAL` (Gulf
+News: AED 961.9bn, +0.4%) and as `INDICATOR_ESTIMATE` (The Peninsula Qatar: "preliminary
+estimate", +0.4%). Consolidation required equal event types, so the two stayed apart;
+adjudication excludes releases; the ledger held no story to link; Sol returned NEW for
+both; the preflight correctly refused two CREATEs for one identity.
+
+"Preliminary" is an outlet's wording, and the ledger-side remedy (the verifier recording
+the conflict) cannot work when the release first appears in the same run.
+
+**Rule.** In `_compare_releases`, same identity, issuer and compatible dates, with event
+types ESTIMATE and ACTUAL, are one development only when all of these hold:
+- both reports have a publication date within `DATE_TOLERANCE_DAYS`;
+- they share at least one measure id;
+- every measure both state has an exactly equal value.
+
+Anything else stays a type disagreement and apart: FORECAST or REVISION, differing or
+disjoint figures, a missing publication date, coverage days apart, another issuer.
+
+**Representative.** For releases, the candidate with the most stated figures leads (after
+source tier), so the merged group does not lose the AED figure to a bare estimate.
+
+**Unchanged.** `is_hard_collision`, the preflight, adjudication, verification and shadow
+state. A split this rule cannot prove is one release still blocks the day, by design.
