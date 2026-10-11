@@ -160,7 +160,9 @@ recommendation is more shadow data before any provider decision.
   (`--retry-blocked`) or abandons it. A weekly waits (`WAITING_ON_DAILY`) until its seven
   days are settled.
 - **Collision decisions:** a person may record `ALLOW_DISTINCT` for one exact pair a
-  BLOCKED run reported (`allow-distinct`, fingerprint of both sides' source URLs). Never
+  BLOCKED run reported (`allow-distinct`, fingerprint of both sides' source URLs), **except a
+  hard release-identity collision, which is refused: one release identity is one story**
+  (ADR-0029 amendment; a retry also ignores an older decision on one). Never
   waive by entity, domain or wildcard, never decide automatically, and never weaken the
   preflight itself (ADR-0019 amendment).
 - **Fail fast:** `insufficient_quota` is a non-retryable `ProviderQuotaExhaustedError`;
@@ -234,6 +236,94 @@ What does not exist, by design:
   and the shadow run record makes a retried window a no-op.
 
 **The test suite makes no external API calls** and must stay that way.
+
+**The PostgreSQL runtime store is selectable, never the default** (ADR-0031,
+`docs/operations/database.md`). `daily_digest.db` has connections, ordered SQL migrations
+(`src/daily_digest/db/migrations/`, applied migrations are immutable) and the schema with
+least-privilege grants; `shadow.postgres.PostgresRuntimeStore` is the `RuntimeStore` over it.
+`python -m daily_digest.shadow ... --runtime postgres` selects it (explicitly: the default is
+`git`, nothing is detected), from `DAILYDIGEST_RUNTIME_DATABASE_URL` (the runtime role, no
+password; never `DAILYDIGEST_DATABASE_URL` or `DAILYDIGEST_TEST_DATABASE_URL`). A command never
+migrates: a database behind the code is refused before any provider is built. The JSONL/Git
+runtime is unchanged and is what M9B runs, so M9B is untouched. No production or shadow
+database exists and no cutover has happened (the importer and the production foundation below
+are prepared, not run).
+- **The store's rules.** One global advisory lock per command, taken in `verify()`. No SQL
+  transaction is ever open across provider work. Stories are an in-memory snapshot; nothing
+  is written until the one completion transaction, which compare-and-swaps
+  `runtime_state.version`. FAILED and BLOCKED attempts persist control state only: never
+  stories, canonical verdicts or a digest. Never read a run's files to decide anything.
+- **A file store ignores `RunOutcome`.** The orchestrator builds one only when the store has
+  `wants_outcome`. Never make a file store depend on it.
+- **Tests that need a server** are marked `postgres`, deselected by default, need an
+  explicit `DAILYDIGEST_TEST_DATABASE_URL`, and **may only ever run against
+  `dailydigest_test`** (never `dailydigest_dev`, shadow or production). Never weaken that
+  guard in `tests/postgres_support.py`. The default suite omits `shadow/postgres.py` from
+  coverage; `pytest -m postgres --cov-config=tests/postgres.coveragerc` requires it at 100%.
+- **The shadow package never calls a method named like a ledger write** (`_write`,
+  `create_story`, ...): a test enforces it, so the store's SQL step is `_apply`.
+- **The importer is explicit and not a cutover** (`import-state`, `verify-import`;
+  `shadow/importer.py`, `shadow/import_postgres.py`, `docs/operations/database.md`). It reads a
+  prepared **clean Git checkout of one commit** (its top level; a plain directory only with the
+  explicit `--allow-plain-directory`, and a `.git` Git cannot inspect is refused, never read as
+  plain), fetches nothing, and fills an **empty** PostgreSQL runtime database in one transaction
+  as the runtime role, reconciling every built row with the stored row before it commits
+  (`--dry-run` is the same code path, rolled back). Ids and order are preserved; provenance is
+  proved by the reporting layer's exact mapping or the import refuses; what Git never stored
+  stays NULL or is listed in `GAPS`. Never merge into a non-empty database, never clear one,
+  never infer provenance from anything looser, never weaken the source check (the state files
+  must equal `git ls-tree HEAD`, whatever Git's ignore settings say), and never run it from a
+  Daily or Weekly.
+- **The production foundation is prepared, never run by code** (`deploy/`,
+  `docs/operations/vps_production.md`, `cutover.md`, `backup_restore.md`). Production lives under
+  `/home/pj/dailydigest/` (a separate pinned checkout `app/`, `env/`, `artifacts/`, `backups/`),
+  runs as `pj`, and loads secrets only through `EnvironmentFile=`; the runtime login
+  (`dailydigest_prod_app`, a member of `dailydigest_app`) is never the migration login
+  (`dailydigest_prod_migrate`), and the services see only a runtime-only passfile. The systemd
+  units are oneshot batch jobs with **no automatic retry** (exit 7 may be UNCERTAIN, exit 9 is a
+  clean busy stop, a rerun can spend) and the timers are disabled until the cutover runbook enables
+  them in stages. There is **one authority at a time: no dual-write, no Git↔PostgreSQL sync**, and a
+  rollback after the first PostgreSQL Daily is an explicit data-authority decision (default: stop
+  and diagnose, never "switch Git back on"). **Required before cutover:** `pg_hba.conf` `reject`
+  rules confining the production logins to `dailydigest_prod` (a production login inherits
+  `CONNECT` to dev and test through `dailydigest_app`, and revoking `PUBLIC` does not stop it), a
+  verified **off-host** backup, and the freeze order (disable the Git schedule first, prove it idle,
+  then record `FINAL_SHA` and re-check it before the import and the first live Daily). **The
+  missed-day rule:** a dateless Daily runs today and a missing earlier day does not block it, so
+  missing dates must be run with `--date`, in order, before a later day completes, or they can only
+  be abandoned. Never create
+  the production database, install or enable a unit, or run the final import outside that
+  runbook. Backup scripts take an explicit database, refuse a password in a DSN, and restore only
+  into an empty, different, disposable database.
+- **CI runs the PostgreSQL suite and it is a required check** (`PostgreSQL 16 tests` in
+  `.github/workflows/ci.yml`; pinned by `tests/test_ci_workflow.py`): PostgreSQL 16, Python 3.12,
+  roles and database from `deploy/ci/setup_test_database.sh`, the schema from the project's own
+  `db migrate`, then `pytest -m postgres --cov-config=tests/postgres.coveragerc` with the 100%
+  threshold unchanged. It uses no secret and no provider key.
+- **Commands under `--runtime postgres`.** One `ExitStack` closes the telemetry clients, then
+  the sink, then the store (the lock). Providers are built lazily after `verify`, so
+  `ALREADY_COMPLETED` and a busy runtime (`RUNTIME_BUSY`, exit 9, nothing ran) build none and
+  open no telemetry connection. `status` takes no lock. A connection lost during the final
+  commit is an UNCERTAIN outcome (exit 7), never "failed": for a completed run rerun the
+  same command (`ALREADY_COMPLETED`); for a failed/blocked attempt or a control change inspect
+  `status` first.
+- **Provider-call telemetry is wired only into `--runtime postgres`** (ADR-0032, migration 0002,
+  `daily_digest.telemetry`, `db/telemetry.py`, `config/pricing.yaml`). One append-only
+  `provider_calls` row per *actual* request, recorded at the injected `httpx` client
+  (`TelemetryClient.send`), never in the providers' retry loops. It is non-authoritative: it
+  must never decide a run's status, Story state, a digest, the version check or
+  `ledger_version`, and a failure to record it must never fail a run (the sink is
+  fail-open). It must never use the advisory-lock connection, and `ALREADY_COMPLETED` opens
+  none. Only `--runtime postgres` Daily and Weekly create a sink
+  (`live_providers(..., telemetry=, pricing=, stack=)`), and `config/pricing.yaml` is loaded
+  only then (`load_pricing_config`), never by `load_registries`, so the Git runtime has no
+  dependency on it. The first real run must inspect the recorded `service_tier` before any
+  request tier is considered; provider requests are unchanged.
+  Unknown usage is NULL, never 0; an unpriced call is NULL, never 0; `estimated_cost_usd` is
+  an estimate at list price (never "billed"), with its `pricing_basis` snapshot, and prices
+  are changed by adding an entry with a later `effective_from`. `ProviderUsage` and
+  `domain_runs.usage` stay as the aggregate summaries and disagree with `provider_calls` by
+  design.
 
 ## Working rules
 

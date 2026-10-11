@@ -18,6 +18,7 @@ from daily_digest.config.schema import (
     MaterialityConfig,
     ModelsConfig,
     MonitoringDomainsConfig,
+    PricingConfig,
     SourcesConfig,
 )
 
@@ -33,6 +34,7 @@ ECONOMIC_INDICATORS_CONFIG_FILENAME = "economic_indicators.yaml"
 ENTITY_ALIASES_CONFIG_FILENAME = "entity_aliases.yaml"
 MATERIALITY_CONFIG_FILENAME = "materiality.yaml"
 MONITORING_DOMAINS_CONFIG_FILENAME = "monitoring_domains.yaml"
+PRICING_CONFIG_FILENAME = "pricing.yaml"
 
 
 def load_yaml(path: Path) -> dict[str, object]:
@@ -145,3 +147,9 @@ def load_monitoring_domains_config(config_dir: Path | str) -> MonitoringDomainsC
     """Load and validate ``<config_dir>/monitoring_domains.yaml``."""
     path = Path(config_dir) / MONITORING_DOMAINS_CONFIG_FILENAME
     return _validate(MonitoringDomainsConfig, load_yaml(path), path)
+
+
+def load_pricing_config(config_dir: Path | str) -> PricingConfig:
+    """Load and validate ``<config_dir>/pricing.yaml``."""
+    path = Path(config_dir) / PRICING_CONFIG_FILENAME
+    return _validate(PricingConfig, load_yaml(path), path)

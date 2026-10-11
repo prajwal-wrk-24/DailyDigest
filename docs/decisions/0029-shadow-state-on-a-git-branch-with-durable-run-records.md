@@ -211,3 +211,43 @@ are adjudicated automatically by a cheap model before verification (decisions ca
 as separate stories and flagged in `review.md` and the record (`preflight: flagged`).
 `BLOCKED_COLLISION` now arises only for a hard collision, two stories for one indicator
 release. Decision 6a (ALLOW_DISTINCT) and the BLOCKED procedure are unchanged for it.
+
+## Amendment (V2 runtime, ADR-0031)
+
+This decision stays in force for M9B, and `shadow-state` is not changed during the M9B
+evaluation. For the V2 VPS runtime, ADR-0031 replaces:
+- the Git branch, with PostgreSQL databases per mode;
+- the workflow concurrency group, with a session-scoped PostgreSQL advisory lock;
+- the push compare-and-swap, with an optimistic version check in one short completion
+  transaction.
+
+Unchanged:
+- run identity, fixed windows and logical time;
+- the retry contract, staging then promotion, and fail-safe sequencing;
+- ALLOW_DISTINCT.
+
+After V2 cutover the `shadow-state` branch is frozen as historical evidence and never
+written again.
+
+## Amendment (V2 wiring): a hard release-identity collision cannot be allowed
+
+Decision 6a said a person may record ALLOW_DISTINCT for one exact pair a BLOCKED run
+reported. After ADR-0030 the only pair a shadow run blocks on is a **hard** collision: two
+CREATEs for one indicator release identity (`same release: <identity>`). Allowing it would
+open two stories for one release, which ADR-0024 forbids and the PostgreSQL runtime's
+unique index refuses at commit. So the decision is corrected:
+
+- `allow-distinct` **refuses** a hard pair, immediately, before anything is recorded or
+  committed, and says so (exit 2, `FAILED_CONFIG`). The BLOCKED run stays BLOCKED; the ways
+  out are a retry once the cause is gone (extraction variance) and `resolve --abandon`.
+- "Hard" is read from the pair's stored `reasons` (`CollisionPair.hard`,
+  `verification.preflight.reasons_are_hard`), so it holds for records written before the
+  rule, in the Git and PostgreSQL runtimes alike.
+- A retry **ignores** a decision recorded earlier for a hard pair (`run_domain` waives only
+  non-hard fingerprints), so the invariant never depends on how a decision was made.
+- A pair that is not a release collision can still be allowed exactly as before (the
+  decision, `waivers_used`, `collision_waivers.json`). The shadow policy no longer produces
+  such a BLOCKED pair, so in practice this serves records an earlier policy wrote.
+
+This is a deliberate behaviour correction, not a relaxation of anything else: the preflight,
+the fingerprint, once-only decisions and the BLOCKED procedure are unchanged.

@@ -85,6 +85,7 @@ config/
 ├── materiality.yaml            Qualitative reportable/trackable guidance, per monitoring domain
 ├── models.yaml                 Per-stage provider/model assignment (every stage pinned, weekly writer since M7)
 ├── monitoring_domains.yaml     Per-domain profile: prompt, geographies, configured queries
+├── pricing.yaml                Estimated list prices for provider-call telemetry (ADR-0032): quoted Decimal rates, tiers, context bands, cited sources
 └── sources.yaml                Mandatory sources, tagged with the domains that check them
 
 state/
@@ -476,6 +477,10 @@ it then refuses to load. An invalid write raises `InvalidStoryError` and leaves 
 stored story untouched.
 
 Persistence, determinism and atomic writes: see ADR-0005.
+
+The file I/O sits behind a small `LedgerBackend` (`ledger/backend.py`: `load` and `save` of
+the whole ledger), so these rules are the same over the JSONL file and an in-memory
+ledger. No rule lives in a backend.
 
 ### 6.7 Release stories (Milestone 5.7)
 
@@ -1579,10 +1584,11 @@ daily:  identity -> refuse if settled / waiting on BLOCKED -> stage the shadow l
         -> 7 x run_domain (collection -> extraction -> consolidation -> duplicate
            adjudication -> evidence -> verification -> preflight backstop ->
            apply_plans on the STAGED ledger)
-        -> window -> read_verified -> assemble -> writer -> validate -> render
+        -> window -> assemble (from the domain runs' verdicts) -> writer -> validate -> render
         -> digest artefacts -> promote the staged ledger -> record.json (last)
         -> one commit, pushed without force to shadow-state
-weekly: identity -> refuse if settled / waiting -> read the retained COMPLETED dailies
+weekly: identity -> refuse if settled / waiting -> read the retained COMPLETED dailies'
+        verdicts (RuntimeStore.verified_developments)
         -> assemble -> writer -> validate -> render -> record -> commit + push
 ```
 
@@ -1591,6 +1597,23 @@ weekly: identity -> refuse if settled / waiting -> read the retained COMPLETED d
   review packets and the existing run and digest artefacts. A run refuses a directory
   that is, contains or sits inside the canonical state directory, and checks the
   canonical ledger's checksum around every run.
+- **Storage seams.** The orchestrator reaches state only through a `RuntimeStore`
+  (`shadow/runtime.py`), one unit of work per command: `verify` returns the base version,
+  writes in between (records, decisions, the promoted ledger) are provisional, and
+  `persist` is where they become durable. It offers run records and collision decisions,
+  the adjudication cache, a read-only `stories()` snapshot and an opaque `ledger_version()`
+  token, a staged working ledger, and completed runs' verdicts
+  (`verified_developments`, a read that applies no rule). `GitStateStore` and
+  `LocalStateStore` are the one file layout above and differ only in how it is made
+  durable. `StoryLedger` keeps every ledger rule over a `LedgerBackend`
+  (`ledger/backend.py`) that only loads and saves: `JsonlLedgerBackend` is ADR-0005's file
+  and `MemoryLedgerBackend` is an in-process working copy. These are the insertion points
+  ADR-0031 names for a later PostgreSQL store; none exists yet, and behaviour is
+  unchanged. A run's own verdicts go to its Daily Digest in memory, with the same
+  `verification_results.jsonl` files still written as diagnostics and for Weekly. Weekly
+  refuses a run whose record says its batch was blocked (`preflight` on its domain runs),
+  never by reading `mutation_preflight.json`; and the pairs `allow-distinct` accepts come
+  from `RunRecord.collision_pairs()`, whose serialised form is unchanged.
 - **Identity and windows.** `shadow-daily-<D>-asia-dubai` reports the completed day
   `[D-1 00:00, D 00:00)` Asia/Dubai; `shadow-weekly-<start>-<end>-asia-dubai` is
   `[Sunday, Sunday)`, exactly its seven daily windows. Windows follow from the run id
@@ -1600,7 +1623,9 @@ weekly: identity -> refuse if settled / waiting -> read the retained COMPLETED d
 - **Collision decisions.** A person may record ALLOW_DISTINCT for one exact pair a
   BLOCKED run reported, by the fingerprint of both sides' source URLs;
   `apply_plans(allowed_collisions=...)` then lets only that pair through (ADR-0019
-  amendment).
+  amendment). A hard release-identity collision (two stories for one indicator release) is
+  never allowed: `allow-distinct` refuses it and a retry ignores an older decision on it
+  (ADR-0029 amendment, V2 wiring).
 - **Lifecycle.** Durable statuses COMPLETED, BLOCKED, FAILED, ABANDONED. A completed or
   abandoned window is a no-op (`ALREADY_COMPLETED`, `ABANDONED`); a FAILED one may be
   retried from the untouched state; a BLOCKED one only with `--retry-blocked`. While a
@@ -1617,7 +1642,9 @@ weekly: identity -> refuse if settled / waiting -> read the retained COMPLETED d
   items and failed on all is a failed run, never a quiet day.
 - **Outcomes and exit codes.** 0 COMPLETED / ALREADY_COMPLETED / ABANDONED,
   1 FAILED_PIPELINE, 2 FAILED_CONFIG, 3 BLOCKED_COLLISION, 4 WAITING_ON_BLOCKED,
-  5 FAILED_PROVIDER, 6 FAILED_VALIDATION, 7 FAILED_STATE_PERSISTENCE, 8 WAITING_ON_DAILY
+  5 FAILED_PROVIDER, 6 FAILED_VALIDATION, 7 FAILED_STATE_PERSISTENCE, 8 WAITING_ON_DAILY,
+  9 RUNTIME_BUSY (PostgreSQL runtime only: another state-changing command currently holds
+  the advisory lock, so nothing ran or was written; run it again later)
   (and 0 DECISION_RECORDED for `allow-distinct`). Each run prints a
   summary (also written to the Actions job summary) and writes
   `shadow_runs/<run_id>/review.md` for the human reviewer.

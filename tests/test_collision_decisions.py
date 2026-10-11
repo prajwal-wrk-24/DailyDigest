@@ -6,8 +6,9 @@ reported, that the two are distinct developments. Only that pair, by the
 fingerprint of both sides' source URLs, then stops refusing the batch.
 """
 
-from dataclasses import replace
+import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -20,9 +21,9 @@ from daily_digest.config import (
 from daily_digest.ledger.store import StoryLedger
 from daily_digest.models.enums import MonitoringDomain
 from daily_digest.models.events import VerifiedEvent
-from daily_digest.shadow.gitstate import GitStateStore, StatePersistenceError
-from daily_digest.shadow.orchestrator import allow_distinct, run_daily, sha256_of
-from daily_digest.shadow.pipeline import Registries, load_registries
+from daily_digest.shadow.gitstate import GitStateStore, LocalStateStore, StatePersistenceError
+from daily_digest.shadow.orchestrator import abandon, allow_distinct, run_daily
+from daily_digest.shadow.pipeline import Registries, load_registries, run_domain
 from daily_digest.shadow.records import (
     CollisionDecision,
     Outcome,
@@ -30,6 +31,7 @@ from daily_digest.shadow.records import (
     decision_path,
     load_decisions,
     load_records,
+    write_decision,
 )
 from daily_digest.verification.consolidation import consolidation_entity_key
 from daily_digest.verification.mutations import apply_plans
@@ -37,6 +39,8 @@ from daily_digest.verification.preflight import (
     CreateCollisionError,
     collision_fingerprint,
     find_create_collisions,
+    is_hard_collision,
+    reasons_are_hard,
 )
 from tests.factories import make_source
 from tests.factories_shadow import (
@@ -50,6 +54,7 @@ from tests.factories_shadow import (
     git_remote,
     local_state,
 )
+from tests.test_duplicate_adjudication import _limad_pages
 from tests.test_mutation_preflight import Keys, _creating, _plans, fujairah_paths
 from tests.test_shadow_orchestrator import DAY1, gwc_park, macro_forecast, world_with
 
@@ -183,8 +188,26 @@ def _blocked(registries: Registries) -> World:
     )
 
 
+def _as_legacy_pair(store: LocalStateStore | GitStateStore, run_id: str) -> str:
+    """Make a BLOCKED run's recorded pair one the preflight could once refuse that is *not* a
+    release-identity collision (what the earlier refuse-everything policy produced), and
+    return its fingerprint. The shadow policy now refuses only hard collisions, so such a
+    pair can no longer be produced by a run: the record is rewritten the way an older run
+    wrote it."""
+    record = store.records()[run_id]
+    summary = json.loads(json.dumps(record.summary))
+    (pair,) = summary["collision"]["pairs"]
+    pair["reasons"] = ["same intelligence domain: x", "similar headline"]
+    store.save_record(record.model_copy(update={"summary": summary}))
+    if isinstance(store, GitStateStore):  # a checkout with edits is refused: commit the rewrite
+        git("add", "-A", cwd=store.root)
+        git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "rewrite", cwd=store.root)
+        git("push", "-q", "origin", "HEAD", cwd=store.root)
+    return str(pair["fingerprint"])
+
+
 class TestShadowProcedure:
-    def test_blocked_inspect_allow_distinct_retry(
+    def test_a_release_identity_collision_cannot_be_allowed_and_nothing_is_recorded(
         self,
         tmp_path: Path,
         registries: Registries,
@@ -202,46 +225,112 @@ class TestShadowProcedure:
         (pair,) = blocked.summary["collision"]["pairs"]
         fingerprint = pair["fingerprint"]
         assert len(pair["sources"]) == 2 and all(pair["sources"])
+        assert any(reason.startswith("same release: ") for reason in pair["reasons"])
+        assert blocked.record is not None and blocked.record.collision_pairs()[fingerprint].hard
         review = (store.root / "shadow_runs" / blocked.run_id / "review.md").read_text("utf-8")
         assert f"pair `{fingerprint}`" in review
+        head = git("rev-parse", "HEAD", cwd=store.root)
 
-        # The decision is explicit, audited and persisted on the shadow branch.
-        decided = allow_distinct(
+        refused = allow_distinct(
             ctx,
             blocked.run_id,
             fingerprint=fingerprint,
             reviewer="operator@example.com",
             reason="Two issuers' forecasts reviewed; test only.",
         )
-        assert decided.outcome is Outcome.DECISION_RECORDED
-        assert decided.exit_code == 0
+
+        assert refused.outcome is Outcome.FAILED_CONFIG and refused.exit_code == 2
+        assert "hard release-identity collision" in refused.message
+        assert "resolve --run" in refused.message and "--abandon" in refused.message
+        assert git("rev-parse", "HEAD", cwd=store.root) == head  # no commit, no push
+        assert load_decisions(store.root) == {}
+        assert load_records(store.root)[blocked.run_id].status is RunStatus.BLOCKED
+        # The run is still released the supported way.
+        closed = abandon(ctx, blocked.run_id, reason="duplicate release; closed")
+        assert closed.outcome is Outcome.ABANDONED
+        assert clone(remote, tmp_path / "runner-2").exists()
+
+    def test_a_waivable_pair_can_still_be_allowed_and_is_persisted(
+        self,
+        tmp_path: Path,
+        registries: Registries,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        clock = Clock(dubai(DAY1))
+        canonical = _canonical(tmp_path)
+        world = _blocked(registries)
+        capture_packets(monkeypatch, world)
+        remote, store = git_remote(tmp_path)
+        ctx = context(registries, store, clock, canonical)
+        blocked = run_daily(ctx, world.providers)
+        fingerprint = _as_legacy_pair(store, blocked.run_id)
+        assert blocked.record is not None
+        assert not store.records()[blocked.run_id].collision_pairs()[fingerprint].hard
+
+        decided = allow_distinct(
+            ctx,
+            blocked.run_id,
+            fingerprint=fingerprint,
+            reviewer="operator@example.com",
+            reason="Two distinct developments; test only.",
+        )
+
+        assert decided.outcome is Outcome.DECISION_RECORDED and decided.exit_code == 0
         assert "ALLOW_DISTINCT" in git("log", "-1", "--format=%s", cwd=store.root)
-        decision = load_decisions(store.root)[fingerprint]
+        decision = load_decisions(clone(remote, tmp_path / "runner-2"))[fingerprint]
         assert decision.reviewer == "operator@example.com"
         assert decision.run_id == blocked.run_id
         # The decision alone changes nothing else: the day is still BLOCKED.
         assert load_records(store.root)[blocked.run_id].status is RunStatus.BLOCKED
 
-        # A fresh execution on another runner sees the decision and completes.
-        runner2 = GitStateStore(clone(remote, tmp_path / "runner-2"), branch="shadow-state")
-        retried = run_daily(context(registries, runner2, clock, canonical), world.providers,
-                            retry_blocked=True)  # fmt: skip
+    def test_a_genuinely_waivable_pair_is_decided_then_the_retry_uses_the_waiver(
+        self,
+        tmp_path: Path,
+        registries: Registries,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        # Under the refuse-everything policy (no adjudicator: what ADR-0019 first specified, and
+        # what the shadow policy replaced) two plausible duplicates block the day. The shadow
+        # command no longer runs that policy, so it is reinstated here for one domain run, which
+        # makes a BLOCKED pair that is not a release collision: the case ALLOW_DISTINCT is for.
+        real = run_domain
+
+        def refuse_everything(*args: Any, **kwargs: Any) -> Any:
+            return real(*args, **{**kwargs, "adjudication_model": None})
+
+        monkeypatch.setattr("daily_digest.shadow.orchestrator.run_domain", refuse_everything)
+        clock = Clock(dubai(DAY1))
+        canonical = _canonical(tmp_path)
+        world = world_with(registries, COMPETITORS_INFRASTRUCTURE=_limad_pages())
+        capture_packets(monkeypatch, world)
+        store = local_state(tmp_path)
+        ctx = context(registries, store, clock, canonical)
+
+        blocked = run_daily(ctx, world.providers)
+        assert blocked.outcome is Outcome.BLOCKED_COLLISION and blocked.record is not None
+        (pair,) = blocked.record.collision_pairs().values()
+        assert not pair.hard and not reasons_are_hard(pair.reasons)
+
+        decided = allow_distinct(
+            ctx, blocked.run_id, fingerprint=pair.fingerprint, reviewer="operator", reason="two"
+        )
+        assert decided.outcome is Outcome.DECISION_RECORDED
+        retried = run_daily(ctx, world.providers, retry_blocked=True)
+
         assert retried.outcome is Outcome.COMPLETED, retried.message
         assert retried.record is not None
-        assert retried.record.attempts[-1].waivers_used == (fingerprint,)
-        assert retried.summary["collision"] == {"status": "clear", "waived": [fingerprint]}
-        macro = next(r for r in retried.record.domain_runs if r.domain is MACRO)
-        waivers = (runner2.root / macro.run_dir / "collision_waivers.json").read_text("utf-8")
-        assert fingerprint in waivers
-        assert '"status": "clear"' in (
-            runner2.root / macro.run_dir / "mutation_preflight.json"
-        ).read_text("utf-8")
-        review = (runner2.root / "shadow_runs" / retried.run_id / "review.md").read_text("utf-8")
+        assert retried.record.attempts[-1].waivers_used == (pair.fingerprint,)
+        assert retried.summary["collision"] == {"status": "clear", "waived": [pair.fingerprint]}
+        assert len(StoryLedger(store.root / "state" / "story_ledger.jsonl")) == 2
+        review = (store.root / "shadow_runs" / retried.run_id / "review.md").read_text("utf-8")
         assert "Reviewed collision decisions used" in review
-        assert len(StoryLedger(runner2.root / "state" / "story_ledger.jsonl")) == 3
-        assert sha256_of(canonical) == retried.record.canonical_ledger
+        run = next(
+            r for r in retried.record.domain_runs if r.domain.value == "COMPETITORS_INFRASTRUCTURE"
+        )
+        waivers = (store.root / run.run_dir / "collision_waivers.json").read_text("utf-8")
+        assert pair.fingerprint in waivers
 
-    def test_a_near_but_different_pair_still_blocks(
+    def test_an_earlier_decision_on_a_hard_pair_is_not_honoured_by_a_retry(
         self,
         tmp_path: Path,
         registries: Registries,
@@ -254,23 +343,58 @@ class TestShadowProcedure:
         store = local_state(tmp_path)
         ctx = context(registries, store, clock, canonical)
         blocked = run_daily(ctx, world.providers)
-        fingerprint = blocked.summary["collision"]["pairs"][0]["fingerprint"]
-        allow_distinct(ctx, blocked.run_id, fingerprint=fingerprint, reviewer="r", reason="r")
-
-        # The same two developments, but one side now reported by another page.
-        world.pages[MACRO] = [
-            macro_forecast("imf", 3.4),
-            replace(
-                macro_forecast("world-bank", 3.1),
-                url="https://www.example-wire.com/world-bank-qatar-gdp-2026-update",
+        assert blocked.record is not None
+        (fingerprint,) = blocked.record.collision_pairs()
+        pair = blocked.record.collision_pairs()[fingerprint]
+        # A decision written before the rule existed (the command now refuses to record one).
+        write_decision(
+            store.root,
+            CollisionDecision(
+                fingerprint=fingerprint,
+                run_id=blocked.run_id,
+                reviewer="r",
+                reason="r",
+                decided_at=dubai(DAY1),
+                headlines=pair.headlines,
+                sources=pair.sources,
+                collision_reasons=pair.reasons,
             ),
-        ]
+        )
+
         retried = run_daily(ctx, world.providers, retry_blocked=True)
 
         assert retried.outcome is Outcome.BLOCKED_COLLISION
-        (pair,) = retried.summary["collision"]["pairs"]
-        assert pair["fingerprint"] != fingerprint
         assert retried.summary["collision"]["waived"] == []
+        assert len(retried.record.attempts) == 2  # type: ignore[union-attr]
+        assert len(StoryLedger(store.root / "state" / "story_ledger.jsonl")) == 0
+
+    def test_a_near_but_different_waivable_pair_is_not_covered_by_a_decision(
+        self, keys: Keys, tmp_ledger: StoryLedger
+    ) -> None:
+        events = _pair()
+        (collision,) = find_create_collisions(
+            _plans(events), events, entity_key=keys[0], corridor_keys=keys[1]
+        )
+        assert not is_hard_collision(collision, events)
+        assert not reasons_are_hard(collision.reasons)
+        other = frozenset({"cfp_" + "0" * 32})
+        with pytest.raises(CreateCollisionError):
+            apply_plans(_plans(events), events, tmp_ledger, entity_key=keys[0],
+                        corridor_keys=keys[1], allowed_collisions=other)  # fmt: skip
+
+    def test_the_stored_reasons_agree_with_the_collision_predicate(
+        self, registries: Registries, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        clock = Clock(dubai(DAY1))
+        world = _blocked(registries)
+        capture_packets(monkeypatch, world)
+        blocked = run_daily(
+            context(registries, local_state(tmp_path), clock, _canonical(tmp_path)),
+            world.providers,
+        )
+        assert blocked.record is not None
+        (pair,) = blocked.record.collision_pairs().values()
+        assert reasons_are_hard(pair.reasons) and pair.hard
 
     def test_a_decision_is_refused_unless_it_names_a_reported_pair_with_a_reviewer(
         self,
@@ -292,7 +416,7 @@ class TestShadowProcedure:
 
         assert decide("shadow-daily-2026-10-01-asia-dubai", "cfp_x") is Outcome.FAILED_CONFIG
         blocked = run_daily(ctx, world.providers)
-        fingerprint = blocked.summary["collision"]["pairs"][0]["fingerprint"]
+        fingerprint = _as_legacy_pair(store, blocked.run_id)
         assert decide(blocked.run_id, "cfp_" + "0" * 32) is Outcome.FAILED_CONFIG
         assert decide(blocked.run_id, fingerprint, reviewer=" ") is Outcome.FAILED_CONFIG
         assert decide(blocked.run_id, fingerprint) is Outcome.DECISION_RECORDED
@@ -327,7 +451,7 @@ class TestShadowProcedure:
         _, store = git_remote(tmp_path)
         ctx = context(registries, store, clock, canonical)
         blocked = run_daily(ctx, world.providers)
-        fingerprint = blocked.summary["collision"]["pairs"][0]["fingerprint"]
+        fingerprint = _as_legacy_pair(store, blocked.run_id)
 
         def refuse(message: str, *, base: str | None) -> str:
             raise StatePersistenceError("the branch moved")

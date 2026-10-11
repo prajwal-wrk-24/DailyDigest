@@ -1,5 +1,6 @@
 """Persistent Story/Event Ledger - the system's memory (brief section 4.4)."""
 
+from daily_digest.ledger.backend import JsonlLedgerBackend, LedgerBackend, MemoryLedgerBackend
 from daily_digest.ledger.errors import (
     DuplicateStoryError,
     InvalidStatusTransitionError,
@@ -22,8 +23,11 @@ __all__ = [
     "DuplicateStoryError",
     "InvalidStatusTransitionError",
     "InvalidStoryError",
+    "JsonlLedgerBackend",
+    "LedgerBackend",
     "LedgerCorruptionError",
     "LedgerError",
+    "MemoryLedgerBackend",
     "StoryLedger",
     "StoryNotFoundError",
     "UnknownEventTypeError",

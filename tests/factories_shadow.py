@@ -31,9 +31,10 @@ from daily_digest.providers.model import ModelProvider, ModelRequest, ModelRespo
 from daily_digest.reporting.schema import DailyDigestDraft
 from daily_digest.reporting.weekly_schema import WeeklyDigestDraft
 from daily_digest.shadow import orchestrator
-from daily_digest.shadow.gitstate import GitStateStore, LocalStateStore, StateStore, write_layout
+from daily_digest.shadow.gitstate import GitStateStore, LocalStateStore, write_layout
 from daily_digest.shadow.orchestrator import Providers, ShadowContext
 from daily_digest.shadow.pipeline import Registries
+from daily_digest.shadow.runtime import RuntimeStore
 from daily_digest.verification.adjudication import DuplicateAdjudicationOutcome
 from daily_digest.verification.schema import VerificationOutcome
 
@@ -302,7 +303,7 @@ def local_state(tmp_path: Path) -> LocalStateStore:
 
 
 def context(
-    registries: Registries, store: StateStore, clock: Clock, canonical: Path
+    registries: Registries, store: RuntimeStore, clock: Clock, canonical: Path
 ) -> ShadowContext:
     return ShadowContext(
         registries=registries,

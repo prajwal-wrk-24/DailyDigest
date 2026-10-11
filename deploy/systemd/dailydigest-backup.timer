@@ -1,0 +1,19 @@
+# Starts dailydigest-backup.service at 02:00 Asia/Dubai every day: three hours before the Daily, and
+# well after the previous Sunday's Weekly. (pg_dump reads one consistent snapshot, so a backup that
+# happens to overlap a run is still consistent; the quiet hour only keeps the pair tidy.)
+#
+# PREPARED, NOT INSTALLED, NOT ENABLED. Enable it as soon as the production database exists
+# (docs/operations/cutover.md), before the Daily timer.
+[Unit]
+Description=DailyDigest backup, 02:00 Asia/Dubai
+Documentation=file:///home/pj/dailydigest/app/docs/operations/backup_restore.md
+
+[Timer]
+OnCalendar=*-*-* 02:00:00 Asia/Dubai
+Persistent=true
+RandomizedDelaySec=0
+AccuracySec=1min
+Unit=dailydigest-backup.service
+
+[Install]
+WantedBy=timers.target

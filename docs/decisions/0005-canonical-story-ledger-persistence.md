@@ -90,3 +90,14 @@ already gives us the audit of changes over time.
 **A database (SQLite or PostgreSQL).** Better concurrency and indexed queries. Rejected:
 brief section 12, M1 specifies JSONL, and section 12, M12 says to add a database only on
 evidence. There is no such evidence yet.
+
+## Amendment (V2 runtime, ADR-0031): PostgreSQL is the V2 runtime store
+
+This decision stays in force for V1, the M9B shadow, and the development, evaluation and
+M8 harness paths. For the V2 VPS runtime, ADR-0031 moves the durable home of the Story
+Ledger to PostgreSQL, behind the existing `StoryLedger` rules.
+
+The JSONL format and its deterministic, sorted serialiser remain. They serve as the
+JSONL backend, the import source, and the byte-exact reconciliation and export format. A
+JSONL export kept after V2 cutover is a backup/audit artefact only, never a second
+source of truth.

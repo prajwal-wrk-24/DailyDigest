@@ -90,11 +90,28 @@ class DuplicateAdjudicationOutcome(DomainModel):
 
 
 class AdjudicationCache(Protocol):
-    """Where earlier decisions are kept, by fingerprint."""
+    """Where earlier decisions are kept.
 
-    def get(self, fingerprint: str) -> DuplicateAdjudication | None: ...
+    A decision is reused only for the same pair of pages **and** the same model and
+    prompt, so ``get`` asks for all three; a cache holding a decision made under
+    another model or prompt answers ``None``. The file caches keep one decision per
+    fingerprint; the PostgreSQL cache keeps one per (fingerprint, model, prompt).
+    """
+
+    def get(
+        self, fingerprint: str, model: str, prompt_sha256: str
+    ) -> DuplicateAdjudication | None: ...
 
     def put(self, adjudication: DuplicateAdjudication) -> None: ...
+
+
+def _matching(
+    record: DuplicateAdjudication | None, model: str, prompt_sha256: str
+) -> DuplicateAdjudication | None:
+    """The record, only if it was decided under this model and prompt."""
+    if record is not None and record.model == model and record.prompt_sha256 == prompt_sha256:
+        return record
+    return None
 
 
 class MemoryAdjudicationCache:
@@ -103,8 +120,8 @@ class MemoryAdjudicationCache:
     def __init__(self) -> None:
         self._records: dict[str, DuplicateAdjudication] = {}
 
-    def get(self, fingerprint: str) -> DuplicateAdjudication | None:
-        return self._records.get(fingerprint)
+    def get(self, fingerprint: str, model: str, prompt_sha256: str) -> DuplicateAdjudication | None:
+        return _matching(self._records.get(fingerprint), model, prompt_sha256)
 
     def put(self, adjudication: DuplicateAdjudication) -> None:
         self._records[adjudication.fingerprint] = adjudication
@@ -120,7 +137,7 @@ class DirectoryAdjudicationCache:
     def _path(self, fingerprint: str) -> Path:
         return self.root / f"{fingerprint}.json"
 
-    def get(self, fingerprint: str) -> DuplicateAdjudication | None:
+    def get(self, fingerprint: str, model: str, prompt_sha256: str) -> DuplicateAdjudication | None:
         path = self._path(fingerprint)
         if not path.exists():
             return None
@@ -131,7 +148,9 @@ class DirectoryAdjudicationCache:
                 "unreadable adjudication cache record ignored", extra={"path": str(path)}
             )
             return None
-        return record if record.fingerprint == fingerprint else None
+        if record.fingerprint != fingerprint:
+            return None
+        return _matching(record, model, prompt_sha256)
 
     def put(self, adjudication: DuplicateAdjudication) -> None:
         self.root.mkdir(parents=True, exist_ok=True)
@@ -287,13 +306,8 @@ class DuplicateAdjudicator:
                 "model": self._model.model,
                 "prompt_sha256": self._prompt_sha,
             }
-            cached = self._cache.get(fingerprint)
-            if (
-                cached is not None
-                and cached.model == self._model.model
-                and cached.prompt_sha256 == self._prompt_sha
-                and cached.error is None
-            ):
+            cached = self._cache.get(fingerprint, self._model.model, self._prompt_sha)
+            if cached is not None and cached.error is None:
                 decision = DuplicateAdjudication.model_validate(
                     {**base, "verdict": cached.verdict, "reason": cached.reason, "cached": True}
                 )

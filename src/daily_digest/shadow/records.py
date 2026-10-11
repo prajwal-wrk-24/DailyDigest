@@ -43,6 +43,7 @@ from daily_digest.config.schema import WEEKDAYS, Weekday
 from daily_digest.models.common import DomainModel, UtcDatetime
 from daily_digest.models.digest import ReportingWindow
 from daily_digest.models.enums import MonitoringDomain
+from daily_digest.verification.preflight import reasons_are_hard
 
 SHADOW_MODE: Final = "shadow"
 RECORDS_DIRNAME: Final = "shadow_runs"
@@ -88,6 +89,9 @@ class Outcome(StrEnum):
     FAILED_VALIDATION = "FAILED_VALIDATION"
     FAILED_STATE_PERSISTENCE = "FAILED_STATE_PERSISTENCE"
     FAILED_PIPELINE = "FAILED_PIPELINE"
+    RUNTIME_BUSY = "RUNTIME_BUSY"
+    """Another state-changing command holds the runtime lock (PostgreSQL runtime). Nothing
+    was run, no provider was built and nothing was written: wait for it and run again."""
 
 
 EXIT_CODES: Final[dict[Outcome, int]] = {
@@ -103,6 +107,7 @@ EXIT_CODES: Final[dict[Outcome, int]] = {
     Outcome.FAILED_VALIDATION: 6,
     Outcome.FAILED_STATE_PERSISTENCE: 7,
     Outcome.WAITING_ON_DAILY: 8,
+    Outcome.RUNTIME_BUSY: 9,
 }
 """Success is 0: a completed run, or a no-op on a window already settled."""
 
@@ -257,6 +262,29 @@ class Attempt(DomainModel):
     """Reviewed ALLOW_DISTINCT collision fingerprints this attempt relied on."""
 
 
+class CollisionPair(DomainModel):
+    """One pair of CREATE plans a BLOCKED run's preflight refused.
+
+    The structured form of an entry in ``summary["collision"]["pairs"]``, which
+    stays the serialised record as it always was. ``fingerprint`` is
+    ``collision_fingerprint``: the one thing a person may record a decision
+    against (ADR-0029).
+    """
+
+    fingerprint: str = Field(pattern=r"^cfp_[0-9a-f]{32}$")
+    headlines: tuple[str, str]
+    reasons: tuple[str, ...]
+    sources: tuple[tuple[str, ...], tuple[str, ...]]
+    """Each side's source URLs."""
+
+    @property
+    def hard(self) -> bool:
+        """Whether this is a release-identity collision (two stories for one indicator and
+        period), which no decision may waive. Read from the stored ``reasons``, so it holds
+        for a record written before this rule existed."""
+        return reasons_are_hard(self.reasons)
+
+
 class RunRecord(DomainModel):
     """The durable record of one shadow run. Written last, after everything
     it points at."""
@@ -304,6 +332,15 @@ class RunRecord(DomainModel):
         if not self.attempts and self.status is not RunStatus.ABANDONED:
             raise ValueError("only an abandoned run may have no attempts")
         return self
+
+    def collision_pairs(self) -> dict[str, CollisionPair]:
+        """The pairs this run's preflight refused, by fingerprint; empty unless
+        the run reported a collision."""
+        pairs = (
+            CollisionPair.model_validate(p)
+            for p in self.summary.get("collision", {}).get("pairs", [])
+        )
+        return {pair.fingerprint: pair for pair in pairs}
 
 
 def record_path(state_dir: Path, run_id: str) -> Path:

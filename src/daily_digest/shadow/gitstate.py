@@ -22,19 +22,22 @@ The rules that keep that safe:
 
 :class:`LocalStateStore` is the same contract without Git, for development
 and tests only: it persists nothing beyond the directory itself.
+
+Both are :class:`~daily_digest.shadow.runtime.FileRuntimeStore` directories:
+they inherit where state lives and add only how it is made durable.
 """
 
 import json
 import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Final, Protocol
+from typing import Final
+
+from daily_digest.shadow.outcome import RunOutcome
+from daily_digest.shadow.runtime import STAGING_DIRNAME, FileRuntimeStore
 
 MARKER_FILENAME: Final = ".shadow-state"
 """Written by ``init``: a directory without it is not shadow state."""
-
-STAGING_DIRNAME: Final = ".staging"
-"""Where a run stages its ledger before promotion. Ignored on the branch."""
 
 BRANCH_GITIGNORE: Final = f"{STAGING_DIRNAME}/\n*.tmp\n"
 
@@ -61,25 +64,22 @@ class StatePersistenceError(Exception):
     """The shadow state could not be read or written safely."""
 
 
-class StateStore(Protocol):
-    """Where a shadow run's state is durable."""
+class RuntimeBusyError(StatePersistenceError):
+    """Another state-changing command holds the runtime lock; nothing was run.
 
-    root: Path
-
-    def verify(self) -> str | None:
-        """Check the state is safe to run on; return the commit it is at."""
-        ...
-
-    def persist(self, message: str, *, base: str | None) -> str | None:
-        """Make the directory's current contents durable; return the commit."""
-        ...
+    Raised by a store that serialises commands with a lock (PostgreSQL). The orchestrator
+    reports it as ``RUNTIME_BUSY``, not as a persistence failure: nothing failed.
+    """
 
 
-class LocalStateStore:
+class PersistenceOutcomeUncertainError(StatePersistenceError):
+    """The connection failed while the final commit was in flight, so whether the outcome
+    became durable is unknown. It is not a definite failure: the commit may have succeeded.
+    Asking for the same window again finds out (a completed window is a no-op)."""
+
+
+class LocalStateStore(FileRuntimeStore):
     """A plain directory. Development and tests only: nothing leaves the disk."""
-
-    def __init__(self, root: Path) -> None:
-        self.root = root
 
     def verify(self) -> str | None:
         if not (self.root / MARKER_FILENAME).exists():
@@ -89,7 +89,9 @@ class LocalStateStore:
             )
         return None
 
-    def persist(self, message: str, *, base: str | None) -> str | None:
+    def persist(
+        self, message: str, *, base: str | None, outcome: RunOutcome | None = None
+    ) -> str | None:
         return None
 
 
@@ -110,11 +112,11 @@ def write_layout(root: Path, *, branch: str) -> None:
     (root / "state" / "story_ledger.jsonl").touch()
 
 
-class GitStateStore:
+class GitStateStore(FileRuntimeStore):
     """A checkout of the shadow state branch that is pushed after every run."""
 
     def __init__(self, root: Path, *, branch: str, remote: str = "origin") -> None:
-        self.root = root
+        super().__init__(root)
         self.branch = branch
         self.remote = remote
 
@@ -165,8 +167,9 @@ class GitStateStore:
             )
         return head
 
-    def persist(self, message: str, *, base: str | None) -> str:
-        """Commit everything and push it, only on top of ``base``."""
+    def persist(self, message: str, *, base: str | None, outcome: RunOutcome | None = None) -> str:
+        """Commit everything and push it, only on top of ``base``. The commit is the
+        record: ``outcome`` is not needed."""
         remote = self._remote_head()
         if remote != base:
             raise StatePersistenceError(

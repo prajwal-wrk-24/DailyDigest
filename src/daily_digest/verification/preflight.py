@@ -86,6 +86,18 @@ CREATEs needs to be refused together. The same total consolidation requires,
 but with the event type counted as evidence rather than required."""
 
 
+HARD_REASON_PREFIX: Final = "same release: "
+"""Begins the reason of a *hard* collision: two CREATEs for one indicator release identity.
+Reasons are what a run record stores for a refused pair, so a stored pair can say whether it
+was hard without re-deriving it (:func:`reasons_are_hard`)."""
+
+
+def reasons_are_hard(reasons: Sequence[str]) -> bool:
+    """Whether a stored collision pair's reasons are those of a hard (release-identity)
+    collision, which no reviewer may waive: one release identity is one story (ADR-0024)."""
+    return any(reason.startswith(HARD_REASON_PREFIX) for reason in reasons)
+
+
 class CollisionPolicy(StrEnum):
     """Which collisions refuse a mutation batch (ADR-0030).
 
@@ -147,7 +159,7 @@ def possible_duplicate_reasons(
             return None
         return (
             f"same intelligence domain: {left.intelligence_domain}",
-            f"same release: {left.release.identity.key}",
+            f"{HARD_REASON_PREFIX}{left.release.identity.key}",
         )
 
     gap = date_gap(left_date, right_date)

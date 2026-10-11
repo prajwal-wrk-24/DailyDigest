@@ -3,6 +3,12 @@
 # This is repository engineering infrastructure, NOT a production intelligence run.
 # It must stay deterministic and free of external API cost: no Brave, OpenAI or
 # Anthropic calls, no credentials, no digest generation, no commits, no schedule.
+#
+# Two jobs, with separate responsibilities:
+#   checks    ruff, formatting, mypy and the default pytest (no database, no network).
+#   postgres  the real PostgreSQL suite (`pytest -m postgres`) on a disposable PostgreSQL 16
+#             service container. The check named "PostgreSQL 16 tests" is REQUIRED before the
+#             V2 PostgreSQL runtime merges to main (docs/operations/vps_production.md, "CI").
 # Scheduled workflows belong to Milestone 9 (Scheduled Shadow Operation) and
 # Milestone 10 (V1 Production); see ADR-0023.
 
@@ -53,3 +59,82 @@ jobs:
 
       - name: Tests
         run: pytest
+
+  postgres:
+    name: PostgreSQL 16 tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    # A throwaway server that lives only for this job, reachable only from this runner
+    # (loopback). It holds nothing but the test database; no VPS, no real credential.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          # Disposable and unique to this run: the container is destroyed when the job ends.
+          POSTGRES_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+
+    env:
+      # The only database the suite touches (tests/postgres_support.py refuses any other).
+      # No password in the string: libpq reads the passfile written by the setup step.
+      DAILYDIGEST_TEST_DATABASE_URL: postgresql://dailydigest_migrate@127.0.0.1:5432/dailydigest_test
+      # Make a missing PostgreSQL tool a failure, never a silent skip.
+      DAILYDIGEST_REQUIRE_PG_TOOLS: "1"
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install project and development dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Install the PostgreSQL 16 client and server tools
+        # psql, pg_dump and pg_restore for the backup tests, and initdb/postgres for the
+        # tests that build a scratch cluster. No cluster is created or started by the package
+        # (the service container owns port 5432).
+        run: |
+          sudo install -d /etc/postgresql-common
+          echo "create_main_cluster = false" | sudo tee /etc/postgresql-common/createcluster.conf
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends -o Dpkg::Options::=--force-confold \
+            postgresql-client-16 postgresql-16
+          /usr/lib/postgresql/16/bin/pg_dump --version
+
+      - name: Create the test roles and database
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+          DAILYDIGEST_CI_PGPASS_FILE: ${{ runner.temp }}/pgpass
+        run: |
+          export PATH="/usr/lib/postgresql/16/bin:$PATH"
+          deploy/ci/setup_test_database.sh
+          echo "PGPASSFILE=$DAILYDIGEST_CI_PGPASS_FILE" >> "$GITHUB_ENV"
+
+      - name: Apply the migrations with the project's migration runner
+        run: |
+          python -m daily_digest.db migrate --dsn "$DAILYDIGEST_TEST_DATABASE_URL"
+          python -m daily_digest.db status --dsn "$DAILYDIGEST_TEST_DATABASE_URL" | tee status.txt
+          grep -qx "up to date" status.txt
+
+      - name: PostgreSQL tests (100% of the SQL modules required)
+        run: |
+          export PATH="/usr/lib/postgresql/16/bin:$PATH"
+          pytest -m postgres --cov-config=tests/postgres.coveragerc

@@ -1,0 +1,29 @@
+# Starts dailydigest-daily.service at 05:00 Asia/Dubai every day, the same moment the M9B shadow
+# workflow runs (.github/workflows/shadow.yml: cron "0 1 * * *" UTC; Asia/Dubai is UTC+4, no DST).
+#
+# PREPARED, NOT INSTALLED, NOT ENABLED. See docs/operations/cutover.md, "Staged enablement".
+# Enabling it while the GitHub schedule is still on would run every day twice: two diverging
+# runtimes, double spend. There is exactly one scheduler at a time.
+[Unit]
+Description=DailyDigest Daily run, 05:00 Asia/Dubai
+Documentation=file:///home/pj/dailydigest/app/docs/operations/vps_production.md
+
+[Timer]
+# The zone is written here, so the host's own timezone (UTC today) does not matter.
+OnCalendar=*-*-* 05:00:00 Asia/Dubai
+# Persistent=true: if the VPS was down at 05:00, run the Daily once when it is back. A dateless
+# Daily runs TODAY (Asia/Dubai) and reports yesterday, so a catch-up on the same Dubai day is exactly
+# the intended run, and a completed window is never run twice (ALREADY_COMPLETED, zero calls).
+# It is NOT a backfill, and a missing earlier day does NOT block it (only a BLOCKED day does): once
+# today's run completes, every earlier run date that never completed is out of order and can only
+# be abandoned, never run. So after an outage that spans a whole Dubai day, run the missing dates
+# by hand with --date, in chronological order, BEFORE any later day is allowed to complete (the
+# runbook: docs/operations/vps_production.md, "The missed-day rule").
+Persistent=true
+# No random delay: the moment is fixed on purpose.
+RandomizedDelaySec=0
+AccuracySec=1min
+Unit=dailydigest-daily.service
+
+[Install]
+WantedBy=timers.target

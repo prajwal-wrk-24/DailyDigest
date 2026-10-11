@@ -72,6 +72,7 @@ from daily_digest.models.verification import (
     AdjudicationResult,
     AppliedMutation,
     CreateCollision,
+    LedgerMutationPlan,
     MutationAction,
 )
 from daily_digest.providers.base import SearchProvider
@@ -208,6 +209,13 @@ class DomainRun:
     adjudication: AdjudicationResult | None = None
     """What duplicate adjudication asked and merged in this domain."""
 
+    mutation_plans: tuple[LedgerMutationPlan, ...] = ()
+    """The plan derived from each verdict, in verification order."""
+
+    applied: tuple[AppliedMutation, ...] = ()
+    """What applying those plans did, with the story and milestone each created or
+    extended. Empty when the preflight refused the batch."""
+
     @property
     def decisions(self) -> dict[str, int]:
         counts: dict[str, int] = {}
@@ -247,6 +255,7 @@ def run_domain(
     allowed: frozenset[str] = frozenset(),
     adjudication_model: ModelProvider | None = None,
     adjudication_cache: AdjudicationCache | None = None,
+    evidence_search: SearchProvider | None = None,
 ) -> DomainRun:
     """Run one domain end to end and apply its plans to ``ledger``.
 
@@ -261,6 +270,11 @@ def run_domain(
     only hard collisions refuse the batch; a remaining possible duplicate is
     applied as separate stories and reported (ADR-0030). Without it, every
     collision refuses the batch, as ADR-0019 first specified.
+
+    ``evidence_search`` is the provider the targeted verification searches use. It
+    defaults to ``search``: the same provider, so nothing changes unless a caller wants
+    those requests told apart (provider-call telemetry labels them
+    ``verification_evidence``, ADR-0032).
 
     Raises:
         StageFailedError: collection, extraction or verification attempted
@@ -331,7 +345,7 @@ def run_domain(
         consolidation = adjudication.consolidation
     groups = consolidation.groups
     gatherer = EvidenceGatherer(
-        search,
+        evidence_search or search,
         carriers=reg.carriers,
         sources=reg.sources,
         config=reg.app.verification,
@@ -382,8 +396,17 @@ def run_domain(
         if adjudication_model is None
         else CollisionPolicy.REFUSE_HARD_ONLY
     )
-    waived = tuple((c, fp) for c, fp in zip(found, fingerprints, strict=True) if fp in allowed)
-    remaining = [(c, fp) for c, fp in zip(found, fingerprints, strict=True) if fp not in allowed]
+    # A reviewed ALLOW_DISTINCT decision waives only a pair that may be two developments. A
+    # hard (release-identity) collision is never waived, even by a decision recorded before
+    # that rule: one release identity is one story (ADR-0024).
+    decided = [
+        (c, fp) for c, fp in zip(found, fingerprints, strict=True)
+        if fp in allowed and not is_hard_collision(c, verification.verified)
+    ]  # fmt: skip
+    waived = tuple(decided)
+    remaining = [
+        (c, fp) for c, fp in zip(found, fingerprints, strict=True) if (c, fp) not in decided
+    ]
     refusing = [
         (c, fp)
         for c, fp in remaining
@@ -491,4 +514,6 @@ def run_domain(
         possible_duplicates=tuple(c for c, _ in flagged),
         possible_fingerprints=tuple(fp for _, fp in flagged),
         adjudication=adjudication,
+        mutation_plans=verification.plans,
+        applied=applied,
     )

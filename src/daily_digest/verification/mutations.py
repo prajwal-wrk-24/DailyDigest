@@ -171,13 +171,16 @@ def _create(plan: LedgerMutationPlan, event: VerifiedEvent, ledger: StoryLedger)
         release_identity=candidate.release.identity if candidate.release is not None else None,
     )
     created = ledger.create_story(story)
-    ledger.append_milestone(created.event_id, _milestone(event, recorded_at=recorded_at))
+    milestone = _milestone(event, recorded_at=recorded_at)
+    ledger.append_milestone(created.event_id, milestone)
 
     logger.info(
         "story created from verification",
         extra={"event_id": created.event_id, "status": str(plan.new_status)},
     )
-    return AppliedMutation(plan=plan, event_id=created.event_id, created=True)
+    return AppliedMutation(
+        plan=plan, event_id=created.event_id, milestone_id=milestone.milestone_id, created=True
+    )
 
 
 def _update(plan: LedgerMutationPlan, event: VerifiedEvent, ledger: StoryLedger) -> AppliedMutation:
@@ -193,7 +196,8 @@ def _update(plan: LedgerMutationPlan, event: VerifiedEvent, ledger: StoryLedger)
     recorded_at = event.verified_at
 
     before = ledger.get(target)
-    ledger.append_milestone(target, _milestone(event, recorded_at=recorded_at))
+    milestone = _milestone(event, recorded_at=recorded_at)
+    ledger.append_milestone(target, milestone)
     ledger.add_sources(target, event.candidate.sources)
     after = ledger.update_state(
         target,
@@ -208,7 +212,9 @@ def _update(plan: LedgerMutationPlan, event: VerifiedEvent, ledger: StoryLedger)
         "story updated from verification",
         extra={"event_id": target, "event_date_filled": str(filled) if filled else None},
     )
-    return AppliedMutation(plan=plan, event_id=target, event_date_filled=filled)
+    return AppliedMutation(
+        plan=plan, event_id=target, milestone_id=milestone.milestone_id, event_date_filled=filled
+    )
 
 
 def apply_plans(

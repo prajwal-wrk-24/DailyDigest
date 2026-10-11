@@ -23,6 +23,7 @@ from pydantic import BaseModel
 
 from daily_digest.collection.artifacts import run_directory
 from daily_digest.logging_setup import get_logger
+from daily_digest.models.events import VerifiedEvent
 from daily_digest.models.verification import (
     ConsolidationResult,
     CreateCollision,
@@ -105,6 +106,27 @@ def write_verification_artifacts(
         extra={"run_id": result.run_id, "directory": str(directory)},
     )
     return directory
+
+
+def verdicts_path(run_dir: Path) -> Path:
+    """A run's ``verification_results.jsonl``.
+
+    Raises:
+        FileNotFoundError: the directory has no verification results.
+    """
+    path = run_dir / RESULTS_FILENAME
+    if not path.exists():
+        raise FileNotFoundError(f"{path} does not exist; is {run_dir} a verified run?")
+    return path
+
+
+def read_verdicts(path: Path) -> tuple[VerifiedEvent, ...]:
+    """The validated verdicts in one results file, in file order."""
+    return tuple(
+        VerifiedEvent.model_validate_json(line)
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    )
 
 
 def _write_lines(path: Path, records: Sequence[BaseModel]) -> None:

@@ -1,0 +1,20 @@
+# Starts dailydigest-weekly.service at 07:30 Asia/Dubai every Sunday, after that Sunday's Daily, as the
+# M9B shadow workflow does (cron "30 3 * * 0" UTC).
+#
+# PREPARED, NOT INSTALLED, NOT ENABLED, and enabled last (docs/operations/cutover.md, "Staged
+# enablement"): only after the Daily timer has run correctly for a while.
+[Unit]
+Description=DailyDigest Weekly run, Sunday 07:30 Asia/Dubai
+Documentation=file:///home/pj/dailydigest/app/docs/operations/vps_production.md
+
+[Timer]
+OnCalendar=Sun *-*-* 07:30:00 Asia/Dubai
+# Persistent=true for the same reasons as the Daily timer. A Weekly that finds its days unsettled
+# stops at once with WAITING_ON_DAILY (exit 8) and spends nothing.
+Persistent=true
+RandomizedDelaySec=0
+AccuracySec=1min
+Unit=dailydigest-weekly.service
+
+[Install]
+WantedBy=timers.target

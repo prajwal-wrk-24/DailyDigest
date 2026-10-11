@@ -16,7 +16,7 @@ from pydantic import Field
 from daily_digest.models.common import DomainModel
 from daily_digest.models.enums import StoryStatus
 from daily_digest.models.events import CandidateEvent, VerifiedEvent
-from daily_digest.models.identifiers import CandidateId, StoryEventId
+from daily_digest.models.identifiers import CandidateId, MilestoneId, StoryEventId
 from daily_digest.models.operations import ProviderUsage
 from daily_digest.models.search import ResultOrigin, SearchResult
 from daily_digest.models.story import StoryEvent
@@ -352,6 +352,11 @@ class AppliedMutation(DomainModel):
     plan: LedgerMutationPlan
     event_id: StoryEventId | None = None
     """The story created or updated. ``None`` for a NONE plan."""
+
+    milestone_id: MilestoneId | None = None
+    """The milestone this plan added to that story: minted when a CREATE or UPDATE
+    is applied, ``None`` for a NONE plan. The explicit verdict-to-milestone
+    provenance that persistence records, never inferred from timestamps."""
 
     created: bool = False
     event_date_filled: date | None = None

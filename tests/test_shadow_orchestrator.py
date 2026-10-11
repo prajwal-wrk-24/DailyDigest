@@ -28,7 +28,6 @@ from daily_digest.shadow.orchestrator import (
     abandon,
     run_daily,
     run_weekly,
-    sha256_of,
 )
 from daily_digest.shadow.pipeline import Registries, load_registries
 from daily_digest.shadow.records import (
@@ -41,6 +40,7 @@ from daily_digest.shadow.records import (
     week_days,
     weekly_window,
 )
+from daily_digest.shadow.runtime import sha256_of
 from tests.factories_shadow import (
     Clock,
     Page,

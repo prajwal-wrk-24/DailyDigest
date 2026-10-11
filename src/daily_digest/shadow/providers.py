@@ -19,6 +19,13 @@ failure and is recorded as ``FAILED_PROVIDER``.
 
 Stage contracts are unchanged: nothing here is imported outside the shadow
 orchestration, and the retry policy stays the provider's own.
+
+Each wrapper also opens one **logical-call scope** per ``generate()`` or ``search()`` for
+provider-call telemetry (ADR-0032): every actual request the provider makes inside it
+shares one ``logical_call_id`` and is labelled with ``call_stage``. The label is always
+passed explicitly: ``stage`` is the abort label and only happens to match for some stages
+(the two evidence and collection searches share one, for instance). The scope records
+nothing by itself and changes no result.
 """
 
 from typing import Any
@@ -28,6 +35,7 @@ from pydantic import BaseModel
 from daily_digest.providers.base import SearchProvider, SearchRequest, SearchResponse
 from daily_digest.providers.errors import ProviderError, ProviderResponseError
 from daily_digest.providers.model import ModelProvider, ModelRequest, ModelResponse
+from daily_digest.telemetry.context import Stage, call_scope
 
 
 class RunAbortedError(Exception):
@@ -54,14 +62,16 @@ def _item_level(error: ProviderError) -> bool:
 class FailFastSearchProvider(SearchProvider):
     """A search provider that aborts the run on a non-item failure."""
 
-    def __init__(self, inner: SearchProvider, *, stage: str) -> None:
+    def __init__(self, inner: SearchProvider, *, stage: str, call_stage: Stage) -> None:
         self._inner = inner
         self._stage = stage
+        self._call_stage = call_stage
         self.name = inner.name
 
     def search(self, request: SearchRequest, *, query_id: str) -> SearchResponse:
         try:
-            return self._inner.search(request, query_id=query_id)
+            with call_scope(self._call_stage):
+                return self._inner.search(request, query_id=query_id)
         except ProviderError as exc:
             if _item_level(exc):
                 raise
@@ -71,9 +81,10 @@ class FailFastSearchProvider(SearchProvider):
 class FailFastModelProvider(ModelProvider):
     """A model provider that aborts the run on a non-item failure."""
 
-    def __init__(self, inner: ModelProvider, *, stage: str) -> None:
+    def __init__(self, inner: ModelProvider, *, stage: str, call_stage: Stage) -> None:
         self._inner = inner
         self._stage = stage
+        self._call_stage = call_stage
         self.name = inner.name
 
     def generate[T: BaseModel](
@@ -85,9 +96,13 @@ class FailFastModelProvider(ModelProvider):
         json_schema: dict[str, Any] | None = None,
     ) -> ModelResponse[T]:
         try:
-            return self._inner.generate(
-                request, response_model=response_model, call_id=call_id, json_schema=json_schema
-            )
+            with call_scope(self._call_stage):
+                return self._inner.generate(
+                    request,
+                    response_model=response_model,
+                    call_id=call_id,
+                    json_schema=json_schema,
+                )
         except ProviderError as exc:
             if _item_level(exc):
                 raise
