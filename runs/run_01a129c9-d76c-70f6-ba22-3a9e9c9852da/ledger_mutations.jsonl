@@ -1,0 +1,11 @@
+{"candidate_id":"cnd_01a129ca-1acf-73e8-bd2f-7b587bd52fce","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a129ca-4ddc-717c-a4f5-9d2b58ce9320","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a129cb-331c-7125-a285-267445ca8b12","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a129cb-6122-7302-b169-1756bb3bf7aa","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}
+{"candidate_id":"cnd_01a129cb-7622-726f-a04a-5d13deb06145","action":"UPDATE","target_event_id":"evt_01a11f91-3181-7045-aae5-0b3a54ad5cd3","new_status":null,"reason":"a material new milestone on an already tracked development"}
+{"candidate_id":"cnd_01a129cb-88b5-723e-8612-7930ed38964f","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a129cb-c572-70d3-8f5b-18b667286e85","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a129cc-c026-72fd-a97c-1d4bd68137cf","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}
+{"candidate_id":"cnd_01a129cc-d8a9-72b9-a667-ff4c3fef6ee6","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a129cd-2650-7221-a4cd-13d388ea28a6","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a129cd-4387-71fe-afd5-5db08af3966b","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}

@@ -1,0 +1,46 @@
+{
+  "candidates": 17,
+  "duplicate_adjudication": {
+    "adjudicator_calls": 1,
+    "ambiguous_pairs": 5,
+    "cache_hits": 4,
+    "different": 4,
+    "errors": 0,
+    "input_tokens": 1123,
+    "merged_clusters": 1,
+    "output_tokens": 228,
+    "same": 1,
+    "uncertain": 0
+  },
+  "event_type_disagreements": [
+    {
+      "candidate_ids": [
+        "cnd_01a129dc-2cde-737a-9843-edcc64090473",
+        "cnd_01a129dc-97ec-7341-bbe9-2007a29b1afb"
+      ],
+      "event_types": [
+        "OTHER_TRADE_CORRIDOR_DEVELOPMENT",
+        "CORRIDOR_INFRASTRUCTURE_MILESTONE"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a129dd-3cd1-729f-b1a9-cc42ccc29584",
+        "cnd_01a129dd-918a-73f1-abd2-e5db9b4390a5"
+      ],
+      "event_types": [
+        "CORRIDOR_INFRASTRUCTURE_MILESTONE",
+        "OTHER_TRADE_CORRIDOR_DEVELOPMENT"
+      ]
+    }
+  ],
+  "groups": 14,
+  "issues": [],
+  "merged_clusters": [
+    [
+      "grp_01a129dc-bc74-7381-8b16-5bd2e76cf813",
+      "grp_01a129dc-97ec-7341-bbe9-2007a29b1afb"
+    ]
+  ],
+  "not_merged": []
+}

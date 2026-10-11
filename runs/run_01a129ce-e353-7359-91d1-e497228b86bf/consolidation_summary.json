@@ -1,0 +1,56 @@
+{
+  "candidates": 46,
+  "duplicate_adjudication": {
+    "adjudicator_calls": 12,
+    "ambiguous_pairs": 18,
+    "cache_hits": 6,
+    "different": 1,
+    "errors": 0,
+    "input_tokens": 19051,
+    "merged_clusters": 7,
+    "output_tokens": 1998,
+    "same": 17,
+    "uncertain": 0
+  },
+  "event_type_disagreements": [],
+  "groups": 23,
+  "issues": [],
+  "merged_clusters": [
+    [
+      "grp_01a129cf-6d3f-7288-b6c4-5f3db9b6568a",
+      "grp_01a129d0-0a4c-706f-bf09-90824d2117f0"
+    ],
+    [
+      "grp_01a129d0-3230-720f-b9ae-289270a876a5",
+      "grp_01a129d0-648b-715c-9a13-c0bf7d1ee3f7"
+    ],
+    [
+      "grp_01a129d0-98b7-7393-a321-3ff35d9ff3d7",
+      "grp_01a129d0-860c-717a-ac35-37e094305ab2",
+      "grp_01a129d0-cde2-726b-9a65-6db2e566cfea",
+      "grp_01a129d7-5847-72ee-bf01-8ca3718a6e3a"
+    ],
+    [
+      "grp_01a129d1-3905-70a7-a74e-4d5daec4cbf9",
+      "grp_01a129d2-8128-71e2-ab02-1e08b77a1509"
+    ],
+    [
+      "grp_01a129d3-570f-73c3-93f2-7f5ebec0d25f",
+      "grp_01a129d3-7850-70ac-8c2b-b2c1e12ff316"
+    ],
+    [
+      "grp_01a129d4-3b71-739a-8b54-bac866003ac5",
+      "grp_01a129d4-87c6-7006-a9a1-8b2827264073"
+    ],
+    [
+      "grp_01a129d4-dd46-738b-b3a2-ccd65a976354",
+      "grp_01a129d5-03f2-71f2-a6b5-c9752e6db617",
+      "grp_01a129d5-2541-71df-973c-41c52da47d17"
+    ]
+  ],
+  "not_merged": [
+    "grp_01a129d0-0a4c-706f-bf09-90824d2117f0 and grp_01a129d0-3230-720f-b9ae-289270a876a5 judged SAME_DEVELOPMENT but kept apart: grp_01a129cf-6d3f-7288-b6c4-5f3db9b6568a vs grp_01a129d0-3230-720f-b9ae-289270a876a5 is not a possible duplicate",
+    "grp_01a129d0-0a4c-706f-bf09-90824d2117f0 and grp_01a129d0-648b-715c-9a13-c0bf7d1ee3f7 judged SAME_DEVELOPMENT but kept apart: grp_01a129cf-6d3f-7288-b6c4-5f3db9b6568a vs grp_01a129d0-648b-715c-9a13-c0bf7d1ee3f7 is not a possible duplicate",
+    "grp_01a129d2-8128-71e2-ab02-1e08b77a1509 and grp_01a129d7-0584-702b-ad00-e1eaa9252ac6 judged SAME_DEVELOPMENT but kept apart: grp_01a129d1-3905-70a7-a74e-4d5daec4cbf9 vs grp_01a129d7-0584-702b-ad00-e1eaa9252ac6 is not a possible duplicate"
+  ]
+}

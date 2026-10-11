@@ -1,0 +1,41 @@
+{
+  "candidates": 14,
+  "duplicate_adjudication": {
+    "adjudicator_calls": 1,
+    "ambiguous_pairs": 1,
+    "cache_hits": 0,
+    "different": 1,
+    "errors": 0,
+    "input_tokens": 1430,
+    "merged_clusters": 0,
+    "output_tokens": 694,
+    "same": 0,
+    "uncertain": 0
+  },
+  "event_type_disagreements": [
+    {
+      "candidate_ids": [
+        "cnd_01a129c2-fcab-70d8-a7a7-d5220c5b542e",
+        "cnd_01a129c3-2f05-72c1-9098-de22221e2b8b"
+      ],
+      "event_types": [
+        "INSURANCE_CHANGE",
+        "ROUTE_DISRUPTION"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a129c6-5a25-73e8-af42-e240a442ae91",
+        "cnd_01a129c6-abea-72fa-b0f2-f7cb8f3e7445"
+      ],
+      "event_types": [
+        "ROUTE_DISRUPTION",
+        "SERVICE_ROTATION_CHANGE"
+      ]
+    }
+  ],
+  "groups": 12,
+  "issues": [],
+  "merged_clusters": [],
+  "not_merged": []
+}

@@ -1,0 +1,12 @@
+{"candidate_id":"cnd_01a129c1-7351-7397-8af1-99b3efbbac2f","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a129c1-9d12-714e-b4d2-3943ca61e9d9","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}
+{"candidate_id":"cnd_01a129c2-05f7-72c2-a904-cffb8f21b5f6","action":"NONE","target_event_id":null,"new_status":null,"reason":"REJECT never creates or modifies a story"}
+{"candidate_id":"cnd_01a129c2-fcab-70d8-a7a7-d5220c5b542e","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a129c3-2f05-72c1-9098-de22221e2b8b","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a129c4-29c1-7022-aaf1-47447319de24","action":"UPDATE","target_event_id":"evt_01a11f8a-dc3e-7400-88ac-daf6f77f1659","new_status":null,"reason":"a material new milestone on an already tracked development"}
+{"candidate_id":"cnd_01a129c4-dfe2-721c-8e20-e7f9de09ba37","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a129c5-f5ea-7188-9280-64d23060e9f0","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}
+{"candidate_id":"cnd_01a129c6-cf65-7145-937e-76c932bbaa48","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}
+{"candidate_id":"cnd_01a129c6-abea-72fa-b0f2-f7cb8f3e7445","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a129c7-d61e-72b0-a056-0fcb81b53ab3","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}
+{"candidate_id":"cnd_01a129c7-fb87-717d-b42f-9b99d672e138","action":"NONE","target_event_id":null,"new_status":null,"reason":"REJECT never creates or modifies a story"}

@@ -1,0 +1,158 @@
+{
+  "digest_id": "dig_01a129f7-df98-7275-ac42-5da20cf2f2f7",
+  "digest_date": "2026-10-11",
+  "window": {
+    "start": "2026-10-09T20:00:00Z",
+    "end": "2026-10-10T20:00:00Z",
+    "timezone": "Asia/Dubai"
+  },
+  "generated_at": "2026-10-11T07:57:52.920063Z",
+  "status": "PUBLISHED",
+  "executive_summary": [
+    {
+      "text": "The State Department now identifies Hessonite Ship Management LLC in an Iran-related sanctions action, advancing a previously developing report involving UAE-based shipping counterparties.",
+      "entry_refs": [
+        "E04"
+      ]
+    },
+    {
+      "text": "Türkiye’s railway section to the Bulgarian border has opened, advancing the Development Road corridor; commercial freight service is not yet established.",
+      "entry_refs": [
+        "E05"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "entry_ref": "E01",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "FedEx Dubai World Central hub gains IATA CEIV Pharma certification",
+      "development": "Federal Express Corporation (FedEx) says its Middle East, Indian Subcontinent and Africa hub at Dubai World Central (DWC) has achieved IATA CEIV Pharma certification for pharmaceutical logistics.",
+      "why_it_matters": "The qualification may strengthen a logistics competitor’s position in pharmaceutical handling through the UAE.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E01-S1",
+          "url": "https://newsroom.fedex.com/newsroom/meisa-english/fedex-dubai-world-central-hub-achieves-iata-ceiv-pharma-certification",
+          "publisher": "FedEx",
+          "title": "FedEx Dubai World Central Hub Achieves IATA CEIV Pharma Certification"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a129eb-c95f-7329-8d2a-9e9f5decdbbf",
+          "story_id": null,
+          "milestone_id": null,
+          "decision": "NEW",
+          "verified_at": "2026-10-10T19:01:08Z",
+          "source_urls": [
+            "https://newsroom.fedex.com/newsroom/meisa-english/fedex-dubai-world-central-hub-achieves-iata-ceiv-pharma-certification",
+            "https://www.aircargonews.net/ground-handler/2026/10/fedex-dubai-facility-gains-iata-ceiv-pharma-certification/"
+          ]
+        }
+      ],
+      "selection_rationale": "Formal pharmaceutical-handling certification at a regional UAE hub is a relevant logistics capability development."
+    },
+    {
+      "entry_ref": "E04",
+      "section": "UPDATES",
+      "headline": "US identifies Hessonite Ship Management in Iran oil-trade sanctions",
+      "development": "The State Department’s sanctions fact sheet now identifies Hessonite Ship Management LLC and its vessel-management role. Reporting also names Horizon Ship Management as targeted, but the official excerpt does not confirm Horizon’s designation. Sanctions on UAE firms had previously been tracked as a developing report pending official confirmation.",
+      "why_it_matters": "Sanctions involving UAE-based ship managers may affect counterparty risk assessments for Gulf shipping and logistics activity.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E04-S1",
+          "url": "https://english.capitalnewspoint.com/2026/10/09/us-sanctions-iran-oil-trade-networks-targets-uae-indian-and-turkish-entities/",
+          "publisher": "Capitalnewspoint",
+          "title": "US Sanctions Iran Oil Trade Networks, Targets UAE, Indian and Turkish Entities – English.CapitalNewsPoint.com"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a129cb-7622-726f-a04a-5d13deb06145",
+          "story_id": "evt_01a11f91-3181-7045-aae5-0b3a54ad5cd3",
+          "milestone_id": "mst_01a129ce-e34d-724e-a6d8-528e094ae30c",
+          "decision": "UPDATE",
+          "verified_at": "2026-10-10T19:00:16Z",
+          "source_urls": [
+            "https://english.capitalnewspoint.com/2026/10/09/us-sanctions-iran-oil-trade-networks-targets-uae-indian-and-turkish-entities/"
+          ]
+        }
+      ],
+      "selection_rationale": "Official identification of Hessonite advances a tracked sanctions story involving UAE-based shipping counterparties."
+    },
+    {
+      "entry_ref": "E05",
+      "section": "UPDATES",
+      "headline": "Türkiye opens 153-km railway section to Bulgarian border",
+      "development": "The 153-km Çerkezköy–Kapıkule railway section opened on 9 October 2026, after previously being reported ready for inauguration. It forms the western end of the Development Road. Commercial freight service is not established.",
+      "why_it_matters": "The opening advances a corridor expected to support Europe–Asia rail freight links, though its commercial freight role remains unconfirmed.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E05-S1",
+          "url": "https://www.europesays.com/3290690/",
+          "publisher": "EUROPE SAYS",
+          "title": "Türkiye ready to inaugurate 153-km high-speed railway to Bulgarian border - EUROPE SAYS"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a129dd-3cd1-729f-b1a9-cc42ccc29584",
+          "story_id": "evt_01a10aee-13b2-712e-a4a1-0979267fe738",
+          "milestone_id": "mst_01a129e3-4143-72b6-bb8c-0553671dcd9a",
+          "decision": "UPDATE",
+          "verified_at": "2026-10-10T19:00:49Z",
+          "source_urls": [
+            "https://www.europesays.com/3290690/"
+          ]
+        }
+      ],
+      "selection_rationale": "Opening the section is a new infrastructure milestone for a tracked trade corridor, beyond its previously reported readiness."
+    }
+  ],
+  "omitted": [
+    {
+      "entry_ref": "E02",
+      "development_ids": [
+        "cnd_01a129ec-bad1-7087-bb8e-d47200031853"
+      ],
+      "reason": "It covers the same FedEx hub certification as the selected entry and adds no distinct development."
+    },
+    {
+      "entry_ref": "E03",
+      "development_ids": [
+        "cnd_01a129ed-39b4-71ee-bc8c-5b75e4e0226b"
+      ],
+      "reason": "It covers the same FedEx hub certification as the selected entry and adds no distinct development."
+    }
+  ],
+  "writer_model": "gpt-6-sol",
+  "writer_usage": {
+    "run_id": "run_01a129f8-26fd-7153-b522-0fc8005c94b3",
+    "provider": "openai",
+    "model": "gpt-6-sol",
+    "stage": "daily_writer",
+    "input_tokens": 4001,
+    "output_tokens": 2203,
+    "cached_tokens": 0,
+    "reasoning_tokens": 1552,
+    "reasoning_effort": "high",
+    "search_requests": 0,
+    "model_calls": 1,
+    "retry_count": 0,
+    "estimated_cost_usd": 0.0,
+    "duration_seconds": 18.280890627999725
+  },
+  "record": {
+    "digest_id": "dig_01a129f7-df98-7275-ac42-5da20cf2f2f7",
+    "digest_type": "DAILY",
+    "digest_date": "2026-10-11",
+    "generated_at": "2026-10-11T07:57:52.920063Z",
+    "story_ids": [
+      "evt_01a11f91-3181-7045-aae5-0b3a54ad5cd3",
+      "evt_01a10aee-13b2-712e-a4a1-0979267fe738"
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+[
+  {
+    "checked_at": "2026-10-11T07:13:16.516077Z",
+    "failure_reason": null,
+    "items_found": 0,
+    "run_id": "run_01a129ce-e353-7359-91d1-e497228b86bf",
+    "source_name": "WAM (Emirates News Agency)",
+    "source_url": "https://wam.ae/",
+    "status": "NO_NEW_CONTENT"
+  },
+  {
+    "checked_at": "2026-10-11T07:13:16.516077Z",
+    "failure_reason": null,
+    "items_found": 0,
+    "run_id": "run_01a129ce-e353-7359-91d1-e497228b86bf",
+    "source_name": "Government of Dubai Media Office",
+    "source_url": "https://mediaoffice.ae/",
+    "status": "NO_NEW_CONTENT"
+  },
+  {
+    "checked_at": "2026-10-11T07:13:16.516077Z",
+    "failure_reason": null,
+    "items_found": 10,
+    "run_id": "run_01a129ce-e353-7359-91d1-e497228b86bf",
+    "source_name": "The National",
+    "source_url": "https://thenationalnews.com/",
+    "status": "CHECKED"
+  },
+  {
+    "checked_at": "2026-10-11T07:13:16.516077Z",
+    "failure_reason": null,
+    "items_found": 10,
+    "run_id": "run_01a129ce-e353-7359-91d1-e497228b86bf",
+    "source_name": "Gulf News",
+    "source_url": "https://gulfnews.com/",
+    "status": "CHECKED"
+  },
+  {
+    "checked_at": "2026-10-11T07:13:16.516077Z",
+    "failure_reason": null,
+    "items_found": 0,
+    "run_id": "run_01a129ce-e353-7359-91d1-e497228b86bf",
+    "source_name": "Saudi Ports Authority",
+    "source_url": "https://mawani.gov.sa/",
+    "status": "NO_NEW_CONTENT"
+  }
+]
