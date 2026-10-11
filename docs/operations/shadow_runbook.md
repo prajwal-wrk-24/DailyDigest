@@ -4,6 +4,9 @@ How to run, read and recover the scheduled shadow operation. The design is ADR-0
 Nothing here delivers a digest to anyone: shadow digests are for human review only,
 and M10 decides production distribution.
 
+This runbook is for the Git runtime (the scheduled GitHub workflow). Moving the schedule to the
+PostgreSQL runtime is a separate, staged procedure: [`cutover.md`](cutover.md).
+
 ## 1. What a run is
 
 | | Daily | Weekly |

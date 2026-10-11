@@ -1336,6 +1336,14 @@ the JSONL re-export check, which is a cheap bonus.
 
 ## 18. VPS runtime architecture (proposal only)
 
+> **Prepared** (production foundation, ADR-0031 amendment): the runtime is under `pj` in
+> `/home/pj/dailydigest/` (separate pinned checkout, `env/`, `artifacts/`, `backups/`), not under
+> a `dailydigest` service user or `/var/lib`; PostgreSQL stays local-only with `dailydigest_prod`
+> and three logins; the units are oneshot with no retry, timers in `Asia/Dubai` with
+> `Persistent=true`, journald logging; a backup unit and scripts exist. The diagram below is the
+> original proposal; `docs/operations/vps_production.md` is what is prepared, and
+> `cutover.md` is how it is switched on. None of it is installed.
+
 ```text
 GitHub ── source, PRs, CI (ruff, mypy, pytest) ── tags/releases
    │ git fetch + checkout <tag>   (pull only; the VPS never pushes code or state)
@@ -1380,7 +1388,9 @@ Hostinger VPS (Ubuntu 24.04, 2 vCPU, 8 GB)
   - `Persistent=true` would run a missed daily after a reboot. That is safe because the
     run date defaults to "today" and the window comes from the run id, but it is a
     policy choice (section 21).
-  - Missed earlier days are still never backfilled automatically, as in the runbook.
+  - Missed earlier days are never backfilled automatically, and once a later day has completed an
+    earlier missing one is out of order and can only be abandoned (the missed-day rule,
+    `docs/operations/vps_production.md`).
 - **Memory.** A run's memory use is small: the whole ledger in memory plus seven
   domains' candidates. PostgreSQL needs only modest settings, for example:
   - `shared_buffers = 512MB-1GB`;
@@ -1525,6 +1535,8 @@ settled before the PostgreSQL store is finished. Items 11 and 13 wait for M9B ev
     config-file change, or a deployment-specific config directory via `CONFIG_DIR`.
 16. **CI for PostgreSQL tests.** Use a GitHub Actions service container, or a local/VPS
     marker only. This affects the 100%-coverage rule.
+    **Resolved:** a required CI job, `PostgreSQL 16 tests`, on a service container, with the
+    100% rule enforced by `tests/postgres.coveragerc` (`vps_production.md`, "CI").
 17. **Runtime login roles. Decided for migration 0001:** `dailydigest_app` is the
     cluster-wide privilege role holding the runtime grants (named literally in the
     migration, with no templating). Each environment logs in as its own LOGIN role that is

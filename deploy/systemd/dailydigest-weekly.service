@@ -1,0 +1,42 @@
+# One DailyDigest Weekly run against the PostgreSQL runtime (docs/operations/vps_production.md).
+#
+# PREPARED, NOT INSTALLED, and its timer stays disabled until Daily operation is proven
+# (docs/operations/cutover.md, "Staged enablement"). Same rules as the Daily service: a oneshot
+# batch job with NO automatic retry. `WAITING_ON_DAILY` (exit 8, a week whose days are not all
+# settled) and `RUNTIME_BUSY` (exit 9) are clean stops that spend nothing; neither is retried.
+# The week defaults to the last closed one ending on Sunday (Asia/Dubai).
+[Unit]
+Description=DailyDigest Weekly run (PostgreSQL runtime)
+Documentation=file:///home/pj/dailydigest/app/docs/operations/vps_production.md
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=pj
+Group=pj
+WorkingDirectory=/home/pj/dailydigest/app
+EnvironmentFile=/home/pj/dailydigest/env/dailydigest.env
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/home/pj/dailydigest/app/.venv/bin/python -m daily_digest.shadow weekly --runtime postgres --state-dir /home/pj/dailydigest/artifacts
+
+Restart=no
+# The Weekly makes no search and fewer model calls than a Daily, but keeps the same ceiling.
+TimeoutStartSec=4h
+TimeoutStopSec=2min
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=dailydigest-weekly
+
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/pj/dailydigest/artifacts
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true

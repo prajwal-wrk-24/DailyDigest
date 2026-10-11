@@ -1,0 +1,54 @@
+# One DailyDigest Daily run against the PostgreSQL runtime (docs/operations/vps_production.md).
+#
+# PREPARED, NOT INSTALLED. Do not copy this into /etc/systemd/system, and do not enable the timer,
+# until the cutover runbook (docs/operations/cutover.md) says so.
+#
+# A batch job, never a daemon:
+#   * Type=oneshot, and NO Restart=. A failed run is never retried by systemd. A rerun can spend
+#     provider money again, and exit 7 can mean an UNCERTAIN commit that must be inspected with
+#     `status` first. A person reruns, after reading the journal.
+#   * Exit 9 (RUNTIME_BUSY, another command holds the lock) is a clean, immediate stop that spent
+#     nothing; it is not retried either. The PostgreSQL advisory lock is the overlap protection.
+#   * The run date defaults to "today" in Asia/Dubai (config/app.yaml), whatever the host's zone.
+#
+# Secrets are NOT here. They come from the environment file below (mode 0600).
+[Unit]
+Description=DailyDigest Daily run (PostgreSQL runtime)
+Documentation=file:///home/pj/dailydigest/app/docs/operations/vps_production.md
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=pj
+Group=pj
+WorkingDirectory=/home/pj/dailydigest/app
+EnvironmentFile=/home/pj/dailydigest/env/dailydigest.env
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/home/pj/dailydigest/app/.venv/bin/python -m daily_digest.shadow daily --runtime postgres --state-dir /home/pj/dailydigest/artifacts
+
+# Never restart, never retry (see above).
+Restart=no
+# A full all-domain Daily took about an hour; the shadow workflow allows 240 minutes. Four hours is
+# the same ceiling: generous enough never to kill a legitimate run. A run killed at the limit
+# leaves no partial state (one commit at the end), and the lock dies with its connection.
+TimeoutStartSec=4h
+TimeoutStopSec=2min
+
+# Output goes to journald: `journalctl -u dailydigest-daily`.
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=dailydigest-daily
+
+# The run writes only its artefact tree. Everything else is read-only to it.
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/pj/dailydigest/artifacts
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true

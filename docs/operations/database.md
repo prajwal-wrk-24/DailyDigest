@@ -10,6 +10,9 @@ scheduled PostgreSQL run and no cutover. This page describes only what is built:
 connections, migrations, the initial schema and its privileges, the runtime store, running a
 command against PostgreSQL, importing Git state, provider-call telemetry, and the tests.
 
+Operations: [`vps_production.md`](vps_production.md) (layout, roles, units, health, CI),
+[`backup_restore.md`](backup_restore.md) and [`cutover.md`](cutover.md), all prepared and none run.
+
 Design: [`../DATABASE_RUNTIME_ARCHITECTURE_V2.md`](../DATABASE_RUNTIME_ARCHITECTURE_V2.md)
 (section 11 is the schema), [ADR-0031](../decisions/0031-v2-postgresql-vps-runtime-persistence.md)
 and, for telemetry, [ADR-0032](../decisions/0032-provider-call-telemetry-and-cost-accounting.md).
@@ -240,7 +243,15 @@ it should not. So a deployment should not log in as `dailydigest_app` itself:
   production) that is a **member** of `dailydigest_app`;
 - grant `CONNECT` on a database only to the login role that belongs to it, and revoke
   `CONNECT` and `TEMP` from `PUBLIC` on each database;
-- keep the databases separate (ADR-0031): a DSN then cannot reach another mode.
+- keep the databases separate (ADR-0031): a DSN then cannot reach another mode (subject to the
+  caveat below, which `pg_hba.conf` closes).
+
+**A caveat that `CONNECT` and `PUBLIC` cannot fix.** On a server where `dailydigest_app` is
+itself a LOGIN role with `CONNECT` on other databases (this VPS: `dailydigest_dev` and
+`dailydigest_test`), every member inherits that `CONNECT` and the runtime privileges there, and
+revoking `PUBLIC` does not change it. The production logins are therefore confined with
+`pg_hba.conf` `reject` rules, a required cutover step
+([`vps_production.md`](vps_production.md), "Required `pg_hba.conf` isolation").
 
 Nothing in the repository creates these roles or databases. The development and test
 logins that exist today remain usable for development and for `dailydigest_test`.
@@ -421,8 +432,11 @@ python -m daily_digest.shadow resolve|allow-distinct ... --runtime postgres
   configured entry (`default`). Before anyone decides whether the OpenAI request should name
   a tier, inspect the `service_tier` recorded on the first real rows and how many are
   unpriced (`WHERE estimated_cost_usd IS NULL`). The provider requests are not changed.
-- **Not done.** No import of the Git history, no production or shadow database, no systemd,
-  backups, retention or CI job for this runtime.
+- **Not done.** No production or shadow database exists, nothing is scheduled against
+  PostgreSQL, and nothing has been cut over. The importer, the production layout, the systemd
+  units, the backup and restore scripts and the cutover runbook are prepared:
+  [`vps_production.md`](vps_production.md), [`backup_restore.md`](backup_restore.md),
+  [`cutover.md`](cutover.md). Retention of artefacts is not built.
 
 ## Importing Git state into PostgreSQL
 
@@ -829,7 +843,8 @@ These are destructive: each module drops and recreates the `dailydigest` schema.
 - the runtime-role connection is derived from the same DSN (same server and database,
   role `dailydigest_app`, no password) and relies on libpq for its password.
 
-`pytest -m postgres` does not run in CI; it is for a developer or the VPS.
+`pytest -m postgres` runs in CI as the required check `PostgreSQL 16 tests` (a disposable
+PostgreSQL 16 service container; `vps_production.md`, "CI"), and locally for a developer or the VPS.
 
 The runtime store is exercised end to end: `test_postgres_runtime_store.py` runs the real
 orchestrator over it (scripted search pages and model answers, no network) and then reads

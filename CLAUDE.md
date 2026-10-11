@@ -245,8 +245,9 @@ least-privilege grants; `shadow.postgres.PostgresRuntimeStore` is the `RuntimeSt
 `git`, nothing is detected), from `DAILYDIGEST_RUNTIME_DATABASE_URL` (the runtime role, no
 password; never `DAILYDIGEST_DATABASE_URL` or `DAILYDIGEST_TEST_DATABASE_URL`). A command never
 migrates: a database behind the code is refused before any provider is built. The JSONL/Git
-runtime is unchanged and is what M9B runs, so M9B is untouched. No import of Git history, no
-production or shadow database and no cutover exist.
+runtime is unchanged and is what M9B runs, so M9B is untouched. No production or shadow
+database exists and no cutover has happened (the importer and the production foundation below
+are prepared, not run).
 - **The store's rules.** One global advisory lock per command, taken in `verify()`. No SQL
   transaction is ever open across provider work. Stories are an in-memory snapshot; nothing
   is written until the one completion transaction, which compare-and-swaps
@@ -273,6 +274,32 @@ production or shadow database and no cutover exist.
   never infer provenance from anything looser, never weaken the source check (the state files
   must equal `git ls-tree HEAD`, whatever Git's ignore settings say), and never run it from a
   Daily or Weekly.
+- **The production foundation is prepared, never run by code** (`deploy/`,
+  `docs/operations/vps_production.md`, `cutover.md`, `backup_restore.md`). Production lives under
+  `/home/pj/dailydigest/` (a separate pinned checkout `app/`, `env/`, `artifacts/`, `backups/`),
+  runs as `pj`, and loads secrets only through `EnvironmentFile=`; the runtime login
+  (`dailydigest_prod_app`, a member of `dailydigest_app`) is never the migration login
+  (`dailydigest_prod_migrate`), and the services see only a runtime-only passfile. The systemd
+  units are oneshot batch jobs with **no automatic retry** (exit 7 may be UNCERTAIN, exit 9 is a
+  clean busy stop, a rerun can spend) and the timers are disabled until the cutover runbook enables
+  them in stages. There is **one authority at a time: no dual-write, no Git↔PostgreSQL sync**, and a
+  rollback after the first PostgreSQL Daily is an explicit data-authority decision (default: stop
+  and diagnose, never "switch Git back on"). **Required before cutover:** `pg_hba.conf` `reject`
+  rules confining the production logins to `dailydigest_prod` (a production login inherits
+  `CONNECT` to dev and test through `dailydigest_app`, and revoking `PUBLIC` does not stop it), a
+  verified **off-host** backup, and the freeze order (disable the Git schedule first, prove it idle,
+  then record `FINAL_SHA` and re-check it before the import and the first live Daily). **The
+  missed-day rule:** a dateless Daily runs today and a missing earlier day does not block it, so
+  missing dates must be run with `--date`, in order, before a later day completes, or they can only
+  be abandoned. Never create
+  the production database, install or enable a unit, or run the final import outside that
+  runbook. Backup scripts take an explicit database, refuse a password in a DSN, and restore only
+  into an empty, different, disposable database.
+- **CI runs the PostgreSQL suite and it is a required check** (`PostgreSQL 16 tests` in
+  `.github/workflows/ci.yml`; pinned by `tests/test_ci_workflow.py`): PostgreSQL 16, Python 3.12,
+  roles and database from `deploy/ci/setup_test_database.sh`, the schema from the project's own
+  `db migrate`, then `pytest -m postgres --cov-config=tests/postgres.coveragerc` with the 100%
+  threshold unchanged. It uses no secret and no provider key.
 - **Commands under `--runtime postgres`.** One `ExitStack` closes the telemetry clients, then
   the sink, then the store (the lock). Providers are built lazily after `verify`, so
   `ALREADY_COMPLETED` and a busy runtime (`RUNTIME_BUSY`, exit 9, nothing ran) build none and

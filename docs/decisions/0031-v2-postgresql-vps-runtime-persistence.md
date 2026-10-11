@@ -352,3 +352,57 @@ and `verify-import` re-proves it later. The rules:
 - **Gaps are explicit.** What the Git runtime never stored (ledger counters, base versions,
   `event_date_filled`, per-domain finish times beyond the summary) is NULL, derived and said so,
   or omitted, and listed in `imports.checksums.gaps`; the opaque Git tokens are kept per run.
+
+## Amendment (production foundation): CI, layout, roles, units and the cutover runbook are prepared; nothing is run
+
+Prepared in `deploy/` and `docs/operations/{vps_production,backup_restore,cutover}.md`. Nothing is
+created or installed: no production database or login, no unit in `/etc/systemd/system`, no timer
+enabled, no final import, no artefact copy. The decisions:
+
+- **PostgreSQL tests are a required CI check** before V2 merges to `main`: job `PostgreSQL 16 tests`
+  in `ci.yml` (PostgreSQL 16 service container, Python 3.12, roles and database from
+  `deploy/ci/setup_test_database.sh`, schema from `db migrate`, then `pytest -m postgres
+  --cov-config=tests/postgres.coveragerc` with the unchanged 100% threshold). It uses no secret and
+  no provider key, and `permissions: contents: read`. Branch protection is configured in GitHub
+  (the exact check names are documented). This resolves architecture section 21 item 16.
+- **Runtime under the existing `pj` account** rather than the dedicated service user ADR-0031 first
+  proposed: one account to secure and no ownership migration now. The isolation a service user
+  would give is replaced by a separate production root `/home/pj/dailydigest/` (its own pinned
+  checkout `app/`, `env/`, `artifacts/`, `backups/`, all `0700`), a runtime-only passfile, and
+  systemd sandboxing. Moving to a service user later changes `User=` and ownership only. The
+  production checkout is separate from the development checkouts under `/home/pj/projects/`.
+  This resolves item 12 (`/home/pj/dailydigest/` for both code and data, not `/var/lib`).
+- **Roles.** Production is `dailydigest_prod`, with a migration login that owns it
+  (`dailydigest_prod_migrate`), a runtime login that is a member of the privilege role
+  `dailydigest_app` (`dailydigest_prod_app`: the runtime grants, no `DELETE`, no DDL) and a
+  read-only backup login (`dailydigest_prod_backup`, `pg_read_all_data`). `PUBLIC` has no access to
+  the database. Services load the runtime DSN and a passfile holding only the runtime login's
+  line; the migration password never reaches a service.
+- **Units are oneshot batch jobs with no automatic retry** (`Restart=no`, no `OnFailure=`):
+  a rerun can spend, exit 7 can be an UNCERTAIN commit, exit 9 is a clean busy stop. Timeout
+  4 hours (the shadow workflow's ceiling). Timers mirror the M9B cron moments in `Asia/Dubai`
+  (05:00 daily, Sunday 07:30) with the zone in `OnCalendar`, and `Persistent=true` (a catch-up can
+  only run the current window; several missed days are run by hand). Logging is journald. This
+  resolves item 13 for the timers' policy; automatic retry of a `WAITING_ON_DAILY` Weekly stays
+  undecided and is not done.
+- **Backups** are `pg_dump --format=custom --schema=dailydigest` plus a tar of the artefact root,
+  one timestamped pair, by scripts that fail closed. Restores go only into an empty, different,
+  disposable database. Off-host copies (item 14) remain the owner's decision; nothing is pruned
+  automatically.
+- **The production login must be confined by `pg_hba.conf`.** `dailydigest_prod_app` is a member
+  of `dailydigest_app`, which on the VPS is also the development LOGIN role with `CONNECT` and
+  runtime privileges on `dailydigest_dev` and `dailydigest_test`; the membership inherits them and
+  revoking `PUBLIC` does not stop it. Required `reject` rules (production logins allowed only on
+  `dailydigest_prod` and `dailydigest_restore_*`, nobody else on `dailydigest_prod` over TCP)
+  are a cutover step, validated in both directions.
+- **A dateless Daily runs today, and a missing earlier day does not block it**; once a later day
+  completes, an earlier one can only be abandoned. Missing dates are run with `--date` in order
+  first. `Persistent=true` does not backfill and does not make this worse.
+- **Off-host backup is a go/no-go gate** for cutover (destination selected, a pair copied and
+  verified there); the design stays local staging plus a verified off-host copy, with nothing
+  implemented. After divergence the default is stop and diagnose; reverting authority to Git is an
+  explicit, ordered, recorded decision, never a reverse import or a re-enabled schedule.
+- **Cutover** is staged (prepare, freeze Git and import, one manual Daily, then timers) with
+  **one authority at a time**: no dual-write and no synchronisation. A rollback after the first
+  PostgreSQL Daily is an explicit data-authority decision, preferring to stop, preserve and
+  diagnose.
