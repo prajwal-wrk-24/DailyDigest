@@ -1,0 +1,228 @@
+{
+  "digest_id": "dig_01a12f31-7e74-7008-a8e7-44152d9661c4",
+  "digest_date": "2026-10-12",
+  "window": {
+    "start": "2026-10-10T20:00:00Z",
+    "end": "2026-10-11T20:00:00Z",
+    "timezone": "Asia/Dubai"
+  },
+  "generated_at": "2026-10-12T08:18:55.220772Z",
+  "status": "PUBLISHED",
+  "executive_summary": [
+    {
+      "text": "A preliminary estimate shows UAE real GDP contracted 2.1% year on year in Q2 2026, a relevant signal for the trade and logistics environment.",
+      "entry_refs": [
+        "E04"
+      ]
+    },
+    {
+      "text": "The Centre has recast VOC Port's mega harbour project. Its proposed private concessionaire investment is not yet established.",
+      "entry_refs": [
+        "E01"
+      ]
+    },
+    {
+      "text": "FedEx gained pharmaceutical-logistics certification at Dubai World Central, while planned Mussaffah road upgrades could improve industrial-zone access if delivered.",
+      "entry_refs": [
+        "E02",
+        "E05"
+      ]
+    },
+    {
+      "text": "Gulf News reports a World Bank UAE growth forecast of 9.5% for 2027; the issuer's figure and its relationship to a previously reported 8% forecast remain unconfirmed.",
+      "entry_refs": [
+        "E06"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "entry_ref": "E01",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "Centre recasts VOC Port mega harbour project after two years without bidders",
+      "development": "The Centre has recast the Rs 17,000 crore VOC Port mega harbour project, and the revised project is reportedly approved. The proposal includes about Rs 5,400 crore of private concessionaire investment in mechanisation, terminal operations and other works; neither that investment nor an award is established.",
+      "why_it_matters": "If developed, the proposed capacity enhancement could strengthen competing port infrastructure.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E01-S1",
+          "url": "https://timesofindia.indiatimes.com/business/india-business/no-bidders-in-2-yrs-centre-recasts-voc-ports-rs-17000cr-mega-harbour-project/articleshow/134873225.cms",
+          "publisher": "Times of India",
+          "title": "No bidders in 2 yrs, Centre recasts VOC Port’s Rs 17,000cr mega harbour project - The Times of India"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a12f02-f1c0-7386-be91-3efb6b1bb6dd",
+          "story_id": "evt_01a12f0f-dd45-7388-974f-0e453d3483c1",
+          "milestone_id": "mst_01a12f0f-dd45-7389-8c30-5bde2ef7d0f0",
+          "decision": "NEW",
+          "verified_at": "2026-10-11T19:00:37Z",
+          "source_urls": [
+            "https://timesofindia.indiatimes.com/business/india-business/no-bidders-in-2-yrs-centre-recasts-voc-ports-rs-17000cr-mega-harbour-project/articleshow/134873225.cms"
+          ]
+        }
+      ],
+      "selection_rationale": "The recast advances a substantial proposed port-capacity project, although private investment remains uncommitted."
+    },
+    {
+      "entry_ref": "E02",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "FedEx Dubai World Central hub gains pharmaceutical-logistics certification",
+      "development": "FedEx announced that its Middle East, Indian Subcontinent and Africa hub at Dubai World Central achieved IATA CEIV Pharma certification, establishing a certified pharmaceutical-logistics capability at the hub.",
+      "why_it_matters": "It adds a certified specialist capability at a UAE regional hub, relevant to competition for pharmaceutical logistics business.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E02-S1",
+          "url": "https://newsroom.fedex.com/newsroom/meisa-english/fedex-dubai-world-central-hub-achieves-iata-ceiv-pharma-certification",
+          "publisher": "FedEx",
+          "title": "FedEx Dubai World Central Hub Achieves IATA CEIV Pharma Certification"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a12f23-e0b6-7246-aad2-ca8376da7924",
+          "story_id": null,
+          "milestone_id": null,
+          "decision": "NEW",
+          "verified_at": "2026-10-11T19:01:18Z",
+          "source_urls": [
+            "https://newsroom.fedex.com/newsroom/meisa-english/fedex-dubai-world-central-hub-achieves-iata-ceiv-pharma-certification",
+            "https://cargoconnect.co.in/air-cargo/fedex-dubai-world-central-hub-secures-iata-ceiv-pharma-certification"
+          ]
+        }
+      ],
+      "selection_rationale": "Certification establishes a concrete specialist logistics capability at a GCC regional hub."
+    },
+    {
+      "entry_ref": "E04",
+      "section": "MACRO_TRADE_PULSE",
+      "headline": "Preliminary UAE real GDP estimate shows contraction in Q2 2026",
+      "development": "The Federal Competitiveness and Statistics Centre's preliminary estimate shows UAE real GDP contracted 2.1% year on year in Q2 2026.",
+      "why_it_matters": "The estimate is a relevant signal for assessing the UAE trade and logistics environment.",
+      "figures": [
+        "Real GDP growth, year on year: -2.1% (Q2 2026, estimate, Federal Competitiveness and Statistics Centre)"
+      ],
+      "sources": [
+        {
+          "ref": "E04-S1",
+          "url": "https://menafn.com/1111784912/UAE-Economy-Grows-04-Pct-In-H1-2026-Contracts-21-Pct-In-Q2",
+          "publisher": "MenaFN",
+          "title": "UAE Economy Grows 0.4 Pct In H1 2026, Contracts 2.1 Pct In Q2"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a12f29-b548-708f-9089-946986dc9bb1",
+          "story_id": "evt_01a12f31-7e6f-721e-85a6-a712e723ceb2",
+          "milestone_id": "mst_01a12f31-7e6f-721f-ad6b-fd425a2a09b6",
+          "decision": "NEW",
+          "verified_at": "2026-10-11T19:01:24Z",
+          "source_urls": [
+            "https://menafn.com/1111784912/UAE-Economy-Grows-04-Pct-In-H1-2026-Contracts-21-Pct-In-Q2"
+          ]
+        }
+      ],
+      "selection_rationale": "A new estimate for UAE real GDP is directly relevant to the operating environment for DP World GCC."
+    },
+    {
+      "entry_ref": "E05",
+      "section": "WATCHLIST",
+      "headline": "DMT plans 13km of Mussaffah industrial-zone road upgrades; construction unconfirmed",
+      "development": "DMT's reported plan covers 13km of road improvements in Mussaffah's industrial zone, including an expressway and bridges, to ease congestion and improve links. A construction start or contract award has not been confirmed.",
+      "why_it_matters": "If delivered, the upgrades could improve access to the industrial zone for freight and logistics operators.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E05-S1",
+          "url": "https://www.thenationalnews.com/news/uae/2026/10/11/abu-dhabi-plans-major-road-upgrades-in-mussaffah-to-ease-congestion-and-improve-links/",
+          "publisher": "The National",
+          "title": "Abu Dhabi plans major road upgrades in Mussaffah to ease congestion and improve links | The National"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a12f19-a29b-712a-b1bd-5dcd8ed6830b",
+          "story_id": "evt_01a12f20-bd15-70ea-907e-bfa93b7cba23",
+          "milestone_id": "mst_01a12f20-bd15-70eb-bd93-e12e5fe17c4c",
+          "decision": "MONITOR",
+          "verified_at": "2026-10-11T19:01:08Z",
+          "source_urls": [
+            "https://www.thenationalnews.com/news/uae/2026/10/11/abu-dhabi-plans-major-road-upgrades-in-mussaffah-to-ease-congestion-and-improve-links/"
+          ]
+        }
+      ],
+      "selection_rationale": "The planned road works could materially improve industrial-zone access, while the delivery milestone remains outstanding."
+    },
+    {
+      "entry_ref": "E06",
+      "section": "WATCHLIST",
+      "headline": "Gulf News reports unconfirmed World Bank UAE growth forecast of 9.5% for 2027",
+      "development": "Gulf News reports a World Bank forecast of 9.5% UAE real GDP growth year on year in 2027. An 8% forecast for the same period was previously reported, but the World Bank's figure and whether the reports reflect a revision or different scenarios await confirmation from its forecast table or release.",
+      "why_it_matters": "A confirmed outlook could inform assumptions about the UAE trade and logistics environment, but the reported forecasts cannot yet be reconciled.",
+      "figures": [
+        "Real GDP growth, year on year: 9.5% (2027, forecast, World Bank) · previous forecast: 8.0% (World Bank)"
+      ],
+      "sources": [
+        {
+          "ref": "E06-S1",
+          "url": "https://gulfnews.com/business/economy/uae-economy-poised-for-counterattack-with-95-growth-forecast-in-2027-1.500703211",
+          "publisher": "Gulf News",
+          "title": "UAE Economy to Rebound 9.5% in 2027 After 2026 Contraction: World Bank Report"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a12f2e-e54b-71d8-b2f1-7f49a0107e27",
+          "story_id": "evt_01a1104b-5aaa-721a-adb8-53154cb88fed",
+          "milestone_id": "mst_01a12f31-7e6f-7220-ade1-fd5b17a8d6ea",
+          "decision": "MONITOR",
+          "verified_at": "2026-10-11T19:01:27Z",
+          "source_urls": [
+            "https://gulfnews.com/business/economy/uae-economy-poised-for-counterattack-with-95-growth-forecast-in-2027-1.500703211"
+          ]
+        }
+      ],
+      "selection_rationale": "The reported figure is a potentially material development in a tracked forecast, provided its unresolved status is clear."
+    }
+  ],
+  "omitted": [
+    {
+      "entry_ref": "E03",
+      "development_ids": [
+        "cnd_01a12f23-f642-72fa-91c7-50cb170a17c1"
+      ],
+      "reason": "It covers the same FedEx hub certification as the selected entry without adding a distinct development."
+    }
+  ],
+  "writer_model": "gpt-6-sol",
+  "writer_usage": {
+    "run_id": "run_01a12f31-e5a0-728e-a461-491d347575f9",
+    "provider": "openai",
+    "model": "gpt-6-sol",
+    "stage": "daily_writer",
+    "input_tokens": 4492,
+    "output_tokens": 2570,
+    "cached_tokens": 0,
+    "reasoning_tokens": 1552,
+    "reasoning_effort": "high",
+    "search_requests": 0,
+    "model_calls": 1,
+    "retry_count": 0,
+    "estimated_cost_usd": 0.0,
+    "duration_seconds": 26.42054659800033
+  },
+  "record": {
+    "digest_id": "dig_01a12f31-7e74-7008-a8e7-44152d9661c4",
+    "digest_type": "DAILY",
+    "digest_date": "2026-10-12",
+    "generated_at": "2026-10-12T08:18:55.220772Z",
+    "story_ids": [
+      "evt_01a12f0f-dd45-7388-974f-0e453d3483c1",
+      "evt_01a12f31-7e6f-721e-85a6-a712e723ceb2",
+      "evt_01a12f20-bd15-70ea-907e-bfa93b7cba23",
+      "evt_01a1104b-5aaa-721a-adb8-53154cb88fed"
+    ]
+  }
+}

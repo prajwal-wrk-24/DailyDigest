@@ -1,0 +1,14 @@
+{"candidate_id":"cnd_01a12ef3-1669-70ff-8597-19e0739e84db","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a12ef3-5efc-70c5-bcde-fe181dfcbb29","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}
+{"candidate_id":"cnd_01a12ef3-7477-7387-9a5d-6fe3dbdae9fb","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a12ef3-95c2-730e-af70-306eccd99cb4","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}
+{"candidate_id":"cnd_01a12ef3-c23c-70e0-904d-9c3d597ffce5","action":"NONE","target_event_id":null,"new_status":null,"reason":"REJECT never creates or modifies a story"}
+{"candidate_id":"cnd_01a12ef3-f6d3-72fc-8c10-22748b55d400","action":"NONE","target_event_id":null,"new_status":null,"reason":"REJECT never creates or modifies a story"}
+{"candidate_id":"cnd_01a12ef4-1565-7278-a3e7-87cc29a0af94","action":"NONE","target_event_id":null,"new_status":null,"reason":"REJECT never creates or modifies a story"}
+{"candidate_id":"cnd_01a12ef4-9b0b-7011-b560-e001417fef88","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a12ef4-c0ee-7191-8ada-c9164e1bb06c","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a12ef5-3ebd-71c4-833a-65fbe1eca59f","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a12ef5-5542-7379-9bed-458b082e3ccb","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}
+{"candidate_id":"cnd_01a12ef5-9b0e-7117-aed4-feb260129aa9","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}
+{"candidate_id":"cnd_01a12ef5-b819-7033-a98f-a3e0600a1b53","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}
+{"candidate_id":"cnd_01a12ef6-0087-72b0-a621-3a932f484c52","action":"NONE","target_event_id":null,"new_status":null,"reason":"NEW but not judged worth persistent tracking"}
