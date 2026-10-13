@@ -1,0 +1,252 @@
+{
+  "attempts": [
+    {
+      "base_commit": "cb28c78c7b306cc4fa76a7ed19c605c683281f50",
+      "domain_runs": [
+        {
+          "domain": "SHIPPING_MARITIME",
+          "preflight": "clear",
+          "run_dir": "runs/run_01a1342e-d9e0-7179-a600-08eefc26ed0f"
+        },
+        {
+          "domain": "GOVERNMENT_REGULATION",
+          "preflight": "clear",
+          "run_dir": "runs/run_01a13435-d67e-7103-8887-ba2058413ee3"
+        },
+        {
+          "domain": "COMPETITORS_INFRASTRUCTURE",
+          "preflight": "clear",
+          "run_dir": "runs/run_01a1343b-4c04-72e8-9833-d9da5aa12287"
+        }
+      ],
+      "error": "verification: ProviderQuotaExhaustedError: OpenAI reports the account's quota is exhausted (insufficient_quota, HTTP 429); not retried",
+      "error_classification": "quota_exhausted",
+      "finished_at": "2026-10-13T08:11:47.053719Z",
+      "number": 1,
+      "outcome": "FAILED_PROVIDER",
+      "started_at": "2026-10-13T07:34:07.615773Z",
+      "waivers_used": []
+    }
+  ],
+  "canonical_ledger": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "code_version": "cbcf1ad3673f4f40e0bb6d261c7307913f26ef82",
+  "config_fingerprint": "770a821210b4ac7cfd9f25571bc0eeaf25d910d97fd8b0c520b4b48b1dfb47bf",
+  "digest_dir": null,
+  "domain_runs": [
+    {
+      "domain": "SHIPPING_MARITIME",
+      "preflight": "clear",
+      "run_dir": "runs/run_01a1342e-d9e0-7179-a600-08eefc26ed0f"
+    },
+    {
+      "domain": "GOVERNMENT_REGULATION",
+      "preflight": "clear",
+      "run_dir": "runs/run_01a13435-d67e-7103-8887-ba2058413ee3"
+    },
+    {
+      "domain": "COMPETITORS_INFRASTRUCTURE",
+      "preflight": "clear",
+      "run_dir": "runs/run_01a1343b-4c04-72e8-9833-d9da5aa12287"
+    }
+  ],
+  "kind": "daily",
+  "mode": "shadow",
+  "resolution": null,
+  "resolved_at": null,
+  "run_date": "2026-10-13",
+  "run_id": "shadow-daily-2026-10-13-asia-dubai",
+  "shadow_ledger_after": "2f3eda454c54142c9e31fed9ac966fcde784786d103c63461af76e8c19608cd7",
+  "shadow_ledger_before": "2f3eda454c54142c9e31fed9ac966fcde784786d103c63461af76e8c19608cd7",
+  "status": "FAILED",
+  "summary": {
+    "collision": {
+      "status": "clear",
+      "waived": []
+    },
+    "developments_verified": 49,
+    "domains_not_run": [
+      "TRADE_CORRIDORS",
+      "ECONOMIC_ZONES_INDUSTRIAL_CITIES",
+      "LOGISTICS",
+      "MACROECONOMICS_TRADE"
+    ],
+    "domains_run": [
+      "SHIPPING_MARITIME",
+      "GOVERNMENT_REGULATION",
+      "COMPETITORS_INFRASTRUCTURE"
+    ],
+    "duplicate_adjudication": {
+      "adjudicator_calls": 17,
+      "ambiguous_pairs": 22,
+      "cache_hits": 5,
+      "different": 12,
+      "errors": 0,
+      "input_tokens": 20855,
+      "merged_clusters": 8,
+      "output_tokens": 1409,
+      "same": 10,
+      "uncertain": 0
+    },
+    "errors": {
+      "collection": 0,
+      "extraction": 0,
+      "verification": 0
+    },
+    "evidence_searches": 110,
+    "ledger_created": 1,
+    "ledger_updated": 1,
+    "luna_candidates": 65,
+    "outcome": "FAILED_PROVIDER",
+    "per_domain": [
+      {
+        "candidates": 15,
+        "created": 0,
+        "domain": "SHIPPING_MARITIME",
+        "duplicate_adjudication": {
+          "adjudicator_calls": 2,
+          "ambiguous_pairs": 2,
+          "cache_hits": 0,
+          "different": 2,
+          "errors": 0,
+          "input_tokens": 2564,
+          "merged_clusters": 0,
+          "output_tokens": 249,
+          "same": 0,
+          "uncertain": 0
+        },
+        "preflight": "clear",
+        "results": 73,
+        "run_dir": "run_01a1342e-d9e0-7179-a600-08eefc26ed0f",
+        "searches": 19,
+        "seconds": 457.9,
+        "updated": 1,
+        "verdicts": {
+          "DUPLICATE": 7,
+          "NEW": 1,
+          "REJECT": 4,
+          "STALE": 1,
+          "UPDATE": 1
+        }
+      },
+      {
+        "candidates": 16,
+        "created": 0,
+        "domain": "GOVERNMENT_REGULATION",
+        "duplicate_adjudication": {
+          "adjudicator_calls": 9,
+          "ambiguous_pairs": 11,
+          "cache_hits": 2,
+          "different": 8,
+          "errors": 0,
+          "input_tokens": 10299,
+          "merged_clusters": 3,
+          "output_tokens": 697,
+          "same": 3,
+          "uncertain": 0
+        },
+        "preflight": "clear",
+        "results": 95,
+        "run_dir": "run_01a13435-d67e-7103-8887-ba2058413ee3",
+        "searches": 30,
+        "seconds": 357.8,
+        "updated": 0,
+        "verdicts": {
+          "DUPLICATE": 7,
+          "REJECT": 1,
+          "STALE": 4
+        }
+      },
+      {
+        "candidates": 34,
+        "created": 1,
+        "domain": "COMPETITORS_INFRASTRUCTURE",
+        "duplicate_adjudication": {
+          "adjudicator_calls": 6,
+          "ambiguous_pairs": 9,
+          "cache_hits": 3,
+          "different": 2,
+          "errors": 0,
+          "input_tokens": 7992,
+          "merged_clusters": 5,
+          "output_tokens": 463,
+          "same": 7,
+          "uncertain": 0
+        },
+        "preflight": "clear",
+        "results": 194,
+        "run_dir": "run_01a1343b-4c04-72e8-9833-d9da5aa12287",
+        "searches": 26,
+        "seconds": 882.9,
+        "updated": 0,
+        "verdicts": {
+          "DUPLICATE": 13,
+          "NEW": 1,
+          "STALE": 9
+        }
+      }
+    ],
+    "plans": {
+      "CREATE": 1,
+      "NONE": 47,
+      "UPDATE": 1
+    },
+    "raw_results": 362,
+    "reportable": 2,
+    "retries": 0,
+    "run_id": "shadow-daily-2026-10-13-asia-dubai",
+    "runtime_seconds": 2259.4,
+    "searches": 75,
+    "unique_pages": 311,
+    "usage": {
+      "duplicate_adjudication": {
+        "calls": 17,
+        "input_tokens": 20855,
+        "output_tokens": 1409,
+        "reasoning_tokens": 0,
+        "retries": 0,
+        "searches": 0,
+        "seconds": 36.9
+      },
+      "extraction": {
+        "calls": 311,
+        "input_tokens": 845063,
+        "output_tokens": 72469,
+        "reasoning_tokens": 0,
+        "retries": 0,
+        "searches": 0,
+        "seconds": 1086.4
+      },
+      "search": {
+        "calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "reasoning_tokens": 0,
+        "retries": 0,
+        "searches": 75,
+        "seconds": 27.3
+      },
+      "verification": {
+        "calls": 49,
+        "input_tokens": 301028,
+        "output_tokens": 35946,
+        "reasoning_tokens": 22585,
+        "retries": 0,
+        "searches": 0,
+        "seconds": 494.0
+      }
+    },
+    "verdicts": {
+      "DUPLICATE": 27,
+      "NEW": 2,
+      "REJECT": 5,
+      "STALE": 14,
+      "UPDATE": 1
+    }
+  },
+  "timezone": "Asia/Dubai",
+  "window": {
+    "end": "2026-10-12T20:00:00Z",
+    "start": "2026-10-11T20:00:00Z",
+    "timezone": "Asia/Dubai"
+  }
+}

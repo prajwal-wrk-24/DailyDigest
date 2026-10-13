@@ -1,0 +1,51 @@
+{
+  "candidates": 15,
+  "duplicate_adjudication": {
+    "adjudicator_calls": 2,
+    "ambiguous_pairs": 2,
+    "cache_hits": 0,
+    "different": 2,
+    "errors": 0,
+    "input_tokens": 2564,
+    "merged_clusters": 0,
+    "output_tokens": 249,
+    "same": 0,
+    "uncertain": 0
+  },
+  "event_type_disagreements": [
+    {
+      "candidate_ids": [
+        "cnd_01a1342f-2a1a-738a-99a0-58fc0e042488",
+        "cnd_01a13431-004e-7076-b1cd-caf2872e8086"
+      ],
+      "event_types": [
+        "ROUTE_DISRUPTION",
+        "INSURANCE_CHANGE"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a1342f-2a1a-738a-99a0-58fc0e042488",
+        "cnd_01a13431-2702-7125-a788-2d1fb0be9918"
+      ],
+      "event_types": [
+        "ROUTE_DISRUPTION",
+        "INSURANCE_CHANGE"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a13431-2702-7125-a788-2d1fb0be9918",
+        "cnd_01a13431-6dc0-7375-a997-92eadbc4d917"
+      ],
+      "event_types": [
+        "INSURANCE_CHANGE",
+        "OTHER_SHIPPING_EVENT"
+      ]
+    }
+  ],
+  "groups": 14,
+  "issues": [],
+  "merged_clusters": [],
+  "not_merged": []
+}
