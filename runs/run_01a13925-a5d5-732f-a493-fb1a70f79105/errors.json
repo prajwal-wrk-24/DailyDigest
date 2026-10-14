@@ -1,0 +1,107 @@
+[
+  {
+    "error_type": "ProviderResponseError",
+    "message": "Brave returned HTTP 402",
+    "query_id": "source:thenationalnews-com"
+  },
+  {
+    "error_type": "ProviderResponseError",
+    "message": "Brave returned HTTP 402",
+    "query_id": "source:gulfnews-com"
+  },
+  {
+    "error_type": "ProviderResponseError",
+    "message": "Brave returned HTTP 402",
+    "query_id": "competitor:ad-ports-group"
+  },
+  {
+    "error_type": "ProviderResponseError",
+    "message": "Brave returned HTTP 402",
+    "query_id": "competitor:asyad-group"
+  },
+  {
+    "error_type": "ProviderResponseError",
+    "message": "Brave returned HTTP 402",
+    "query_id": "competitor:dhl-group"
+  },
+  {
+    "error_type": "ProviderResponseError",
+    "message": "Brave returned HTTP 402",
+    "query_id": "competitor:kuehne-nagel"
+  },
+  {
+    "error_type": "ProviderResponseError",
+    "message": "Brave returned HTTP 402",
+    "query_id": "competitor:dsv"
+  },
+  {
+    "error_type": "ProviderResponseError",
+    "message": "Brave returned HTTP 402",
+    "query_id": "competitor:ceva-logistics"
+  },
+  {
+    "error_type": "ProviderResponseError",
+    "message": "Brave returned HTTP 402",
+    "query_id": "competitor:aramex"
+  },
+  {
+    "error_type": "ProviderResponseError",
+    "message": "Brave returned HTTP 402",
+    "query_id": "competitor:agility-global"
+  },
+  {
+    "error_type": "ProviderResponseError",
+    "message": "Brave returned HTTP 402",
+    "query_id": "competitor:gulf-warehousing-company"
+  },
+  {
+    "error_type": "ProviderResponseError",
+    "message": "Brave returned HTTP 402",
+    "query_id": "theme:gcc-logistics-hub-investment"
+  },
+  {
+    "error_type": "ProviderResponseError",
+    "message": "Brave returned HTTP 402",
+    "query_id": "theme:contract-logistics"
+  },
+  {
+    "error_type": "ProviderResponseError",
+    "message": "Brave returned HTTP 402",
+    "query_id": "theme:distribution-centre"
+  },
+  {
+    "error_type": "ProviderResponseError",
+    "message": "Brave returned HTTP 402",
+    "query_id": "theme:cold-chain"
+  },
+  {
+    "error_type": "ProviderResponseError",
+    "message": "Brave returned HTTP 402",
+    "query_id": "theme:automotive-industrial-logistics"
+  },
+  {
+    "error_type": "ProviderResponseError",
+    "message": "Brave returned HTTP 402",
+    "query_id": "theme:pharma-healthcare-logistics"
+  },
+  {
+    "error_type": "ProviderResponseError",
+    "message": "Brave returned HTTP 402",
+    "query_id": "theme:fulfilment-ecommerce"
+  },
+  {
+    "error_type": "ProviderResponseError",
+    "message": "Brave returned HTTP 402",
+    "query_id": "theme:logistics-acquisition"
+  },
+  {
+    "error_type": "ProviderResponseError",
+    "message": "Brave returned HTTP 402",
+    "query_id": "theme:maersk-logistics"
+  },
+  {
+    "error_type": "ProviderResponseError",
+    "message": "Brave returned HTTP 402",
+    "query_id": "theme:logistics-automation"
+  }
+]

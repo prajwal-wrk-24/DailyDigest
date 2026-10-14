@@ -1,0 +1,44 @@
+{
+  "candidates": 13,
+  "duplicate_adjudication": {
+    "adjudicator_calls": 4,
+    "ambiguous_pairs": 5,
+    "cache_hits": 1,
+    "different": 2,
+    "errors": 0,
+    "input_tokens": 4879,
+    "merged_clusters": 3,
+    "output_tokens": 562,
+    "same": 3,
+    "uncertain": 0
+  },
+  "event_type_disagreements": [
+    {
+      "candidate_ids": [
+        "cnd_01a13918-e4af-72d7-862b-1bfb77c1ef7f",
+        "cnd_01a13919-32d3-731c-a072-c77c1487673f"
+      ],
+      "event_types": [
+        "CORRIDOR_CAPACITY_CHANGE",
+        "OTHER_TRADE_CORRIDOR_DEVELOPMENT"
+      ]
+    }
+  ],
+  "groups": 9,
+  "issues": [],
+  "merged_clusters": [
+    [
+      "grp_01a13918-e4af-72d7-862b-1bfb77c1ef7f",
+      "grp_01a13919-32d3-731c-a072-c77c1487673f"
+    ],
+    [
+      "grp_01a13919-67e2-7107-8de9-8cb5560fe456",
+      "grp_01a13919-8624-7105-96f4-fe9de9ff3191"
+    ],
+    [
+      "grp_01a1391a-f165-708c-a12b-d958970f9e74",
+      "grp_01a1391c-1cc4-7149-a3f3-6607c7ffeda2"
+    ]
+  ],
+  "not_merged": []
+}

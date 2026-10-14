@@ -1,0 +1,16 @@
+{
+  "cached_tokens": 0,
+  "duration_seconds": 1.3935999959358014e-05,
+  "estimated_cost_usd": 0.0,
+  "input_tokens": 0,
+  "model": null,
+  "model_calls": 0,
+  "output_tokens": 0,
+  "provider": "openai",
+  "reasoning_effort": "high",
+  "reasoning_tokens": 0,
+  "retry_count": 0,
+  "run_id": "run_01a13925-a9a9-7130-95e2-3a8d773160b0",
+  "search_requests": 0,
+  "stage": "verification"
+}

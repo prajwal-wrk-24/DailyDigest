@@ -1,0 +1,38 @@
+[
+  {
+    "checked_at": "2026-10-14T06:42:12.008130Z",
+    "failure_reason": null,
+    "items_found": 0,
+    "run_id": "run_01a13925-a5d5-732f-a493-fb1a70f79105",
+    "source_name": "WAM (Emirates News Agency)",
+    "source_url": "https://wam.ae/",
+    "status": "NO_NEW_CONTENT"
+  },
+  {
+    "checked_at": "2026-10-14T06:42:12.008130Z",
+    "failure_reason": null,
+    "items_found": 0,
+    "run_id": "run_01a13925-a5d5-732f-a493-fb1a70f79105",
+    "source_name": "Government of Dubai Media Office",
+    "source_url": "https://mediaoffice.ae/",
+    "status": "NO_NEW_CONTENT"
+  },
+  {
+    "checked_at": "2026-10-14T06:42:12.008130Z",
+    "failure_reason": "ProviderResponseError: Brave returned HTTP 402",
+    "items_found": 0,
+    "run_id": "run_01a13925-a5d5-732f-a493-fb1a70f79105",
+    "source_name": "The National",
+    "source_url": "https://thenationalnews.com/",
+    "status": "SOURCE_FAILED"
+  },
+  {
+    "checked_at": "2026-10-14T06:42:12.008130Z",
+    "failure_reason": "ProviderResponseError: Brave returned HTTP 402",
+    "items_found": 0,
+    "run_id": "run_01a13925-a5d5-732f-a493-fb1a70f79105",
+    "source_name": "Gulf News",
+    "source_url": "https://gulfnews.com/",
+    "status": "SOURCE_FAILED"
+  }
+]
