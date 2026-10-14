@@ -1,0 +1,61 @@
+{
+  "candidates": 27,
+  "duplicate_adjudication": {
+    "adjudicator_calls": 0,
+    "ambiguous_pairs": 0,
+    "cache_hits": 0,
+    "different": 0,
+    "errors": 0,
+    "input_tokens": 0,
+    "merged_clusters": 0,
+    "output_tokens": 0,
+    "same": 0,
+    "uncertain": 0
+  },
+  "event_type_disagreements": [
+    {
+      "candidate_ids": [
+        "cnd_01a13ba7-602b-71dc-9ab7-f3264f472b01",
+        "cnd_01a13ba7-d625-72d8-8575-788adf06eb86"
+      ],
+      "event_types": [
+        "INDICATOR_ESTIMATE",
+        "INDICATOR_ACTUAL"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a13ba7-95a9-7209-b88a-269b89d81f82",
+        "cnd_01a13ba7-d625-72d8-8575-788adf06eb86"
+      ],
+      "event_types": [
+        "INDICATOR_ESTIMATE",
+        "INDICATOR_ACTUAL"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a13ba7-602b-71dc-9ab7-f3264f472b01",
+        "cnd_01a13ba8-0a3a-70a6-81e5-35f662b5494e"
+      ],
+      "event_types": [
+        "INDICATOR_ESTIMATE",
+        "INDICATOR_ACTUAL"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a13ba7-95a9-7209-b88a-269b89d81f82",
+        "cnd_01a13ba8-0a3a-70a6-81e5-35f662b5494e"
+      ],
+      "event_types": [
+        "INDICATOR_ESTIMATE",
+        "INDICATOR_ACTUAL"
+      ]
+    }
+  ],
+  "groups": 13,
+  "issues": [],
+  "merged_clusters": [],
+  "not_merged": []
+}

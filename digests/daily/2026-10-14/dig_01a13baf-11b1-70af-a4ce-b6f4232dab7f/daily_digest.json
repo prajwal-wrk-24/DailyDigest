@@ -1,0 +1,159 @@
+{
+  "digest_id": "dig_01a13baf-11b1-70af-a4ce-b6f4232dab7f",
+  "digest_date": "2026-10-14",
+  "window": {
+    "start": "2026-10-12T20:00:00Z",
+    "end": "2026-10-13T20:00:00Z",
+    "timezone": "Asia/Dubai"
+  },
+  "generated_at": "2026-10-14T18:31:31.505164Z",
+  "status": "PUBLISHED",
+  "executive_summary": [
+    {
+      "text": "Hormuz attacks are disrupting cargo flows, with Sohar absorbing displaced shipments. Iran’s Revolutionary Guard also reports a cargo ship sank after a mine strike, underscoring vessel-safety risks.",
+      "entry_refs": [
+        "E01",
+        "E02"
+      ]
+    },
+    {
+      "text": "DP World has confirmed its Chittagong terminal and yard concession, establishing a long-term operating commitment on the Gulf-Indian Subcontinent corridor.",
+      "entry_refs": [
+        "E05"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "entry_ref": "E01",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "Hormuz attacks disrupt cargo flows as Sohar absorbs displaced shipments",
+      "development": "WWD reports a new wave of attacks affecting the Strait of Hormuz. It says Sohar Port is absorbing more than 180,000 TEUs a week of displaced cargo. Xeneta data cited by WWD puts traffic through Jebel Ali at 423,000 TEUs a week before the war in Iran.",
+      "why_it_matters": "The disruption is shifting cargo towards Sohar and may affect carrier routing and port flows across the Gulf.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E01-S1",
+          "url": "https://wwd.com/sourcing-journal/logistics/strait-of-hormuz-attacks-ocean-carriers-freight-rates-contract-season-iran-war-1239345334/",
+          "publisher": "WWD",
+          "title": "New Wave of Hormuz Attacks Raises Stakes for Ocean Carriers Amid Falling Rates"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a13b73-7a86-722a-9545-2a97e52bcb3a",
+          "story_id": "evt_01a13b78-3a6d-7267-bf9f-996faa023180",
+          "milestone_id": "mst_01a13b78-3a6d-7268-8fbd-3bf1863b6d10",
+          "decision": "NEW",
+          "verified_at": "2026-10-13T19:00:10Z",
+          "source_urls": [
+            "https://wwd.com/sourcing-journal/logistics/strait-of-hormuz-attacks-ocean-carriers-freight-rates-contract-season-iran-war-1239345334/"
+          ]
+        }
+      ],
+      "selection_rationale": "Active disruption to Hormuz cargo flows and substantial displaced shipments at Sohar directly affect Gulf shipping and ports."
+    },
+    {
+      "entry_ref": "E02",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "Iran’s Revolutionary Guard reports cargo ship sank after mine strike near Hormuz",
+      "development": "Iran’s Revolutionary Guard said a cargo ship carrying 2,500 containers sank after striking a naval mine around the Strait of Hormuz. The vessel’s identity and the crew’s fate remain unclear.",
+      "why_it_matters": "The reported sinking underscores vessel-safety risks around a critical Gulf shipping passage, although no additional route-wide disruption is established.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E02-S1",
+          "url": "https://gulfnews.com/uae/us-iran-war-5-things-uae-residents-need-to-know-today-oct-14-2026-1.500710662",
+          "publisher": "Gulf News",
+          "title": "US-Iran Conflict: Key Updates UAE Residents Must Know Today (Oct 14, 2026)"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a13b74-bf3f-7204-ae93-c0b54a3dc5b9",
+          "story_id": "evt_01a13b78-3a6d-7269-bc7c-9df28ff5011b",
+          "milestone_id": "mst_01a13b78-3a6e-7137-9c39-11f5e8d62609",
+          "decision": "NEW",
+          "verified_at": "2026-10-13T19:00:15Z",
+          "source_urls": [
+            "https://gulfnews.com/uae/us-iran-war-5-things-uae-residents-need-to-know-today-oct-14-2026-1.500710662"
+          ]
+        }
+      ],
+      "selection_rationale": "A reported mine-related cargo-ship sinking is a distinct vessel-safety development alongside the wider Hormuz disruption."
+    },
+    {
+      "entry_ref": "E05",
+      "section": "UPDATES",
+      "headline": "DP World confirms Chittagong terminal and yard concession",
+      "development": "DP World has confirmed that it signed a 15-year concession with the Chittagong Port Authority for the New Mooring Container Terminal and Overflow Container Yard at Chittagong port on 8 October 2026. The signing had previously been reported without first-party confirmation.",
+      "why_it_matters": "The confirmation establishes DP World’s long-term terminal operating commitment on the Gulf-Indian Subcontinent corridor.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E05-S1",
+          "url": "https://www.thenationalnews.com/business/economy/2026/10/08/dp-world-signs-15-year-concession-for-terminal-at-bangladeshs-chittagong-port/",
+          "publisher": "The National",
+          "title": "DP World signs 15-year concession for terminal at Bangladesh's Chittagong port | The National"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a13b7f-1499-7105-8195-a2cad69c51ec",
+          "story_id": "evt_01a11545-7b13-726f-b7ab-e5cc31c933ea",
+          "milestone_id": "mst_01a13b8d-cc8b-705c-86b1-45489c5b2722",
+          "decision": "UPDATE",
+          "verified_at": "2026-10-13T19:00:27Z",
+          "source_urls": [
+            "https://www.thenationalnews.com/business/economy/2026/10/08/dp-world-signs-15-year-concession-for-terminal-at-bangladeshs-chittagong-port/"
+          ]
+        }
+      ],
+      "selection_rationale": "First-party confirmation is a material new stage for a long-term terminal concession in a relevant trade corridor."
+    }
+  ],
+  "omitted": [
+    {
+      "entry_ref": "E03",
+      "development_ids": [
+        "cnd_01a13b88-a493-711c-8800-c232f21f993a"
+      ],
+      "reason": "The automated fleet expansion is narrower in commercial impact than the selected developments, with no throughput effect established."
+    },
+    {
+      "entry_ref": "E04",
+      "development_ids": [
+        "cnd_01a13ba2-96bb-739f-81d0-5723f8dd963a"
+      ],
+      "reason": "The certification strengthens a specialist logistics capability, but no new facility or service launch is established."
+    }
+  ],
+  "writer_model": "gpt-6-sol",
+  "writer_usage": {
+    "run_id": "run_01a13baf-7912-7158-83e1-e79f4785387d",
+    "provider": "openai",
+    "model": "gpt-6-sol",
+    "stage": "daily_writer",
+    "input_tokens": 3969,
+    "output_tokens": 2245,
+    "cached_tokens": 0,
+    "reasoning_tokens": 1552,
+    "reasoning_effort": "high",
+    "search_requests": 0,
+    "model_calls": 1,
+    "retry_count": 0,
+    "estimated_cost_usd": 0.0,
+    "duration_seconds": 26.46956187500018
+  },
+  "record": {
+    "digest_id": "dig_01a13baf-11b1-70af-a4ce-b6f4232dab7f",
+    "digest_type": "DAILY",
+    "digest_date": "2026-10-14",
+    "generated_at": "2026-10-14T18:31:31.505164Z",
+    "story_ids": [
+      "evt_01a13b78-3a6d-7267-bf9f-996faa023180",
+      "evt_01a13b78-3a6d-7269-bc7c-9df28ff5011b",
+      "evt_01a11545-7b13-726f-b7ab-e5cc31c933ea"
+    ]
+  }
+}

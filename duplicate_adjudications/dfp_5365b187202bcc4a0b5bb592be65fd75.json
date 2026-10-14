@@ -1,0 +1,36 @@
+{
+  "cached": false,
+  "error": null,
+  "fingerprint": "dfp_5365b187202bcc4a0b5bb592be65fd75",
+  "group_ids": [
+    "grp_01a13b9c-8c29-72a8-9cc1-9f2ab2c2721a",
+    "grp_01a13b9c-b307-72ed-b69e-0070a35957e9"
+  ],
+  "headlines": [
+    "H&L breaks ground on $30 million apparel factory in Qantara West industrial zone",
+    "S. Korea H&L breaks ground on $30m sportswear factory in Qantara West Industrial Zone"
+  ],
+  "input_tokens": 1402,
+  "model": "gpt-6-luna",
+  "output_tokens": 117,
+  "prompt_sha256": "3d2c06cf72301d2ef6a4649b43887bcb9f56f3322dd4b2213c3a8e03d0862b8a",
+  "reason": "All reports describe H&L\u2019s $30 million sportswear factory and its groundbreaking/foundation-stone ceremony in the Qantara West Industrial Zone. The differing details, including the earlier $15 million plan and added size and job figures, do not indicate a separate event.",
+  "signals": [
+    "same intelligence domain: ECONOMIC_ZONES_INDUSTRIAL_CITIES",
+    "same event type: TENANT_INVESTMENT",
+    "shared entity: qantara west industrial zone",
+    "shared entity: suez canal economic zone",
+    "shared words: breaks, broke, factory, ground, smart",
+    "event dates unknown"
+  ],
+  "urls": [
+    [
+      "https://www.dailynewsegypt.com/2026/10/13/hl-egypt-raises-investment-to-30m-for-south-korean-sportswear-factory-in-west-qantara",
+      "https://www.memesita.com/hl-breaks-ground-on-30-million-dollar-smart-factory-in-egypts-sczone"
+    ],
+    [
+      "https://www.businessmen-eg.com/en/6777/s-korea-hl-breaks-ground-on-30m-sportswear-factory"
+    ]
+  ],
+  "verdict": "SAME_DEVELOPMENT"
+}

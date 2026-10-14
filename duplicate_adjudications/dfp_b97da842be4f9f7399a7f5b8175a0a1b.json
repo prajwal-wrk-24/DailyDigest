@@ -1,0 +1,38 @@
+{
+  "cached": false,
+  "error": null,
+  "fingerprint": "dfp_b97da842be4f9f7399a7f5b8175a0a1b",
+  "group_ids": [
+    "grp_01a13b7c-2af7-735b-af5b-f20bd0dac274",
+    "grp_01a13b7c-3812-7072-bef4-664bc8b83dd2"
+  ],
+  "headlines": [
+    "UAE and Thailand conclude negotiations for a Comprehensive Economic Partnership Agreement",
+    "UAE and Thailand conclude CEPA negotiations"
+  ],
+  "input_tokens": 2001,
+  "model": "gpt-6-luna",
+  "output_tokens": 62,
+  "prompt_sha256": "3d2c06cf72301d2ef6a4649b43887bcb9f56f3322dd4b2213c3a8e03d0862b8a",
+  "reason": "Both groups report the UAE and Thailand concluding negotiations on the same Comprehensive Economic Partnership Agreement (CEPA). The parties and milestone match; differences are only wording, outlet, and added trade context.",
+  "signals": [
+    "same intelligence domain: GOVERNMENT_REGULATION",
+    "same event type: TRADE_AGREEMENT",
+    "shared entity: united arab emirates",
+    "shared words: bilateral, comprehensive, conclude, concluded, economic, investment, negotiations, partnership, thailand, uae",
+    "event dates unknown"
+  ],
+  "urls": [
+    [
+      "https://economymiddleeast.com/news/uae-thailand-conclude-cepa-negotiations-as-h1-non-oil-trade-jumps-75-4-percent-to-10-2-billion",
+      "https://gulfnews.com/business/economy/uae-thailand-conclude-trade-deal-talks-after-non-oil-trade-jumps-75-1.500703463",
+      "https://www.arnnewscentre.ae/en/news/business/uae-and-thailand-conclude-trade-deal-talks",
+      "https://www.gdnonline.com/Details/1409045/UAE,-Thailand-conclude-CEPA-negotiations,-opening-new-horizons-for-trade,-investment",
+      "https://www.thenationalnews.com/business/economy/2026/10/08/uae-and-thailand-conclude-cepa-talks-to-boost-trade-and-investment"
+    ],
+    [
+      "https://www.zawya.com/en/press-release/government-news/uae-and-thailand-conclude-negotiations-on-comprehensive-economic-partnership-agreement-opening-new-horizons-for-trade-and-investment-1575788"
+    ]
+  ],
+  "verdict": "SAME_DEVELOPMENT"
+}

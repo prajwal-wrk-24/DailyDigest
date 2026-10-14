@@ -1,0 +1,37 @@
+{
+  "candidates": 33,
+  "duplicate_adjudication": {
+    "adjudicator_calls": 0,
+    "ambiguous_pairs": 6,
+    "cache_hits": 6,
+    "different": 2,
+    "errors": 0,
+    "input_tokens": 0,
+    "merged_clusters": 4,
+    "output_tokens": 0,
+    "same": 4,
+    "uncertain": 0
+  },
+  "event_type_disagreements": [],
+  "groups": 27,
+  "issues": [],
+  "merged_clusters": [
+    [
+      "grp_01a13b80-78e5-7074-b86c-a70a9f78d766",
+      "grp_01a13b80-6857-7383-b9e1-bc516939b578"
+    ],
+    [
+      "grp_01a13b81-3db4-73b6-80de-f5b5f83044ec",
+      "grp_01a13b81-99a3-73ac-8f72-7d08f4535d65"
+    ],
+    [
+      "grp_01a13b84-00c2-7343-9544-351d17dfb57d",
+      "grp_01a13b84-1e40-7333-81ea-87e7a14a3738"
+    ],
+    [
+      "grp_01a13b84-b982-72dd-ac3e-fa2422f6bf2e",
+      "grp_01a13b84-cd6d-72ae-aaab-4f25df922d89"
+    ]
+  ],
+  "not_merged": []
+}

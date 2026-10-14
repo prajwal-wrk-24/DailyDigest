@@ -1,0 +1,94 @@
+{
+  "candidates": 24,
+  "duplicate_adjudication": {
+    "adjudicator_calls": 3,
+    "ambiguous_pairs": 4,
+    "cache_hits": 1,
+    "different": 1,
+    "errors": 0,
+    "input_tokens": 4890,
+    "merged_clusters": 3,
+    "output_tokens": 300,
+    "same": 3,
+    "uncertain": 0
+  },
+  "event_type_disagreements": [
+    {
+      "candidate_ids": [
+        "cnd_01a13b97-39d0-73be-bb59-dd3c3ca980dd",
+        "cnd_01a13b98-1d76-70cd-83f2-0677fefca5f2"
+      ],
+      "event_types": [
+        "ZONE_EXPANSION",
+        "TENANT_INVESTMENT"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a13b97-6388-730c-b083-2db1558610be",
+        "cnd_01a13b98-1d76-70cd-83f2-0677fefca5f2"
+      ],
+      "event_types": [
+        "ZONE_EXPANSION",
+        "TENANT_INVESTMENT"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a13b97-8977-7175-bd27-bc27a77c6220",
+        "cnd_01a13b98-1d76-70cd-83f2-0677fefca5f2"
+      ],
+      "event_types": [
+        "ZONE_EXPANSION",
+        "TENANT_INVESTMENT"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a13b97-ac78-70b9-84d8-04f9f3c3fc32",
+        "cnd_01a13b98-1d76-70cd-83f2-0677fefca5f2"
+      ],
+      "event_types": [
+        "ZONE_EXPANSION",
+        "TENANT_INVESTMENT"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a13b97-d73c-7134-b12a-fc349149c7b5",
+        "cnd_01a13b98-1d76-70cd-83f2-0677fefca5f2"
+      ],
+      "event_types": [
+        "ZONE_EXPANSION",
+        "TENANT_INVESTMENT"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a13b98-0034-722b-83cb-8a5375d3afb4",
+        "cnd_01a13b98-1d76-70cd-83f2-0677fefca5f2"
+      ],
+      "event_types": [
+        "ZONE_EXPANSION",
+        "TENANT_INVESTMENT"
+      ]
+    }
+  ],
+  "groups": 12,
+  "issues": [],
+  "merged_clusters": [
+    [
+      "grp_01a13b97-39d0-73be-bb59-dd3c3ca980dd",
+      "grp_01a13b98-1d76-70cd-83f2-0677fefca5f2"
+    ],
+    [
+      "grp_01a13b9a-c4e5-73d7-860b-5f0cfce55690",
+      "grp_01a13b9a-f68a-70de-8d91-257d453ac39a"
+    ],
+    [
+      "grp_01a13b9c-8c29-72a8-9cc1-9f2ab2c2721a",
+      "grp_01a13b9c-b307-72ed-b69e-0070a35957e9"
+    ]
+  ],
+  "not_merged": []
+}
