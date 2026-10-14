@@ -1,0 +1,31 @@
+{
+  "candidates": 16,
+  "duplicate_adjudication": {
+    "adjudicator_calls": 4,
+    "ambiguous_pairs": 4,
+    "cache_hits": 0,
+    "different": 4,
+    "errors": 0,
+    "input_tokens": 4675,
+    "merged_clusters": 0,
+    "output_tokens": 323,
+    "same": 0,
+    "uncertain": 0
+  },
+  "event_type_disagreements": [
+    {
+      "candidate_ids": [
+        "cnd_01a13b2f-53a4-73c1-a118-c179bd4d41ea",
+        "cnd_01a13b31-566b-71a9-a48e-24ea37e048bb"
+      ],
+      "event_types": [
+        "PORT_CALL_CHANGE",
+        "PORT_CONGESTION"
+      ]
+    }
+  ],
+  "groups": 15,
+  "issues": [],
+  "merged_clusters": [],
+  "not_merged": []
+}

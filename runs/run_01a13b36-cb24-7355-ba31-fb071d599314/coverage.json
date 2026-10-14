@@ -1,0 +1,182 @@
+[
+  {
+    "checked_at": "2026-10-14T16:20:18.635910Z",
+    "failure_reason": null,
+    "items_found": 1,
+    "run_id": "run_01a13b36-cb24-7355-ba31-fb071d599314",
+    "source_name": "WAM (Emirates News Agency)",
+    "source_url": "https://wam.ae/",
+    "status": "CHECKED"
+  },
+  {
+    "checked_at": "2026-10-14T16:20:18.635910Z",
+    "failure_reason": null,
+    "items_found": 0,
+    "run_id": "run_01a13b36-cb24-7355-ba31-fb071d599314",
+    "source_name": "Government of Dubai Media Office",
+    "source_url": "https://mediaoffice.ae/",
+    "status": "NO_NEW_CONTENT"
+  },
+  {
+    "checked_at": "2026-10-14T16:20:18.635910Z",
+    "failure_reason": null,
+    "items_found": 6,
+    "run_id": "run_01a13b36-cb24-7355-ba31-fb071d599314",
+    "source_name": "The National",
+    "source_url": "https://thenationalnews.com/",
+    "status": "CHECKED"
+  },
+  {
+    "checked_at": "2026-10-14T16:20:18.635910Z",
+    "failure_reason": null,
+    "items_found": 4,
+    "run_id": "run_01a13b36-cb24-7355-ba31-fb071d599314",
+    "source_name": "Gulf News",
+    "source_url": "https://gulfnews.com/",
+    "status": "CHECKED"
+  },
+  {
+    "checked_at": "2026-10-14T16:20:18.635910Z",
+    "failure_reason": null,
+    "items_found": 7,
+    "run_id": "run_01a13b36-cb24-7355-ba31-fb071d599314",
+    "source_name": "UAE Ministry of Economy and Tourism",
+    "source_url": "https://moet.gov.ae/",
+    "status": "CHECKED"
+  },
+  {
+    "checked_at": "2026-10-14T16:20:18.635910Z",
+    "failure_reason": null,
+    "items_found": 0,
+    "run_id": "run_01a13b36-cb24-7355-ba31-fb071d599314",
+    "source_name": "UAE Ministry of Finance",
+    "source_url": "https://mof.gov.ae/",
+    "status": "NO_NEW_CONTENT"
+  },
+  {
+    "checked_at": "2026-10-14T16:20:18.635910Z",
+    "failure_reason": null,
+    "items_found": 1,
+    "run_id": "run_01a13b36-cb24-7355-ba31-fb071d599314",
+    "source_name": "Federal Authority for Identity, Citizenship, Customs and Port Security",
+    "source_url": "https://icp.gov.ae/",
+    "status": "CHECKED"
+  },
+  {
+    "checked_at": "2026-10-14T16:20:18.635910Z",
+    "failure_reason": null,
+    "items_found": 0,
+    "run_id": "run_01a13b36-cb24-7355-ba31-fb071d599314",
+    "source_name": "Dubai Customs",
+    "source_url": "https://dubaicustoms.gov.ae/",
+    "status": "NO_NEW_CONTENT"
+  },
+  {
+    "checked_at": "2026-10-14T16:20:18.635910Z",
+    "failure_reason": null,
+    "items_found": 0,
+    "run_id": "run_01a13b36-cb24-7355-ba31-fb071d599314",
+    "source_name": "Dubai Department of Economy and Tourism",
+    "source_url": "https://dubaidet.gov.ae/",
+    "status": "NO_NEW_CONTENT"
+  },
+  {
+    "checked_at": "2026-10-14T16:20:18.635910Z",
+    "failure_reason": null,
+    "items_found": 1,
+    "run_id": "run_01a13b36-cb24-7355-ba31-fb071d599314",
+    "source_name": "Jebel Ali Free Zone",
+    "source_url": "https://jafza.ae/",
+    "status": "CHECKED"
+  },
+  {
+    "checked_at": "2026-10-14T16:20:18.635910Z",
+    "failure_reason": null,
+    "items_found": 3,
+    "run_id": "run_01a13b36-cb24-7355-ba31-fb071d599314",
+    "source_name": "UAE Legislation portal",
+    "source_url": "https://uaelegislation.gov.ae/",
+    "status": "CHECKED"
+  },
+  {
+    "checked_at": "2026-10-14T16:20:18.635910Z",
+    "failure_reason": null,
+    "items_found": 1,
+    "run_id": "run_01a13b36-cb24-7355-ba31-fb071d599314",
+    "source_name": "Saudi Press Agency",
+    "source_url": "https://spa.gov.sa/",
+    "status": "CHECKED"
+  },
+  {
+    "checked_at": "2026-10-14T16:20:18.635910Z",
+    "failure_reason": null,
+    "items_found": 7,
+    "run_id": "run_01a13b36-cb24-7355-ba31-fb071d599314",
+    "source_name": "Zakat, Tax and Customs Authority",
+    "source_url": "https://zatca.gov.sa/",
+    "status": "CHECKED"
+  },
+  {
+    "checked_at": "2026-10-14T16:20:18.635910Z",
+    "failure_reason": null,
+    "items_found": 0,
+    "run_id": "run_01a13b36-cb24-7355-ba31-fb071d599314",
+    "source_name": "Saudi Ministry of Investment",
+    "source_url": "https://misa.gov.sa/",
+    "status": "NO_NEW_CONTENT"
+  },
+  {
+    "checked_at": "2026-10-14T16:20:18.635910Z",
+    "failure_reason": null,
+    "items_found": 0,
+    "run_id": "run_01a13b36-cb24-7355-ba31-fb071d599314",
+    "source_name": "Saudi Ports Authority",
+    "source_url": "https://mawani.gov.sa/",
+    "status": "NO_NEW_CONTENT"
+  },
+  {
+    "checked_at": "2026-10-14T16:20:18.635910Z",
+    "failure_reason": null,
+    "items_found": 0,
+    "run_id": "run_01a13b36-cb24-7355-ba31-fb071d599314",
+    "source_name": "Oman News Agency",
+    "source_url": "https://omannews.gov.om/",
+    "status": "NO_NEW_CONTENT"
+  },
+  {
+    "checked_at": "2026-10-14T16:20:18.635910Z",
+    "failure_reason": null,
+    "items_found": 0,
+    "run_id": "run_01a13b36-cb24-7355-ba31-fb071d599314",
+    "source_name": "Public Authority for Special Economic Zones and Free Zones",
+    "source_url": "https://opaz.gov.om/",
+    "status": "NO_NEW_CONTENT"
+  },
+  {
+    "checked_at": "2026-10-14T16:20:18.635910Z",
+    "failure_reason": null,
+    "items_found": 0,
+    "run_id": "run_01a13b36-cb24-7355-ba31-fb071d599314",
+    "source_name": "Qatar News Agency",
+    "source_url": "https://qna.org.qa/",
+    "status": "NO_NEW_CONTENT"
+  },
+  {
+    "checked_at": "2026-10-14T16:20:18.635910Z",
+    "failure_reason": null,
+    "items_found": 0,
+    "run_id": "run_01a13b36-cb24-7355-ba31-fb071d599314",
+    "source_name": "Bahrain News Agency",
+    "source_url": "https://bna.bh/",
+    "status": "NO_NEW_CONTENT"
+  },
+  {
+    "checked_at": "2026-10-14T16:20:18.635910Z",
+    "failure_reason": null,
+    "items_found": 0,
+    "run_id": "run_01a13b36-cb24-7355-ba31-fb071d599314",
+    "source_name": "Kuwait News Agency",
+    "source_url": "https://kuna.net.kw/",
+    "status": "NO_NEW_CONTENT"
+  }
+]

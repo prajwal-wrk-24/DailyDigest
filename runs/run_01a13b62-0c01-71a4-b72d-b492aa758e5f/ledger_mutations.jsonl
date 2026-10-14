@@ -1,0 +1,13 @@
+{"candidate_id":"cnd_01a13b6a-136d-729e-bfb9-29ccd123b784","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a13b63-1891-7326-b722-2288a8d13c76","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a13b63-5b1f-71d4-9474-3d2a195b9f2b","action":"UPDATE","target_event_id":"evt_01a1104b-5aaa-721a-adb8-53154cb88fed","new_status":null,"reason":"a developing signal on an already tracked development; extends it"}
+{"candidate_id":"cnd_01a13b65-4578-701d-8cd8-72a8c1b33abf","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a13b66-0090-72ac-ba13-3d0a77722f1b","action":"NONE","target_event_id":null,"new_status":null,"reason":"REJECT never creates or modifies a story"}
+{"candidate_id":"cnd_01a13b66-e066-70cc-a98d-cc93673c2021","action":"CREATE","target_event_id":null,"new_status":"MONITORING","reason":"MONITOR judged worth tracking; opens as MONITORING"}
+{"candidate_id":"cnd_01a13b67-29a5-7247-827e-a6eba61cc11d","action":"UPDATE","target_event_id":"evt_01a1104b-5aaa-7218-a855-362edcd7fb6b","new_status":null,"reason":"a material new milestone on an already tracked development"}
+{"candidate_id":"cnd_01a13b68-d2e6-721f-8bab-d487e5317eec","action":"NONE","target_event_id":null,"new_status":null,"reason":"REJECT never creates or modifies a story"}
+{"candidate_id":"cnd_01a13b69-2458-73cc-9ea5-adfb30b3f7dd","action":"NONE","target_event_id":null,"new_status":null,"reason":"REJECT never creates or modifies a story"}
+{"candidate_id":"cnd_01a13b69-483d-72a4-b954-931245f864f6","action":"UPDATE","target_event_id":"evt_01a0fb8b-4b43-7324-97c2-cd52f0f5e105","new_status":null,"reason":"a material new milestone on an already tracked development"}
+{"candidate_id":"cnd_01a13b69-d9bc-7172-af4d-c19eef55fc6d","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a13b69-fafb-7286-a9aa-b46fd34e10dc","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a13b6a-2cdf-738c-9cc5-4e66037bb0d2","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}

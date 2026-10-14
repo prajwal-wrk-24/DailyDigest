@@ -1,0 +1,46 @@
+{
+  "candidates": 8,
+  "duplicate_adjudication": {
+    "adjudicator_calls": 1,
+    "ambiguous_pairs": 1,
+    "cache_hits": 0,
+    "different": 0,
+    "errors": 0,
+    "input_tokens": 1522,
+    "merged_clusters": 1,
+    "output_tokens": 67,
+    "same": 1,
+    "uncertain": 0
+  },
+  "event_type_disagreements": [
+    {
+      "candidate_ids": [
+        "cnd_01a13b5f-f923-721b-a147-e83340965fb2",
+        "cnd_01a13b60-35d1-7359-98c4-33b6313749b7"
+      ],
+      "event_types": [
+        "LOGISTICS_MARKET_EXPANSION",
+        "OTHER_LOGISTICS_DEVELOPMENT"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a13b60-1233-7085-8733-4e558ba5cd8f",
+        "cnd_01a13b60-35d1-7359-98c4-33b6313749b7"
+      ],
+      "event_types": [
+        "LOGISTICS_MARKET_EXPANSION",
+        "OTHER_LOGISTICS_DEVELOPMENT"
+      ]
+    }
+  ],
+  "groups": 3,
+  "issues": [],
+  "merged_clusters": [
+    [
+      "grp_01a13b5f-f923-721b-a147-e83340965fb2",
+      "grp_01a13b60-35d1-7359-98c4-33b6313749b7"
+    ]
+  ],
+  "not_merged": []
+}
