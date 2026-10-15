@@ -1,0 +1,1252 @@
+{
+  "digest_date": "2026-10-15",
+  "window": {
+    "start": "2026-10-13T20:00:00Z",
+    "end": "2026-10-14T20:00:00Z",
+    "timezone": "Asia/Dubai"
+  },
+  "verified_count": 88,
+  "entries": [
+    {
+      "ref": "E01",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a13e1f-c1bb-729a-887b-e514fd739861",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-14T19:00:18Z",
+          "story_id": null,
+          "milestone_id": null,
+          "intelligence_domain": "GOVERNMENT_REGULATION",
+          "monitoring_area": "Government & Regulation",
+          "event_type": "REGULATION_ADOPTED",
+          "event_type_label": "Regulation Adopted",
+          "headline": "Saudi Arabia imposes definitive anti-dumping duties on Chinese aluminum beverage-can caps",
+          "summary": "Saudi Arabia imposed definitive anti-dumping duties of 15.8% to 38.7% on imports of aluminum easy-open caps for beverage cans originating from China, changing the import costs for the affected goods.",
+          "previous_state": null,
+          "new_state": null,
+          "event_date": null,
+          "entities": [
+            "Saudi Arabia"
+          ],
+          "geographies": [
+            "Saudi Arabia",
+            "China"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "LOGISTICS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "Saudi Gazette reports definitive duties of 15.8%–38.7%, and Global Trade Alert independently records their imposition in October 2026. The measure changes import costs for the affected goods.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://x.com/Saudi_Gazette/status/2110279452236091459"
+          ]
+        }
+      ],
+      "story": null,
+      "release": null,
+      "sources": [
+        {
+          "ref": "E01-S1",
+          "url": "https://x.com/Saudi_Gazette/status/2110279452236091459",
+          "publisher": "X",
+          "title": "Saudi Gazette on X: \"Saudi Arabia has imposed definitive anti-dumping duties ranging between 15.8 percent and 38.7 percent on imports of aluminum easy-open caps for beverage cans originating from China. https://t.co/0nNRdV2XAQ\" / X",
+          "publication_date": "2026-10-14",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E02",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a13e1f-d921-73fa-aeca-229bf58cd766",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-14T19:00:19Z",
+          "story_id": null,
+          "milestone_id": null,
+          "intelligence_domain": "GOVERNMENT_REGULATION",
+          "monitoring_area": "Government & Regulation",
+          "event_type": "REGULATION_EFFECTIVE",
+          "event_type_label": "Regulation Effective",
+          "headline": "Saudi Arabia’s anti-dumping duties on Chinese aluminum beverage can lids take effect",
+          "summary": "Saudi Arabia’s definitive anti-dumping duties of 15.8% to 38.7% on Chinese aluminum beverage can lids, covering closures with diameters from 50 to 63 millimeters, took effect.",
+          "previous_state": null,
+          "new_state": "Definitive Saudi anti-dumping duties of 15.8%–38.7% on Chinese aluminum beverage-can lids are in force for five years.",
+          "event_date": "2026-10-13",
+          "entities": [],
+          "geographies": [
+            "Saudi Arabia",
+            "China"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "LOGISTICS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "Saudi Gazette explicitly reports that the duties took effect on October 13. The measure changes import costs for the specified goods in Saudi Arabia.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://uecn.org/saudi-arabia-imposes-anti-dumping-duties-on-chinese-aluminum-can-lids/"
+          ]
+        }
+      ],
+      "story": null,
+      "release": null,
+      "sources": [
+        {
+          "ref": "E02-S1",
+          "url": "https://uecn.org/saudi-arabia-imposes-anti-dumping-duties-on-chinese-aluminum-can-lids/",
+          "publisher": "Uecn",
+          "title": "Saudi Arabia Imposes Anti-Dumping Duties on Chinese Aluminum Can Lids | UECN",
+          "publication_date": "2026-10-14",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E03",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a13e42-0a69-710d-a1ff-5f480ec30076",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-14T19:01:16Z",
+          "story_id": null,
+          "milestone_id": null,
+          "intelligence_domain": "LOGISTICS",
+          "monitoring_area": "Logistics",
+          "event_type": "LOGISTICS_MARKET_EXPANSION",
+          "event_type_label": "Logistics Market Expansion",
+          "headline": "FedEx earns pharma certification for Dubai World Central hub",
+          "summary": "FedEx’s Dubai World Central hub secured IATA CEIV Pharma certification, enhancing its healthcare logistics capabilities, including temperature-controlled storage.",
+          "previous_state": null,
+          "new_state": null,
+          "event_date": null,
+          "entities": [
+            "FedEx",
+            "Dubai World Central hub",
+            "IATA CEIV Pharma"
+          ],
+          "geographies": [
+            "United Arab Emirates"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "LOGISTICS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "FedEx’s announcement and independent coverage establish IATA CEIV Pharma certification at its DWC regional hub, a material pharmaceutical-logistics credential in the GCC. The evidence does not establish a newly launched service or added storage capacity.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://www.aircargonews.net/ground-handler/2026/10/fedex-dubai-facility-gains-iata-ceiv-pharma-certification/"
+          ]
+        }
+      ],
+      "story": null,
+      "release": null,
+      "sources": [
+        {
+          "ref": "E03-S1",
+          "url": "https://www.aircargonews.net/ground-handler/2026/10/fedex-dubai-facility-gains-iata-ceiv-pharma-certification/",
+          "publisher": "Air Cargo News",
+          "title": "FedEx Dubai facility gains IATA CEIV Pharma certification - Air Cargo News",
+          "publication_date": "2026-10-09",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E04",
+      "section": "UPDATES",
+      "developments": [
+        {
+          "development_id": "cnd_01a13e1b-1710-72dc-a0e7-54ec155338fa",
+          "decision": "UPDATE",
+          "report_eligible": true,
+          "verified_at": "2026-10-14T19:00:10Z",
+          "story_id": "evt_01a0efea-6e18-73b6-8c8b-0eaa2fb99551",
+          "milestone_id": "mst_01a13e1e-22f4-72bf-a2da-50dde3ea9fdf",
+          "intelligence_domain": "FREIGHT_SHIPPING_MARKETS",
+          "monitoring_area": "Shipping & Maritime",
+          "event_type": "ROUTE_DISRUPTION",
+          "event_type_label": "Route Disruption",
+          "headline": "Tanker attacks and a cargo-ship sinking reported around the Strait of Hormuz",
+          "summary": "The result reports that at least 12 tankers were attacked in and around a waterway during the preceding week, citing the UK Maritime Trade Operations agency. It also reports that a cargo ship sank after hitting a naval mine in the Strait of Hormuz, citing Iran's Islamic Revolutionary Guard Corps Navy. These incidents indicate an unfolding maritime security disruption.",
+          "previous_state": "Ongoing Hormuz disruption with reported tanker attacks and projectile strikes on two container ships; no sinking established.",
+          "new_state": "Multiple outlets report container-ship sinkings amid further attacks in or near the Strait of Hormuz. The cause of one reported sinking is unresolved.",
+          "event_date": null,
+          "entities": [
+            "UK Maritime Trade Operations",
+            "Islamic Revolutionary Guard Corps Navy",
+            "tankers",
+            "cargo ship"
+          ],
+          "geographies": [
+            "Iran"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "MARINE_SERVICES"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "Reported ship sinkings are a material escalation of the tracked Hormuz disruption, beyond its previously recorded vessel strikes.",
+          "evidence_conflicts": [
+            "The Independent reports an Iranian Guards claim that a ship sank after hitting a naval mine; gCaptain describes a containership sinking after a projectile strike. The supplied snippets do not resolve the cause or identify whether they describe the same vessel."
+          ],
+          "release": null,
+          "source_urls": [
+            "https://www.thenationalnews.com/business/economy/2026/10/15/imf-official-says-buffers-against-iran-war-price-shock-are-narrowing/"
+          ]
+        },
+        {
+          "development_id": "cnd_01a13e1b-34ff-73e9-a1cf-93f3ceea9539",
+          "decision": "UPDATE",
+          "report_eligible": true,
+          "verified_at": "2026-10-14T19:00:11Z",
+          "story_id": "evt_01a0efea-6e18-73b6-8c8b-0eaa2fb99551",
+          "milestone_id": "mst_01a13e1e-22f5-7005-8789-172b2fb95c54",
+          "intelligence_domain": "OCEAN_CARRIERS",
+          "monitoring_area": "Shipping & Maritime",
+          "event_type": "OTHER_SHIPPING_EVENT",
+          "event_type_label": "Other Shipping Event",
+          "headline": "Container ship struck by unknown projectile while transiting the Strait of Hormuz",
+          "summary": "UKMTO reported that a 19,000-tonne container ship was struck by an unknown projectile while outbound through the Strait of Hormuz. The result establishes a specific maritime security incident but does not report wider disruption to the route.",
+          "previous_state": "The tracked Hormuz security picture already included projectile strikes on two container ships, one outbound and one inbound.",
+          "new_state": "A Singapore-flagged container ship is now reported to have sunk after a projectile strike near Hormuz; the evidence does not establish whether it was the previously reported outbound ship.",
+          "event_date": null,
+          "entities": [
+            "UK Maritime Trade Operations (UKMTO)"
+          ],
+          "geographies": [],
+          "corridors": [
+            "Strait of Hormuz"
+          ],
+          "business_lines": [
+            "LOGISTICS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The sinking is a material escalation in the ongoing Hormuz maritime security picture. The evidence establishes no further route disruption.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://gulfnews.com/world/mena/riyadh-missile-attack-falling-shrapnel-injures-resident-as-houthis-claim-new-airport-strike-1.500709746"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a0efea-6e18-73b6-8c8b-0eaa2fb99551",
+        "title": "Strait of Hormuz remains closed, prompting Iraq to route fuel imports via Syria",
+        "status": "ACTIVE",
+        "first_seen_on": "2026-09-29",
+        "event_date": "2026-10-06",
+        "tracked_before_window": true,
+        "prior_milestones": [
+          {
+            "milestone_id": "mst_01a0efea-6e18-73b7-86f4-1a685f93751b",
+            "occurred_on": null,
+            "recorded_on": "2026-09-29",
+            "description": "Iraq has begun importing gasoline via a Syrian port under a reported three-month arrangement while the Strait of Hormuz remains closed.",
+            "decision": "NEW"
+          },
+          {
+            "milestone_id": "mst_01a13b36-cb14-705b-8d76-3097d701c7ba",
+            "occurred_on": null,
+            "recorded_on": "2026-10-12",
+            "description": "WWD reports Sohar handling more than 180,000 TEUs a week of displaced cargo. Further vessel strikes are reported, but the timing of those incidents is uncertain.",
+            "decision": "UPDATE"
+          },
+          {
+            "milestone_id": "mst_01a13b36-cb15-70da-8118-940acab1cbc2",
+            "occurred_on": null,
+            "recorded_on": "2026-10-12",
+            "description": "The ongoing Hormuz security picture now includes reports of projectile strikes on two container ships, one outbound and one inbound. No further route disruption is established.",
+            "decision": "UPDATE"
+          }
+        ],
+        "omitted_prior_milestones": 5
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E04-S1",
+          "url": "https://www.thenationalnews.com/business/economy/2026/10/15/imf-official-says-buffers-against-iran-war-price-shock-are-narrowing/",
+          "publisher": "The National",
+          "title": "IMF official says buffers against Iran war price shock are narrowing | The National",
+          "publication_date": "2026-10-15",
+          "tier": "TIER_2",
+          "source_type": "NEWS_MEDIA"
+        },
+        {
+          "ref": "E04-S2",
+          "url": "https://gulfnews.com/world/mena/riyadh-missile-attack-falling-shrapnel-injures-resident-as-houthis-claim-new-airport-strike-1.500709746",
+          "publisher": "Gulf News",
+          "title": "Houthis claim Riyadh airport missile attack as US CENTCOM rejects Iran’s allegations",
+          "publication_date": "2026-10-15",
+          "tier": "TIER_2",
+          "source_type": "NEWS_MEDIA"
+        }
+      ]
+    },
+    {
+      "ref": "E05",
+      "section": "UPDATES",
+      "developments": [
+        {
+          "development_id": "cnd_01a13e1b-64e5-7204-8bdf-707a6412bb2b",
+          "decision": "UPDATE",
+          "report_eligible": true,
+          "verified_at": "2026-10-14T19:00:12Z",
+          "story_id": "evt_01a13b78-3a6d-7269-bc7c-9df28ff5011b",
+          "milestone_id": "mst_01a13e1e-22f6-7205-821a-2fda3d95b566",
+          "intelligence_domain": "OCEAN_CARRIERS",
+          "monitoring_area": "Shipping & Maritime",
+          "event_type": "OTHER_SHIPPING_EVENT",
+          "event_type_label": "Other Shipping Event",
+          "headline": "Singapore-flagged container ship GFS Pride sinks after damage and fire",
+          "summary": "Singapore's Maritime and Port Authority confirmed that the container ship GFS Pride sank after sustaining damage and catching fire. Iranian media claimed the vessel had violated Hormuz rules, but the cause of the damage and the alleged mine strike were not conclusively established.",
+          "previous_state": "An unidentified cargo ship reportedly sank after a claimed mine strike; its crew's fate was unclear.",
+          "new_state": "Singapore's Maritime and Port Authority confirms GFS Pride sank after damage and a fire, and all 21 crew were evacuated without injury. The claimed mine strike remains unconfirmed.",
+          "event_date": null,
+          "entities": [
+            "GFS Pride",
+            "Singapore Maritime and Port Authority",
+            "Tehran Times"
+          ],
+          "geographies": [
+            "Singapore"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "LOGISTICS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "Officially attributed confirmation identifies the vessel and establishes its loss in the Strait of Hormuz, a material maritime security incident on a Gulf trade corridor.",
+          "evidence_conflicts": [
+            "Iranian accounts claim a naval mine strike; reports citing Singapore's authority describe a projectile strike. The precise cause is not established."
+          ],
+          "release": null,
+          "source_urls": [
+            "https://gulfnews.com/world/mena/iranian-media-shows-new-footage-of-container-ship-sinking-tehran-claims-vessel-violated-hormuz-rules-1.500711159"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a13b78-3a6d-7269-bc7c-9df28ff5011b",
+        "title": "Cargo ship reportedly sinks after striking a naval mine in the Strait of Hormuz",
+        "status": "ACTIVE",
+        "first_seen_on": "2026-10-13",
+        "event_date": null,
+        "tracked_before_window": true,
+        "prior_milestones": [
+          {
+            "milestone_id": "mst_01a13b78-3a6e-7137-9c39-11f5e8d62609",
+            "occurred_on": null,
+            "recorded_on": "2026-10-13",
+            "description": "Cargo ship reportedly sinks after striking a naval mine in the Strait of Hormuz",
+            "decision": "NEW"
+          }
+        ],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E05-S1",
+          "url": "https://gulfnews.com/world/mena/iranian-media-shows-new-footage-of-container-ship-sinking-tehran-claims-vessel-violated-hormuz-rules-1.500711159",
+          "publisher": "Gulf News",
+          "title": "Iranian media shows new footage of container ship sinking — Tehran claims vessel 'violated' Hormuz rules",
+          "publication_date": "2026-10-15",
+          "tier": "TIER_2",
+          "source_type": "NEWS_MEDIA"
+        }
+      ]
+    },
+    {
+      "ref": "E06",
+      "section": "WATCHLIST",
+      "developments": [
+        {
+          "development_id": "cnd_01a13e4a-f5f0-719b-bc49-9835e07e60d5",
+          "decision": "MONITOR",
+          "report_eligible": true,
+          "verified_at": "2026-10-14T19:01:22Z",
+          "story_id": "evt_01a13e4f-104f-7093-8c87-a080c14eb2dc",
+          "milestone_id": "mst_01a13e4f-1050-7223-ac5d-9a5c56b9e330",
+          "intelligence_domain": "MACROECONOMICS_TRADE",
+          "monitoring_area": "Macroeconomic & Trade Releases",
+          "event_type": "INDICATOR_FORECAST",
+          "event_type_label": "Indicator Forecast",
+          "headline": "IMF forecast: Bahrain real GDP to contract 11.3% in 2026",
+          "summary": "The IMF forecasts Bahrain GDP to contract by 11.3% in 2026. The article frames the regional outlook amid war.",
+          "previous_state": null,
+          "new_state": "Reported IMF forecast for Bahrain’s 2026 GDP; issuer confirmation pending",
+          "event_date": null,
+          "entities": [
+            "IMF"
+          ],
+          "geographies": [
+            "Bahrain"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "CROSS_BUSINESS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "Three outlets report an IMF forecast of an 11.3% contraction in Bahrain’s 2026 GDP, but the supplied IMF excerpts do not confirm the figure. This would be a material forecast for a configured indicator; the IMF’s forecast table or release would settle the reported figure.",
+          "evidence_conflicts": [],
+          "release": {
+            "indicator_id": "bahrain-gdp",
+            "reference_period": "2026",
+            "kind": "FORECAST",
+            "issuer_id": "imf",
+            "figures": [
+              {
+                "measure": "real-growth-yoy-pct",
+                "value": -11.3,
+                "previous_value": null,
+                "previous_period": null
+              }
+            ]
+          },
+          "source_urls": [
+            "https://www.aljazeera.com/economy/2026/10/13/middle-east-and-central-asias-economy-to-shrink-in-2026-amid-war-imf-says"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a13e4f-104f-7093-8c87-a080c14eb2dc",
+        "title": "IMF forecast: Bahrain real GDP to contract 11.3% in 2026",
+        "status": "MONITORING",
+        "first_seen_on": "2026-10-14",
+        "event_date": null,
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": {
+        "indicator_id": "bahrain-gdp",
+        "indicator_name": "Bahrain GDP",
+        "geography": "Bahrain",
+        "reference_period": "2026",
+        "latest_kind": "FORECAST",
+        "stages": [
+          {
+            "kind": "FORECAST",
+            "issuer_id": "imf",
+            "issuer_name": "International Monetary Fund",
+            "recorded_on": "2026-10-14",
+            "occurred_on": null,
+            "reported_today": true,
+            "figures": [
+              {
+                "measure": "real-growth-yoy-pct",
+                "label": "Real GDP growth, year on year",
+                "unit": "percent",
+                "value": -11.3,
+                "previous_value": null,
+                "previous_period": null
+              }
+            ]
+          }
+        ],
+        "comparisons": []
+      },
+      "sources": [
+        {
+          "ref": "E06-S1",
+          "url": "https://www.aljazeera.com/economy/2026/10/13/middle-east-and-central-asias-economy-to-shrink-in-2026-amid-war-imf-says",
+          "publisher": "Al Jazeera",
+          "title": "Middle East and Central Asia’s economy to shrink in 2026 amid war, IMF says | Business and Economy News | Al Jazeera",
+          "publication_date": "2026-10-13",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E07",
+      "section": "WATCHLIST",
+      "developments": [
+        {
+          "development_id": "cnd_01a13e4c-e73d-72b1-89d9-1b0db619d5a6",
+          "decision": "MONITOR",
+          "report_eligible": true,
+          "verified_at": "2026-10-14T19:01:26Z",
+          "story_id": "evt_01a12f31-7e70-72dd-835d-57961f41bac4",
+          "milestone_id": "mst_01a13e4f-1050-7224-90b2-12e8a373045d",
+          "intelligence_domain": "MACROECONOMICS_TRADE",
+          "monitoring_area": "Macroeconomic & Trade Releases",
+          "event_type": "INDICATOR_FORECAST",
+          "event_type_label": "Indicator Forecast",
+          "headline": "IMF forecast: Oman real GDP growth of 4.1% in 2026",
+          "summary": "Oman is forecast to grow by 4.1% in 2026, while regional neighbours face contraction amid the Middle East war and disruption to shipping through the Strait of Hormuz.",
+          "previous_state": "World Bank 2026 Oman GDP growth forecast of 3.1% reported; issuer confirmation pending.",
+          "new_state": "An additional 2026 Oman GDP growth forecast of 4.1% is attributed to the IMF; the figure awaits IMF confirmation.",
+          "event_date": null,
+          "entities": [
+            "IMF"
+          ],
+          "geographies": [
+            "Oman"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "CROSS_BUSINESS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "Two regional outlets report a new IMF forecast for a configured indicator, but the supplied IMF October WEO result does not show the 4.1% figure. The potential revision matters now; IMF data confirming the figure would settle it.",
+          "evidence_conflicts": [
+            "An undated Omani foreign-ministry result attributes a 3.5% 2026 growth forecast to the IMF, versus the reported 4.1%; the evidence does not establish whether these are different forecast vintages."
+          ],
+          "release": {
+            "indicator_id": "oman-gdp",
+            "reference_period": "2026",
+            "kind": "FORECAST",
+            "issuer_id": "imf",
+            "figures": [
+              {
+                "measure": "real-growth-yoy-pct",
+                "value": 4.1,
+                "previous_value": null,
+                "previous_period": null
+              }
+            ]
+          },
+          "source_urls": [
+            "https://www.muscatdaily.com/2026/10/14/oman-economy-to-grow-4-1-as-gulf-faces-contraction-imf/"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a12f31-7e70-72dd-835d-57961f41bac4",
+        "title": "World Bank forecast: Oman real GDP growth of 3.1% in 2026",
+        "status": "MONITORING",
+        "first_seen_on": "2026-10-11",
+        "event_date": null,
+        "tracked_before_window": true,
+        "prior_milestones": [
+          {
+            "milestone_id": "mst_01a12f31-7e70-72de-ba44-07f6641af6c3",
+            "occurred_on": null,
+            "recorded_on": "2026-10-11",
+            "description": "World Bank forecast of 3.1% Oman real GDP growth in 2026 reported; issuer confirmation pending",
+            "decision": "MONITOR"
+          }
+        ],
+        "omitted_prior_milestones": 0
+      },
+      "release": {
+        "indicator_id": "oman-gdp",
+        "indicator_name": "Oman GDP",
+        "geography": "Oman",
+        "reference_period": "2026",
+        "latest_kind": "FORECAST",
+        "stages": [
+          {
+            "kind": "FORECAST",
+            "issuer_id": "world-bank",
+            "issuer_name": "World Bank",
+            "recorded_on": "2026-10-11",
+            "occurred_on": null,
+            "reported_today": false,
+            "figures": [
+              {
+                "measure": "real-growth-yoy-pct",
+                "label": "Real GDP growth, year on year",
+                "unit": "percent",
+                "value": 3.1,
+                "previous_value": null,
+                "previous_period": null
+              }
+            ]
+          },
+          {
+            "kind": "FORECAST",
+            "issuer_id": "imf",
+            "issuer_name": "International Monetary Fund",
+            "recorded_on": "2026-10-14",
+            "occurred_on": null,
+            "reported_today": true,
+            "figures": [
+              {
+                "measure": "real-growth-yoy-pct",
+                "label": "Real GDP growth, year on year",
+                "unit": "percent",
+                "value": 4.1,
+                "previous_value": null,
+                "previous_period": null
+              }
+            ]
+          }
+        ],
+        "comparisons": []
+      },
+      "sources": [
+        {
+          "ref": "E07-S1",
+          "url": "https://www.muscatdaily.com/2026/10/14/oman-economy-to-grow-4-1-as-gulf-faces-contraction-imf/",
+          "publisher": "Muscat Daily",
+          "title": "Oman economy to grow 4.1% as Gulf faces contraction, IMF says",
+          "publication_date": "2026-10-14",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    }
+  ],
+  "excluded": [
+    {
+      "development_id": "cnd_01a13e17-6412-71a8-8c48-cdca4ec35ba8",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:00Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Strait of Hormuz reported closed, with cargo routed via Fujairah and Khor Fakkan to Jebel Ali"
+    },
+    {
+      "development_id": "cnd_01a13e17-8971-7352-be1f-a41d3195da32",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:01Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Maersk and Hapag-Lloyd resume FM1 with a revised Middle East itinerary"
+    },
+    {
+      "development_id": "cnd_01a13e17-e427-71ee-90aa-76beffa2bd71",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:02Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Gemini to relaunch Asia–Middle East loop, dropping Jebel Ali call"
+    },
+    {
+      "development_id": "cnd_01a13e18-3106-7107-8aa3-29458ec9f8bf",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:03Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Hapag-Lloyd to resume AGX service with a new rotation"
+    },
+    {
+      "development_id": "cnd_01a13e19-39a0-73c2-9400-82172a606913",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:04Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "War-risk premiums rise for private shipping around the Strait of Hormuz"
+    },
+    {
+      "development_id": "cnd_01a13e19-a82a-71d4-97c1-5f62f7e18eb8",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:05Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Global Feeder Services increases capacity on India–Middle East trade"
+    },
+    {
+      "development_id": "cnd_01a13e1a-1439-715f-8611-d58bc7cd624e",
+      "decision": "REJECT",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:06Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "CMA CGM reports MSC JOANNA will phase out from Singapore"
+    },
+    {
+      "development_id": "cnd_01a13e1a-399a-710d-a8fa-f58ee5f6a34f",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:07Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "New Hormuz attacks displace cargo to Sohar"
+    },
+    {
+      "development_id": "cnd_01a13e1a-a30f-7055-bf4d-8f2dd327c828",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:08Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Ongoing Red Sea and Suez disruption keeps traffic diverted around the Cape of Good Hope"
+    },
+    {
+      "development_id": "cnd_01a13e1a-c914-72c7-8ea9-e18463806a4d",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:09Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Maersk and Hapag-Lloyd plan to resume Suez routing for AE12"
+    },
+    {
+      "development_id": "cnd_01a13e1b-8f76-7293-8fd6-2a1d1f8b7317",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:13Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "IRGC Navy claims container ship sank after striking a mine near the Strait of Hormuz"
+    },
+    {
+      "development_id": "cnd_01a13e1e-6ba4-732b-a07b-a7a19bd6bc82",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:14Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE and Saudi Arabia sign rail and energy agreement"
+    },
+    {
+      "development_id": "cnd_01a13e1e-8d8f-734a-b324-75bd64a4a8b7",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:15Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "India raises gold import tariff to 15%"
+    },
+    {
+      "development_id": "cnd_01a13e1f-045c-7349-bc6c-54a65d17a4af",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:16Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE issues Federal Decree Law promulgating the Civil Transactions Law"
+    },
+    {
+      "development_id": "cnd_01a13e1f-2148-735b-bbbb-2754392fb114",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:17Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE Federal Decree by Law promulgates the Civil Transactions Law"
+    },
+    {
+      "development_id": "cnd_01a13e20-255a-71f4-bf3f-8241da57143e",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:20Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "US sanctions target UAE-based ship management companies linked to Iranian oil transport"
+    },
+    {
+      "development_id": "cnd_01a13e20-6c15-7183-96f1-ecba860e6f66",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:21Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "US sanctions UAE firms over Iranian petrochemical trade"
+    },
+    {
+      "development_id": "cnd_01a13e20-9e1b-7184-a219-b7b28f01dda3",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:22Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Iran establishes authority to regulate maritime transit"
+    },
+    {
+      "development_id": "cnd_01a13e20-bb1a-71bf-be9a-330565f605b7",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:23Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "US sanctions ships and other targets linked to Iran’s shadow fleet"
+    },
+    {
+      "development_id": "cnd_01a13e21-07a3-72fc-816e-fac028915556",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:24Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE issues new hybrid mismatch decree"
+    },
+    {
+      "development_id": "cnd_01a13e21-3008-7116-aa1d-ee7c543cc861",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:25Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Saudi Arabia issued implementing regulations for its four special economic zones"
+    },
+    {
+      "development_id": "cnd_01a13e21-e3f2-72e6-8f3d-e69a50b60f31",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:26Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE and Thailand conclude negotiations for a Comprehensive Economic Partnership Agreement"
+    },
+    {
+      "development_id": "cnd_01a13e21-f686-734d-9d9b-014148298982",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:27Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE and Thailand conclude CEPA negotiations"
+    },
+    {
+      "development_id": "cnd_01a13e22-0dee-72da-815c-7ad8a286c309",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:28Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE signs trade agreement with Azerbaijan"
+    },
+    {
+      "development_id": "cnd_01a13e22-1f00-73aa-9317-c21a10e6e9bf",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:29Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE and Thailand conclude CEPA negotiations"
+    },
+    {
+      "development_id": "cnd_01a13e22-6a39-71ac-9e87-2f1c4dfe5d6b",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:30Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE Commercial Companies Law amendment issued"
+    },
+    {
+      "development_id": "cnd_01a13e22-7c4d-73e6-aa48-2a15be84d2a3",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:31Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE decision amending tax-violation penalties enters into force"
+    },
+    {
+      "development_id": "cnd_01a13e25-4874-712b-b6d1-7fbd4b314cca",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:32Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "DP World signs 15-year concession to operate New Mooring Container Terminal"
+    },
+    {
+      "development_id": "cnd_01a13e25-fa56-7160-ab4e-fdb587a9ac99",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:33Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "AD Ports Group signs agreement to develop a multi-purpose port with investment exceeding JD130 million"
+    },
+    {
+      "development_id": "cnd_01a13e26-1e3b-7073-9496-df83bda558da",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:34Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Abu Dhabi Ports acquired a 19.33% stake in Alexandria Container and Cargo Handling"
+    },
+    {
+      "development_id": "cnd_01a13e26-493f-7036-99eb-29566bfbeb62",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:35Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Saudi Global Ports launches terminal operating system at King Abdulaziz Port"
+    },
+    {
+      "development_id": "cnd_01a13e26-86ed-718b-aa34-fd7672c04992",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:36Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Saudi Ports Authority expresses interest in investing in India’s Vadhavan and Galathea Bay port projects"
+    },
+    {
+      "development_id": "cnd_01a13e26-f8d0-7129-9ec2-5821b296c89a",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:37Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "RSGT expresses interest in implementing three Chittagong port projects under PPP"
+    },
+    {
+      "development_id": "cnd_01a13e27-65bc-73a9-b895-dce23811001a",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:38Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Bangladesh committee gives in-principle approval to DP World’s 15-year NCT concession"
+    },
+    {
+      "development_id": "cnd_01a13e27-af00-71f9-a72d-0e6b834944a7",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:39Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "VOC Port project restructuring includes capacity enhancement"
+    },
+    {
+      "development_id": "cnd_01a13e28-d8fd-729e-8fd5-06b26ef1a11b",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:40Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Gulftainer is expanding Khorfakkan Port’s container capacity"
+    },
+    {
+      "development_id": "cnd_01a13e29-0958-7179-a44e-0516e05e19a5",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:41Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Gulftainer and EGA sign agreement to expand aluminium exports through Khorfakkan Port"
+    },
+    {
+      "development_id": "cnd_01a13e29-9173-72fd-bd84-07db78e03326",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:42Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "BlackRock reaches a 5% holding in Hutchison Port Holdings Trust"
+    },
+    {
+      "development_id": "cnd_01a13e29-bbaf-718a-be81-02c8d78c9043",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:43Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Durban port terminal began operating under a 25-year concession"
+    },
+    {
+      "development_id": "cnd_01a13e29-d757-70be-9672-4b943e485981",
+      "decision": "REJECT",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:44Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "ICTSI launches South Luzon Container Terminal in Batangas"
+    },
+    {
+      "development_id": "cnd_01a13e29-ebcb-7345-84da-721fd9b5c869",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:45Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "ICTSI’s Subic concessions extended by 25 years"
+    },
+    {
+      "development_id": "cnd_01a13e2a-1b38-73b6-8e7c-1354a0438f2b",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:46Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "CADE approves Maersk’s purchase of BTP at the Port of Santos"
+    },
+    {
+      "development_id": "cnd_01a13e2a-3b0e-708c-95ca-ec9e404b5255",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:47Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "APM Terminals Callao expansion and modernization investment"
+    },
+    {
+      "development_id": "cnd_01a13e2a-5852-73f5-be5c-0cca084b11c2",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:48Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "APM Terminals fast-tracks Phase III expansion at Lázaro Cárdenas"
+    },
+    {
+      "development_id": "cnd_01a13e2a-6692-70d0-8b2d-a4903b374818",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:49Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "APM Terminals Callao commences phase 3B of North Terminal modernization"
+    },
+    {
+      "development_id": "cnd_01a13e2a-7f6d-7104-8b5c-a699566e7ffe",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:50Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "APM Terminals’ Phase II terminal in Lázaro Cárdenas is operational"
+    },
+    {
+      "development_id": "cnd_01a13e2a-932d-737e-b21e-7f23ccc77215",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:51Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "APM Terminals and Georgian government continue discussions on proposed Poti port expansion"
+    },
+    {
+      "development_id": "cnd_01a13e2b-1dcf-72df-984c-15f5cf1d58b5",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:52Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Hutchison and TiL resume talks on Rotterdam’s Omega terminal"
+    },
+    {
+      "development_id": "cnd_01a13e2b-5558-7090-8155-8a9641f2c72f",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:53Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Yantian Port lines up $566m Yangtze terminal investment"
+    },
+    {
+      "development_id": "cnd_01a13e2b-e0e9-7126-80bd-8c79a660b2f9",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:54Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "DP World installs ultra-heavy-lift cranes at Jeddah Islamic Port"
+    },
+    {
+      "development_id": "cnd_01a13e2c-5488-73e9-b0e7-d6cf6af004fe",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:55Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "ABMC launches development of passenger and RoRo terminal at Aqaba Port"
+    },
+    {
+      "development_id": "cnd_01a13e31-8a5f-7107-930f-f144d19f9652",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:56Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Rhenus plans up to 14 terminals along the Middle Corridor"
+    },
+    {
+      "development_id": "cnd_01a13e31-bd43-7309-9e3e-911c7ffea573",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:57Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Dredging begins at Aktau port to increase capacity on the Middle Corridor"
+    },
+    {
+      "development_id": "cnd_01a13e32-0fda-70b0-ae71-f6d7337426a4",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:58Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Iraq plans oil-backed financing fund with Turkey for Development Road project"
+    },
+    {
+      "development_id": "cnd_01a13e32-788a-73b8-aa8e-f6885e5d7835",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:00:59Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Türkiye Opens EU-Backed Railway Link to Boost Europe-Central Asia Connectivity"
+    },
+    {
+      "development_id": "cnd_01a13e33-1ca3-7356-9650-4e2b8641ff7b",
+      "decision": "NEW",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:01:00Z",
+      "reason": "NOT_REPORT_ELIGIBLE",
+      "headline": "UAE and Saudi Arabia sign framework agreement for cross-border rail links"
+    },
+    {
+      "development_id": "cnd_01a13e33-6536-7392-80d8-fd0916f75c56",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:01:01Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Etihad Rail and AD Ports launch direct rail service linking Fujairah Terminals and ICAD"
+    },
+    {
+      "development_id": "cnd_01a13e34-14aa-72fb-9b0e-a4882c09b853",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:01:02Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Egypt begins building eight logistics corridors linking the Red Sea and the Mediterranean"
+    },
+    {
+      "development_id": "cnd_01a13e34-6beb-702c-951a-977c2cec6e1b",
+      "decision": "REJECT",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:01:03Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "CEVA Logistics and CEVA Almajdouie Logistics partner to expand multimodal transport at Port of NEOM"
+    },
+    {
+      "development_id": "cnd_01a13e34-e3ea-7263-af67-21ec63984a5c",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:01:04Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Four countries are working on an agreement to improve freight movement along the North–South corridor’s eastern branch"
+    },
+    {
+      "development_id": "cnd_01a13e35-2598-716f-81a6-5b5a9907b07b",
+      "decision": "REJECT",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:01:05Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Aid shipment rerouted from the UAE through an extended overland route toward Afghanistan"
+    },
+    {
+      "development_id": "cnd_01a13e38-410b-7037-b43e-15b236ad3610",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:01:06Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Fives Industrial Technologies inaugurates 3,000m² manufacturing facility in KEZAD"
+    },
+    {
+      "development_id": "cnd_01a13e38-58da-715a-a256-170ef4429c42",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:01:07Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "JINGDONG Property to develop 150,000 sqm smart logistics facility in KEZAD"
+    },
+    {
+      "development_id": "cnd_01a13e39-d9d5-7307-9e0d-aa092a75377f",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:01:08Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Lucid advances automotive manufacturing at KAEC’s AMP-2 from initial assembly toward full production"
+    },
+    {
+      "development_id": "cnd_01a13e3b-1fc6-7016-9e50-0dbe936a799f",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:01:09Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Advanced Packaging Company to invest $10mn in beverage plant at Salalah Free Zone"
+    },
+    {
+      "development_id": "cnd_01a13e3d-0bc3-7273-86aa-4801efa834fd",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:01:10Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "H&L breaks ground on $30 million sports apparel smart factory in Qantara West industrial zone"
+    },
+    {
+      "development_id": "cnd_01a13e3b-d715-7337-b6f3-3252dd795a2c",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:01:11Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "OPAZ awards infrastructure contract for Duqm Fisheries Zone"
+    },
+    {
+      "development_id": "cnd_01a13e3c-1da2-7279-9904-7bc28e0820e1",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:01:12Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "LUPRO outlines plans for a green ammonia production base at Duqm"
+    },
+    {
+      "development_id": "cnd_01a13e3c-c66e-7010-b926-792e8e9dd42a",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:01:13Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Bidding opens for a multi-storey factory project at Bahrain International Investment Park"
+    },
+    {
+      "development_id": "cnd_01a13e3d-2920-72c5-9920-26a9e3dc16f7",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:01:14Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "H&L Egypt Apparel Breaks Ground on $30 Million Sportswear Factory in West Qantara Industrial Zone"
+    },
+    {
+      "development_id": "cnd_01a13e40-7e78-73b3-957d-6ee39258ea1c",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:01:15Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "ESR plans GCC expansion of logistics real estate platform"
+    },
+    {
+      "development_id": "cnd_01a13e44-3e5a-7125-a1a7-bdd8902ee5dc",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:01:17Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "IMF forecast: Saudi real GDP growth of 7.9% in 2027"
+    },
+    {
+      "development_id": "cnd_01a13e44-87b6-7321-9481-3626e0897c87",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:01:18Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "FCSC actual: UAE real GDP reached AED 961.9bn in 2026-H1, up 0.4% year on year"
+    },
+    {
+      "development_id": "cnd_01a13e45-1218-71cd-8fa2-5cbd61f06403",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:01:19Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "IMF forecast: UAE GDP growth at 7.7% in 2027"
+    },
+    {
+      "development_id": "cnd_01a13e4b-cad9-73fb-b0bd-8dc130555f34",
+      "decision": "REJECT",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:01:20Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "IMF forecast: Saudi GDP growth -3.3% in 2026"
+    },
+    {
+      "development_id": "cnd_01a13e49-2918-7252-a13e-a9321fc8ef38",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:01:21Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "S&P Global Saudi PMI: headline index at 53.8 in September 2026"
+    },
+    {
+      "development_id": "cnd_01a13e4b-584e-7072-80c7-3c2f6b40f83c",
+      "decision": "REJECT",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:01:23Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "IMF forecast: UAE real GDP to contract 3.9% in 2026"
+    },
+    {
+      "development_id": "cnd_01a13e4c-cbcd-709f-8fa3-0f37572fbfa0",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:01:24Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "World Bank forecast: GCC real GDP growth at -4.3% in 2026"
+    },
+    {
+      "development_id": "cnd_01a13e4c-6bb2-73ad-b7d3-ab9097781466",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:01:25Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "World Bank forecast: Oman real GDP growth of 3.1% in 2026"
+    },
+    {
+      "development_id": "cnd_01a13e4d-006e-73d3-9622-6923eb5ba162",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-14T19:01:27Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "World Bank forecast: Saudi GDP growth of 7.9% in 2027"
+    }
+  ]
+}

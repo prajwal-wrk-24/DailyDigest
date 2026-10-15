@@ -1,0 +1,134 @@
+[
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:wam-ae",
+    "subject": "wam.ae",
+    "text": "site:wam.ae (freight OR rail OR corridor OR cargo OR logistics OR \"border crossing\")"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:mediaoffice-ae",
+    "subject": "mediaoffice.ae",
+    "text": "site:mediaoffice.ae (freight OR rail OR corridor OR cargo OR logistics OR \"border crossing\")"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:thenationalnews-com",
+    "subject": "thenationalnews.com",
+    "text": "site:thenationalnews.com (freight OR rail OR corridor OR cargo OR logistics OR \"border crossing\")"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:gulfnews-com",
+    "subject": "gulfnews.com",
+    "text": "site:gulfnews.com (freight OR rail OR corridor OR cargo OR logistics OR \"border crossing\")"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:etihadrail-ae",
+    "subject": "etihadrail.ae",
+    "text": "site:etihadrail.ae (freight OR rail OR corridor OR cargo OR logistics OR \"border crossing\")"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:hafeetrail-com",
+    "subject": "hafeetrail.com",
+    "text": "site:hafeetrail.com (freight OR rail OR corridor OR cargo OR logistics OR \"border crossing\")"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:sar-com-sa",
+    "subject": "sar.com.sa",
+    "text": "site:sar.com.sa (freight OR rail OR corridor OR cargo OR logistics OR \"border crossing\")"
+  },
+  {
+    "kind": "MANDATORY_SOURCE",
+    "query_id": "source:middlecorridor-com",
+    "subject": "middlecorridor.com",
+    "text": "site:middlecorridor.com (freight OR rail OR corridor OR cargo OR logistics OR \"border crossing\")"
+  },
+  {
+    "kind": "CORRIDOR",
+    "query_id": "corridor:india-middle-east-europe-economic-corridor",
+    "subject": "India-Middle East-Europe Economic Corridor",
+    "text": "(\"India-Middle East-Europe Economic Corridor\" OR \"IMEC\" OR \"India-Middle East-Europe Corridor\") (freight OR cargo OR rail OR logistics OR trade OR route)"
+  },
+  {
+    "kind": "CORRIDOR",
+    "query_id": "corridor:middle-corridor",
+    "subject": "Middle Corridor",
+    "text": "(\"Middle Corridor\" OR \"Trans-Caspian International Transport Route\" OR \"TITR\" OR \"Trans-Caspian route\" OR \"Trans-Caspian corridor\") (freight OR cargo OR rail OR logistics OR trade OR route)"
+  },
+  {
+    "kind": "CORRIDOR",
+    "query_id": "corridor:iraq-development-road",
+    "subject": "Iraq Development Road",
+    "text": "(\"Iraq Development Road\" OR \"Development Road\" OR \"Development Road Project\" OR \"Iraq-T\u00fcrkiye Development Road\" OR \"Iraq-Turkey Development Road\" OR \"Iraq-Europe Development Road\") (freight OR cargo OR rail OR logistics OR trade OR route)"
+  },
+  {
+    "kind": "CORRIDOR",
+    "query_id": "corridor:gcc-railway",
+    "subject": "GCC Railway",
+    "text": "(\"GCC Railway\" OR \"GCC Rail\" OR \"Gulf Railway\" OR \"GCC railway network\" OR \"GCC Railway Project\") (freight OR cargo OR rail OR logistics OR trade OR route)"
+  },
+  {
+    "kind": "CORRIDOR",
+    "query_id": "corridor:hafeet-rail",
+    "subject": "Hafeet Rail",
+    "text": "(\"Hafeet Rail\" OR \"Oman-Etihad Rail\" OR \"Oman and Etihad Rail Company\" OR \"UAE-Oman rail link\" OR \"Sohar-Abu Dhabi railway\") (freight OR cargo OR rail OR logistics OR trade OR route)"
+  },
+  {
+    "kind": "CORRIDOR",
+    "query_id": "corridor:uae-national-rail-network",
+    "subject": "UAE National Rail Network",
+    "text": "(\"UAE National Rail Network\" OR \"Etihad Rail network\" OR \"UAE national railway\") (freight OR cargo OR rail OR logistics OR trade OR route)"
+  },
+  {
+    "kind": "CORRIDOR",
+    "query_id": "corridor:saudi-landbridge",
+    "subject": "Saudi Landbridge",
+    "text": "(\"Saudi Landbridge\" OR \"Saudi Land Bridge\" OR \"Saudi Landbridge Project\" OR \"Landbridge project\") (freight OR cargo OR rail OR logistics OR trade OR route)"
+  },
+  {
+    "kind": "CORRIDOR",
+    "query_id": "corridor:berbera-corridor",
+    "subject": "Berbera Corridor",
+    "text": "(\"Berbera Corridor\" OR \"Berbera-Ethiopia corridor\" OR \"Berbera Economic Corridor\") (freight OR cargo OR rail OR logistics OR trade OR route)"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:rail-sea-intermodal",
+    "subject": "rail-sea-intermodal",
+    "text": "(\"rail freight\" OR intermodal OR \"rail-sea\" OR multimodal OR \"dry port\") (port OR terminal) (UAE OR \"Saudi Arabia\" OR Oman OR GCC OR Gulf)"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:etihad-rail-freight",
+    "subject": "etihad-rail-freight",
+    "text": "\"Etihad Rail\" (freight OR cargo OR \"freight service\" OR terminal OR port OR \"first train\")"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:red-sea-land-bridge",
+    "subject": "red-sea-land-bridge",
+    "text": "(\"land bridge\" OR landbridge OR overland OR \"trucking corridor\") (\"Red Sea\" OR Suez) (Gulf OR Saudi OR UAE OR Jordan) (freight OR cargo)"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:border-crossing-freight",
+    "subject": "border-crossing-freight",
+    "text": "(\"border crossing\" OR \"land port\" OR \"transit corridor\" OR \"green lane\" OR \"TIR\") (freight OR trucks OR cargo) (UAE OR \"Saudi Arabia\" OR Oman OR Iraq OR Jordan OR GCC)"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:gulf-overland-corridors",
+    "subject": "gulf-overland-corridors",
+    "text": "(\"trade corridor\" OR \"transport corridor\" OR \"economic corridor\") (Gulf OR GCC OR UAE OR \"Saudi Arabia\" OR Iraq) (Europe OR T\u00fcrkiye OR Turkey OR India) (rail OR freight OR route)"
+  },
+  {
+    "kind": "THEMATIC",
+    "query_id": "theme:corridor-disruption",
+    "subject": "corridor-disruption",
+    "text": "(\"rail freight\" OR \"border crossing\" OR \"trade corridor\" OR \"transit route\") (suspended OR closed OR halted OR disrupted OR reopened) (Gulf OR Iraq OR Caspian OR T\u00fcrkiye OR Jordan OR Saudi)"
+  }
+]

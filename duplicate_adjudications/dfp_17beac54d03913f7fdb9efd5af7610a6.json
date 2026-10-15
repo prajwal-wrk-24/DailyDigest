@@ -1,0 +1,36 @@
+{
+  "cached": false,
+  "error": null,
+  "fingerprint": "dfp_17beac54d03913f7fdb9efd5af7610a6",
+  "group_ids": [
+    "grp_01a13e38-58da-715a-a256-170ef4429c42",
+    "grp_01a13e38-af6f-7088-8edb-64ec9068e548"
+  ],
+  "headlines": [
+    "JINGDONG Property to develop 150,000 sqm smart logistics facility in KEZAD",
+    "KEZAD and JINGDONG Property to develop 150,000 sqm smart logistics facility in Abu Dhabi"
+  ],
+  "input_tokens": 1462,
+  "model": "gpt-6-luna",
+  "output_tokens": 68,
+  "prompt_sha256": "3d2c06cf72301d2ef6a4649b43887bcb9f56f3322dd4b2213c3a8e03d0862b8a",
+  "reason": "All reports describe KEZAD and JINGDONG Property developing the same 150,000 sqm smart logistics facility in Abu Dhabi on the same date. Differences are only in summary wording, event type, and source.",
+  "signals": [
+    "same intelligence domain: ECONOMIC_ZONES_INDUSTRIAL_CITIES",
+    "shared entity: jingdong property",
+    "shared entity: khalifa economic zones abu dhabi",
+    "shared words: 000, 150, abu, are, develop, dhabi, facility, smart, sqm, zone",
+    "event dates 0 day(s) apart"
+  ],
+  "urls": [
+    [
+      "https://gccbusinesswatch.com/news/gcc-and-ifc-explore-new-opportunities-to-strengthen-economic-cooperation",
+      "https://gccbusinesswatch.com/news/saudi-arabia-focuses-on-maximising-economic-returns-as-transformation-enters-next-phase"
+    ],
+    [
+      "https://gccbusinesswatch.com/news/gcc-commerce-ministers-and-chambers-chiefs-discuss-private-sector-growth",
+      "https://gccbusinesswatch.com/news/what-saudi-arabias-latest-economic-indicators-reveal"
+    ]
+  ],
+  "verdict": "SAME_DEVELOPMENT"
+}

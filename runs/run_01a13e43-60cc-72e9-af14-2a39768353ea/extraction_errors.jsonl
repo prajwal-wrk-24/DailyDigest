@@ -1,0 +1,1 @@
+{"query_id":"indicator:saudi-cpi","error_type":"ValidationError","message":"1 validation error for IndicatorRelease\n  Value error, a measure is stated more than once: inflows-sar-bn [type=value_error, input_value={'indicator_id': 'saudi-f... previous_period=None))}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"}

@@ -1,0 +1,34 @@
+{
+  "cached": false,
+  "error": null,
+  "fingerprint": "dfp_1a155d72090c813cd13ba9ffc7894829",
+  "group_ids": [
+    "grp_01a13e33-1ca3-7356-9650-4e2b8641ff7b",
+    "grp_01a13e33-3ecd-70b4-bd3b-5cf028f01923"
+  ],
+  "headlines": [
+    "UAE and Saudi Arabia sign framework agreement for cross-border rail links",
+    "UAE and Saudi Arabia sign deal to link rail networks"
+  ],
+  "input_tokens": 1137,
+  "model": "gpt-6-luna",
+  "output_tokens": 130,
+  "prompt_sha256": "3d2c06cf72301d2ef6a4649b43887bcb9f56f3322dd4b2213c3a8e03d0862b8a",
+  "reason": "Both reports describe the UAE and Saudi Arabia signing the same cross-border rail-link agreement, with freight and logistics aims. The differing detail about studies, Etihad Rail, and power-grid cooperation does not indicate a separate event.",
+  "signals": [
+    "same intelligence domain: TRADE_CORRIDORS",
+    "same event type: CORRIDOR_AGREEMENT",
+    "shared entity: saudi arabia",
+    "shared words: sign, signed, uae",
+    "event dates unknown"
+  ],
+  "urls": [
+    [
+      "https://www.thenationalnews.com/news/uae/2026/10/08/uae-and-saudi-arabia-sign-rail-and-energy-agreement-to-boost-cross-border-trade-and-connectivity"
+    ],
+    [
+      "https://english.uaevartha.com/uae-and-saudi-arabia-sign-landmark-deal-to-link-rail-networks-and-power-grids"
+    ]
+  ],
+  "verdict": "SAME_DEVELOPMENT"
+}

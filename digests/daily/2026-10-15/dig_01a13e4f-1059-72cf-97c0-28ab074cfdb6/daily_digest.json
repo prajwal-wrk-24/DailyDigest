@@ -1,0 +1,247 @@
+{
+  "digest_id": "dig_01a13e4f-1059-72cf-97c0-28ab074cfdb6",
+  "digest_date": "2026-10-15",
+  "window": {
+    "start": "2026-10-13T20:00:00Z",
+    "end": "2026-10-14T20:00:00Z",
+    "timezone": "Asia/Dubai"
+  },
+  "generated_at": "2026-10-15T06:45:31.353423Z",
+  "status": "PUBLISHED",
+  "executive_summary": [
+    {
+      "text": "Reports of further tanker attacks and container-ship sinkings add to security concerns near Hormuz. Singapore's maritime authority has confirmed GFS Pride sank, although the cause of its damage remains unconfirmed.",
+      "entry_refs": [
+        "E04",
+        "E05"
+      ]
+    },
+    {
+      "text": "Saudi anti-dumping duties on specified Chinese beverage-can lids are now in force, changing import costs for the affected goods.",
+      "entry_refs": [
+        "E02"
+      ]
+    },
+    {
+      "text": "A reported IMF forecast points to a 11.3% contraction in Bahrain's real GDP in 2026. IMF confirmation is pending.",
+      "entry_refs": [
+        "E06"
+      ]
+    },
+    {
+      "text": "FedEx's Dubai World Central hub gained a pharmaceutical-logistics certification that could strengthen its position in healthcare logistics.",
+      "entry_refs": [
+        "E03"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "entry_ref": "E02",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "Saudi anti-dumping duties on Chinese aluminium beverage-can lids take effect",
+      "development": "Saudi Arabia's definitive anti-dumping duties of 15.8% to 38.7% on Chinese aluminium beverage-can lids took effect on 13 October 2026. They cover closures with diameters from 50 to 63 millimeters and are in force for five years.",
+      "why_it_matters": "The duties change import costs for the specified goods and could affect sourcing and associated cargo flows into Saudi Arabia.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E02-S1",
+          "url": "https://uecn.org/saudi-arabia-imposes-anti-dumping-duties-on-chinese-aluminum-can-lids/",
+          "publisher": "Uecn",
+          "title": "Saudi Arabia Imposes Anti-Dumping Duties on Chinese Aluminum Can Lids | UECN"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a13e1f-d921-73fa-aeca-229bf58cd766",
+          "story_id": null,
+          "milestone_id": null,
+          "decision": "NEW",
+          "verified_at": "2026-10-14T19:00:19Z",
+          "source_urls": [
+            "https://uecn.org/saudi-arabia-imposes-anti-dumping-duties-on-chinese-aluminum-can-lids/"
+          ]
+        }
+      ],
+      "selection_rationale": "An effective trade measure has a direct cost implication for specified imports into Saudi Arabia."
+    },
+    {
+      "entry_ref": "E03",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "FedEx's Dubai World Central hub gains IATA CEIV Pharma certification",
+      "development": "FedEx's Dubai World Central hub secured IATA CEIV Pharma certification, adding a credential to its healthcare logistics capabilities, which include temperature-controlled storage.",
+      "why_it_matters": "The credential could strengthen FedEx's position in pharmaceutical logistics at a Gulf hub, a market relevant to DP World GCC's logistics business.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E03-S1",
+          "url": "https://www.aircargonews.net/ground-handler/2026/10/fedex-dubai-facility-gains-iata-ceiv-pharma-certification/",
+          "publisher": "Air Cargo News",
+          "title": "FedEx Dubai facility gains IATA CEIV Pharma certification - Air Cargo News"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a13e42-0a69-710d-a1ff-5f480ec30076",
+          "story_id": null,
+          "milestone_id": null,
+          "decision": "NEW",
+          "verified_at": "2026-10-14T19:01:16Z",
+          "source_urls": [
+            "https://www.aircargonews.net/ground-handler/2026/10/fedex-dubai-facility-gains-iata-ceiv-pharma-certification/"
+          ]
+        }
+      ],
+      "selection_rationale": "The certification is a material healthcare-logistics credential at a Gulf hub, although no new service or capacity is established."
+    },
+    {
+      "entry_ref": "E04",
+      "section": "UPDATES",
+      "headline": "Further tanker attacks and container-ship sinkings reported near the Strait of Hormuz",
+      "development": "Reports citing UK Maritime Trade Operations say at least 12 tankers were attacked in and around the Strait of Hormuz during the preceding week. Container-ship sinkings are also reported, but accounts differ over whether one vessel struck a naval mine or was hit by a projectile. It is unclear whether those accounts describe the same vessel.",
+      "why_it_matters": "The reported vessel losses add to security risks on an already disrupted Gulf shipping corridor.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E04-S1",
+          "url": "https://www.thenationalnews.com/business/economy/2026/10/15/imf-official-says-buffers-against-iran-war-price-shock-are-narrowing/",
+          "publisher": "The National",
+          "title": "IMF official says buffers against Iran war price shock are narrowing | The National"
+        },
+        {
+          "ref": "E04-S2",
+          "url": "https://gulfnews.com/world/mena/riyadh-missile-attack-falling-shrapnel-injures-resident-as-houthis-claim-new-airport-strike-1.500709746",
+          "publisher": "Gulf News",
+          "title": "Houthis claim Riyadh airport missile attack as US CENTCOM rejects Iran’s allegations"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a13e1b-1710-72dc-a0e7-54ec155338fa",
+          "story_id": "evt_01a0efea-6e18-73b6-8c8b-0eaa2fb99551",
+          "milestone_id": "mst_01a13e1e-22f4-72bf-a2da-50dde3ea9fdf",
+          "decision": "UPDATE",
+          "verified_at": "2026-10-14T19:00:10Z",
+          "source_urls": [
+            "https://www.thenationalnews.com/business/economy/2026/10/15/imf-official-says-buffers-against-iran-war-price-shock-are-narrowing/"
+          ]
+        },
+        {
+          "development_id": "cnd_01a13e1b-34ff-73e9-a1cf-93f3ceea9539",
+          "story_id": "evt_01a0efea-6e18-73b6-8c8b-0eaa2fb99551",
+          "milestone_id": "mst_01a13e1e-22f5-7005-8789-172b2fb95c54",
+          "decision": "UPDATE",
+          "verified_at": "2026-10-14T19:00:11Z",
+          "source_urls": [
+            "https://gulfnews.com/world/mena/riyadh-missile-attack-falling-shrapnel-injures-resident-as-houthis-claim-new-airport-strike-1.500709746"
+          ]
+        }
+      ],
+      "selection_rationale": "Reported ship sinkings and further tanker attacks are a material escalation in the tracked Hormuz disruption."
+    },
+    {
+      "entry_ref": "E05",
+      "section": "UPDATES",
+      "headline": "Singapore authority confirms GFS Pride sank after damage and fire near Hormuz",
+      "development": "An earlier report described an unidentified cargo ship sinking after an alleged mine strike. Singapore's Maritime and Port Authority has now confirmed that GFS Pride sank after sustaining damage and catching fire. All 21 crew were evacuated without injury; the cause of the damage remains unconfirmed.",
+      "why_it_matters": "Official confirmation of the vessel's loss establishes a material incident on a Gulf trade corridor, even as its cause remains uncertain.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E05-S1",
+          "url": "https://gulfnews.com/world/mena/iranian-media-shows-new-footage-of-container-ship-sinking-tehran-claims-vessel-violated-hormuz-rules-1.500711159",
+          "publisher": "Gulf News",
+          "title": "Iranian media shows new footage of container ship sinking — Tehran claims vessel 'violated' Hormuz rules"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a13e1b-64e5-7204-8bdf-707a6412bb2b",
+          "story_id": "evt_01a13b78-3a6d-7269-bc7c-9df28ff5011b",
+          "milestone_id": "mst_01a13e1e-22f6-7205-821a-2fda3d95b566",
+          "decision": "UPDATE",
+          "verified_at": "2026-10-14T19:00:12Z",
+          "source_urls": [
+            "https://gulfnews.com/world/mena/iranian-media-shows-new-footage-of-container-ship-sinking-tehran-claims-vessel-violated-hormuz-rules-1.500711159"
+          ]
+        }
+      ],
+      "selection_rationale": "Official confirmation identifies the lost vessel and establishes the crew's safety, advancing a previously uncertain shipping incident."
+    },
+    {
+      "entry_ref": "E06",
+      "section": "WATCHLIST",
+      "headline": "IMF reportedly forecasts Bahrain real GDP to contract by 11.3% in 2026",
+      "development": "Al Jazeera reports an IMF forecast that Bahrain's real GDP will contract by 11.3% in 2026. The figure awaits confirmation in an IMF forecast table or release.",
+      "why_it_matters": "If confirmed, the forecast would be a material signal for Bahrain's economic outlook and the Gulf trade environment.",
+      "figures": [
+        "Real GDP growth, year on year: -11.3% (2026, forecast, International Monetary Fund)"
+      ],
+      "sources": [
+        {
+          "ref": "E06-S1",
+          "url": "https://www.aljazeera.com/economy/2026/10/13/middle-east-and-central-asias-economy-to-shrink-in-2026-amid-war-imf-says",
+          "publisher": "Al Jazeera",
+          "title": "Middle East and Central Asia’s economy to shrink in 2026 amid war, IMF says | Business and Economy News | Al Jazeera"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a13e4a-f5f0-719b-bc49-9835e07e60d5",
+          "story_id": "evt_01a13e4f-104f-7093-8c87-a080c14eb2dc",
+          "milestone_id": "mst_01a13e4f-1050-7223-ac5d-9a5c56b9e330",
+          "decision": "MONITOR",
+          "verified_at": "2026-10-14T19:01:22Z",
+          "source_urls": [
+            "https://www.aljazeera.com/economy/2026/10/13/middle-east-and-central-asias-economy-to-shrink-in-2026-amid-war-imf-says"
+          ]
+        }
+      ],
+      "selection_rationale": "The reported contraction is material enough to warrant attention while issuer confirmation remains pending."
+    }
+  ],
+  "omitted": [
+    {
+      "entry_ref": "E01",
+      "development_ids": [
+        "cnd_01a13e1f-c1bb-729a-887b-e514fd739861"
+      ],
+      "reason": "The adoption of the Saudi duties adds little alongside the selected, more consequential milestone that they took effect."
+    },
+    {
+      "entry_ref": "E07",
+      "development_ids": [
+        "cnd_01a13e4c-e73d-72b1-89d9-1b0db619d5a6"
+      ],
+      "reason": "The additional, unconfirmed Oman growth forecast has less immediate relevance than the selected shipping, trade-policy and macroeconomic developments."
+    }
+  ],
+  "writer_model": "gpt-6-sol",
+  "writer_usage": {
+    "run_id": "run_01a13e4f-a3a7-7200-9a2d-4565ea799a83",
+    "provider": "openai",
+    "model": "gpt-6-sol",
+    "stage": "daily_writer",
+    "input_tokens": 5351,
+    "output_tokens": 3676,
+    "cached_tokens": 0,
+    "reasoning_tokens": 2588,
+    "reasoning_effort": "high",
+    "search_requests": 0,
+    "model_calls": 1,
+    "retry_count": 0,
+    "estimated_cost_usd": 0.0,
+    "duration_seconds": 37.717283242999656
+  },
+  "record": {
+    "digest_id": "dig_01a13e4f-1059-72cf-97c0-28ab074cfdb6",
+    "digest_type": "DAILY",
+    "digest_date": "2026-10-15",
+    "generated_at": "2026-10-15T06:45:31.353423Z",
+    "story_ids": [
+      "evt_01a0efea-6e18-73b6-8c8b-0eaa2fb99551",
+      "evt_01a13b78-3a6d-7269-bc7c-9df28ff5011b",
+      "evt_01a13e4f-104f-7093-8c87-a080c14eb2dc"
+    ]
+  }
+}

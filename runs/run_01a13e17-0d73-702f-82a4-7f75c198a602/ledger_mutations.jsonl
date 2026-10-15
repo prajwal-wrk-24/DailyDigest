@@ -1,0 +1,14 @@
+{"candidate_id":"cnd_01a13e17-6412-71a8-8c48-cdca4ec35ba8","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a13e17-8971-7352-be1f-a41d3195da32","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a13e17-e427-71ee-90aa-76beffa2bd71","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a13e18-3106-7107-8aa3-29458ec9f8bf","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a13e19-39a0-73c2-9400-82172a606913","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a13e19-a82a-71d4-97c1-5f62f7e18eb8","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a13e1a-1439-715f-8611-d58bc7cd624e","action":"NONE","target_event_id":null,"new_status":null,"reason":"REJECT never creates or modifies a story"}
+{"candidate_id":"cnd_01a13e1a-399a-710d-a8fa-f58ee5f6a34f","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a13e1a-a30f-7055-bf4d-8f2dd327c828","action":"NONE","target_event_id":null,"new_status":null,"reason":"STALE never creates or modifies a story"}
+{"candidate_id":"cnd_01a13e1a-c914-72c7-8ea9-e18463806a4d","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
+{"candidate_id":"cnd_01a13e1b-1710-72dc-a0e7-54ec155338fa","action":"UPDATE","target_event_id":"evt_01a0efea-6e18-73b6-8c8b-0eaa2fb99551","new_status":null,"reason":"a material new milestone on an already tracked development"}
+{"candidate_id":"cnd_01a13e1b-34ff-73e9-a1cf-93f3ceea9539","action":"UPDATE","target_event_id":"evt_01a0efea-6e18-73b6-8c8b-0eaa2fb99551","new_status":null,"reason":"a material new milestone on an already tracked development"}
+{"candidate_id":"cnd_01a13e1b-64e5-7204-8bdf-707a6412bb2b","action":"UPDATE","target_event_id":"evt_01a13b78-3a6d-7269-bc7c-9df28ff5011b","new_status":null,"reason":"a material new milestone on an already tracked development"}
+{"candidate_id":"cnd_01a13e1b-8f76-7293-8fd6-2a1d1f8b7317","action":"NONE","target_event_id":null,"new_status":null,"reason":"DUPLICATE never creates or modifies a story"}
