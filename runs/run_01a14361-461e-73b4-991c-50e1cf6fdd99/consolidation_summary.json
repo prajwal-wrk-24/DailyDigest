@@ -1,0 +1,54 @@
+{
+  "candidates": 13,
+  "duplicate_adjudication": {
+    "adjudicator_calls": 3,
+    "ambiguous_pairs": 4,
+    "cache_hits": 1,
+    "different": 0,
+    "errors": 0,
+    "input_tokens": 4099,
+    "merged_clusters": 3,
+    "output_tokens": 837,
+    "same": 3,
+    "uncertain": 1
+  },
+  "event_type_disagreements": [
+    {
+      "candidate_ids": [
+        "cnd_01a14361-9d68-7365-9822-b8fefd22ab67",
+        "cnd_01a14363-cf69-7311-9d69-dd6f1811433d"
+      ],
+      "event_types": [
+        "LOGISTICS_FACILITY_PROJECT",
+        "LOGISTICS_FACILITY_OPENING"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a14363-ac1a-7003-922b-2566664ff080",
+        "cnd_01a14363-f4ce-724e-8e9b-09cde3ed8a1a"
+      ],
+      "event_types": [
+        "LOGISTICS_FACILITY_PROJECT",
+        "LOGISTICS_PARTNERSHIP"
+      ]
+    }
+  ],
+  "groups": 6,
+  "issues": [],
+  "merged_clusters": [
+    [
+      "grp_01a14362-f0db-7022-a441-036d46ca49d2",
+      "grp_01a14363-04bc-734c-b30e-9bd56998dbbf"
+    ],
+    [
+      "grp_01a14363-ac1a-7003-922b-2566664ff080",
+      "grp_01a14363-f4ce-724e-8e9b-09cde3ed8a1a"
+    ],
+    [
+      "grp_01a14364-f9f0-70e3-9469-fb36ddecf9c7",
+      "grp_01a14365-3d09-703a-b7ea-afa04b38170f"
+    ]
+  ],
+  "not_merged": []
+}

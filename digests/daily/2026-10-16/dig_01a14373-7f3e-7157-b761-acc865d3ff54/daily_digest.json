@@ -1,0 +1,320 @@
+{
+  "digest_id": "dig_01a14373-7f3e-7157-b761-acc865d3ff54",
+  "digest_date": "2026-10-16",
+  "window": {
+    "start": "2026-10-14T20:00:00Z",
+    "end": "2026-10-15T20:00:00Z",
+    "timezone": "Asia/Dubai"
+  },
+  "generated_at": "2026-10-16T06:43:25.118423Z",
+  "status": "PUBLISHED",
+  "executive_summary": [
+    {
+      "text": "The IMF forecasts a Saudi real GDP contraction in 2026. A reported revision pointing to UAE contraction remains unconfirmed, making the two outlooks important to distinguish.",
+      "entry_refs": [
+        "E08",
+        "E12"
+      ]
+    },
+    {
+      "text": "OFAC’s listing of ArabianPro Materials FZCO establishes a sanctions restriction on a UAE petrochemical trader.",
+      "entry_refs": [
+        "E07"
+      ]
+    },
+    {
+      "text": "Colombo West International Terminal completed a capacity expansion and Al Sharqi Shipping opened a Dubai distribution hub. A separate Dubai logistics facility proposed by JINGDONG Property and Gargash Prime remains at MoU stage.",
+      "entry_refs": [
+        "E02",
+        "E03",
+        "E11"
+      ]
+    },
+    {
+      "text": "GASTAT’s annual FDI release provides a new measure of investment inflows relevant to Saudi zone and logistics planning.",
+      "entry_refs": [
+        "E10"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "entry_ref": "E02",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "Colombo West International Terminal completes Phase II expansion",
+      "development": "Colombo West International Terminal completed its US$750 million Phase II expansion, increasing annual container capacity from 1.6 million to 3.2 million TEUs.",
+      "why_it_matters": "The additional capacity may affect competition for container flows along the Gulf–Indian Subcontinent corridor.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E02-S1",
+          "url": "https://www.themaritimestandard.com/colombo-west-international-terminal-doubles-capacity/",
+          "publisher": "Themaritimestandard",
+          "title": "Colombo West International Terminal doubles capacity to 3.2m TEU"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a1434e-dcd3-7042-b47c-90e1ffe0f3fb",
+          "story_id": null,
+          "milestone_id": null,
+          "decision": "NEW",
+          "verified_at": "2026-10-15T19:00:48Z",
+          "source_urls": [
+            "https://www.themaritimestandard.com/colombo-west-international-terminal-doubles-capacity/"
+          ]
+        }
+      ],
+      "selection_rationale": "A completed capacity expansion at a Gulf-linked terminal has direct relevance to regional container routing."
+    },
+    {
+      "entry_ref": "E03",
+      "section": "NEW_DEVELOPMENTS",
+      "headline": "Al Sharqi Shipping inaugurates logistics hub at Dubai Industrial City",
+      "development": "Al Sharqi Shipping inaugurated an AED 70 million multi-temperature logistics and distribution hub at Dubai Industrial City, with 280,000 sq. ft. of built-up storage area and 200,000 sq. ft. of open yard space.",
+      "why_it_matters": "The new distribution capacity may sharpen competition for Dubai logistics activity, including temperature-sensitive cargo.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E03-S1",
+          "url": "https://mid-east.info/al-sharqi-shipping-inaugurates-aed-70-million-multi-temperature-integrated-logistics-and-distribution-hub-at-dubai-industrial-city/",
+          "publisher": "Mid-east",
+          "title": "Al Sharqi Shipping inaugurates AED 70 million multi-temperature integrated logistics and distribution hub at Dubai Industrial City - Middle East Business News and Information - mid-east.info"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a1435a-e56d-7200-a422-d3ed0b9b1d68",
+          "story_id": null,
+          "milestone_id": null,
+          "decision": "NEW",
+          "verified_at": "2026-10-15T19:01:04Z",
+          "source_urls": [
+            "https://mid-east.info/al-sharqi-shipping-inaugurates-aed-70-million-multi-temperature-integrated-logistics-and-distribution-hub-at-dubai-industrial-city/"
+          ]
+        }
+      ],
+      "selection_rationale": "The opening adds substantial, operational logistics capacity in Dubai."
+    },
+    {
+      "entry_ref": "E07",
+      "section": "UPDATES",
+      "headline": "US lists UAE petrochemical trader ArabianPro Materials FZCO for blocking sanctions",
+      "development": "OFAC now lists ArabianPro Materials FZCO with blocking sanctions. Earlier in the tracked story, a State Department fact sheet identified Hessonite Ship Management LLC.",
+      "why_it_matters": "The confirmed listing adds a sanctions restriction affecting a GCC petrochemical counterparty.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E07-S1",
+          "url": "https://dailythedestination.com/us-sanctions-hit-indian-uae-turkish-firms-over-iran-oil/",
+          "publisher": "THE DESTINATION",
+          "title": "US Sanctions Hit Indian, UAE, Turkish Firms Over Iran Oil - THE DESTINATION"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a14344-f35c-72d1-8e0c-9b751205737f",
+          "story_id": "evt_01a11f91-3181-7045-aae5-0b3a54ad5cd3",
+          "milestone_id": "mst_01a14348-69cb-71b1-80b4-ada894be8301",
+          "decision": "UPDATE",
+          "verified_at": "2026-10-15T19:00:23Z",
+          "source_urls": [
+            "https://dailythedestination.com/us-sanctions-hit-indian-uae-turkish-firms-over-iran-oil/",
+            "https://english.capitalnewspoint.com/2026/10/09/us-sanctions-iran-oil-trade-networks-targets-uae-indian-and-turkish-entities/"
+          ]
+        }
+      ],
+      "selection_rationale": "Official confirmation of sanctions on a UAE trader is an important new stage in a tracked regulatory story."
+    },
+    {
+      "entry_ref": "E08",
+      "section": "MACRO_TRADE_PULSE",
+      "headline": "IMF forecasts Saudi real GDP contraction in 2026",
+      "development": "The IMF forecasts Saudi Arabia’s real GDP to contract 3.3% in calendar year 2026, compared with growth of 4.6% in calendar year 2025.",
+      "why_it_matters": "The forecast may affect planning for Saudi-linked cargo, logistics and zone demand, but it is not an economic result.",
+      "figures": [
+        "Real GDP growth, year on year: -3.3% (2026, forecast, International Monetary Fund) · 2025: 4.6%"
+      ],
+      "sources": [
+        {
+          "ref": "E08-S1",
+          "url": "https://houseofsaud.com/imf-vision-2030-wartime-verdict/",
+          "publisher": "House of Saud",
+          "title": "IMF Projects Saudi GDP Contraction of 3.3% in 2026"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a14370-bcb4-72d1-8e4f-d3e6a66c7bc3",
+          "story_id": "evt_01a14373-7f38-7066-b923-9d9d27823c03",
+          "milestone_id": "mst_01a14373-7f38-7067-b89c-20e3d56e466f",
+          "decision": "NEW",
+          "verified_at": "2026-10-15T19:01:23Z",
+          "source_urls": [
+            "https://houseofsaud.com/imf-vision-2030-wartime-verdict/"
+          ]
+        }
+      ],
+      "selection_rationale": "A forecast of contraction in Saudi Arabia is material to regional trade and logistics planning."
+    },
+    {
+      "entry_ref": "E10",
+      "section": "MACRO_TRADE_PULSE",
+      "headline": "GASTAT reports Saudi FDI inflows of SAR 159.1 billion in 2025",
+      "development": "The General Authority for Statistics reported Saudi FDI inflows of SAR 159.1 billion in calendar year 2025, compared with SAR 119.2 billion in calendar year 2024.",
+      "why_it_matters": "The annual investment release is relevant to assessing the potential market for Saudi industrial zones and associated logistics.",
+      "figures": [
+        "FDI inflows: SAR 159.1 billion (2025, official figure, General Authority for Statistics) · 2024: SAR 119.2 billion",
+        "FDI inflows: USD 42 billion (2025, official figure, General Authority for Statistics)"
+      ],
+      "sources": [
+        {
+          "ref": "E10-S1",
+          "url": "https://saudigazette.com.sa/article/665438",
+          "publisher": "Saudi Gazette",
+          "title": "Saudi FDI inflows surge 33.5% to SR159.1 billion in 2025 - Latest News from Saudi Arabia and the World"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a1436e-bcb2-73a8-ba0d-a8b342915552",
+          "story_id": "evt_01a14373-7f38-706a-9c60-9c8bd7d9129d",
+          "milestone_id": "mst_01a14373-7f38-706b-9065-a3f92242684c",
+          "decision": "NEW",
+          "verified_at": "2026-10-15T19:01:26Z",
+          "source_urls": [
+            "https://saudigazette.com.sa/article/665438"
+          ]
+        }
+      ],
+      "selection_rationale": "The new annual FDI figure provides a material measure of investment relevant to zones and logistics."
+    },
+    {
+      "entry_ref": "E12",
+      "section": "WATCHLIST",
+      "headline": "IMF reportedly revised UAE GDP forecast to a 2026 contraction",
+      "development": "IntelliNews reports an IMF forecast that UAE real GDP will contract 3.9% in calendar year 2026. An IMF country page instead lists projected growth of +3.1% for 2026; a dated IMF release or updated forecast data is needed to confirm the reported revision.",
+      "why_it_matters": "A confirmed change in the UAE growth outlook would matter for cargo and zone-demand planning, but the reported revision remains unresolved.",
+      "figures": [
+        "Real GDP growth, year on year: -3.9% (2026, forecast, International Monetary Fund)"
+      ],
+      "sources": [
+        {
+          "ref": "E12-S1",
+          "url": "https://www.intellinews.com/imf-sees-saudi-arabia-uae-and-gulf-neighbours-shrinking-in-2026-as-hormuz-stays-shut-475532",
+          "publisher": "IntelliNews",
+          "title": "bne IntelliNews - IMF sees Saudi Arabia, UAE and Gulf neighbours shrinking in 2026 as Hormuz stays shut"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a14370-3b53-71bd-a6a2-b578aa1c9697",
+          "story_id": "evt_01a14373-7f39-71dc-b0f8-fd12e57832f2",
+          "milestone_id": "mst_01a14373-7f39-71dd-ae9b-c5bcdd7cbe04",
+          "decision": "MONITOR",
+          "verified_at": "2026-10-15T19:01:27Z",
+          "source_urls": [
+            "https://www.intellinews.com/imf-sees-saudi-arabia-uae-and-gulf-neighbours-shrinking-in-2026-as-hormuz-stays-shut-475532"
+          ]
+        }
+      ],
+      "selection_rationale": "The reported change is material to the UAE outlook, while its developing status warrants explicit attention rather than treatment as an established forecast."
+    },
+    {
+      "entry_ref": "E11",
+      "section": "WATCHLIST",
+      "headline": "JINGDONG Property and Gargash Prime propose Dubai logistics joint venture",
+      "development": "JINGDONG Property and Gargash Prime signed an MoU concerning a proposed joint venture to develop a 2.5 million sq. ft. Dubai logistics facility. Formation of the venture and a definitive investment commitment remain unconfirmed; a definitive agreement or investment confirmation would settle its status.",
+      "why_it_matters": "If confirmed, the proposal could add substantial competing logistics space in Dubai.",
+      "figures": [],
+      "sources": [
+        {
+          "ref": "E11-S1",
+          "url": "https://jdcorporateblog.com/gargash-prime-and-jingdong-property-sign-joint-venture-to-develop-a-2-5-mn-sq-ft-land-for-a-dubai-logistics-facility-in-the-uae/",
+          "publisher": "JD Corporate Blog",
+          "title": "Gargash Prime and JINGDONG Property Sign Joint Venture to Develop a 2.5 Mn. Sq. Ft. Land for a Dubai Logistics Facility in the UAE - JD Corporate Blog"
+        }
+      ],
+      "provenance": [
+        {
+          "development_id": "cnd_01a1435a-1261-7141-9653-ce3e7449b48b",
+          "story_id": "evt_01a14361-4619-711a-bd35-c14be161d73b",
+          "milestone_id": "mst_01a14361-461a-71d5-9502-1ade75011dae",
+          "decision": "MONITOR",
+          "verified_at": "2026-10-15T19:01:03Z",
+          "source_urls": [
+            "https://jdcorporateblog.com/gargash-prime-and-jingdong-property-sign-joint-venture-to-develop-a-2-5-mn-sq-ft-land-for-a-dubai-logistics-facility-in-the-uae/"
+          ]
+        }
+      ],
+      "selection_rationale": "The scale of the proposed facility merits monitoring, although the venture and investment are not yet final."
+    }
+  ],
+  "omitted": [
+    {
+      "entry_ref": "E01",
+      "development_ids": [
+        "cnd_01a14344-8b69-72b0-9621-c935218aa447"
+      ],
+      "reason": "The duties affect a narrow import category and have less strategic reach than the selected regulatory and trade-flow developments."
+    },
+    {
+      "entry_ref": "E04",
+      "development_ids": [
+        "cnd_01a14361-9d68-7365-9822-b8fefd22ab67"
+      ],
+      "reason": "The facility is already covered by the selected Al Sharqi Shipping hub item, with no separate development that warrants space."
+    },
+    {
+      "entry_ref": "E05",
+      "development_ids": [
+        "cnd_01a14363-cf69-7311-9d69-dd6f1811433d"
+      ],
+      "reason": "The selected Al Sharqi Shipping hub item covers the same opening, and the additional sector detail does not warrant a second item."
+    },
+    {
+      "entry_ref": "E06",
+      "development_ids": [
+        "cnd_01a14364-f9f0-70e3-9469-fb36ddecf9c7"
+      ],
+      "reason": "The pharmaceutical-handling certification is a narrower capability change than the selected logistics developments."
+    },
+    {
+      "entry_ref": "E09",
+      "development_ids": [
+        "cnd_01a1436c-bf6e-71d2-a780-7c3636731153"
+      ],
+      "reason": "The CPI release is less consequential for this digest than the selected Saudi GDP forecast and annual FDI release."
+    }
+  ],
+  "writer_model": "gpt-6-sol",
+  "writer_usage": {
+    "run_id": "run_01a14374-0af6-727e-99f6-1b3a11e691d8",
+    "provider": "openai",
+    "model": "gpt-6-sol",
+    "stage": "daily_writer",
+    "input_tokens": 6984,
+    "output_tokens": 3521,
+    "cached_tokens": 0,
+    "reasoning_tokens": 2070,
+    "reasoning_effort": "high",
+    "search_requests": 0,
+    "model_calls": 1,
+    "retry_count": 0,
+    "estimated_cost_usd": 0.0,
+    "duration_seconds": 35.77288075000024
+  },
+  "record": {
+    "digest_id": "dig_01a14373-7f3e-7157-b761-acc865d3ff54",
+    "digest_type": "DAILY",
+    "digest_date": "2026-10-16",
+    "generated_at": "2026-10-16T06:43:25.118423Z",
+    "story_ids": [
+      "evt_01a11f91-3181-7045-aae5-0b3a54ad5cd3",
+      "evt_01a14373-7f38-7066-b923-9d9d27823c03",
+      "evt_01a14373-7f38-706a-9c60-9c8bd7d9129d",
+      "evt_01a14373-7f39-71dc-b0f8-fd12e57832f2",
+      "evt_01a14361-4619-711a-bd35-c14be161d73b"
+    ]
+  }
+}

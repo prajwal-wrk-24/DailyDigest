@@ -1,0 +1,35 @@
+{
+  "cached": false,
+  "error": null,
+  "fingerprint": "dfp_1f7fa1307fe1fcf2797ec0122dc43091",
+  "group_ids": [
+    "grp_01a1435c-c27a-7242-9471-d6402b5ce0e3",
+    "grp_01a1435d-0bef-7203-be7c-0e77657ed376"
+  ],
+  "headlines": [
+    "Advanced Packaging Company to invest $10mn in beverage plant at Salalah Free Zone",
+    "Salalah Free Zone secures $10 million beverage factory investment"
+  ],
+  "input_tokens": 1290,
+  "model": "gpt-6-luna",
+  "output_tokens": 81,
+  "prompt_sha256": "3d2c06cf72301d2ef6a4649b43887bcb9f56f3322dd4b2213c3a8e03d0862b8a",
+  "reason": "All reports describe Salalah Free Zone\u2019s $10 million usufruct agreement for a beverage manufacturing facility, with the same investment amount and facility. Reports A1 and A2 identify Advanced Packaging Company as the investor; B1\u2019s omission of the investor is only a difference in detail.",
+  "signals": [
+    "same intelligence domain: ECONOMIC_ZONES_INDUSTRIAL_CITIES",
+    "same event type: TENANT_INVESTMENT",
+    "shared entity: salalah free zone",
+    "shared words: beverage, facility, signed",
+    "event dates unknown"
+  ],
+  "urls": [
+    [
+      "https://www.muscatdaily.com/2026/10/12/saudi-firm-to-set-up-10mn-beverage-plant-in-salalah",
+      "https://www.packagingmea.com/alesayi-holding-invests-10-million-in-oman-beverage-plant-eyes-corrugated-packaging-expansion"
+    ],
+    [
+      "https://www.gccbusinessnews.com/salalah-free-zone-beverage-manufacturing"
+    ]
+  ],
+  "verdict": "SAME_DEVELOPMENT"
+}

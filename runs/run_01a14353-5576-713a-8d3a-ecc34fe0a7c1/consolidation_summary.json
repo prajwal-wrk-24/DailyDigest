@@ -1,0 +1,25 @@
+{
+  "candidates": 15,
+  "duplicate_adjudication": {
+    "adjudicator_calls": 3,
+    "ambiguous_pairs": 3,
+    "cache_hits": 0,
+    "different": 2,
+    "errors": 0,
+    "input_tokens": 3837,
+    "merged_clusters": 1,
+    "output_tokens": 340,
+    "same": 1,
+    "uncertain": 0
+  },
+  "event_type_disagreements": [],
+  "groups": 11,
+  "issues": [],
+  "merged_clusters": [
+    [
+      "grp_01a14355-416e-7121-8126-7109884d2e28",
+      "grp_01a14355-8dc5-7032-873a-46d418db13c1"
+    ]
+  ],
+  "not_merged": []
+}

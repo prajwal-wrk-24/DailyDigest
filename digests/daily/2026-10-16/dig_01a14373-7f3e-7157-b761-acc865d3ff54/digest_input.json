@@ -1,0 +1,1579 @@
+{
+  "digest_date": "2026-10-16",
+  "window": {
+    "start": "2026-10-14T20:00:00Z",
+    "end": "2026-10-15T20:00:00Z",
+    "timezone": "Asia/Dubai"
+  },
+  "verified_count": 88,
+  "entries": [
+    {
+      "ref": "E01",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a14344-8b69-72b0-9621-c935218aa447",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-15T19:00:22Z",
+          "story_id": null,
+          "milestone_id": null,
+          "intelligence_domain": "GOVERNMENT_REGULATION",
+          "monitoring_area": "Government & Regulation",
+          "event_type": "REGULATION_EFFECTIVE",
+          "event_type_label": "Regulation Effective",
+          "headline": "Saudi Arabia’s anti-dumping duties on Chinese aluminum can lids take effect",
+          "summary": "Saudi Arabia’s definitive anti-dumping duties of 15.8% to 38.7% on Chinese aluminum beverage can lids, covering closures 50–63 mm in diameter, took effect on October 13, 2026.",
+          "previous_state": null,
+          "new_state": "Definitive Saudi anti-dumping duties on Chinese aluminum beverage-can lids are reported in effect at rates of 15.8%–38.7%.",
+          "event_date": "2026-10-13",
+          "entities": [
+            "Saudi Arabia",
+            "China"
+          ],
+          "geographies": [
+            "Saudi Arabia",
+            "China"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "LOGISTICS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The duties change the cost of imports into Saudi Arabia. UECN explicitly reports an October 13 effective date, while Ajel and Saudi Gazette corroborate the imposition of definitive duties.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://uecn.org/saudi-arabia-imposes-anti-dumping-duties-on-chinese-aluminum-can-lids/"
+          ]
+        }
+      ],
+      "story": null,
+      "release": null,
+      "sources": [
+        {
+          "ref": "E01-S1",
+          "url": "https://uecn.org/saudi-arabia-imposes-anti-dumping-duties-on-chinese-aluminum-can-lids/",
+          "publisher": "Uecn",
+          "title": "Saudi Arabia Imposes Anti-Dumping Duties on Chinese Aluminum Can Lids | UECN",
+          "publication_date": "2026-10-14",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E02",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a1434e-dcd3-7042-b47c-90e1ffe0f3fb",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-15T19:00:48Z",
+          "story_id": null,
+          "milestone_id": null,
+          "intelligence_domain": "PORTS_TERMINALS",
+          "monitoring_area": "Competitors & Infrastructure",
+          "event_type": "CONSTRUCTION_MILESTONE",
+          "event_type_label": "Construction Milestone",
+          "headline": "Colombo West International Terminal completes Phase II expansion",
+          "summary": "Colombo West International Terminal completed its US$750 million Phase II expansion, doubling annual container capacity to 3.2 million TEU.",
+          "previous_state": null,
+          "new_state": "Phase II expansion inaugurated; annual capacity increased from 1.6 million to 3.2 million TEUs.",
+          "event_date": "2026-10-01",
+          "entities": [
+            "Colombo West International Terminal"
+          ],
+          "geographies": [
+            "Sri Lanka"
+          ],
+          "corridors": [
+            "Gulf-Indian Subcontinent"
+          ],
+          "business_lines": [
+            "PORTS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "Adani's announcement and specialist coverage establish a completed US$750 million expansion that doubles capacity at a strategically relevant terminal.",
+          "evidence_conflicts": [
+            "The Economic Times article published on 1 October describes the inauguration as occurring on Wednesday, which suggests a different date from the explicit 1 October date in Maritime Gateway and Adani's dated announcement."
+          ],
+          "release": null,
+          "source_urls": [
+            "https://www.themaritimestandard.com/colombo-west-international-terminal-doubles-capacity/"
+          ]
+        }
+      ],
+      "story": null,
+      "release": null,
+      "sources": [
+        {
+          "ref": "E02-S1",
+          "url": "https://www.themaritimestandard.com/colombo-west-international-terminal-doubles-capacity/",
+          "publisher": "Themaritimestandard",
+          "title": "Colombo West International Terminal doubles capacity to 3.2m TEU",
+          "publication_date": "2026-10-15",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E03",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a1435a-e56d-7200-a422-d3ed0b9b1d68",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-15T19:01:04Z",
+          "story_id": null,
+          "milestone_id": null,
+          "intelligence_domain": "ECONOMIC_ZONES_INDUSTRIAL_CITIES",
+          "monitoring_area": "Economic Zones & Industrial Cities",
+          "event_type": "ZONE_OPERATIONS_START",
+          "event_type_label": "Zone Operations Start",
+          "headline": "Al Sharqi Shipping inaugurates AED 70 million multi-temperature logistics and distribution hub at Dubai Industrial City",
+          "summary": "Al Sharqi Shipping inaugurated a multi-temperature logistics and distribution hub at Dubai Industrial City, with 280,000 sq. ft. of built-up storage area and 200,000 sq. ft. of open yard space. The investment is expected to create 500 jobs.",
+          "previous_state": null,
+          "new_state": null,
+          "event_date": null,
+          "entities": [
+            "Al Sharqi Shipping",
+            "Dubai Industrial City"
+          ],
+          "geographies": [
+            "United Arab Emirates"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "LOGISTICS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The reported inauguration of an AED 70 million logistics hub is a substantial addition to Dubai Industrial City's distribution capacity.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://mid-east.info/al-sharqi-shipping-inaugurates-aed-70-million-multi-temperature-integrated-logistics-and-distribution-hub-at-dubai-industrial-city/"
+          ]
+        }
+      ],
+      "story": null,
+      "release": null,
+      "sources": [
+        {
+          "ref": "E03-S1",
+          "url": "https://mid-east.info/al-sharqi-shipping-inaugurates-aed-70-million-multi-temperature-integrated-logistics-and-distribution-hub-at-dubai-industrial-city/",
+          "publisher": "Mid-east",
+          "title": "Al Sharqi Shipping inaugurates AED 70 million multi-temperature integrated logistics and distribution hub at Dubai Industrial City - Middle East Business News and Information - mid-east.info",
+          "publication_date": "2026-10-15",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E04",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a14361-9d68-7365-9822-b8fefd22ab67",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-15T19:01:13Z",
+          "story_id": null,
+          "milestone_id": null,
+          "intelligence_domain": "LOGISTICS",
+          "monitoring_area": "Logistics",
+          "event_type": "LOGISTICS_FACILITY_PROJECT",
+          "event_type_label": "Logistics Facility Project",
+          "headline": "Al Sharqi Shipping invests AED 70 million in Dubai logistics and distribution facility",
+          "summary": "Al Sharqi Shipping is investing AED 70 million in a new Dubai logistics and distribution facility, which the result says has 38 loading lanes and can handle up to 178 trucks per day. The result does not establish whether the facility has opened or when the investment step occurred.",
+          "previous_state": null,
+          "new_state": "Dubai Industrial City logistics and distribution hub inaugurated",
+          "event_date": null,
+          "entities": [
+            "Al Sharqi Shipping"
+          ],
+          "geographies": [
+            "United Arab Emirates"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "LOGISTICS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "Two accounts report the inauguration of Al Sharqi Shipping’s AED 70 million logistics and distribution hub in Dubai Industrial City, a substantial GCC facility development.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://www.cbnme.com/logistics-news/al-sharqi-shipping-invests-aed-70-million-in-dubai-logistics-expansion/"
+          ]
+        }
+      ],
+      "story": null,
+      "release": null,
+      "sources": [
+        {
+          "ref": "E04-S1",
+          "url": "https://www.cbnme.com/logistics-news/al-sharqi-shipping-invests-aed-70-million-in-dubai-logistics-expansion/",
+          "publisher": "Cbnme",
+          "title": "Al Sharqi Shipping Invests AED 70 Million in Dubai Logistics Expansion - Construction Business News Middle East",
+          "publication_date": "2026-10-15",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E05",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a14363-cf69-7311-9d69-dd6f1811433d",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-15T19:01:17Z",
+          "story_id": null,
+          "milestone_id": null,
+          "intelligence_domain": "LOGISTICS",
+          "monitoring_area": "Logistics",
+          "event_type": "LOGISTICS_FACILITY_OPENING",
+          "event_type_label": "Logistics Facility Opening",
+          "headline": "Al Sharqi Shipping opens Dubai logistics hub serving F&B, FMCG, retail, manufacturing and quick-commerce sectors",
+          "summary": "Al Sharqi Shipping inaugurated an AED 70 million, multi-temperature integrated logistics and distribution hub at Dubai Industrial City. The hub spans 280,000 sq. ft. of built-up area and serves sectors including F&B, FMCG, retail, manufacturing and quick commerce.",
+          "previous_state": null,
+          "new_state": null,
+          "event_date": null,
+          "entities": [
+            "Al Sharqi Shipping",
+            "Dubai Industrial City",
+            "F&B",
+            "FMCG",
+            "retail",
+            "manufacturing",
+            "quick-commerce"
+          ],
+          "geographies": [
+            "United Arab Emirates"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "LOGISTICS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "Two reports say Al Sharqi Shipping has inaugurated a 280,000 sq. ft., AED 70 million logistics hub at Dubai Industrial City. Its scale and multi-temperature capability make the opening material for GCC logistics.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://mid-east.info/al-sharqi-shipping-inaugurates-aed-70-million-multi-temperature-integrated-logistics-and-distribution-hub-at-dubai-industrial-city/"
+          ]
+        }
+      ],
+      "story": null,
+      "release": null,
+      "sources": [
+        {
+          "ref": "E05-S1",
+          "url": "https://mid-east.info/al-sharqi-shipping-inaugurates-aed-70-million-multi-temperature-integrated-logistics-and-distribution-hub-at-dubai-industrial-city/",
+          "publisher": "Mid-east",
+          "title": "Al Sharqi Shipping inaugurates AED 70 million multi-temperature integrated logistics and distribution hub at Dubai Industrial City - Middle East Business News and Information - mid-east.info",
+          "publication_date": "2026-10-15",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E06",
+      "section": "NEW_DEVELOPMENTS",
+      "developments": [
+        {
+          "development_id": "cnd_01a14364-f9f0-70e3-9469-fb36ddecf9c7",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-15T19:01:18Z",
+          "story_id": null,
+          "milestone_id": null,
+          "intelligence_domain": "LOGISTICS",
+          "monitoring_area": "Logistics",
+          "event_type": "LOGISTICS_MARKET_EXPANSION",
+          "event_type_label": "Logistics Market Expansion",
+          "headline": "FedEx strengthens pharmaceutical logistics capability at its Dubai regional hub with IATA CEIV Pharma certification",
+          "summary": "FedEx secured IATA CEIV Pharma certification for its regional hub at Dubai World Central, strengthening its capability to handle and transport temperature-sensitive goods.",
+          "previous_state": null,
+          "new_state": "FedEx's Dubai World Central regional hub has achieved IATA CEIV Pharma certification.",
+          "event_date": null,
+          "entities": [
+            "FedEx",
+            "Dubai World Central (DWC)"
+          ],
+          "geographies": [
+            "United Arab Emirates"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "LOGISTICS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "FedEx confirms a specific pharmaceutical-handling certification at its GCC regional hub, making this more concrete than a generic capability claim.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://cargonewswire.com/fedex-dubai-hub-secures-iata-ceiv-pharma-certification/",
+            "https://flightdeckreport.com/articles/fedex-dubai-facility-earns-iata-ceiv-pharma-certification-d22e9f8a",
+            "https://www.aircargonews.net/ground-handler/2026/10/fedex-dubai-facility-gains-iata-ceiv-pharma-certification/",
+            "https://www.indexbox.io/blog/fedex-dubai-world-central-hub-earns-iata-ceiv-pharma-certification-1/"
+          ]
+        }
+      ],
+      "story": null,
+      "release": null,
+      "sources": [
+        {
+          "ref": "E06-S1",
+          "url": "https://cargonewswire.com/fedex-dubai-hub-secures-iata-ceiv-pharma-certification/",
+          "publisher": "Cargo Newswire",
+          "title": "FedEx Dubai Hub Secures IATA CEIV Pharma Certification - Cargo Newswire",
+          "publication_date": "2026-10-12",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        },
+        {
+          "ref": "E06-S2",
+          "url": "https://flightdeckreport.com/articles/fedex-dubai-facility-earns-iata-ceiv-pharma-certification-d22e9f8a",
+          "publisher": "Flightdeck Report",
+          "title": "FedEx Dubai facility earns IATA CEIV Pharma certification — Flightdeck Report",
+          "publication_date": "2026-10-09",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        },
+        {
+          "ref": "E06-S3",
+          "url": "https://www.aircargonews.net/ground-handler/2026/10/fedex-dubai-facility-gains-iata-ceiv-pharma-certification/",
+          "publisher": "Air Cargo News",
+          "title": "FedEx Dubai facility gains IATA CEIV Pharma certification - Air Cargo News",
+          "publication_date": "2026-10-09",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        },
+        {
+          "ref": "E06-S4",
+          "url": "https://www.indexbox.io/blog/fedex-dubai-world-central-hub-earns-iata-ceiv-pharma-certification-1/",
+          "publisher": "IndexBox",
+          "title": "FedEx Dubai Hub Achieves IATA CEIV Pharma Certification - News and Statistics - IndexBox",
+          "publication_date": "2026-10-09",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E07",
+      "section": "UPDATES",
+      "developments": [
+        {
+          "development_id": "cnd_01a14344-f35c-72d1-8e0c-9b751205737f",
+          "decision": "UPDATE",
+          "report_eligible": true,
+          "verified_at": "2026-10-15T19:00:23Z",
+          "story_id": "evt_01a11f91-3181-7045-aae5-0b3a54ad5cd3",
+          "milestone_id": "mst_01a14348-69cb-71b1-80b4-ada894be8301",
+          "intelligence_domain": "GOVERNMENT_REGULATION",
+          "monitoring_area": "Government & Regulation",
+          "event_type": "SANCTIONS_CHANGE",
+          "event_type_label": "Sanctions Change",
+          "headline": "US sanctions UAE firms over Iranian petrochemical exports",
+          "summary": "The result reports US sanctions on ArabianPro Materials FZCO for exporting about $2 million worth of Iranian petrochemical products between February and July 2025. It also names UAE firms Horizon Ship Management FZE and Hessonite Ship Management LLC as sanctioned. The snippet does not specify the date the sanctions were imposed.",
+          "previous_state": "MONITORING — sanctions against the named UAE firms reported; a State Department fact sheet identified Hessonite.",
+          "new_state": "PARTIALLY CONFIRMED — OFAC lists ArabianPro Materials FZCO with blocking sanctions; Horizon remains identified in reporting but is not confirmed by the supplied official excerpt.",
+          "event_date": null,
+          "entities": [
+            "ArabianPro Materials FZCO",
+            "Horizon Ship Management FZE",
+            "Hessonite Ship Management LLC",
+            "United States government"
+          ],
+          "geographies": [
+            "United States",
+            "United Arab Emirates"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "LOGISTICS",
+            "MARINE_SERVICES"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "OFAC’s listing provides official confirmation of sanctions against a UAE petrochemical trader, a material restriction affecting a GCC counterparty.",
+          "evidence_conflicts": [],
+          "release": null,
+          "source_urls": [
+            "https://dailythedestination.com/us-sanctions-hit-indian-uae-turkish-firms-over-iran-oil/",
+            "https://english.capitalnewspoint.com/2026/10/09/us-sanctions-iran-oil-trade-networks-targets-uae-indian-and-turkish-entities/"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a11f91-3181-7045-aae5-0b3a54ad5cd3",
+        "title": "US sanctions UAE firms over Iranian petrochemical exports",
+        "status": "MONITORING",
+        "first_seen_on": "2026-10-08",
+        "event_date": null,
+        "tracked_before_window": true,
+        "prior_milestones": [
+          {
+            "milestone_id": "mst_01a11f91-3181-7046-8045-674998955d6b",
+            "occurred_on": null,
+            "recorded_on": "2026-10-08",
+            "description": "Reported U.S. sanctions on named UAE firms; official confirmation pending.",
+            "decision": "MONITOR"
+          },
+          {
+            "milestone_id": "mst_01a129ce-e34d-724e-a6d8-528e094ae30c",
+            "occurred_on": null,
+            "recorded_on": "2026-10-10",
+            "description": "The State Department’s sanctions fact sheet identifies Hessonite and its vessel-management role; reporting continues to identify Horizon as targeted in the same action.",
+            "decision": "UPDATE"
+          }
+        ],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E07-S1",
+          "url": "https://dailythedestination.com/us-sanctions-hit-indian-uae-turkish-firms-over-iran-oil/",
+          "publisher": "THE DESTINATION",
+          "title": "US Sanctions Hit Indian, UAE, Turkish Firms Over Iran Oil - THE DESTINATION",
+          "publication_date": "2026-10-09",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        },
+        {
+          "ref": "E07-S2",
+          "url": "https://english.capitalnewspoint.com/2026/10/09/us-sanctions-iran-oil-trade-networks-targets-uae-indian-and-turkish-entities/",
+          "publisher": "Capitalnewspoint",
+          "title": "US Sanctions Iran Oil Trade Networks, Targets UAE, Indian and Turkish Entities – English.CapitalNewsPoint.com",
+          "publication_date": "2026-10-09",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E08",
+      "section": "MACRO_TRADE_PULSE",
+      "developments": [
+        {
+          "development_id": "cnd_01a14370-bcb4-72d1-8e4f-d3e6a66c7bc3",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-15T19:01:23Z",
+          "story_id": "evt_01a14373-7f38-7066-b923-9d9d27823c03",
+          "milestone_id": "mst_01a14373-7f38-7067-b89c-20e3d56e466f",
+          "intelligence_domain": "MACROECONOMICS_TRADE",
+          "monitoring_area": "Macroeconomic & Trade Releases",
+          "event_type": "INDICATOR_FORECAST",
+          "event_type_label": "Indicator Forecast",
+          "headline": "IMF forecast: Saudi real GDP to contract 3.3% in 2026",
+          "summary": "The IMF projects Saudi Arabia's real GDP to contract 3.3% in 2026, compared with growth of 4.6% in 2025.",
+          "previous_state": null,
+          "new_state": "IMF forecasts Saudi Arabia’s 2026 real GDP growth at -3.3%.",
+          "event_date": null,
+          "entities": [
+            "IMF"
+          ],
+          "geographies": [
+            "Saudi Arabia"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "CROSS_BUSINESS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The IMF’s country page confirms a -3.3% projection for Saudi Arabia’s 2026 real GDP, a reportable forecast of a configured indicator.",
+          "evidence_conflicts": [
+            "The candidate’s 2025 comparison is 4.6% growth, while an IMF June 2026 statement says GDP expanded by 4.5% in 2025. This does not affect the confirmed 2026 forecast."
+          ],
+          "release": {
+            "indicator_id": "saudi-gdp",
+            "reference_period": "2026",
+            "kind": "FORECAST",
+            "issuer_id": "imf",
+            "figures": [
+              {
+                "measure": "real-growth-yoy-pct",
+                "value": -3.3,
+                "previous_value": 4.6,
+                "previous_period": "2025"
+              }
+            ]
+          },
+          "source_urls": [
+            "https://houseofsaud.com/imf-vision-2030-wartime-verdict/"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a14373-7f38-7066-b923-9d9d27823c03",
+        "title": "IMF forecast: Saudi real GDP to contract 3.3% in 2026",
+        "status": "ACTIVE",
+        "first_seen_on": "2026-10-15",
+        "event_date": null,
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": {
+        "indicator_id": "saudi-gdp",
+        "indicator_name": "Saudi GDP",
+        "geography": "Saudi Arabia",
+        "reference_period": "2026",
+        "latest_kind": "FORECAST",
+        "stages": [
+          {
+            "kind": "FORECAST",
+            "issuer_id": "imf",
+            "issuer_name": "International Monetary Fund",
+            "recorded_on": "2026-10-15",
+            "occurred_on": null,
+            "reported_today": true,
+            "figures": [
+              {
+                "measure": "real-growth-yoy-pct",
+                "label": "Real GDP growth, year on year",
+                "unit": "percent",
+                "value": -3.3,
+                "previous_value": 4.6,
+                "previous_period": "2025"
+              }
+            ]
+          }
+        ],
+        "comparisons": []
+      },
+      "sources": [
+        {
+          "ref": "E08-S1",
+          "url": "https://houseofsaud.com/imf-vision-2030-wartime-verdict/",
+          "publisher": "House of Saud",
+          "title": "IMF Projects Saudi GDP Contraction of 3.3% in 2026",
+          "publication_date": "2026-10-14",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E09",
+      "section": "MACRO_TRADE_PULSE",
+      "developments": [
+        {
+          "development_id": "cnd_01a1436c-bf6e-71d2-a780-7c3636731153",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-15T19:01:24Z",
+          "story_id": "evt_01a14373-7f38-7068-a841-5df84a303f70",
+          "milestone_id": "mst_01a14373-7f38-7069-a80b-b38e956c7f9f",
+          "intelligence_domain": "MACROECONOMICS_TRADE",
+          "monitoring_area": "Macroeconomic & Trade Releases",
+          "event_type": "INDICATOR_ACTUAL",
+          "event_type_label": "Indicator Actual",
+          "headline": "GASTAT Saudi inflation: CPI rose 1.9% year on year in September 2026",
+          "summary": "GASTAT reported that the Consumer Price Index stood 1.9% higher than in September 2025. The result also mentions the Wholesale Price Index but gives no figure for it.",
+          "previous_state": null,
+          "new_state": null,
+          "event_date": "2026-10-15",
+          "entities": [
+            "GASTAT"
+          ],
+          "geographies": [
+            "Saudi Arabia"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "CROSS_BUSINESS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "Coverage attributes a new September 2026 CPI figure of 1.9% year on year to GASTAT, and Datasaudi corroborates the figure. A new release of a configured indicator is reportable.",
+          "evidence_conflicts": [],
+          "release": {
+            "indicator_id": "saudi-cpi",
+            "reference_period": "2026-09",
+            "kind": "ACTUAL",
+            "issuer_id": "gastat",
+            "figures": [
+              {
+                "measure": "inflation-yoy-pct",
+                "value": 1.9,
+                "previous_value": null,
+                "previous_period": null
+              }
+            ]
+          },
+          "source_urls": [
+            "https://saudigazette.com.sa/article/665451/saudi-arabia/saudi-inflation-remains-stable-at-19-in-september-despite-global-shipping-risks",
+            "https://www.arabnews.com/business/saudi-annual-inflation-edges-up-to-19-in-september-as-housing-costs-rise-3006458"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a14373-7f38-7068-a841-5df84a303f70",
+        "title": "GASTAT Saudi inflation: CPI rose 1.9% year on year in September 2026",
+        "status": "ACTIVE",
+        "first_seen_on": "2026-10-15",
+        "event_date": "2026-10-15",
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": {
+        "indicator_id": "saudi-cpi",
+        "indicator_name": "Saudi inflation",
+        "geography": "Saudi Arabia",
+        "reference_period": "2026-09",
+        "latest_kind": "ACTUAL",
+        "stages": [
+          {
+            "kind": "ACTUAL",
+            "issuer_id": "gastat",
+            "issuer_name": "General Authority for Statistics",
+            "recorded_on": "2026-10-15",
+            "occurred_on": "2026-10-15",
+            "reported_today": true,
+            "figures": [
+              {
+                "measure": "inflation-yoy-pct",
+                "label": "CPI inflation, year on year",
+                "unit": "percent",
+                "value": 1.9,
+                "previous_value": null,
+                "previous_period": null
+              }
+            ]
+          }
+        ],
+        "comparisons": []
+      },
+      "sources": [
+        {
+          "ref": "E09-S1",
+          "url": "https://saudigazette.com.sa/article/665451/saudi-arabia/saudi-inflation-remains-stable-at-19-in-september-despite-global-shipping-risks",
+          "publisher": "Saudi Gazette",
+          "title": "Saudi inflation remains stable at 1.9% in September despite global shipping risks - Latest News from Saudi Arabia and the World",
+          "publication_date": "2026-10-15",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        },
+        {
+          "ref": "E09-S2",
+          "url": "https://www.arabnews.com/business/saudi-annual-inflation-edges-up-to-19-in-september-as-housing-costs-rise-3006458",
+          "publisher": "Arab News",
+          "title": "Arab News | Saudi annual inflation edges up to 1.9% in September as housing costs rise",
+          "publication_date": "2026-10-15",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E10",
+      "section": "MACRO_TRADE_PULSE",
+      "developments": [
+        {
+          "development_id": "cnd_01a1436e-bcb2-73a8-ba0d-a8b342915552",
+          "decision": "NEW",
+          "report_eligible": true,
+          "verified_at": "2026-10-15T19:01:26Z",
+          "story_id": "evt_01a14373-7f38-706a-9c60-9c8bd7d9129d",
+          "milestone_id": "mst_01a14373-7f38-706b-9065-a3f92242684c",
+          "intelligence_domain": "MACROECONOMICS_TRADE",
+          "monitoring_area": "Macroeconomic & Trade Releases",
+          "event_type": "INDICATOR_ACTUAL",
+          "event_type_label": "Indicator Actual",
+          "headline": "GASTAT actual: Saudi FDI inflows reached SAR 159.1 billion in 2025",
+          "summary": "GASTAT reported Saudi FDI inflows of SAR 159.1 billion in 2025, compared with SAR 119.2 billion in 2024. The result’s headline also states inflows of $42 billion.",
+          "previous_state": null,
+          "new_state": "GASTAT's reported actual 2025 FDI inflows: SAR 159.1 billion, up 33.5% from 2024.",
+          "event_date": null,
+          "entities": [
+            "General Authority for Statistics (GASTAT)"
+          ],
+          "geographies": [
+            "Saudi Arabia"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "CROSS_BUSINESS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "Multiple reports attribute a new 2025 FDI figure to GASTAT, and the Saudi Press Agency corroborates the figure in rounded form. A new annual release of this configured indicator is reportable.",
+          "evidence_conflicts": [],
+          "release": {
+            "indicator_id": "saudi-fdi",
+            "reference_period": "2025",
+            "kind": "ACTUAL",
+            "issuer_id": "gastat",
+            "figures": [
+              {
+                "measure": "inflows-sar-bn",
+                "value": 159.1,
+                "previous_value": 119.2,
+                "previous_period": "2024"
+              },
+              {
+                "measure": "inflows-usd-bn",
+                "value": 42.0,
+                "previous_value": null,
+                "previous_period": null
+              }
+            ]
+          },
+          "source_urls": [
+            "https://saudigazette.com.sa/article/665438"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a14373-7f38-706a-9c60-9c8bd7d9129d",
+        "title": "GASTAT actual: Saudi FDI inflows reached SAR 159.1 billion in 2025",
+        "status": "ACTIVE",
+        "first_seen_on": "2026-10-15",
+        "event_date": null,
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": {
+        "indicator_id": "saudi-fdi",
+        "indicator_name": "Saudi FDI inflows",
+        "geography": "Saudi Arabia",
+        "reference_period": "2025",
+        "latest_kind": "ACTUAL",
+        "stages": [
+          {
+            "kind": "ACTUAL",
+            "issuer_id": "gastat",
+            "issuer_name": "General Authority for Statistics",
+            "recorded_on": "2026-10-15",
+            "occurred_on": null,
+            "reported_today": true,
+            "figures": [
+              {
+                "measure": "inflows-sar-bn",
+                "label": "FDI inflows",
+                "unit": "SAR billion",
+                "value": 159.1,
+                "previous_value": 119.2,
+                "previous_period": "2024"
+              },
+              {
+                "measure": "inflows-usd-bn",
+                "label": "FDI inflows",
+                "unit": "USD billion",
+                "value": 42.0,
+                "previous_value": null,
+                "previous_period": null
+              }
+            ]
+          }
+        ],
+        "comparisons": []
+      },
+      "sources": [
+        {
+          "ref": "E10-S1",
+          "url": "https://saudigazette.com.sa/article/665438",
+          "publisher": "Saudi Gazette",
+          "title": "Saudi FDI inflows surge 33.5% to SR159.1 billion in 2025 - Latest News from Saudi Arabia and the World",
+          "publication_date": "2026-10-15",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E11",
+      "section": "WATCHLIST",
+      "developments": [
+        {
+          "development_id": "cnd_01a1435a-1261-7141-9653-ce3e7449b48b",
+          "decision": "MONITOR",
+          "report_eligible": true,
+          "verified_at": "2026-10-15T19:01:03Z",
+          "story_id": "evt_01a14361-4619-711a-bd35-c14be161d73b",
+          "milestone_id": "mst_01a14361-461a-71d5-9502-1ade75011dae",
+          "intelligence_domain": "ECONOMIC_ZONES_INDUSTRIAL_CITIES",
+          "monitoring_area": "Economic Zones & Industrial Cities",
+          "event_type": "TENANT_INVESTMENT",
+          "event_type_label": "Tenant Investment",
+          "headline": "JINGDONG Property and Gargash Prime sign joint venture to develop a 2.5 million sq. ft. logistics facility in KEZAD",
+          "summary": "JINGDONG Property signed an agreement with KEZAD Group to establish an advanced logistics facility in KEZAD Area A – KEZAD Al Ma’mourah. The result describes a 2.5 million sq. ft. land development and a joint venture with Gargash Prime.",
+          "previous_state": null,
+          "new_state": "Gargash Prime and JINGDONG Property have signed an MoU for a proposed joint venture to develop a 2.5 million-square-foot Dubai logistics facility; formation of the joint venture and a definitive investment commitment are not established.",
+          "event_date": null,
+          "entities": [
+            "JINGDONG Property",
+            "Gargash Prime",
+            "KEZAD Group",
+            "KEZAD Area A – KEZAD Al Ma’mourah"
+          ],
+          "geographies": [
+            "United Arab Emirates"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "LOGISTICS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "The official account establishes a specific, substantial Dubai logistics proposal, but says the parties will invest in a joint venture under an MoU rather than confirming that the venture or investment is final. A definitive agreement or confirmation of the investment would settle its status.",
+          "evidence_conflicts": [
+            "The candidate summary combines the 150,000-square-metre KEZAD Al Ma’mourah agreement with the separate 2.5 million-square-foot Dubai proposal involving Gargash Prime.",
+            "Headlines describe a signed joint venture, while the official and first-party snippets describe an MoU under which the parties will invest in a joint venture."
+          ],
+          "release": null,
+          "source_urls": [
+            "https://jdcorporateblog.com/gargash-prime-and-jingdong-property-sign-joint-venture-to-develop-a-2-5-mn-sq-ft-land-for-a-dubai-logistics-facility-in-the-uae/"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a14361-4619-711a-bd35-c14be161d73b",
+        "title": "JINGDONG Property and Gargash Prime sign joint venture to develop a 2.5 million sq. ft. logistics facility in KEZAD",
+        "status": "MONITORING",
+        "first_seen_on": "2026-10-15",
+        "event_date": null,
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": null,
+      "sources": [
+        {
+          "ref": "E11-S1",
+          "url": "https://jdcorporateblog.com/gargash-prime-and-jingdong-property-sign-joint-venture-to-develop-a-2-5-mn-sq-ft-land-for-a-dubai-logistics-facility-in-the-uae/",
+          "publisher": "JD Corporate Blog",
+          "title": "Gargash Prime and JINGDONG Property Sign Joint Venture to Develop a 2.5 Mn. Sq. Ft. Land for a Dubai Logistics Facility in the UAE - JD Corporate Blog",
+          "publication_date": "2026-10-15",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    },
+    {
+      "ref": "E12",
+      "section": "WATCHLIST",
+      "developments": [
+        {
+          "development_id": "cnd_01a14370-3b53-71bd-a6a2-b578aa1c9697",
+          "decision": "MONITOR",
+          "report_eligible": true,
+          "verified_at": "2026-10-15T19:01:27Z",
+          "story_id": "evt_01a14373-7f39-71dc-b0f8-fd12e57832f2",
+          "milestone_id": "mst_01a14373-7f39-71dd-ae9b-c5bcdd7cbe04",
+          "intelligence_domain": "MACROECONOMICS_TRADE",
+          "monitoring_area": "Macroeconomic & Trade Releases",
+          "event_type": "INDICATOR_FORECAST",
+          "event_type_label": "Indicator Forecast",
+          "headline": "IMF forecast: UAE real GDP to contract 3.9% in 2026",
+          "summary": "The IMF expects UAE GDP to contract 3.9% in 2026, a downward revision of 7 percentage points from its April forecast.",
+          "previous_state": null,
+          "new_state": "Reported IMF forecast revision awaiting confirmation",
+          "event_date": null,
+          "entities": [
+            "IMF"
+          ],
+          "geographies": [
+            "United Arab Emirates"
+          ],
+          "corridors": [],
+          "business_lines": [
+            "CROSS_BUSINESS"
+          ],
+          "dpworld_relevance": null,
+          "reporting_rationale": "Several business outlets attribute a material revision of the UAE’s 2026 GDP forecast to the IMF, but the supplied IMF country page instead shows +3.1%, so the -3.9% figure is not established. A dated IMF release or updated forecast data would settle the discrepancy.",
+          "evidence_conflicts": [
+            "The IMF country page lists projected 2026 UAE real GDP growth of +3.1%, while multiple secondary reports attribute a -3.9% forecast to the IMF. The IMF page is undated, so the evidence does not establish whether it predates the reported revision."
+          ],
+          "release": {
+            "indicator_id": "uae-gdp",
+            "reference_period": "2026",
+            "kind": "FORECAST",
+            "issuer_id": "imf",
+            "figures": [
+              {
+                "measure": "real-growth-yoy-pct",
+                "value": -3.9,
+                "previous_value": null,
+                "previous_period": null
+              }
+            ]
+          },
+          "source_urls": [
+            "https://www.intellinews.com/imf-sees-saudi-arabia-uae-and-gulf-neighbours-shrinking-in-2026-as-hormuz-stays-shut-475532"
+          ]
+        }
+      ],
+      "story": {
+        "story_id": "evt_01a14373-7f39-71dc-b0f8-fd12e57832f2",
+        "title": "IMF forecast: UAE real GDP to contract 3.9% in 2026",
+        "status": "MONITORING",
+        "first_seen_on": "2026-10-15",
+        "event_date": null,
+        "tracked_before_window": false,
+        "prior_milestones": [],
+        "omitted_prior_milestones": 0
+      },
+      "release": {
+        "indicator_id": "uae-gdp",
+        "indicator_name": "UAE GDP",
+        "geography": "United Arab Emirates",
+        "reference_period": "2026",
+        "latest_kind": "FORECAST",
+        "stages": [
+          {
+            "kind": "FORECAST",
+            "issuer_id": "imf",
+            "issuer_name": "International Monetary Fund",
+            "recorded_on": "2026-10-15",
+            "occurred_on": null,
+            "reported_today": true,
+            "figures": [
+              {
+                "measure": "real-growth-yoy-pct",
+                "label": "Real GDP growth, year on year",
+                "unit": "percent",
+                "value": -3.9,
+                "previous_value": null,
+                "previous_period": null
+              }
+            ]
+          }
+        ],
+        "comparisons": []
+      },
+      "sources": [
+        {
+          "ref": "E12-S1",
+          "url": "https://www.intellinews.com/imf-sees-saudi-arabia-uae-and-gulf-neighbours-shrinking-in-2026-as-hormuz-stays-shut-475532",
+          "publisher": "IntelliNews",
+          "title": "bne IntelliNews - IMF sees Saudi Arabia, UAE and Gulf neighbours shrinking in 2026 as Hormuz stays shut",
+          "publication_date": "2026-10-13",
+          "tier": "TIER_3",
+          "source_type": "OTHER"
+        }
+      ]
+    }
+  ],
+  "excluded": [
+    {
+      "development_id": "cnd_01a1433b-d079-709d-a846-ab84c415e843",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:00Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Gemini service rotation to replace Jebel Ali with Khor Fakkan"
+    },
+    {
+      "development_id": "cnd_01a1433b-67d4-706e-8364-8b6bf5b581a8",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:01Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "CMA CGM vessel reportedly struck in the Strait of Hormuz"
+    },
+    {
+      "development_id": "cnd_01a1433b-8c14-72a9-b462-7df58188aa1c",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:02Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Gemini to relaunch Asia–Middle East loop without Jebel Ali call"
+    },
+    {
+      "development_id": "cnd_01a1433b-a5d8-722f-a97a-c458e6cb12c4",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:03Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Hapag-Lloyd’s AGX service resumes with a new rotation"
+    },
+    {
+      "development_id": "cnd_01a1433c-127c-7074-a8c5-176278e4f19a",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:04Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Global Feeder Services increases capacity on the India–Middle East trade"
+    },
+    {
+      "development_id": "cnd_01a1433c-40ff-7331-bdd3-352f77eb950d",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:05Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Carriers defer GRIs and peak-season surcharges until December 15, 2025"
+    },
+    {
+      "development_id": "cnd_01a1433c-79bd-71ba-b5c6-63902bf72193",
+      "decision": "NEW",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:06Z",
+      "reason": "NOT_REPORT_ELIGIBLE",
+      "headline": "China–US container spot rates surge amid Hormuz crisis"
+    },
+    {
+      "development_id": "cnd_01a1433c-b4d4-732f-a87c-bc20035a1345",
+      "decision": "REJECT",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:07Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Maersk to introduce peak season surcharge on South America–North America shipments"
+    },
+    {
+      "development_id": "cnd_01a1433c-fd6c-70e0-9b1d-5a0fb40aafb9",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:08Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Lloyd’s launches $400 million insurance consortium for Hormuz transits"
+    },
+    {
+      "development_id": "cnd_01a1433d-22c0-70b5-b208-f7cbc686a61f",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:09Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Hormuz risks push tanker and shipping costs to record levels"
+    },
+    {
+      "development_id": "cnd_01a1433d-55fa-7019-8f2f-d2be3d8f8e89",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:10Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "War-risk coverage suspended or repriced for ships transiting the Strait of Hormuz and Persian Gulf"
+    },
+    {
+      "development_id": "cnd_01a1433d-871d-7177-8480-2bcc596011c2",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:11Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Ongoing congestion reported at Jebel Ali and other transshipment hubs"
+    },
+    {
+      "development_id": "cnd_01a1433d-b13f-701a-abfe-89b8004f5e60",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:12Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "India’s cargo restriction prompts feeder-service rerouting via Colombo and Jebel Ali"
+    },
+    {
+      "development_id": "cnd_01a1433d-de03-7041-9284-b3e85052d824",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:13Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Maersk suspends most dry-container bookings to and from the UAE"
+    },
+    {
+      "development_id": "cnd_01a1433e-2291-7337-be1f-07bd1814c3f8",
+      "decision": "REJECT",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:14Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Drewry tracker expects 34 blank sailings across major East–West trades"
+    },
+    {
+      "development_id": "cnd_01a1433e-47f0-7035-b073-9ecc35e7a6ba",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:15Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "New wave of Strait of Hormuz attacks is disrupting ocean-carrier operations and displacing cargo"
+    },
+    {
+      "development_id": "cnd_01a1433e-793a-7159-9580-b453ef320511",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:16Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Container-ship transits through Suez and Bab el-Mandeb increase"
+    },
+    {
+      "development_id": "cnd_01a1433e-c410-7371-8193-249c9ed8c042",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:17Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Ongoing Red Sea attacks continue to divert shipping around the Cape of Good Hope"
+    },
+    {
+      "development_id": "cnd_01a1433e-ed6a-71b4-9ab8-f608dc2ca6b9",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:18Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Maersk and Hapag-Lloyd plan to resume Suez routing for AE12 service"
+    },
+    {
+      "development_id": "cnd_01a1433f-32f9-72be-8f74-67a7936b7201",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:19Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "IRGC Navy claims container ship sank after mine strike near the Strait of Hormuz"
+    },
+    {
+      "development_id": "cnd_01a1433f-6a7e-726f-a9f7-ccc022e8b8d1",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:20Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "US-Iran conflict disrupts maritime traffic around Hormuz"
+    },
+    {
+      "development_id": "cnd_01a14343-c0e6-710d-a80e-05d065a97dad",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:21Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "India more than doubled gold import tariffs to 15%"
+    },
+    {
+      "development_id": "cnd_01a14344-d4a7-73d0-8107-be78ed4da7ef",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:24Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Iran establishes authority to regulate maritime transit through the Persian Gulf"
+    },
+    {
+      "development_id": "cnd_01a14345-781e-71c5-8164-06901cd9c403",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:25Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Saudi Arabia publishes regulations for four special economic zones"
+    },
+    {
+      "development_id": "cnd_01a14346-0b0b-702b-ace4-d0705928c151",
+      "decision": "MONITOR",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:26Z",
+      "reason": "NOT_REPORT_ELIGIBLE",
+      "headline": "Egypt earmarks EGP 9 billion for Alexandria port upgrades"
+    },
+    {
+      "development_id": "cnd_01a14346-1f50-71f0-8326-655bec1bafb9",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:27Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE signs trade agreement with Azerbaijan"
+    },
+    {
+      "development_id": "cnd_01a14346-5437-7302-a928-3b4e84dd584f",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:28Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE and Saudi Arabia sign MoU on cross-border rail and energy cooperation"
+    },
+    {
+      "development_id": "cnd_01a14346-610b-72c1-b1c9-a5f2f1271162",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:29Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "New Zealand and the UAE sign CEPA"
+    },
+    {
+      "development_id": "cnd_01a14346-7d46-7111-9dab-65263bf78726",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:30Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE advertiser permit requirement takes effect"
+    },
+    {
+      "development_id": "cnd_01a14346-8e20-7102-bccd-b2ff233bdfb0",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:31Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE decision amending administrative tax penalties enters into force"
+    },
+    {
+      "development_id": "cnd_01a14349-5a1b-7041-b4c9-99661491091a",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:32Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Abu Dhabi Ports acquires 19.33% stake in Alexandria Container and Cargo Handling"
+    },
+    {
+      "development_id": "cnd_01a14349-a211-7315-96b7-38508e07f6fe",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:33Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "RSGT expresses interest in Chittagong port terminal projects"
+    },
+    {
+      "development_id": "cnd_01a1434a-68a3-7378-8a7a-148645c41ae0",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:34Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "DP World signs a 15-year concession for Bangladesh’s Mooring Container Terminal"
+    },
+    {
+      "development_id": "cnd_01a1434a-3ee3-71ce-a4c7-327063d03531",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:35Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "VOC Port’s harbour project is being restructured to enhance capacity"
+    },
+    {
+      "development_id": "cnd_01a1434a-cd69-7003-8aec-a02f7344c4b3",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:36Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Public and private funds will support an expansion at the Port of Philadelphia, with Holt Logistics investing $100 million."
+    },
+    {
+      "development_id": "cnd_01a1434b-4921-7064-a100-b653b4a59af0",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:37Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "U.S. Army Corps grants construction permit for Louisiana International Terminal"
+    },
+    {
+      "development_id": "cnd_01a1434b-5d81-723c-b6ac-f1be39e61179",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:38Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Gulftainer plans a USD 2 billion expansion of Khorfakkan, aiming to double container capacity to 10 million TEUs."
+    },
+    {
+      "development_id": "cnd_01a1434b-96a3-7030-a4d9-394d83758b26",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:39Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Gulftainer and EGA sign agreement to expand aluminium exports via Khorfakkan Port"
+    },
+    {
+      "development_id": "cnd_01a1434c-45b9-7227-818f-dc94afa5e901",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:40Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Durban terminal began operating under a 25-year concession"
+    },
+    {
+      "development_id": "cnd_01a1434c-8174-70f2-b7b3-620629aa2906",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:41Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "ICTSI’s Subic concessions extended by 25 years"
+    },
+    {
+      "development_id": "cnd_01a1434c-b675-7094-be93-d072dd073b0f",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:42Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "APM Terminals Callao and Peru’s transport ministry address a US$231 million North Dock expansion and modernization"
+    },
+    {
+      "development_id": "cnd_01a1434c-c7de-7228-951e-05ae914e344f",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:43Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "APM Terminals accelerates Phase III at Lázaro Cárdenas with a $350 million investment"
+    },
+    {
+      "development_id": "cnd_01a1434c-de54-721f-b14d-9e6fe3ba0cd3",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:44Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "APM Terminals Callao plans a USD 231 million North Terminal expansion"
+    },
+    {
+      "development_id": "cnd_01a1434d-0ff4-734a-b44f-10331cd1399a",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:45Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "APM Terminals Callao begins Phase 3B modernization of Callao’s North Multipurpose Terminal"
+    },
+    {
+      "development_id": "cnd_01a1434d-60b4-71c8-8cd5-f2e9d40f6b31",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:46Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Hutchison Ports and TIL resume talks over Rotterdam Omega terminal"
+    },
+    {
+      "development_id": "cnd_01a1434e-397f-70f9-840e-c96dfea90080",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:47Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Yantian Port lines up $566m investment in a Yangtze terminal"
+    },
+    {
+      "development_id": "cnd_01a1434f-6f5b-7398-bdbe-3fa889fb6193",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:49Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Arab Bridge Maritime to develop a passenger and RoRo cargo terminal at Aqaba Port"
+    },
+    {
+      "development_id": "cnd_01a14353-e40b-7023-a636-d1648448c4a6",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:50Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Rhenus plans up to 14 terminals along the Middle Corridor"
+    },
+    {
+      "development_id": "cnd_01a14354-0d03-702a-b395-e954fb8f7ce4",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:51Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Dredging begins at Aktau port to increase capacity on the Trans-Caspian International Transport Route"
+    },
+    {
+      "development_id": "cnd_01a14354-1b85-71e0-ac87-a17cc390fc40",
+      "decision": "NEW",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:52Z",
+      "reason": "NOT_REPORT_ELIGIBLE",
+      "headline": "Kazakhstan and Azerbaijan sign agreement on Middle Corridor development"
+    },
+    {
+      "development_id": "cnd_01a14354-5c1d-728d-a521-1f6912c1057f",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:53Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Iraq plans an oil-backed financing fund with Turkey for the Development Road project"
+    },
+    {
+      "development_id": "cnd_01a14354-b779-70fa-9ab4-62bcec243672",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:54Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Türkiye opens railway link from Cerkezkoy to Kapikule"
+    },
+    {
+      "development_id": "cnd_01a14354-f305-707a-b07b-f460d19c7ba7",
+      "decision": "REJECT",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:55Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Framework established for cross-border rail freight and network-linking studies"
+    },
+    {
+      "development_id": "cnd_01a14355-416e-7121-8126-7109884d2e28",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:56Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Fujairah–Abu Dhabi rail freight service launches"
+    },
+    {
+      "development_id": "cnd_01a14355-81ff-70d6-ba1f-990521c588f1",
+      "decision": "NEW",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:57Z",
+      "reason": "NOT_REPORT_ELIGIBLE",
+      "headline": "UAE and Saudi Arabia sign a deal to link their rail networks"
+    },
+    {
+      "development_id": "cnd_01a14356-338c-70ec-843d-c7db9fe1aad0",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:58Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Egypt begins building eight logistics corridors linking the Red Sea and Mediterranean"
+    },
+    {
+      "development_id": "cnd_01a14356-e52c-71d1-87d9-28bf38a51f23",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:00:59Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "UAE and Oman activate Green Corridor to fast-track cargo to Jebel Ali"
+    },
+    {
+      "development_id": "cnd_01a14357-1a26-7045-b9d6-32e0773de46b",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:01:00Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Four countries work on freight agreement for the North–South corridor’s eastern branch"
+    },
+    {
+      "development_id": "cnd_01a14359-737d-70ef-a731-a836791ddaba",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:01:01Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Abu Dhabi announces 13km of road improvements in Mussaffah industrial zone"
+    },
+    {
+      "development_id": "cnd_01a14359-fab9-71d5-929e-3583913409ae",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:01:02Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Fives Industrial Technologies inaugurates a 3,000m² manufacturing facility in KEZAD serving the aluminium, oil and gas, and aeronautics sectors"
+    },
+    {
+      "development_id": "cnd_01a1435c-c27a-7242-9471-d6402b5ce0e3",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:01:05Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Advanced Packaging Company to invest $10mn in beverage plant at Salalah Free Zone"
+    },
+    {
+      "development_id": "cnd_01a1435e-7174-7239-8109-320aa25bb0e0",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:01:06Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "H&L breaks ground on a $30 million smart factory in Qantara West industrial zone"
+    },
+    {
+      "development_id": "cnd_01a1435d-5246-7188-974a-56572e84d7b7",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:01:07Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "OPAZ awards infrastructure contract for Duqm Fisheries Zone"
+    },
+    {
+      "development_id": "cnd_01a1435d-6208-72a3-86a4-0502c6305b19",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:01:08Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Contract awarded for 8.7km road network in Duqm fisheries zone"
+    },
+    {
+      "development_id": "cnd_01a1435d-843f-7041-9048-56e8ee9fdc31",
+      "decision": "STALE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:01:09Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "LUPRO plans green ammonia production facility at Duqm"
+    },
+    {
+      "development_id": "cnd_01a1435d-963d-705b-82ee-0f8dad6082d7",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:01:10Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "OPAZ awards roads and supporting infrastructure contract for Duqm Fisheries Industries Zone"
+    },
+    {
+      "development_id": "cnd_01a1435e-2789-7198-8d58-3ab4c5f9cfd7",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:01:11Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Bahrain opens bidding for a multi-storey factory project at Bahrain International Investment Park"
+    },
+    {
+      "development_id": "cnd_01a1435e-f20a-721d-83d5-1ad9a07fd2d2",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:01:12Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "South Korean sportswear manufacturing plant breaks ground in SCZONE"
+    },
+    {
+      "development_id": "cnd_01a14362-9fa3-728f-bcf6-5a60cb5aeef9",
+      "decision": "REJECT",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:01:14Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Aramex expands logistics presence with a new centre in Ahmedabad serving markets including the GCC"
+    },
+    {
+      "development_id": "cnd_01a14362-f0db-7022-a441-036d46ca49d2",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:01:15Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Agility Global to sell energy-logistics business Tristar to Aegis Logistics for $1.5 billion"
+    },
+    {
+      "development_id": "cnd_01a14363-f4ce-724e-8e9b-09cde3ed8a1a",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:01:16Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "Gargash Prime and JINGDONG Property sign joint venture to develop a Dubai logistics facility"
+    },
+    {
+      "development_id": "cnd_01a14367-cab4-725f-8845-b71dce23296f",
+      "decision": "MONITOR",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:01:19Z",
+      "reason": "NOT_REPORT_ELIGIBLE",
+      "headline": "IMF forecast: GCC real GDP growth of -4.8% in 2026"
+    },
+    {
+      "development_id": "cnd_01a14368-0a62-71ea-ad87-3ba7195fd35d",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:01:20Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "IMF forecast: Saudi real GDP growth of 7.9% in 2027"
+    },
+    {
+      "development_id": "cnd_01a14368-4048-731f-aec7-8a19917b97bf",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:01:21Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "FCSC UAE GDP: real GDP reached AED 961.9 billion in 2026-H1, up 0.4% year on year"
+    },
+    {
+      "development_id": "cnd_01a14368-fcb6-7226-9d66-8241750f2013",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:01:22Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "IMF forecast: UAE real GDP growth of 7.7% in 2027"
+    },
+    {
+      "development_id": "cnd_01a1436e-50eb-70b9-83ae-ccc5e9a29793",
+      "decision": "DUPLICATE",
+      "report_eligible": false,
+      "verified_at": "2026-10-15T19:01:25Z",
+      "reason": "DECISION_NOT_REPORTABLE",
+      "headline": "S&P Global Saudi PMI: headline index at 53.8 in September 2026"
+    }
+  ]
+}

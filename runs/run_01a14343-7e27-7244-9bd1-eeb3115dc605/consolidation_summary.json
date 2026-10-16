@@ -1,0 +1,40 @@
+{
+  "candidates": 13,
+  "duplicate_adjudication": {
+    "adjudicator_calls": 2,
+    "ambiguous_pairs": 3,
+    "cache_hits": 1,
+    "different": 1,
+    "errors": 0,
+    "input_tokens": 2223,
+    "merged_clusters": 2,
+    "output_tokens": 196,
+    "same": 2,
+    "uncertain": 0
+  },
+  "event_type_disagreements": [
+    {
+      "candidate_ids": [
+        "cnd_01a14344-8b69-72b0-9621-c935218aa447",
+        "cnd_01a14344-9fdb-713b-88f5-a8eb4e8284c1"
+      ],
+      "event_types": [
+        "REGULATION_EFFECTIVE",
+        "REGULATION_ADOPTED"
+      ]
+    }
+  ],
+  "groups": 11,
+  "issues": [],
+  "merged_clusters": [
+    [
+      "grp_01a14344-8b69-72b0-9621-c935218aa447",
+      "grp_01a14344-9fdb-713b-88f5-a8eb4e8284c1"
+    ],
+    [
+      "grp_01a14344-b28d-703b-87a5-0dcc7b3a7e26",
+      "grp_01a14344-f35c-72d1-8e0c-9b751205737f"
+    ]
+  ],
+  "not_merged": []
+}

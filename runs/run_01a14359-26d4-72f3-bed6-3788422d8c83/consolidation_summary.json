@@ -1,0 +1,78 @@
+{
+  "candidates": 29,
+  "duplicate_adjudication": {
+    "adjudicator_calls": 8,
+    "ambiguous_pairs": 8,
+    "cache_hits": 0,
+    "different": 0,
+    "errors": 0,
+    "input_tokens": 14287,
+    "merged_clusters": 3,
+    "output_tokens": 1107,
+    "same": 8,
+    "uncertain": 0
+  },
+  "event_type_disagreements": [
+    {
+      "candidate_ids": [
+        "cnd_01a1435a-251a-7161-950b-99072ac8d101",
+        "cnd_01a1435a-4a39-7395-95fb-d193046b64e7"
+      ],
+      "event_types": [
+        "TENANT_INVESTMENT",
+        "ZONE_EXPANSION"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a1435a-4a39-7395-95fb-d193046b64e7",
+        "cnd_01a1435a-6c36-737a-bcc8-eabf0b486f57"
+      ],
+      "event_types": [
+        "ZONE_EXPANSION",
+        "TENANT_INVESTMENT"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a1435a-4a39-7395-95fb-d193046b64e7",
+        "cnd_01a1435a-89e8-738b-ba07-557b6fc484f4"
+      ],
+      "event_types": [
+        "ZONE_EXPANSION",
+        "TENANT_INVESTMENT"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "cnd_01a1435a-4a39-7395-95fb-d193046b64e7",
+        "cnd_01a1435a-b8e3-709e-b546-9d7309bec701"
+      ],
+      "event_types": [
+        "ZONE_EXPANSION",
+        "TENANT_INVESTMENT"
+      ]
+    }
+  ],
+  "groups": 12,
+  "issues": [],
+  "merged_clusters": [
+    [
+      "grp_01a1435a-1261-7141-9653-ce3e7449b48b",
+      "grp_01a1435a-4a39-7395-95fb-d193046b64e7",
+      "grp_01a1435a-6c36-737a-bcc8-eabf0b486f57"
+    ],
+    [
+      "grp_01a1435d-2b9b-726a-8e2f-ee130b9e4d74",
+      "grp_01a1435c-c27a-7242-9471-d6402b5ce0e3",
+      "grp_01a1435d-0bef-7203-be7c-0e77657ed376"
+    ],
+    [
+      "grp_01a1435e-7174-7239-8109-320aa25bb0e0",
+      "grp_01a1435e-8897-71d6-b25e-93152c39d0b2"
+    ]
+  ],
+  "not_merged": [
+    "grp_01a1435e-7174-7239-8109-320aa25bb0e0 and grp_01a1435e-f20a-721d-83d5-1ad9a07fd2d2 judged SAME_DEVELOPMENT but kept apart: grp_01a1435e-8897-71d6-b25e-93152c39d0b2 vs grp_01a1435e-f20a-721d-83d5-1ad9a07fd2d2 is not a possible duplicate"
+  ]
+}
