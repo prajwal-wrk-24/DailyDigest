@@ -131,6 +131,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--model", type=str, default=None, help="override the configured extraction model"
     )
+    parser.add_argument(
+        "--reasoning-effort",
+        type=str,
+        default=None,
+        help="override the configured extraction reasoning effort",
+    )
     parser.add_argument("--results-dir", type=Path, default=Path("evals/results"))
     args = parser.parse_args(argv)
 
@@ -147,9 +153,10 @@ def main(argv: list[str] | None = None) -> int:
     fixture: Path = args.fixture or DEFAULT_FIXTURES[args.domain]
     stage = load_models_config(settings.config_dir).stages[EXTRACTION_STAGE]
     model = args.model or stage.model
+    effort = args.reasoning_effort or stage.reasoning_effort
 
     try:
-        provider = OpenAIProvider(settings.openai_api_key, model=model)
+        provider = OpenAIProvider(settings.openai_api_key, model=model, reasoning_effort=effort)
     except ProviderNotConfiguredError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
@@ -277,6 +284,8 @@ def main(argv: list[str] | None = None) -> int:
     timestamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     results_path = results_dir / f"{fixture.stem}_{model}_{timestamp}.json"
     payload = report.as_dict()
+    payload["model"] = model
+    payload["reasoning_effort"] = effort
     payload["usage"] = {
         "total_input_tokens": total_input_tokens,
         "total_output_tokens": total_output_tokens,

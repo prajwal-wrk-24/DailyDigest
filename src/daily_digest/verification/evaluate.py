@@ -184,6 +184,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--model", type=str, default=None, help="override the configured verification model"
     )
+    parser.add_argument(
+        "--reasoning-effort",
+        type=str,
+        default=None,
+        help="override the configured verification reasoning effort",
+    )
     parser.add_argument("--results-dir", type=Path, default=Path("evals/results"))
     args = parser.parse_args(argv)
 
@@ -201,11 +207,10 @@ def main(argv: list[str] | None = None) -> int:
     fixture: Path = args.fixture or DEFAULT_FIXTURES[args.domain]
     stage = load_models_config(settings.config_dir).stages[VERIFICATION_STAGE]
     model = args.model or stage.model
+    effort = args.reasoning_effort or stage.reasoning_effort
 
     try:
-        provider = OpenAIProvider(
-            settings.openai_api_key, model=model, reasoning_effort=stage.reasoning_effort
-        )
+        provider = OpenAIProvider(settings.openai_api_key, model=model, reasoning_effort=effort)
     except ProviderNotConfiguredError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
@@ -230,7 +235,7 @@ def main(argv: list[str] | None = None) -> int:
 
     cases = load_verification_cases(fixture)
     print(f"Loaded {len(cases)} frozen cases from {fixture} ({profile.label})")
-    print(f"Model: {model} (reasoning effort: {stage.reasoning_effort or 'default'})\n")
+    print(f"Model: {model} (reasoning effort: {effort or 'default'})\n")
 
     outcomes: list[CaseOutcome] = []
     usages: list[ProviderUsage] = []
@@ -418,7 +423,7 @@ def main(argv: list[str] | None = None) -> int:
         "total_cached_tokens": total_cached,
         "total_estimated_cost_usd": total_cost,
         "total_elapsed_seconds": elapsed,
-        "reasoning_effort": stage.reasoning_effort,
+        "reasoning_effort": effort,
     }
     payload["cases"] = case_rows(tuple(outcomes))
     results_path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
