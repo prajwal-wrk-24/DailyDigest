@@ -234,6 +234,12 @@ class TestTheShippedFile:
         assert found.requests.per_thousand_requests == Decimal("5.00")
         assert "free credit is not" in (found.note or "")
 
-    def test_only_the_standard_tier_is_listed(self, config: PricingConfig) -> None:
-        tiers = {p.service_tier for p in config.prices if p.provider == "openai"}
-        assert tiers == {"default"}
+    def test_flex_is_listed_only_for_the_one_model_that_may_use_it(
+        self, config: PricingConfig
+    ) -> None:
+        listed = {(p.product, p.service_tier) for p in config.prices if p.provider == "openai"}
+        assert listed == {
+            ("gpt-6-sol", "default"),
+            ("gpt-6-sol", "flex"),
+            ("gpt-6-luna", "default"),
+        }

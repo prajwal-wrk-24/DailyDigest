@@ -319,7 +319,10 @@ are prepared, not run).
   only then (`load_pricing_config`), never by `load_registries`, so the Git runtime has no
   dependency on it. The first real run must inspect the recorded `service_tier` before any
   request tier is considered; provider requests are unchanged.
-  Unknown usage is NULL, never 0; an unpriced call is NULL, never 0; `estimated_cost_usd` is
+  The verification stage may run on OpenAI Flex (`stages.verification.service_tier`, ADR-0033,
+`docs/operations/flex.md`; it ships `standard`). Only a confirmed 429 "Resource Unavailable" on a Flex request
+falls back, once, to Standard; a timeout, 5xx or ambiguous 429 never changes tier. The tier a response
+reports, not the one requested, prices the call. Unknown usage is NULL, never 0; an unpriced call is NULL, never 0; `estimated_cost_usd` is
   an estimate at list price (never "billed"), with its `pricing_basis` snapshot, and prices
   are changed by adding an entry with a later `effective_from`. `ProviderUsage` and
   `domain_runs.usage` stay as the aggregate summaries and disagree with `provider_calls` by

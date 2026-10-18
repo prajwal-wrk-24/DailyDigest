@@ -115,6 +115,9 @@ which is the migration role's, and never ``DAILYDIGEST_TEST_DATABASE_URL``, whic
 RUNTIMES = ("git", "postgres")
 IMPORT_COMMANDS = ("import-state", "verify-import")
 SOL_TIMEOUT_SECONDS = 300.0
+FLEX_SOL_TIMEOUT_SECONDS = 900.0
+"""Per-request timeout for a Sol stage on Flex, which may queue before it starts. OpenAI's
+Flex guide advises raising the timeout and uses 15 minutes in its examples."""
 MODEL_TIMEOUT_SECONDS = 30.0
 """``OpenAIProvider``'s own default timeout, which the Luna stages use. Stated here only so a
 telemetry client, which replaces the provider's own, can be given the same value."""
@@ -211,11 +214,14 @@ def live_providers(
                 TelemetryClient(sink=telemetry, observe=observe, pricing=pricing, timeout=timeout)
             )
 
-        def openai(model: str, timeout: float, effort: str | None = None) -> OpenAIProvider:
+        def openai(
+            model: str, timeout: float, effort: str | None = None, tier: str | None = None
+        ) -> OpenAIProvider:
             return OpenAIProvider(
                 settings.openai_api_key,
                 model=model,
                 reasoning_effort=effort,
+                service_tier=tier,
                 timeout_seconds=timeout,
                 client=client(openai_observation, timeout),
             )
@@ -231,7 +237,12 @@ def live_providers(
             extraction=openai(stages[EXTRACTION_STAGE].model, MODEL_TIMEOUT_SECONDS),
             adjudication=openai(stages[ADJUDICATION_STAGE].model, MODEL_TIMEOUT_SECONDS),
             verification=openai(
-                verification.model, SOL_TIMEOUT_SECONDS, verification.reasoning_effort
+                verification.model,
+                FLEX_SOL_TIMEOUT_SECONDS
+                if verification.service_tier == "flex"
+                else SOL_TIMEOUT_SECONDS,
+                verification.reasoning_effort,
+                "flex" if verification.service_tier == "flex" else None,
             ),
             daily_writer=openai(daily.model, SOL_TIMEOUT_SECONDS, daily.reasoning_effort),
             weekly_writer=openai(weekly.model, SOL_TIMEOUT_SECONDS, weekly.reasoning_effort),

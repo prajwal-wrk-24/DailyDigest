@@ -12,6 +12,7 @@ different one.
 
 import json
 import random
+import re
 import time
 from collections.abc import Callable
 from typing import Any, Final
@@ -40,6 +41,21 @@ _AUTH_STATUSES: Final = frozenset({401, 403})
 _RATE_LIMIT_STATUS: Final = 429
 _MAX_BACKOFF_SECONDS: Final = 30.0
 
+FLEX_TIER: Final = "flex"
+"""The Responses API ``service_tier`` value that requests Flex processing. Standard is
+requested by omitting the field, exactly as before Flex existed."""
+
+
+class FlexCapacityUnavailableError(ProviderError):
+    """A Flex request was refused for lack of capacity: HTTP 429 "Resource Unavailable".
+
+    OpenAI documents that this response is not charged. Internal to the provider: it is
+    raised by one request and always consumed by :meth:`OpenAIProvider.generate`, which
+    answers it with one Standard request. It is deliberately *not* a rate-limit or
+    transient error, so no generic retry path can treat it as one.
+    """
+
+
 QUOTA_EXHAUSTED_CODES: Final = frozenset({"insufficient_quota"})
 """OpenAI error codes on an HTTP 429 that mean the account's credit or quota is
 spent, not that requests are arriving too fast. OpenAI's error-code guide
@@ -63,6 +79,7 @@ class OpenAIProvider(ModelProvider):
         timeout_seconds: float = 30.0,
         max_attempts: int = 3,
         reasoning_effort: str | None = None,
+        service_tier: str | None = None,
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
         """Build a provider.
@@ -84,6 +101,10 @@ class OpenAIProvider(ModelProvider):
                 ``reasoning.effort`` when set, and omitted entirely when not.
                 Also configuration (``StageModelConfig.reasoning_effort``):
                 verification runs deliberately higher than extraction.
+            service_tier: ``"flex"`` requests Flex processing (half price, may queue or be
+                refused for capacity); ``None`` sends no tier, which is Standard exactly as
+                before. A Flex request refused with a confirmed 429 "Resource Unavailable"
+                is answered with one Standard request (see :meth:`generate`).
             sleep: injected so tests exercise backoff without waiting.
 
         Raises:
@@ -97,11 +118,14 @@ class OpenAIProvider(ModelProvider):
             raise ValueError("model must not be empty")
         if max_attempts < 1:
             raise ValueError("max_attempts must be at least 1")
+        if service_tier not in (None, FLEX_TIER):
+            raise ValueError(f"service_tier must be None or {FLEX_TIER!r}, not {service_tier!r}")
 
         self._api_key = api_key
         self._model = model
         self._max_attempts = max_attempts
         self._reasoning_effort = reasoning_effort
+        self._service_tier = service_tier
         self._sleep = sleep
         self._owns_client = client is None
         self._client = client or httpx.Client(timeout=timeout_seconds)
@@ -128,14 +152,31 @@ class OpenAIProvider(ModelProvider):
         json_schema: dict[str, Any] | None = None,
     ) -> ModelResponse[T]:
         """Ask the model for a ``response_model``, retrying only genuinely
-        retryable failures."""
+        retryable failures.
+
+        **Flex.** A Flex request refused with a confirmed capacity 429 was not charged and
+        produced nothing, so it is answered immediately with one Standard request, and the
+        rest of this call stays on Standard. That fallback is not a retry and does not
+        spend an attempt. Nothing else changes tier: a timeout, a 5xx, an ordinary rate
+        limit or an unrecognised 429 may have been billed or may clear, so they follow the
+        usual same-tier retry rules and are never answered with a Standard request.
+        """
         started = time.monotonic()
         retries = 0
         last_error: ProviderRateLimitError | ProviderTransientError | None = None
+        tier = self._service_tier
 
         for attempt in range(1, self._max_attempts + 1):
             try:
-                payload, raw = self._request(request, response_model, json_schema)
+                try:
+                    payload, raw = self._request(request, response_model, json_schema, tier)
+                except FlexCapacityUnavailableError:
+                    logger.warning(
+                        "Flex capacity unavailable; falling back to Standard for this call",
+                        extra={"call_id": call_id, "model": self._model},
+                    )
+                    tier = None
+                    payload, raw = self._request(request, response_model, json_schema, tier)
             except (ProviderRateLimitError, ProviderTransientError) as exc:
                 last_error = exc
                 if attempt == self._max_attempts:
@@ -176,6 +217,7 @@ class OpenAIProvider(ModelProvider):
                 reasoning_tokens=_as_int(output_details.get("reasoning_tokens")),
                 elapsed_seconds=time.monotonic() - started,
                 retry_count=retries,
+                service_tier=_served_tier(payload),
             )
 
         assert last_error is not None
@@ -190,6 +232,7 @@ class OpenAIProvider(ModelProvider):
         request: ModelRequest,
         response_model: type[BaseModel],
         json_schema: dict[str, Any] | None,
+        tier: str | None,
     ) -> tuple[dict[str, Any], str]:
         """Perform one HTTP call and classify the outcome."""
         schema = json_schema if json_schema is not None else response_model.model_json_schema()
@@ -208,6 +251,8 @@ class OpenAIProvider(ModelProvider):
         }
         if self._reasoning_effort is not None:
             body["reasoning"] = {"effort": self._reasoning_effort}
+        if tier is not None:
+            body["service_tier"] = tier
 
         try:
             response = self._client.post(
@@ -224,7 +269,7 @@ class OpenAIProvider(ModelProvider):
         except httpx.HTTPError as exc:
             raise ProviderTransientError(f"OpenAI request failed: {exc}") from exc
 
-        self._raise_for_status(response)
+        self._raise_for_status(response, requested_tier=tier)
 
         raw = response.text
         try:
@@ -241,7 +286,7 @@ class OpenAIProvider(ModelProvider):
         return payload, raw
 
     @staticmethod
-    def _raise_for_status(response: httpx.Response) -> None:
+    def _raise_for_status(response: httpx.Response, *, requested_tier: str | None = None) -> None:
         """Translate an HTTP status into the provider error hierarchy."""
         status = response.status_code
         if status in _AUTH_STATUSES:
@@ -252,6 +297,10 @@ class OpenAIProvider(ModelProvider):
                 raise ProviderQuotaExhaustedError(
                     f"OpenAI reports the account's quota is exhausted "
                     f"({', '.join(sorted(spent))}, HTTP 429); not retried"
+                )
+            if requested_tier == FLEX_TIER and _is_flex_capacity_refusal(response):
+                raise FlexCapacityUnavailableError(
+                    "OpenAI Flex capacity unavailable (HTTP 429 Resource Unavailable)"
                 )
             header = response.headers.get("Retry-After")
             retry_after: float | None = None
@@ -357,6 +406,38 @@ def _error_codes(response: httpx.Response) -> frozenset[str]:
     if not isinstance(error, dict):
         return frozenset()
     return frozenset(value for key in ("code", "type") if isinstance(value := error.get(key), str))
+
+
+def _is_flex_capacity_refusal(response: httpx.Response) -> bool:
+    """Whether a 429 is OpenAI's Flex "Resource Unavailable" refusal, and nothing else.
+
+    OpenAI documents the status and the name, not the body, so this reads the error's
+    ``code``, ``type`` and ``message`` and requires the words "resource unavailable"
+    (any case, ``_``/``-`` as spaces). The caller has already ruled out a spent quota.
+    An ordinary rate limit, an unreadable body or any other 429 is not: those return
+    ``False`` and so are never answered with a Standard request.
+    """
+    try:
+        payload = json.loads(response.text)
+    except json.JSONDecodeError:
+        return False
+    error = payload.get("error") if isinstance(payload, dict) else None
+    if not isinstance(error, dict):
+        return False
+    for key in ("code", "type", "message"):
+        value = error.get(key)
+        if (
+            isinstance(value, str)
+            and "resource unavailable" in re.sub(r"[_\-]+", " ", value).casefold()
+        ):
+            return True
+    return False
+
+
+def _served_tier(payload: dict[str, Any]) -> str | None:
+    """The tier OpenAI reports it served the request on; ``None`` if it reports none."""
+    tier = payload.get("service_tier")
+    return tier if isinstance(tier, str) and tier else None
 
 
 def _as_int(value: object) -> int:
