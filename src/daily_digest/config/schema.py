@@ -290,6 +290,12 @@ class StageModelConfig(_StrictModel):
     runs deliberately higher than extraction (ADR-0013).
     """
 
+    service_tier: Literal["standard", "flex"] = "standard"
+    """OpenAI processing tier for this stage. ``standard`` sends no tier, exactly as before;
+    ``flex`` requests half-price Flex processing, answered with one Standard request only if
+    OpenAI confirms it has no Flex capacity (``OpenAIProvider``). Cost is attributed from the
+    tier the response reports, never from this setting."""
+
     input_price_per_million_tokens: float | None = Field(default=None, ge=0.0)
     output_price_per_million_tokens: float | None = Field(default=None, ge=0.0)
     """Pricing for :func:`daily_digest.extraction.cost.estimate_cost_usd`.

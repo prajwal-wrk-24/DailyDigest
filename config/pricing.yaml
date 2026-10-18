@@ -20,7 +20,8 @@
 # have none. Otherwise its cost is NULL ("unpriced"), never 0.
 #
 # OpenAI (verified 2026-10-06 against the sources below):
-#   * Only the Standard processing tier is listed. A Responses API response reports the
+#   * Standard ("default") is listed for both models and Flex only for gpt-6-sol (added
+#     2026-10-18: the verification stage may run on Flex). A Responses API response reports the
 #     tier that served it in `service_tier`; "default" is the standard-pricing tier
 #     ("processed with the standard pricing and performance for the selected model").
 #     DailyDigest sends no `service_tier`, so requests run on the project's tier ("auto":
@@ -61,6 +62,32 @@ prices:
           cached_input_per_million: "0.40"
           cache_write_per_million: "5.00"
           output_per_million: "15.00"
+
+  - provider: openai
+    product: gpt-6-sol
+    service_tier: flex
+    effective_from: 2026-10-18
+    retrieved_on: 2026-10-18
+    source: https://developers.openai.com/api/docs/pricing
+    note: >-
+      Flex processing tier: exactly half the Standard rate in every column, per OpenAI's
+      pricing page (gpt-6-sol Flex "$1.00 | $0.10 | $1.25 | $5.00", long context
+      "$2.00 | $0.20 | $2.50 | $7.50"). Applied only when the response reports
+      service_tier "flex".
+    bands:
+      - name: short
+        max_input_tokens: 272000
+        tokens:
+          input_per_million: "1.00"
+          cached_input_per_million: "0.10"
+          cache_write_per_million: "1.25"
+          output_per_million: "5.00"
+      - name: long
+        tokens:
+          input_per_million: "2.00"
+          cached_input_per_million: "0.20"
+          cache_write_per_million: "2.50"
+          output_per_million: "7.50"
 
   - provider: openai
     product: gpt-6-luna

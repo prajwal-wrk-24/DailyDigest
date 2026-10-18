@@ -67,6 +67,10 @@ class ModelResponse[T: BaseModel](BaseModel):
     visible rather than hidden inside the total."""
 
     elapsed_seconds: float = Field(ge=0.0)
+    service_tier: str | None = None
+    """The processing tier the provider reports it served the request on (``"default"``,
+    ``"flex"``), or ``None`` where it reports none. Informational: cost attribution is
+    telemetry's, from the same field of the same response."""
     retry_count: int = Field(default=0, ge=0)
 
 

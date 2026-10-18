@@ -48,3 +48,4 @@ design lives in [`../architecture.md`](../architecture.md).
 | [0030](0030-model-assisted-duplicate-adjudication-and-backstop-preflight.md) | A cheap model adjudicates the ambiguous duplicate tail; the CREATE-collision preflight becomes a backstop | Accepted |
 | [0031](0031-v2-postgresql-vps-runtime-persistence.md) | V2 runtime persistence moves to PostgreSQL on a VPS, behind two seams, without changing the intelligence pipeline | Accepted |
 | [0032](0032-provider-call-telemetry-and-cost-accounting.md) | Provider call telemetry and cost accounting: one non-authoritative row per actual external request, estimated cost from versioned configuration with a stored price snapshot | Accepted |
+| [0033](0033-flex-service-tier-for-verification.md) | An optional Flex service tier for the verification stage, with a single confirmed-capacity fallback to Standard | Accepted |
