@@ -345,11 +345,11 @@ class TestConfiguration:
                 {"provider": "openai", "model": "m", "service_tier": "x"}
             )
 
-    def test_the_shipped_configuration_keeps_every_stage_on_standard_until_enabled(self) -> None:
+    def test_the_shipped_configuration_runs_only_verification_on_flex(self) -> None:
         stages = load_models_config(REPO / "config").stages
         assert {name: s.service_tier for name, s in stages.items()} == dict.fromkeys(
             stages, "standard"
-        )
+        ) | {"verification": "flex"}
         assert stages["verification"].model == "gpt-6-sol"
         assert stages["verification"].reasoning_effort == "high"
 

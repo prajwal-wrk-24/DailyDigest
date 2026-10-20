@@ -236,9 +236,12 @@ class TestPreflightAndProviders:
             providers.weekly_writer,
         ):
             assert isinstance(model, OpenAIProvider)
-        # Sol reasons at high effort: every Sol stage gets the writers' 300 s.
-        for sol in (providers.verification, providers.daily_writer, providers.weekly_writer):
+        # Sol reasons at high effort: every Sol stage gets the writers' 300 s, and verification,
+        # which ships on Flex, gets Flex's longer allowance.
+        for sol in (providers.daily_writer, providers.weekly_writer):
             assert sol._client.timeout.read == cli.SOL_TIMEOUT_SECONDS  # type: ignore[union-attr]
+        verification_timeout = providers.verification._client.timeout.read  # type: ignore[union-attr]
+        assert verification_timeout == cli.FLEX_SOL_TIMEOUT_SECONDS
         assert providers.extraction._client.timeout.read == 30.0  # type: ignore[union-attr]
 
     def test_without_a_telemetry_sink_the_providers_are_exactly_todays(
@@ -283,7 +286,7 @@ class TestPreflightAndProviders:
                     before._model,
                     before._reasoning_effort,
                 )
-        assert watched.verification._client.timeout.read == cli.SOL_TIMEOUT_SECONDS  # type: ignore[union-attr]
+        assert watched.verification._client.timeout.read == cli.FLEX_SOL_TIMEOUT_SECONDS  # type: ignore[union-attr]
         assert watched.search._client.timeout.read == (  # type: ignore[union-attr]
             registries.app.collection.request_timeout_seconds
         )
