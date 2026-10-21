@@ -42,8 +42,8 @@ stages:
     reasoning_effort: high
     # service_tier: standard (the default) sends no tier. "flex" requests half-price Flex
     # processing; only a confirmed 429 "Resource Unavailable" is answered with a Standard
-    # request. Enable it only per docs/operations/flex.md, after the smoke gate.
-    service_tier: standard
+    # request. Enabled 2026-10-20 per docs/operations/flex.md, after the smoke gate passed.
+    service_tier: flex
 
   daily_writer:
     provider: openai

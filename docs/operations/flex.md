@@ -1,7 +1,7 @@
 # Flex processing for verification
 
 `config/models.yaml` → `stages.verification.service_tier` selects the processing tier
-(ADR-0033). It ships as `standard`. Do not change it, and do not update the production pin,
+(ADR-0033). It was enabled as `flex` on 2026-10-20. Do not change it, and do not update the production pin,
 outside this procedure.
 
 ## What the smoke test measured (2026-10-18)

@@ -212,6 +212,10 @@ def init_repo(path: Path) -> None:
     git("init", "--quiet", "-b", "shadow-state", str(path))
     git("config", "user.email", "t@t", cwd=path)
     git("config", "user.name", "t", cwd=path)
+    # Newer Git runs maintenance in the background after a commit, writing into .git while
+    # a test compares the checkout byte for byte.
+    git("config", "maintenance.auto", "false", cwd=path)
+    git("config", "gc.auto", "0", cwd=path)
 
 
 def commit_state(root: Path) -> str:

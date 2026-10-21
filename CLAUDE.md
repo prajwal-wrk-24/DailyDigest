@@ -320,7 +320,7 @@ are prepared, not run).
   dependency on it. The first real run must inspect the recorded `service_tier` before any
   request tier is considered; provider requests are unchanged.
   The verification stage may run on OpenAI Flex (`stages.verification.service_tier`, ADR-0033,
-`docs/operations/flex.md`; it ships `standard`). Only a confirmed 429 "Resource Unavailable" on a Flex request
+`docs/operations/flex.md`; enabled `flex` on 2026-10-20). Only a confirmed 429 "Resource Unavailable" on a Flex request
 falls back, once, to Standard; a timeout, 5xx or ambiguous 429 never changes tier. The tier a response
 reports, not the one requested, prices the call. Unknown usage is NULL, never 0; an unpriced call is NULL, never 0; `estimated_cost_usd` is
   an estimate at list price (never "billed"), with its `pricing_basis` snapshot, and prices
