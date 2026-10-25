@@ -68,6 +68,11 @@ def test_it_runs_on_pull_requests_and_main_only_with_no_schedule(workflow: dict[
     assert triggers["push"] == {"branches": ["main"]}
 
 
+def test_both_jobs_run_on_the_production_ubuntu_release(workflow: dict[str, Any]) -> None:
+    # The VPS is Ubuntu 24.04; ubuntu-latest moved to a release with no postgresql-16 package.
+    assert {job["runs-on"] for job in workflow["jobs"].values()} == {"ubuntu-24.04"}
+
+
 def test_the_database_is_a_disposable_postgresql_16_service_on_loopback(
     postgres: dict[str, Any],
 ) -> None:

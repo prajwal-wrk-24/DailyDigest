@@ -9,6 +9,8 @@
 #   postgres  the real PostgreSQL suite (`pytest -m postgres`) on a disposable PostgreSQL 16
 #             service container. The check named "PostgreSQL 16 tests" is REQUIRED before the
 #             V2 PostgreSQL runtime merges to main (docs/operations/vps_production.md, "CI").
+# Both jobs pin ubuntu-24.04, the production VPS's release: ubuntu-latest moved to Ubuntu 26
+# (2026-10-19), which has no postgresql-16 package and a newer Git and systemd than production.
 # Scheduled workflows belong to Milestone 9 (Scheduled Shadow Operation) and
 # Milestone 10 (V1 Production); see ADR-0023.
 
@@ -29,7 +31,7 @@ concurrency:
 jobs:
   checks:
     name: Lint, types and tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
 
     steps:
@@ -62,7 +64,7 @@ jobs:
 
   postgres:
     name: PostgreSQL 16 tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
 
     # A throwaway server that lives only for this job, reachable only from this runner
